@@ -28,7 +28,7 @@ If an affected document is too rotten for a section-level rewrite, or a technica
 - **Scope of change:** the paths changed, grouped by purpose, not file by file when many.
 - **Verification:** what you ran, with its time, and its result; what you did not run and why. Separate what you ran yourself from what you only read or inferred. A negative claim states its boundary: "not found in `src/`", not "does not exist".
 - **Open risks and unfinished work:** anything you could not confirm, left undone, or are unsure of.
-- **Decisions you made for the user:** an assumption, an interpretation of an ambiguous request, a trade-off. State the choice and what would change it.
+- **Decisions you made for the user:** an assumption, an interpretation of an ambiguous request, a trade-off, and the design choices that shape how the system is used or maintained, with the rejected alternatives that matter and what you deleted. State the choice and what would change it.
 
 ## Reflect before reporting
 
