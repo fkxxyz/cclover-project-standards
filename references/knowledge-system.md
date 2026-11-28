@@ -75,18 +75,20 @@ Name by subject, not by author or date alone; a name describes its content. When
 
 ## Root `AGENTS.md`
 
-It is a prompt for agents, written in English, at `<project_root>/AGENTS.md`.
+It is a prompt for agents, written in English, at `<project_root>/AGENTS.md`. Every task in the project loads it, so each line is paid for by every reader: it earns its place by changing what some common task does.
 
-- **First section: what the project does.** One or two sentences. Required.
-- **Project-specific content only.** Omit what the agent already knows. Keep custom tools and scripts, deviations from standard practice, non-obvious traps, and decisions that change how work is done.
-- **Route, do not contain.** No status, baselines, or open-risk lists; those belong to status documents.
-- **Concrete over abstract.** Give the command or path, not the exhortation. State checkable success criteria.
-- **Boundaries over procedures.** State the goal and constraints; list steps only where the sequence matters.
-- **Positive phrasing, one instruction per line, most critical rules first.**
+- **First section: what the project does.** One or two sentences, naming the purpose and key technologies. Required.
+- **Project-specific content only.** Omit what the agent already knows: what a tool is, standard workflows (branching, commits, review), common conventions ("follow PEP 8", "use semantic versioning"). Keep custom tools and scripts, deviations from standard practice, non-obvious traps, and decisions that change how work is done.
+- **Route, do not contain.** No status, baselines, or open-risk lists; those belong to status documents. Detail that only some tasks need goes to a linked document, with a line saying when to read it.
+- **Concrete over abstract.** Give the command or path (`black {file}`), not the exhortation ("format properly"). State checkable success criteria. Where a command can fail in a known way, say what to check.
+- **Boundaries over procedures.** State the goal and constraints; list steps only where the sequence matters. Cover the common cases and leave edge cases to the agent.
+- **Positive phrasing, one instruction per line, most critical rules first.** Name what to use, not only what to avoid.
 - **No contradictions, no incident clauses.** When two rules conflict, say which applies when. An incident revises the principle it belongs to.
-- **List the commands that must run before every commit.**
+- **List the commands that must run before every commit** (formatters, fast checks), each fast enough to run every time (`references/verification.md`).
 
-Typical further sections, only if needed: architecture (stack, core components), project structure (root tree, one line each), development rules, common pitfalls, routes. Before finishing: the first section exists; nothing public-knowledge remains; every section changes what an agent does; links and paths resolve. Fix formatting errors silently; raise remaining doubts as suggestions after writing.
+Sections beyond the first appear only when the project needs them, in this order of likelihood: architecture (stack, core components; data flow only if unusual); project structure (root tree, one line each; module detail belongs to the module); development rules and commands; common pitfalls (non-obvious traps only); routes to deeper documents; deployment (unless the project does not deploy); and performance targets, security constraints, or multi-language consistency only where they are critical and carry special requirements. Document the localization or release workflow, not the rules of `AGENTS.md` itself.
+
+Before finishing: the first section exists; nothing public-knowledge remains; every section changes what an agent does; links and paths resolve; the file is in English. Fix formatting errors silently (broken links, inconsistent heading levels); raise remaining doubts as suggestions after writing, not as questions before.
 
 ## Build or migrate
 
