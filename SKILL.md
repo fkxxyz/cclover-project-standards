@@ -1,6 +1,6 @@
 ---
 name: cclover-project-standards
-description: Use in every task that changes a project's code, behavior, commands, structure, conventions, or conclusions, or that yields findings worth keeping - to bring the project's documents back in line with the change and remove what the change made obsolete before the task ends. Also use when writing or editing AGENTS.md or project documentation, setting up a project's knowledge system, tidying rotted documents, writing or changing code (after designing it), fixing defects, repairing technical problems, running checks, writing tests, or reporting a finished task.
+description: Use in every task that changes or designs a project's code, documents, or conventions, or that yields findings worth keeping - including fixing defects, running checks, and reporting the result.
 ---
 
 # Project Standards
