@@ -2,6 +2,16 @@
 
 How a project's documents are classified, placed, routed, and kept clean. Read it to place new knowledge, tidy, set up or migrate a structure, or write `AGENTS.md`.
 
+## What stays
+
+The test for every sentence in a document, yours or inherited:
+
+- **Floor.** A fresh agent starting from `AGENTS.md` alone can find the rules that apply and can locate, interpret, and act on all knowledge of continuing value: decisions, findings (failed ones too, with their boundaries), procedures, constraints, couplings ("changing A requires B"), user preferences and authorization boundaries, external assets and how to obtain or rebuild them, recovery routes. A claim carries its support, a reason (measurement, derivation, consequence, cost), because a reason lets a later reader check or correct it. Who decided and when is provenance, recorded beside the reason, never instead of it. "Not found in this search" is not "does not exist".
+- **Ceiling.** A fact lives in one place; a second copy makes the next reader choose. Deliberate repetition stays justified for safety-critical instructions, standalone runbooks, and fragile exact commands. A rule set is a governing model, not a ledger of incidents: a case an existing principle already decides is not written down. Text that does not change what a reader does next is deleted. Git keeps what was cut, so deleting is the default and adding must justify itself.
+- **Cost.** Judge text by who loads it: fewer steps (state the path instead of requiring a search), fewer detours and errors (stale information costs more than missing information), less irrelevant loading, leaner relevant text. Put information where the tasks that need it already pass; put it on the path every task reads only when frequency times saving exceeds everyone's reading cost.
+- **Scope.** Documents hold only what the repository owns. Tool and runtime behavior, user-level configuration, coordination between sessions, and other people's uncommitted work stay out, as do secrets and private paths in tracked files.
+- **Derivability.** Keep a sentence only if a fresh agent without it would behave differently on a representative task and could not derive it from what the document already states.
+
 ## Classes
 
 Every document has one class. Classes rot differently, so each has its own rules. A document that mixes classes is split along them (an architecture document carrying history and open risks becomes an authority, a record, and a status entry).
@@ -86,7 +96,7 @@ Typical further sections, only if needed: architecture (stack, core components),
 
 ## Tidy
 
-Run when the user instructs it, or a closing step escalated a document; the instruction is the authorization and its scope is what the user named. Commit separately from feature work.
+Run when the user instructs it, or a report escalated a document; the instruction is the authorization and its scope is what the user named. Commit separately from feature work.
 
 1. **Inventory.** Read each document in scope in full; list its claims, one line each, with location. For many documents, give each to a sub-agent and merge the lists.
 2. **Test claims against reality** where cheap: commands, paths, names, behavior. The code wins over the text.
