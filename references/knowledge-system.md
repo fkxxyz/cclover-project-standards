@@ -10,7 +10,7 @@ Every document has one class. Classes rot differently, so each has its own rules
 |---|---|---|
 | **Authority** - architecture, requirements, contracts, conventions | What is true and required now | One owning document per topic. Rewritten in place; states the current state, never the change. |
 | **Record** - decisions, experiments, findings, incident analyses, history | Why, and how we know | Dated; keeps what was known and decided at its date, so it is never rewritten to current state. Errors, status, and links are corrected in place, with the correction marked. Names the authority it supports and, for a negative finding, its boundary and when to revisit. Not read by default: reached from the authority it supports. Growth goes here so authority stays clean. |
-| **Status** - progress, baselines, open risks, task state | How things stand now | Small and few. A fact a command can produce is replaced by that command. Each entry carries the condition under which to recheck it; finished entries are deleted. |
+| **Status** - progress, baselines, open risks, deferred technical debt, task state | How things stand now | Small and few. A fact a command can produce is replaced by that command. Each entry carries the condition under which to recheck it; finished entries are deleted. |
 | **Guidance** - standards, procedures, runbooks | How to work | Split by task and audience. Rewritten in place; tested against what actually works. |
 | **Route** - `AGENTS.md`, area indexes | Where to look | Each entry says when to read it. Never holds content that belongs to another class. |
 
