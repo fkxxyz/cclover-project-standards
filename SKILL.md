@@ -1,6 +1,6 @@
 ---
 name: cclover-project-standards
-description: Use in every task that changes or designs a project's code, documents, or conventions, or that yields findings worth keeping - including fixing defects, running checks, and reporting the result.
+description: MUST be loaded before the first action of any task that involves a project in any way, including read-only questions, code reading, and searching. No task is too small.
 ---
 
 # Project Standards
@@ -11,7 +11,7 @@ Projects rot because a session serves only the instruction it was given, and kee
 
 ## Load what your task needs
 
-Read the document that matches the moment you are in, before acting. One task usually passes through several, in this order of progress.
+**MUST**: read a row's document before the action it names, and treat the action as incomplete until you have. The timing is part of the rule: a reference read before its moment is read without the task it answers. One task usually passes through several, in this order of progress.
 
 | When | Read |
 |---|---|
