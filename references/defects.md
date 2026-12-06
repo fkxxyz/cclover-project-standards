@@ -47,7 +47,7 @@ Before fixing, use the defect as a counterexample. The located fault explains ho
 
 Judge cost and effort out of the question; ask only whether a concrete improvement in clarity, constraint, boundary, representation, or authority would have prevented, limited, detected, contained, or eased recovery from this fault. Finding one at a layer does not rule out others there, and a lower layer is not clear until the layers above it have been checked. Before stopping, set aside your first conclusion and search the higher layers again for a smaller, still relevant improvement. Grammar, style, and elegance with no tie to this fault are not findings, and neither is a criticism that holds only after you invent a requirement or design.
 
-Rank where the constraint should live by strength: **contract code** (type, schema, enforced invariant) over **a fast, deterministic, in-process test** (side-effect-free, well under the gate budget) over **one comment or documentation item**. Settle for the weaker form only when the stronger cannot express the constraint. A defensive guard is not contract code.
+Rank where the constraint should live by strength: **contract code** (type, schema, enforced invariant) over **a fast, deterministic, in-process test** (side-effect-free, well under the test-group limit) over **one comment or documentation item**. Settle for the weaker form only when the stronger cannot express the constraint. A defensive guard is not contract code.
 
 Support each finding with anchors: path, lines, symbol or section, and the smallest excerpt that survives line drift. A claim that an expression is missing names the file where it belongs and the scope you searched, not global absence.
 

@@ -17,7 +17,7 @@ Keep it proportionate: a change that touches no project knowledge and leaves not
 4. **Retire what the change orphaned.** After removing or replacing anything, search the family of names it had (file, symbol, build target, script path, configuration key, declaration) and delete each hit that has no consumer, including a test or gate that only asserts the removed thing exists. When a new proof supersedes old ones, decide for each: retain, migrate, or retire. Deleting needs no record; Git keeps it. A hit with a live consumer stays.
 5. **Do not layer.** Check your diff against the rules in `references/coding.md`; a fix that adds a wrapper, adapter, fallback, or flag without lowering the total burden is layered on the symptom.
 6. **Check the net.** Documents, code, and tests grow only when information or capability grew. A pure addition beside an unchanged neighbor is a sign that a merge was missed.
-7. **Verify minimally.** Run the project's fast gate and only the tests guarding what you touched, each wrapped in `time`, and nothing more. **Never run the full test suite on your own initiative**; it is CI's, or the user's to order. See `references/verification.md`.
+7. **Verify minimally.** Run the smallest check that proves the deliverable; at a commit, the checks the project says the change owes. Wrap each in `time`, and stop when they pass. **Never run the full test suite on your own initiative**, and never rerun what already passed. See `references/verification.md`.
 
 Whatever needs a judgment of cost to remove (size, duplication, a manual step, a missing abstraction) is not yours to fix on sight; `references/coding.md` ("Restraint") says when to fix it and when to escalate.
 
