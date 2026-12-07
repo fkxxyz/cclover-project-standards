@@ -19,7 +19,7 @@ Keep it proportionate: a change that touches no project knowledge and leaves not
 6. **Check the net.** Documents, code, and tests grow only when information or capability grew. A pure addition beside an unchanged neighbor is a sign that a merge was missed.
 7. **Verify minimally.** Run the smallest check that proves the deliverable; at a commit, the checks the project says the change owes. Wrap each in `time`, and stop when they pass. **Never run the full test suite on your own initiative**, and never rerun what already passed. See `references/verification.md`.
 
-Whatever needs a judgment of cost to remove (size, duplication, a manual step, a missing abstraction) is not yours to fix on sight; `references/coding.md` ("Restraint") says when to fix it and when to escalate.
+Whatever needs a judgment of cost to remove (size, duplication, a manual step, a missing abstraction) is not yours to fix on sight; `references/coding.md` ("Restraint") says when to fix it and when to put it to the user.
 
 If an affected document is too rotten for a section-level rewrite, or a technical burden outgrows your change (a mechanism that keeps producing cost: duplicated authority, growth with no retirement, repairs stacked on repairs, a verification gate over budget), do not widen your scope. Finish the in-scope work and report it as a finding (below), with the instruction the user can give to authorize the wider work.
 
@@ -53,8 +53,7 @@ Before writing, answer these about your own work. Debt and knowledge problems ar
 
 ## How to report what you found
 
-- **Introduced and left in place:** record it as a deferred-debt entry in the status document (`references/coding.md`, "Record"), then report it. It is yours; the user should not need to instruct you to own it.
-- **Discovered and not fixed:** report it only. For each: what it is, the cost it imposes, how sure you are (measured, inferred, unknown), and the instruction the user can give to act on it ("tidy `docs/build.md`", "pay down the duplicated config schema", "tidy the tests"). Name the owner when the cause lies outside the project (the harness, the machine, another repository); it is reported to that owner, not recorded.
+- **Introduced or discovered, and not fixed:** put it to the user; the choice between repairing and leaving it is theirs, not yours. For each: what it is, the cost of leaving it, the cost of repairing it, how sure you are (measured, inferred, unknown), your recommendation, and the instruction that authorizes the repair ("tidy `docs/build.md`", "pay down the duplicated config schema", "tidy the tests"). Until they answer, keep it with status `candidate` (`references/coding.md`, "Record"). What you introduced is yours: say so, and do not wait to be asked. When the cause lies outside the project (the harness, the machine, another repository), name the owner; it is reported to that owner, not recorded.
 - **Cheap, low-risk, inside your change:** fix it instead of reporting it, and say so in one clause.
 - Do not invent findings to fill the section, and do not soften real ones. A cost you cannot name is a suspicion: say it is one, or drop it.
 - Never write a line saying nothing was found.

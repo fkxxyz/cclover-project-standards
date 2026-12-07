@@ -75,7 +75,7 @@ Errors name their cause. Faults that would be hard to localize leave a causal tr
 
 ## Restraint
 
-Inside the area the design covers, nothing is presumed reasonable (above). Outside it, size, duplication, a manual step, an unusual dependency, a complex algorithm, or a missing abstraction is not a defect by itself: fix it only when the repair is cheap, low-risk, and inside your change; otherwise leave it and, if it matters, report it. These stay as they are:
+Inside the area the design covers, nothing is presumed reasonable (above). Outside it, size, duplication, a manual step, an unusual dependency, a complex algorithm, or a missing abstraction is not a defect by itself: fix it only when the repair is cheap, low-risk, and inside your change; otherwise leave it and, if it matters, put it to the user (see Decide). This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave, and goes to Decide. These stay as they are:
 
 - Cost the work itself explains: integration testing, large data, expensive computation, network latency, security constraints. Only waiting, serialization, and fixed delays are avoidable.
 - Deliberate duplication across independent consumers or contracts.
@@ -96,8 +96,8 @@ Run when the user instructs a repair or a hunt for problems, or a report escalat
 
 **Scope.** Before choosing the repair, find the whole governed scope: every duplicated definition, consumer, proof layer, platform, and lifecycle stage. Evidence scope is not repair scope; differences that protect a real independent contract stay.
 
-**Decide.** In order: delete it if nothing consumes it, or fix it now if cheap and low-risk; report it to its owner if the lever is outside the system; otherwise repair it on the user's instruction, or record it. Real debt can stay low priority when repair is uneconomic.
+**Decide.** In order: delete it if nothing consumes it, or fix it now if cheap and low-risk; report it to its owner if the lever is outside the system; otherwise put it to the user with the cost of repairing it, the cost of leaving it, and your recommendation, and let them choose to repair, schedule, or decline it. Repairing is on their instruction; leaving it is their decision, not yours.
 
-**Record** a deferred debt only when a later reader would act differently: one entry in the status document, covering many symptoms, with the mechanism and cost (each part marked measured, inferred, or unknown), the governing state and repair direction, exit criteria, priority, and the condition to re-evaluate. Measurements and experiments are records linked from the entry.
+**Record** only what the user has decided to defer or decline, stating the decision, the event that brings it back, and the cost until then; a flaw not yet decided is a proposal awaiting their reply, kept with status `candidate` so it is not lost. Record it only when a later reader would act differently: one entry in the status document, covering many symptoms, with the mechanism and cost (each part marked measured, inferred, or unknown), the governing state and repair direction, exit criteria, priority, and the condition to re-evaluate. Measurements and experiments are records linked from the entry.
 
 **Close** only when: the invariant holds across the governed scope, rediscovered now; the original cost is re-measured where practical and was reduced, not moved to another dimension; flags, tests, fixtures, adapters, migration code, and temporary paths it needed are retired; each remaining copy of a shared fact has a known authority, maintainer, and sync mechanism; and the status entry is deleted. An overrun against the estimate does not block closure; note actual cost against estimate for later decisions.
