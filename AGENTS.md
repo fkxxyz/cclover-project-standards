@@ -34,3 +34,5 @@ There are no tests. After editing, check that every referenced file exists:
 ```bash
 grep -rhoE 'references/[a-z-]+\.md' SKILL.md references | sort -u | xargs ls
 ```
+
+This project is edited under its own skill, and the diff is the product. Before reporting, run `git diff --stat`. For each added paragraph, name the existing paragraph it was tried against for a merge; a section added beside an unchanged neighbor is a missed merge.
