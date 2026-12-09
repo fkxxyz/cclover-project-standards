@@ -9,7 +9,7 @@ The cost of verification is repetition, not any one run: the same content checke
 ## When to stop
 
 1. Before running anything, name the layer and the smallest check that proves the deliverable. When it passes, stop: no second check "to be sure".
-2. A verdict on given content is final. The same content is not checked again, in any worktree.
+2. A verdict on given content is final. The same content is not checked again, in any worktree. Content is everything the check reads; one that reads an input outside the versioned tree (an ignored list, an environment file) names it, or its verdict is not final.
 3. No run means everything. Never run the full suite, and never reach it by naming every check one by one: not after a change, not before a commit, not to confirm health. Exception: a task whose subject is the test suite itself, or an explicit user order.
 4. A project's required checks run at a commit, not after every edit; between edits the smallest check that proves the work is enough.
 5. A failure is yours to handle only if your change caused it. After a fix, rerun only the checks that failed, never the whole run, and never with a flag that forces a rerun of what already passed. Any other failure (another session's uncommitted work, a check already broken on the mainline, a missing capability such as a native library) is reported with the evidence that it is not yours, and is neither fixed nor worked around by repairing the environment. It does not block the commit: say in the commit message or report which checks did not pass or run, and why. The maintainer accepts the risk of a missed failure in exchange for the time an over-cautious rerun costs.
