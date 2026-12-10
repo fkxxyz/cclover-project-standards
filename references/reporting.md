@@ -1,6 +1,6 @@
 # Reporting
 
-Read before reporting anything to the user: a finished task above all, but also any finding. It covers the checks to complete first, the reflection, and the report itself.
+Read before each report to the user: a finished task above all, but also any finding. It covers the checks to complete first, the reflection, and the report itself.
 
 The report is the only channel to the user: they direct by outcome and read neither code nor documents. What you leave out of it, they will not know. It is also where costs your change created become visible, so a report that only says "done" hides exactly what this skill exists to surface.
 
@@ -48,7 +48,7 @@ Before writing, answer these about your own work. Debt and knowledge problems ar
 - Which statement did I leave unverified, or a document I could not update, or a coupling ("changing A requires B") I learned and did not record?
 
 **Knowledge problems you discovered**
-- Which document was false, contradictory, duplicated, unrouted, or missing? Which detour did I take (a search a stated path would have saved, a wrong file, a fact found late)?
+- Which document was false, contradictory, duplicated, unrouted, or missing? Which facts did you find outside a route (your notes from the task)? Each is a missing or wrong route, whoever walked the detour.
 - Is any convention in force that no document states?
 
 ## How to report what you found

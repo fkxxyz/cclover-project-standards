@@ -2,7 +2,7 @@
 
 Read when behavior differs from what is expected: a bug report, a failing test, an error you meet while working. Read before investigating or fixing.
 
-A fix that makes the symptom or the test go away is where most defect work wrongly stops. It suppresses one manifestation and leaves the weak constraint, hidden assumption, or split authority that allowed it, so the next defect is a patch away. Treat each defect as evidence about the system, not only about one line.
+A fix that makes the symptom or the test go away is where most defect work wrongly stops. It suppresses one manifestation and leaves the weak constraint, hidden assumption, or split authority that allowed it, so the next defect is a patch away. Treat each defect as evidence about the system, not only about one line. An error whose message already gives the fix needs only the fix and the Route question in section 4.
 
 Label every material claim as **fact** (observed, with its scope), **inference** (follows from facts), **hypothesis** (needs evidence), or **unknown**. Never promote a report, a test, current behavior, or a plausible story to truth. A test failure proves disagreement with the test, not that the implementation is wrong.
 
@@ -44,6 +44,7 @@ Before fixing, use the defect as a counterexample. The located fault explains ho
 - **Model:** can the representation hold illegal, contradictory, or implicit states?
 - **Architecture:** are sources of truth, consistency, and communication placed so that errors stay local and ordinary changes stay understandable?
 - **Requirement:** is the acceptance intent stated clearly, completely, and currently, or must it be reconstructed from scattered or stale statements?
+- **Route:** could a session starting from `AGENTS.md` have avoided this, or did a fact it needed live where no route led?
 
 Judge cost and effort out of the question; ask only whether a concrete improvement in clarity, constraint, boundary, representation, or authority would have prevented, limited, detected, contained, or eased recovery from this fault. Finding one at a layer does not rule out others there, and a lower layer is not clear until the layers above it have been checked. Before stopping, set aside your first conclusion and search the higher layers again for a smaller, still relevant improvement. Grammar, style, and elegance with no tie to this fault are not findings, and neither is a criticism that holds only after you invent a requirement or design.
 

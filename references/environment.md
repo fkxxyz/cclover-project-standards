@@ -36,7 +36,7 @@ A strong default; the names are free, the separation is not.
 **Index.** A fact lives in one place: a value a script reads lives only in the bindings, and the index says what it
 means and how to probe it. Every fact carries a probe; when probe and text disagree the probe wins and the text is
 corrected on the spot, because environment facts decay silently and an unprobed one is a guess. A missing fact is asked
-of the user, and what they tell you or you dig out is written in the same session. State where its one copy is
+of the user, and what they tell you or you dig out is written in the same session. Where the project forbids writing, put the fact and its proposed home in the report instead; where no index exists, the first fact dug out creates it. State where its one copy is
 recovered from, or that there is none. Where two environments must be equivalent (two operating systems, two hosts),
 a table lists what makes them so, each with a probe, and says what is separate on each side (user units, ssh config).
 
