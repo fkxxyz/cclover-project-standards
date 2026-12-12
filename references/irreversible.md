@@ -22,6 +22,8 @@ is identical.
 - Publish last, after the result is checked from a fresh copy. Before a force, confirm the remote holds nothing your copy
   lacks.
 - A go-ahead covers the operation it names, not a neighbouring one.
+- **A conversion script is a tool, not a method.** It runs once: outside the tree, deleted after, with the record keeping
+  the inputs, the invariant and the numbers; one that runs again is guidance.
 - Say what stays out of reach: what the remote keeps, deployed artefacts that carry old identifiers.
 
 A strong default order, replaceable by a safer path: freeze, invariant, backup, run, compare and scan, publish, report.
