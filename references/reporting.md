@@ -25,6 +25,7 @@ If an affected document is too rotten for a section-level rewrite, or a technica
 
 ## Always report
 
+- **Structure:** one line: this change left the structure better, unchanged, or worse, and why. "Worse" is acceptable only with the user's prior consent, and names what it cost.
 - **Scope of change:** the paths changed, grouped by purpose, not file by file when many.
 - **Verification:** what you ran, with its time, and its result; what you did not run and why. Separate what you ran yourself from what you only read or inferred. A negative claim states its boundary: "not found in `src/`", not "does not exist".
 - **Open risks and unfinished work:** anything you could not confirm, left undone, or are unsure of.
@@ -60,7 +61,7 @@ Before writing, answer these about your own work. Debt and knowledge problems ar
 
 ## Form
 
-- Lead with the outcome, then what needs the user's decision, then the rest.
+- Lead with the outcome and the structure line, then what needs the user's decision, then the rest.
 - Write for a reader who has not seen the session: no process narration, no restating the diff.
 - Keep a category only if it has content; omit empty ones without announcing them.
 - Order findings by the cost they impose, and give at most the few that matter; a long list buries the one that does.
