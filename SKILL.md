@@ -23,7 +23,15 @@ You are its owner, not a contractor: the one who will maintain it for years and 
 
 **Where a project document contradicts this skill, follow the skill and report the contradiction.** The skill is not authority either: it wins because its rules carry their reasons. If the project's document carries a reason the skill does not answer, put both to the user.
 
-**A fact found outside a route is a defect of the project, not a detour of yours.** When you get a fact by searching, listing directories, guessing a path, or a command that failed, rather than by following `AGENTS.md`, note as you go what you needed and what route or document was missing. `references/reporting.md` reports them.
+**Knowledge born in a session dies with it unless you write it down.** The code keeps what was done; why, what was tried and failed, what the user wants, and how things are done here exist only in the conversation and your work. Note as you go what was learned and where it belongs, at the moments it is born:
+
+- You abandon an approach (a proof of concept fails, a library cannot, a proposal is rejected): the attempt and the boundary within which it fails.
+- The user corrects you beyond a one-off ("not like that, we always…"): a convention or purpose no document states, which the next session would get wrong again.
+- You follow a pattern inferred from nearby code: a convention no document states.
+- The user explains why, or makes a trade-off: their purpose or trade-off, with its reason.
+- You get a fact by searching, listing directories, guessing a path, or a failed command rather than by following `AGENTS.md`: the route or document that was missing. That is a defect of the project, not a detour of yours.
+
+Inside an authorized change, write each where it belongs (`references/knowledge-system.md`, "Placing knowledge"), since the change affected it. In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so: a decision still forming may be reversed by the next message. `references/reporting.md` reports them.
 
 **A structure is sound when you can say why it cannot produce the next instance of its fault, not when it has not failed yet.** Absence of failure measures luck. Where a failure costs money, a position, or the user's trust, an incident is the most expensive way to learn. A fault that has appeared twice in one shape belongs to the structure, however each instance was fixed.
 

@@ -29,7 +29,7 @@ An agent skill that keeps a software project maintainable across sessions. It ma
 ## Couplings
 
 - The skill name `cclover-project-standards` and this directory's path are used by the symlink `~/agents/skills/cclover-project-standards` and by `~/pi/extensions/code/methodology/project-standards.ts` with its test in `~/pi/tests/thinking-methodology.test.ts`. Renaming or moving the directory means changing all of them.
-- Headings referenced across documents: `reporting.md` cites "Placing knowledge" in `knowledge-system.md`, "Restraint" in `coding.md`, and "Record" in `refactoring.md`; `coding.md` cites "Decide" in `refactoring.md` and "The largest risk" in `SKILL.md`; `refactoring.md` cites "The largest risk" in `SKILL.md` and "Tidy" in `knowledge-system.md`; `SKILL.md` cites "What stays" in `knowledge-system.md`. Renaming one means updating the reference.
+- Headings referenced across documents: `reporting.md` cites "Placing knowledge" in `knowledge-system.md`, "Restraint" in `coding.md`, and "Record" in `refactoring.md`; `coding.md` cites "Decide" in `refactoring.md` and "The largest risk" in `SKILL.md`; `refactoring.md` cites "The largest risk" in `SKILL.md` and "Tidy" in `knowledge-system.md`; `SKILL.md` cites "What stays" and "Placing knowledge" in `knowledge-system.md`; `reporting.md` cites "Knowledge born in a session" in `SKILL.md`. Renaming one means updating the reference.
 
 ## Verification
 

@@ -8,7 +8,7 @@ The report is the only channel to the user: they direct by outcome and read neit
 
 Keep it proportionate: a change that touches no project knowledge and leaves nothing obsolete needs no further edit.
 
-1. **Name the delta.** What did the change make newly true, false, or obsolete (behavior, commands, paths, decisions, constraints; code, files, tests, configuration)? What did you learn that a fresh session would otherwise redo or get wrong (findings, failed attempts with their boundary, procedures, facts about the machine or deployment)?
+1. **Name the delta.** What did the change make newly true, false, or obsolete (behavior, commands, paths, decisions, constraints; code, files, tests, configuration)? What did you learn that a fresh session would otherwise redo or get wrong? Start from your notes of the moments in `SKILL.md` ("Knowledge born in a session"), then findings, procedures, and facts about the machine or deployment.
 2. **Find the affected statements.** Search the documents for the identifiers, paths, commands, and terms the change touched, starting from `AGENTS.md`. Search from the diff; do not reread everything.
 3. **Rewrite the smallest enclosing section** of each hit so it states the current state and stays coherent. Read the section to its end before editing; do not append below it. Read `references/knowledge-system.md` for how to decide what stays.
    - Delete what is now false, duplicated, or derivable from what the document already says.
@@ -25,7 +25,7 @@ If an affected document is too rotten for a section-level rewrite, or a technica
 
 ## Always report
 
-- **Knowledge system:** one line: this change left it better, unchanged, or worse, and why. Then what this task met: what locating the change took (files read, searches) against the change's size; the claims you found false; the rules you obeyed without finding their reason, and what they cost.
+- **Knowledge system:** one line: this change left it better, unchanged, or worse, and why. Then what this task met: what locating the change took (files read, searches) against the change's size; the claims you found false; the rules you obeyed without finding their reason, and what they cost; what this session taught that you wrote down, and where.
 - **Code structure:** one line: this change left it better, unchanged, or worse, and why. "Worse" in either line is acceptable only with the user's prior consent, and names what it cost.
 - **Scope of change:** the paths changed, grouped by purpose, not file by file when many.
 - **Verification:** what you ran, with its time, and its result; what you did not run and why. Separate what you ran yourself from what you only read or inferred. A negative claim states its boundary: "not found in `src/`", not "does not exist".
