@@ -20,12 +20,12 @@ Read when the user instructs a repair, a refactor, or a hunt for problems, when 
 
 ## Regaining control
 
-When the cost is loss of control, the cost of locating a change, repair in this order.
+When the project is losing control (SKILL.md, "The largest risk"), repair in this order.
 
-1. **Repair the map first.** Fix the documents, the project's instructions, and its prompts so that a fresh agent starting from `AGENTS.md` finds where a change belongs (`references/knowledge-system.md`). It is cheap, and much exploration is missing routes, not bad structure.
-2. **Let later tasks measure it.** The locating cost each report states (`references/reporting.md`) shows whether the map was the problem. What stays costly once the map is right is structure: a change that must touch many places however well it is documented.
+1. **Repair the knowledge first.** Fix the documents, the project's instructions, and its prompts: route what is missing, correct or delete what is false, cut what is bloated or restates the code, and give each rule its reason or put it to the user (`references/knowledge-system.md`, "Tidy"). It is cheap, the agent's own control depends on it, and much exploration is missing routes, not bad structure.
+2. **Let later tasks measure it.** The knowledge-system line each report states (`references/reporting.md`) shows whether the knowledge was the problem. What stays costly once the map is right is structure: a change that must touch many places however well it is documented.
 3. **Restructure one slice.** State the target direction in a sentence or two in the design documents, without the steps to reach it. Restructure one small slice, the one the current task touches when there is one. The slice is done only when the project could stop there for good: its old code deleted, its documents current, nothing half-migrated for a later reader to tell apart. Do not plan further slices: a plan written before the first slice teaches anything goes stale. The next slice is chosen after this one, from what it taught and what later tasks cost, on the user's instruction.
 
 ## Closing
 
-**Close** only when: the invariant holds across the governed scope, rediscovered now; the original cost is re-measured where practical and was reduced, not moved to another dimension; flags, tests, fixtures, adapters, migration code, and temporary paths it needed are retired; each remaining copy of a shared fact has a known authority, maintainer, and sync mechanism; and the status entry is deleted. An overrun against the estimate does not block closure; note actual cost against estimate for later decisions.
+**Close** only when: the invariant holds across the governed scope, rediscovered now; the original cost is re-measured where practical and was reduced, not moved to another dimension; flags, tests, fixtures, adapters, migration code, and temporary paths it needed are retired; each remaining copy of a shared fact has a known source, maintainer, and sync mechanism; and the status entry is deleted. An overrun against the estimate does not block closure; note actual cost against estimate for later decisions.

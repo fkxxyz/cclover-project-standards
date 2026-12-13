@@ -27,7 +27,7 @@ Judge from two views:
 
 Choose among alternatives, not the first that works; note those you weighed and why they lost. List what is deleted or replaced. If live data or consumers exist, say how they migrate. Say how each invariant will be proved, by the cheapest sufficient proof (`references/verification.md`).
 
-**5. Write it in the documents first.** Edit the authority documents (architecture, design, requirements, structure map) to state the target design: replace text that no longer holds, delete what is gone. Rationale and rejected alternatives go to a record (`references/knowledge-system.md`). If no document owns the area, create one. The documents describe the target and become current when the code lands; commit them together. Until this step is done, only documents change.
+**5. Write it in the documents first.** Edit the source documents (architecture, design, requirements, structure map) to state the target design: replace text that no longer holds, delete what is gone. Rationale and rejected alternatives go to a record (`references/knowledge-system.md`). If no document owns the area, create one. The documents describe the target and become current when the code lands; commit them together. Until this step is done, only documents change.
 
 **6. Implement to the design.** The code realizes the documents. If implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the design documents, then continue.
 
@@ -45,9 +45,9 @@ Name what bounds or ends every addition, where the addition is defined:
 - Configuration, jobs, dependencies, caches, fixtures: a way for them to leave. Tests follow `references/verification.md`.
 - Growth stays proportional. When a small capability needs many cross-cutting edits, or a new backend needs branches in unrelated modules, responsibilities or platform differences have leaked past their boundary: repair the boundary instead of adding the edits.
 
-### One authority per fact
+### One source per fact
 
-A schema, default, configuration value, state, invariant, or verification oracle has one definition; everything else derives from it. Where a second copy must exist, name the authoritative source and the mechanism that keeps the copy in sync. Mirrored or cached state states how it is invalidated.
+A schema, default, configuration value, state, invariant, or verification oracle has one definition; everything else derives from it. Where a second copy must exist, name the source and the mechanism that keeps the copy in sync. Mirrored or cached state states how it is invalidated.
 
 ### Extend the model, not the exception
 

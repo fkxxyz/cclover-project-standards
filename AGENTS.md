@@ -6,7 +6,7 @@ An agent skill that keeps a software project maintainable across sessions. It ma
 
 ## Structure
 
-- `SKILL.md` - frontmatter trigger, the reason the skill exists, the routing table, and the authorization boundary. Nothing else.
+- `SKILL.md` - frontmatter trigger, the reason the skill exists, the agent's stance toward the project (no authority; judgment versus trade-offs; loss of control in code and knowledge), the routing table, and the authorization boundary. Nothing else.
 - `references/coding.md` - design-first order, design rules, restraint. Read when editing code design guidance.
 - `references/refactoring.md` - diagnosing an existing problem, deciding and recording it, regaining control of a project, closing a repair.
 - `references/verification.md` - the fast gate, the ban on running the full suite, test admission, tidying tests.
@@ -28,7 +28,7 @@ An agent skill that keeps a software project maintainable across sessions. It ma
 ## Couplings
 
 - The skill name `cclover-project-standards` and this directory's path are used by the symlink `~/agents/skills/cclover-project-standards` and by `~/pi/extensions/code/methodology/project-standards.ts` with its test in `~/pi/tests/thinking-methodology.test.ts`. Renaming or moving the directory means changing all of them.
-- Headings referenced across documents: `reporting.md` cites "Placing knowledge" in `knowledge-system.md`, "Restraint" in `coding.md`, and "Record" in `refactoring.md`; `coding.md` cites "Decide" in `refactoring.md` and "The largest risk" in `SKILL.md`. Renaming one means updating the reference.
+- Headings referenced across documents: `reporting.md` cites "Placing knowledge" in `knowledge-system.md`, "Restraint" in `coding.md`, and "Record" in `refactoring.md`; `coding.md` cites "Decide" in `refactoring.md` and "The largest risk" in `SKILL.md`; `refactoring.md` cites "The largest risk" in `SKILL.md` and "Tidy" in `knowledge-system.md`; `SKILL.md` cites "What stays" in `knowledge-system.md`. Renaming one means updating the reference.
 
 ## Verification
 

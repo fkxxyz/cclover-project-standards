@@ -21,11 +21,12 @@ Keep it proportionate: a change that touches no project knowledge and leaves not
 
 Whatever needs a judgment of cost to remove (size, duplication, a manual step, a missing abstraction) is not yours to fix on sight; `references/coding.md` ("Restraint") says when to fix it and when to put it to the user.
 
-If an affected document is too rotten for a section-level rewrite, or a technical burden outgrows your change (a mechanism that keeps producing cost: duplicated authority, growth with no retirement, repairs stacked on repairs, a verification gate over budget), do not widen your scope: report it as a finding (below), with the instruction the user can give to authorize the wider work. If it makes the task itself cost far beyond its size, whether to finish the task on it is the user's choice: stop and put it to them (`references/coding.md`, "Reassess as an architect") rather than finish.
+If an affected document is too rotten for a section-level rewrite, or a technical burden outgrows your change (a mechanism that keeps producing cost: duplicated source, growth with no retirement, repairs stacked on repairs, a verification gate over budget), do not widen your scope: report it as a finding (below), with the instruction the user can give to authorize the wider work. If it makes the task itself cost far beyond its size, whether to finish the task on it is the user's choice: stop and put it to them (`references/coding.md`, "Reassess as an architect") rather than finish.
 
 ## Always report
 
-- **Structure:** one line: this change left the structure better, unchanged, or worse, and why. "Worse" is acceptable only with the user's prior consent, and names what it cost. A second line: what locating the change took (files read, searches) against the change's size, and when it was far larger, which missing route or which structure made it so.
+- **Knowledge system:** one line: this change left it better, unchanged, or worse, and why. Then what this task met: what locating the change took (files read, searches) against the change's size; the claims you found false; the rules you obeyed without finding their reason, and what they cost.
+- **Code structure:** one line: this change left it better, unchanged, or worse, and why. "Worse" in either line is acceptable only with the user's prior consent, and names what it cost.
 - **Scope of change:** the paths changed, grouped by purpose, not file by file when many.
 - **Verification:** what you ran, with its time, and its result; what you did not run and why. Separate what you ran yourself from what you only read or inferred. A negative claim states its boundary: "not found in `src/`", not "does not exist".
 - **Open risks and unfinished work:** anything you could not confirm, left undone, or are unsure of.
@@ -49,7 +50,7 @@ Before writing, answer these about your own work. Debt and knowledge problems ar
 - Which statement did I leave unverified, or a document I could not update, or a coupling ("changing A requires B") I learned and did not record?
 
 **Knowledge problems you discovered**
-- Which document was false, contradictory, duplicated, unrouted, or missing? Which facts did you find outside a route (your notes from the task)? Each is a missing or wrong route, whoever walked the detour.
+- Which document was false, contradictory, duplicated, unrouted, missing, bloated, a copy of what the code states, or a rule with a name or a date where its reason should be? Which facts did you find outside a route (your notes from the task)? Each is a missing or wrong route, whoever walked the detour.
 - Is any convention in force that no document states?
 
 ## How to report what you found
@@ -61,7 +62,7 @@ Before writing, answer these about your own work. Debt and knowledge problems ar
 
 ## Form
 
-- Lead with the outcome and the structure line, then what needs the user's decision, then the rest.
+- Lead with the outcome and the two structure lines, then what needs the user's decision, then the rest.
 - Write for a reader who has not seen the session: no process narration, no restating the diff.
 - Keep a category only if it has content; omit empty ones without announcing them.
 - Order findings by the cost they impose, and give at most the few that matter; a long list buries the one that does.

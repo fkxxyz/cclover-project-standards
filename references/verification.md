@@ -43,7 +43,7 @@ Wrap every check in `time` and read the number; put it in the report: "lightweig
 4. A test over the test-group limit does not go in as it is: shrink it, or move it to the explicit layer with its place in the map.
 5. A check needed once (the old and the new give the same output, a migrated store reads back) is a throwaway test, not an admitted one.
 6. If your change makes an older test redundant, retire it in the same change.
-7. When the invariant protects the structure (one authority per fact, no orphan, a boundary between layers), or a fault has appeared twice in one shape, prefer a proof that makes the next instance impossible to write (a type, a schema) or that the lightweight gate rejects at commit, within its limit, over another behavior test. Mechanize an invariant, never a preference (`references/coding.md`).
+7. When the invariant protects the structure (one source per fact, no orphan, a boundary between layers), or a fault has appeared twice in one shape, prefer a proof that makes the next instance impossible to write (a type, a schema) or that the lightweight gate rejects at commit, within its limit, over another behavior test. Mechanize an invariant, never a preference (`references/coding.md`).
 
 The net check applies: test count and run time grow only when capability grows. A regression test per bug is not automatic; add it only when no existing proof covers the risk.
 
