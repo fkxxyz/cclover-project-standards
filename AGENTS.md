@@ -15,6 +15,7 @@ An agent skill that keeps a software project maintainable across sessions. It ma
 - `references/reporting.md` - the finishing checks, the reflection, and the report.
 - `references/environment.md` - facts about the machine and deployment, and keeping them out of a repository.
 - `references/irreversible.md` - operations that cannot be undone.
+- `README.md` - the front page of the public repository at `github.com/fkxxyz/cclover-project-standards`: what the skill is for, how to install it, and the reference table for a reader who has no agent session. It duplicates the routing table by necessity; keep the two in step.
 
 ## Editing Rules
 
