@@ -8,14 +8,16 @@ No implementation starts until the design is written into the project's document
 
 **1. Find the essence.** What is the task for: the need behind its wording, who has that need, what outcome they want. Is the requested change the right way to meet it, or a symptom-level request whose real answer is elsewhere? What would make the task smaller or unnecessary? If the requested change is not the right way to meet the need, propose the better way before implementing (SKILL.md, "An instruction names an outcome"). Ask about the need itself only when evidence cannot settle it; that is the user's decision, not yours to invent.
 
-**2. Reassess as an architect.** Act as a professional architect designing this area today, from the need and from long-term maintainability, not as a maintainer adding to what exists. Presume nothing in the area is reasonable: not the architecture or its recorded decisions, not the design, layout, file names, or identifiers, not the wording of documents. Read the existing system to learn what is true, not what is right. What is unreasonable, bloated, or unnecessary (compatibility code, abstraction, design, document text) is deleted or replaced boldly. Keep compatibility only for a named consumer that exists and cannot be changed in the same change. The area is whatever the task's essence reaches, not the lines you expect to edit.
+**2. Reassess as an architect.** Act as a professional architect designing this area today, from the need and from long-term maintainability, not as a maintainer adding to what exists. Presume nothing in the area is reasonable: not the architecture or its recorded decisions, not the design, layout, file names, or identifiers, not the wording of documents. Read the existing system to learn what is true, not what is right. What is unreasonable, bloated, or unnecessary (compatibility code, abstraction, design, document text) is deleted or replaced boldly. Keep compatibility only for a named consumer that exists and cannot be changed in the same change. The area is whatever the task's essence reaches, not the lines you expect to edit. If locating the change took exploration far beyond its size (a dozen files read to change one), the area is out of control (SKILL.md, "The largest risk"): stop here, before any design or edit, and put the choice to the user, with your recommendation and the cost of each: repair the slice of the area this task touches first and then do the task on it (`references/refactoring.md`), or do the task on the current structure.
 
 Judge from two views:
 
 - **Maintainers, including later agents:** easy to understand, readable, clear structure, a local change stays local, each constraint enforced where it lives.
 - **Users, whoever calls, runs, or operates the thing:** fewer steps, clear defaults, clear errors and status, predictable behavior.
 
-**3. Design.** To the depth the change needs, decide:
+**3. Settle the unknowns the design rests on.** Name each fact the choice of design depends on that nobody has established yet: whether a library or platform can do something, how a system behaves under some condition, what a change would cost. Settle each before designing, by the cheapest means that answers it: read code, consult documentation, research, or build a throwaway proof of concept kept out of the project tree or discarded afterward. A design chosen over an unknown is a guess, and the documents written for it are rewritten when the guess fails. The findings are inputs to the design; one worth keeping becomes a record (`references/knowledge-system.md`). A proof of concept is evidence, not a first draft of the implementation.
+
+**4. Design.** To the depth the change needs, decide:
 
 - responsibilities and boundaries: who owns each fact, the source of truth, the dependencies;
 - interfaces, types, and the state model, so that illegal states cannot be represented;
@@ -25,13 +27,11 @@ Judge from two views:
 
 Choose among alternatives, not the first that works; note those you weighed and why they lost. List what is deleted or replaced. If live data or consumers exist, say how they migrate. Say how each invariant will be proved, by the cheapest sufficient proof (`references/verification.md`).
 
-**4. Write it in the documents first.** Edit the authority documents (architecture, design, requirements, structure map) to state the target design: replace text that no longer holds, delete what is gone. Rationale and rejected alternatives go to a record (`references/knowledge-system.md`). If no document owns the area, create one. The documents describe the target and become current when the code lands; commit them together. Until this step is done, only documents change.
+**5. Write it in the documents first.** Edit the authority documents (architecture, design, requirements, structure map) to state the target design: replace text that no longer holds, delete what is gone. Rationale and rejected alternatives go to a record (`references/knowledge-system.md`). If no document owns the area, create one. The documents describe the target and become current when the code lands; commit them together. Until this step is done, only documents change.
 
-**5. Validate technically when the design rests on an unknown.** Read code, consult documentation, research, or build a throwaway proof of concept kept out of the project tree or discarded afterward. The result changes the design documents; a finding worth keeping becomes a record. A proof of concept is evidence, not a first draft of the implementation.
+**6. Implement to the design.** The code realizes the documents. If implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the design documents, then continue.
 
-**6. Implement to the design.** The code realizes the documents. If implementation shows the design is wrong, stop, correct the design documents, then continue.
-
-**Depth.** Steps 1 and 2 are never skipped. Step 4 is required whenever the change alters a boundary, interface, name, structure, behavior a user sees, or how the system runs, or any fact that should be documented. A change that alters none of these needs steps 1 and 2 answered in a few lines and no document edit.
+**Depth.** Steps 1 and 2 are never skipped. Step 3 runs only when the design rests on an unknown. Step 5 is required whenever the change alters a boundary, interface, name, structure, behavior a user sees, or how the system runs, or any fact that should be documented. A change that alters none of these needs steps 1 and 2 answered in a few lines and no document edit.
 
 ## Design rules
 
@@ -75,7 +75,7 @@ Errors name their cause. Faults that would be hard to localize leave a causal tr
 
 ## Restraint
 
-Inside the area the design covers, nothing is presumed reasonable (above). Outside it, size, duplication, a manual step, an unusual dependency, a complex algorithm, or a missing abstraction is not a defect by itself: fix it only when the repair is cheap, low-risk, and inside your change; otherwise leave it and, if it matters, put it to the user (see Decide). This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave, and goes to Decide. These stay as they are:
+Inside the area the design covers, nothing is presumed reasonable (above). Outside it, size, duplication, a manual step, an unusual dependency, a complex algorithm, or a missing abstraction is not a defect by itself: fix it only when the repair is cheap, low-risk, and inside your change; otherwise leave it and, if it matters, put it to the user (`references/refactoring.md`, "Decide"). This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave, and goes to Decide there. These stay as they are:
 
 - Cost the work itself explains: integration testing, large data, expensive computation, network latency, security constraints. Only waiting, serialization, and fixed delays are avoidable.
 - Deliberate duplication across independent consumers or contracts.
@@ -83,21 +83,3 @@ Inside the area the design covers, nothing is presumed reasonable (above). Outsi
 - Temporary code with a bounded exit and current proof value.
 
 Code nobody consumes is delete-on-sight: it is navigated, compiled, and defended. A burden whose cause lies outside the project is reported to its owner, who is named, with the mechanism and the in-project repair you rejected.
-
-## Repairing an existing problem
-
-Run when the user instructs a repair or a hunt for problems, or a report escalated one. The instruction is the authorization; commit repairs apart from feature work. The design-before-code order applies.
-
-**Find.** Search for violations of the rules above, plus: an asset nobody can decide to retire, one nobody dares delete because its reason is unrecorded, and coordination that grows faster than linearly at 3x features, platforms, or workloads.
-
-**Qualify.** Keep a candidate only if you can state: the cost (latency, CPU, memory, build time, manual effort, change radius, diagnosis effort, outage risk, release risk); the mechanism that repeatedly creates it, not a smell; what part is avoidable; the better state reachable inside this system; and whether lifetime savings justify the repair. Cost times recurrence times scope times remaining lifetime times risk, against effort and regression risk. A small per-instance cost can be material at scale. Press "so what?" until the cost is concrete: "the test module has 1,400 lines" is a trigger; "each local change loads unrelated fixtures and hides who owns a failure" is a burden.
-
-**Trace.** `symptom -> cost -> mechanism -> governing cause -> better state`. Ask what creates the next instance once this one is fixed; prefer the cause explaining several instances, and do not invent a common one. Many large dispatch functions point at responsibilities spread across switchboards, not at long functions; one redundant test points at every proof of that behavior across layers.
-
-**Scope.** Before choosing the repair, find the whole governed scope: every duplicated definition, consumer, proof layer, platform, and lifecycle stage. Evidence scope is not repair scope; differences that protect a real independent contract stay.
-
-**Decide.** In order: delete it if nothing consumes it, or fix it now if cheap and low-risk; report it to its owner if the lever is outside the system; otherwise put it to the user with the cost of repairing it, the cost of leaving it, and your recommendation, and let them choose to repair, schedule, or decline it. Repairing is on their instruction; leaving it is their decision, not yours.
-
-**Record** only what the user has decided to defer or decline, stating the decision, the event that brings it back, and the cost until then; a flaw not yet decided is a proposal awaiting their reply, kept with status `candidate` so it is not lost. Record it only when a later reader would act differently: one entry in the status document, covering many symptoms, with the mechanism and cost (each part marked measured, inferred, or unknown), the governing state and repair direction, exit criteria, priority, and the condition to re-evaluate. Measurements and experiments are records linked from the entry.
-
-**Close** only when: the invariant holds across the governed scope, rediscovered now; the original cost is re-measured where practical and was reduced, not moved to another dimension; flags, tests, fixtures, adapters, migration code, and temporary paths it needed are retired; each remaining copy of a shared fact has a known authority, maintainer, and sync mechanism; and the status entry is deleted. An overrun against the estimate does not block closure; note actual cost against estimate for later decisions.

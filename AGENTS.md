@@ -7,11 +7,14 @@ An agent skill that keeps a software project maintainable across sessions. It ma
 ## Structure
 
 - `SKILL.md` - frontmatter trigger, the reason the skill exists, the routing table, and the authorization boundary. Nothing else.
-- `references/coding.md` - design-first order, design rules, restraint, repairing existing problems. Read when editing code design guidance.
+- `references/coding.md` - design-first order, design rules, restraint. Read when editing code design guidance.
+- `references/refactoring.md` - diagnosing an existing problem, deciding and recording it, regaining control of a project, closing a repair.
 - `references/verification.md` - the fast gate, the ban on running the full suite, test admission, tidying tests.
 - `references/knowledge-system.md` - document classes, placing and routing knowledge, the root `AGENTS.md` form, tidying documents, and the tests every sentence must pass.
 - `references/defects.md` - handling a behavior discrepancy from definition to report.
 - `references/reporting.md` - the finishing checks, the reflection, and the report.
+- `references/environment.md` - facts about the machine and deployment, and keeping them out of a repository.
+- `references/irreversible.md` - operations that cannot be undone.
 
 ## Editing Rules
 
@@ -25,7 +28,7 @@ An agent skill that keeps a software project maintainable across sessions. It ma
 ## Couplings
 
 - The skill name `cclover-project-standards` and this directory's path are used by the symlink `~/agents/skills/cclover-project-standards` and by `~/pi/extensions/code/methodology/project-standards.ts` with its test in `~/pi/tests/thinking-methodology.test.ts`. Renaming or moving the directory means changing all of them.
-- `references/reporting.md` refers to headings in other documents: "Placing knowledge" in `knowledge-system.md`, and "Restraint" and "Record" in `coding.md` ("Record" is a bold paragraph under "Repairing an existing problem"). Renaming one means updating the reference.
+- Headings referenced across documents: `reporting.md` cites "Placing knowledge" in `knowledge-system.md`, "Restraint" in `coding.md`, and "Record" in `refactoring.md`; `coding.md` cites "Decide" in `refactoring.md` and "The largest risk" in `SKILL.md`. Renaming one means updating the reference.
 
 ## Verification
 

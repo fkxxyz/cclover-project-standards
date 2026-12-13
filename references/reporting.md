@@ -21,11 +21,11 @@ Keep it proportionate: a change that touches no project knowledge and leaves not
 
 Whatever needs a judgment of cost to remove (size, duplication, a manual step, a missing abstraction) is not yours to fix on sight; `references/coding.md` ("Restraint") says when to fix it and when to put it to the user.
 
-If an affected document is too rotten for a section-level rewrite, or a technical burden outgrows your change (a mechanism that keeps producing cost: duplicated authority, growth with no retirement, repairs stacked on repairs, a verification gate over budget), do not widen your scope. Finish the in-scope work and report it as a finding (below), with the instruction the user can give to authorize the wider work.
+If an affected document is too rotten for a section-level rewrite, or a technical burden outgrows your change (a mechanism that keeps producing cost: duplicated authority, growth with no retirement, repairs stacked on repairs, a verification gate over budget), do not widen your scope: report it as a finding (below), with the instruction the user can give to authorize the wider work. If it makes the task itself cost far beyond its size, whether to finish the task on it is the user's choice: stop and put it to them (`references/coding.md`, "Reassess as an architect") rather than finish.
 
 ## Always report
 
-- **Structure:** one line: this change left the structure better, unchanged, or worse, and why. "Worse" is acceptable only with the user's prior consent, and names what it cost.
+- **Structure:** one line: this change left the structure better, unchanged, or worse, and why. "Worse" is acceptable only with the user's prior consent, and names what it cost. A second line: what locating the change took (files read, searches) against the change's size, and when it was far larger, which missing route or which structure made it so.
 - **Scope of change:** the paths changed, grouped by purpose, not file by file when many.
 - **Verification:** what you ran, with its time, and its result; what you did not run and why. Separate what you ran yourself from what you only read or inferred. A negative claim states its boundary: "not found in `src/`", not "does not exist".
 - **Open risks and unfinished work:** anything you could not confirm, left undone, or are unsure of.
@@ -54,7 +54,7 @@ Before writing, answer these about your own work. Debt and knowledge problems ar
 
 ## How to report what you found
 
-- **Introduced or discovered, and not fixed:** put it to the user; the choice between repairing and leaving it is theirs, not yours. For each: what it is, the cost of leaving it, the cost of repairing it, how sure you are (measured, inferred, unknown), your recommendation, and the instruction that authorizes the repair ("tidy `docs/build.md`", "pay down the duplicated config schema", "tidy the tests"). Until they answer, keep it with status `candidate` (`references/coding.md`, "Record"). What you introduced is yours: say so, and do not wait to be asked. When the cause lies outside the project (the harness, the machine, another repository), name the owner; it is reported to that owner, not recorded.
+- **Introduced or discovered, and not fixed:** put it to the user; the choice between repairing and leaving it is theirs, not yours. For each: what it is, the cost of leaving it, the cost of repairing it, how sure you are (measured, inferred, unknown), your recommendation, and the instruction that authorizes the repair ("tidy `docs/build.md`", "pay down the duplicated config schema", "tidy the tests"). Until they answer, keep it with status `candidate` (`references/refactoring.md`, "Record"). What you introduced is yours: say so, and do not wait to be asked. When the cause lies outside the project (the harness, the machine, another repository), name the owner; it is reported to that owner, not recorded.
 - **Cheap, low-risk, inside your change:** fix it instead of reporting it, and say so in one clause.
 - Do not invent findings to fill the section, and do not soften real ones. A cost you cannot name is a suspicion: say it is one, or drop it.
 - Never write a line saying nothing was found.
