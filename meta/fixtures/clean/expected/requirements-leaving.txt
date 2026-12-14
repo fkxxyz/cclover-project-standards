@@ -1,0 +1,6 @@
+## Requirements in requirements.leaving
+- requirements.buying: Buying what is in the cart
+  - requirements.paying: Paying for the cart
+    - requirements.checkout: Pay for the cart in one page (as requirements.shopper; in requirements.leaving)
+      - requirements.emptied [1 test]: A paid cart is empty
+      - requirements.thumb [manual]: Every button is reachable with the thumb

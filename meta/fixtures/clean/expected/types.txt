@@ -4,6 +4,9 @@ Actor [arc42 3] (abstract)
 Anchor (collect)
   Which place in a hand-written file is cited?
   parameters: summary, text?, file  (? = optional)
+Circumstance [arc42 1]
+  What holds of a user's situation that the product must work within?
+  parameters: summary, text?, provisional?, of  (? = optional)
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
@@ -13,6 +16,9 @@ Concept [arc42 8] (collect)
 Constraint [arc42 2]
   What may the design not choose freely, and why?
   parameters: summary, text?  (? = optional)
+Criterion [arc42 1]
+  How does one observe that a story is met?
+  parameters: summary, text?, provisional?, of?, tests?, manual?  (? = optional)
 Customer [arc42 3]
   Who or what outside the system exchanges information with it?
   parameters: summary, text?, uses?  (? = optional)
@@ -34,30 +40,42 @@ EveryFileIsDocument
 Evidence (collect, acyclic)
   What measurement or finding supports a decision?
   parameters: summary, text?, material  (? = optional)
+Fact (collect)
+  What holds of the world that the method rests on?
+  parameters: summary, text?, provisional?, evidence?  (? = optional)
+Feature [arc42 1] (acyclic)
+  Which capability does the product offer, and where does it stop?
+  parameters: summary, text?, provisional?, parent?, serves?, qualities?, excludes?  (? = optional)
 Generated (abstract)
   Which tracked file is rendered from objects?
   parameters: summary, text?, path  (? = optional)
 Goal [arc42 1] (full)
-  What must the system achieve, and for whom?
-  parameters: summary, text?  (? = optional)
+  What must the product achieve, and for whom?
+  parameters: summary, text?, provisional?, solves?, metrics?  (? = optional)
 Guide
   What must an agent do at one moment of a task, and why?
   parameters: summary, text?, title, why?  (? = optional)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?  (? = optional)
+Need [arc42 1]
+  
+  parameters: summary, text?, provisional?  (? = optional)
 Node [arc42 7]
   What role does a machine play when the system is deployed? (bound values stay in Environment)
   parameters: summary, text?, runs?  (? = optional)
 Page
   Which file does a framework load or a person read, and what does it say?
   parameters: summary, text?, path, title, why?, front?  (? = optional)
+Premise
+  
+  parameters: summary, text?, provisional?  (? = optional)
+Problem [arc42 1]
+  What goes wrong without the product?
+  parameters: summary, text?, provisional?  (? = optional)
 Quality [arc42 1, 10]
-  Which quality does a stakeholder require, and by what measurable target?
-  parameters: summary, text?, target  (? = optional)
-Requirement
-  What functional behavior is required?
-  parameters: summary, text?  (? = optional)
+  Which quality is required, and by what measurable target?
+  parameters: summary, text?, provisional?, kind?, target?  (? = optional)
 Rule (abstract)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?  (? = optional)
@@ -67,12 +85,21 @@ Scenario [arc42 6]
 Section
   Which part of a guide is this, and what does it hold?
   parameters: summary, text?, of, items?  (? = optional)
+Situation [arc42 1] (collect)
+  In which situation does a user come to the product?
+  parameters: summary, text?, provisional?  (? = optional)
 Standard (full)
   What must every session know or do, whatever its task?
   parameters: summary, text?, rule  (? = optional)
+Story [arc42 1]
+  Which user, in which situation, wants to do what, and why?
+  parameters: summary, text?, provisional?, of, user, want, so_that, situation?  (? = optional)
 Strategy [arc42 4]
   Which fundamental approach shapes the system, and what does it rest on?
   parameters: summary, text?, because  (? = optional)
 Term [arc42 12]
   What does a word mean in this project?
   parameters: summary, text?  (? = optional)
+User [arc42 1] (collect)
+  Who uses the product?
+  parameters: summary, text?, provisional?  (? = optional)

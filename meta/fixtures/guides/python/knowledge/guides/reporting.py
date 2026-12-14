@@ -1,7 +1,7 @@
 """A page: a file for a reader that cannot run a command. It cites the guide `working`, and is cited by it."""
 
 from .._meta import Command, Page, Point, Principle, Section
-from . import working
+from . import facts, working
 
 reporting = Page(
     summary="How to report, for a person.",
@@ -28,7 +28,7 @@ why = Section(
     items=(
         Principle(
             "Later is nobody.",
-            because=("The session holding the context is the cheapest moment to repair.", "A later session lacks the memory that made the repair worth noticing."),
+            because=("The session holding the context is the cheapest moment to repair.", facts.memory),
             so=("Put the repair to the user in the same message.",),
             see=lambda: working.restraint,
         ),

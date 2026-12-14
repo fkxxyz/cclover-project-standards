@@ -6,6 +6,7 @@ is made in the skill with a fixture and copied by `meta/update`. The design is `
 """
 
 import dataclasses
+import enum
 import gc
 import importlib
 import io
@@ -201,22 +202,132 @@ class CodeObject(KnowledgeObject):
     def check(self) -> list[Problem]: ...
 
 
-class Goal(KnowledgeObject):
-    question = "What must the system achieve, and for whom?"
+# --- Requirements: what the product must do or be, and for whom, never how ---------------------------------------
+# Only what still holds a month later: no status, priority, task, or test result. Whether a criterion is met is derived
+# from the tests it names, never stored. A requirement may reference only requirements, facts, and terms; the
+# architecture references requirements, never the reverse.
+
+
+class Premise(KnowledgeObject):
+    """What the architecture and the guides rest on: a requirement or a fact."""
+
+    provisional: bool = False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
+
+
+class Need(Premise):
+    """Base of the requirement layer."""
+
     chapter = (1,)
+
+
+class Problem(Need):
+    question = "What goes wrong without the product?"
+
+
+class Goal(Need):
+    question = "What must the product achieve, and for whom?"
     full = True
+    solves: tuple = ()  # the problems it answers
+    metrics: tuple = ()  # sentences: how one tells it is achieved
+
+    def prose(self):
+        return super().prose() + [f"Achieved when: {m}" for m in self.metrics]
 
 
-class Quality(KnowledgeObject):
-    question = (
-        "Which quality does a stakeholder require, and by what measurable target?"
-    )
+class User(Need):
+    question = "Who uses the product?"
+    collect = True  # a user no story serves leaves
+
+
+class Circumstance(Need):
+    question = "What holds of a user's situation that the product must work within?"
+    of: User
+
+
+class Situation(Need):
+    question = "In which situation does a user come to the product?"
+    collect = True  # a situation no story happens in leaves
+
+
+class QualityKind(enum.Enum):
+    PERF = "performance"
+    SEC = "security"
+    REL = "reliability"
+    SCALE = "scalability"
+    UX = "usability"
+    MAINT = "maintainability"
+    PORT = "portability"
+    OPS = "operability"
+
+
+class Quality(Need):
+    question = "Which quality is required, and by what measurable target?"
     chapter = (1, 10)
-    target: str
+    kind: "QualityKind | None" = None
+    target: str = ""  # measurable; without one it is warned
+
+    def tag(self):
+        return self.kind.name if self.kind else ""
 
 
-class Requirement(KnowledgeObject):
-    question = "What functional behavior is required?"
+class Feature(Need):
+    question = "Which capability does the product offer, and where does it stop?"
+    acyclic = True
+    parent: "Feature | None" = None  # a feature without one is top-level and serves a goal
+    serves: tuple = ()  # goals
+    qualities: tuple = ()  # the qualities that cut across it, referenced rather than restated
+    excludes: tuple = ()  # sentences: what it deliberately does not do
+
+    def detail(self):
+        return [f"excludes: {e}" for e in self.excludes]
+
+
+class Story(Need):
+    question = "Which user, in which situation, wants to do what, and why?"
+    of: Feature
+    user: User
+    want: str
+    so_that: str  # the reason: where the wording of what rests on it comes from
+    situation: "Situation | None" = None
+
+    def detail(self):
+        return [f"wants: {self.want}", f"so that: {self.so_that}"]
+
+
+class Criterion(Need):
+    """An observable condition that a story is met. Whether it is met is never stored: a test it names exists, or a
+    person checks it as `manual` says, or it is a gap. A test is named `path::name`; by default the file must exist and
+    contain the name, and a project overrides `check` for a stricter test."""
+
+    question = "How does one observe that a story is met?"
+    of: "Story | None" = None  # only a provisional criterion may belong to no story yet
+    tests: tuple = ()
+    manual: str = ""  # one sentence: how a person checks it, when no test can
+
+    def check(self):
+        found = []
+        for test in self.tests:
+            path, sep, name = test.partition("::")
+            file = ROOT / path
+            if not sep or not name:
+                found.append(f"test {test} is not written path::name")
+            elif not file.is_file():
+                found.append(f"test {test}: no file {path}")
+            elif name not in file.read_text(encoding="utf-8"):
+                found.append(f"test {test}: {path} does not contain {name}")
+        return found
+
+    def tag(self):
+        n = len(self.tests)
+        return f"{n} test{'s' * (n != 1)}" if n else "manual" if self.manual else "gap"
+
+
+class Fact(Premise):
+    """An observation about the world that the method rests on: neither what the user wants nor how the product works."""
+
+    question = "What holds of the world that the method rests on?"
+    collect = True
+    evidence: tuple = ()
 
 
 class Constraint(KnowledgeObject):
@@ -477,7 +588,8 @@ def _render_run(kind, run, whole) -> list[str]:
     if kind is Principle:
         for n, p in enumerate(run):
             out += ([""] if n else []) + [f"**{p.claim}**{_cite(p.see, whole)}"]
-            out += (["", "Because:"] + [f"{i}. {b}" for i, b in enumerate(p.because, 1)]) if p.because else []
+            premises = [b if isinstance(b, str) else _resolve(b).summary for b in p.because]
+            out += (["", "Because:"] + [f"{i}. {b}" for i, b in enumerate(premises, 1)]) if premises else []
             out += (["", "So:"] + [f"- {c}" for c in p.so]) if p.so else []
         return out
     if kind is Route:
@@ -761,6 +873,28 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
     return found
 
 
+def _requirements(graph: Graph) -> list[tuple[str, Problem]]:
+    """The requirement layer's own rules: references point down only, and the tree is whole."""
+    allowed = {Need: (Need, Fact, Term), Fact: (Fact, Evidence, Term)}
+    found = []
+    for obj in graph.objs:
+        name = graph.name_of[obj]
+        for layer, ok in allowed.items():
+            if isinstance(obj, layer):
+                found += [
+                    (name, f"references {graph.name_of[r]}, a {type(r).__name__}: a {layer.__name__.lower()} rests on nothing above it")
+                    for r in graph.out[obj]
+                    if not isinstance(r, ok)
+                ]
+        if isinstance(obj, Story) and not any(isinstance(o, Criterion) and o.of is obj for o in graph.inn[obj]):
+            found.append((name, "has no criterion: say how one observes it is met"))
+        if isinstance(obj, Criterion) and obj.of is None and not obj.provisional:
+            found.append((name, "belongs to no story; only a provisional criterion may wait for one"))
+        if isinstance(obj, Feature) and obj.parent is None and not obj.serves:
+            found.append((name, "is a top-level feature serving no goal"))
+    return found
+
+
 def _guide_names(graph: Graph) -> list[tuple[str, Problem]]:
     """A guide is asked for, and cited, by the last part of its name, so no two may share it."""
     names: dict = {}
@@ -772,7 +906,7 @@ def _guide_names(graph: Graph) -> list[tuple[str, Problem]]:
 def problems(
     graph: Graph, project: Project, limit, size: int
 ) -> list[tuple[str, Problem]]:
-    found = list(graph.naming) + _structure(graph) + _guide_names(graph)
+    found = list(graph.naming) + _structure(graph) + _requirements(graph) + _guide_names(graph)
     for obj in graph.objs:
         found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
@@ -858,6 +992,8 @@ def first_layer(graph: Graph, project: Project) -> str:
         "- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
         "- `check` runs every check; `types` lists the classes and their fields",
     ]
+    if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
+        out.insert(-1, "- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified")
     if any(isinstance(o, Guide) for o in graph.objs):
         out.insert(-1, "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and when to read it")
     return "\n".join(out)
@@ -877,6 +1013,16 @@ def warnings(graph: Graph) -> list[tuple[str, Problem]]:
                     f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects",
                 )
             )
+    for obj in graph.objs:
+        name = graph.name_of[obj]
+        if isinstance(obj, Premise) and obj.provisional:
+            out.append((name, "provisional: inferred by an agent, not yet confirmed by the user"))
+        if isinstance(obj, Criterion) and obj.of is None and obj.provisional:
+            out.append((name, "belongs to no story yet"))
+        if isinstance(obj, Criterion) and not obj.tests and not obj.manual:
+            out.append((name, "a gap: no test or manual check verifies it"))
+        if isinstance(obj, Quality) and not obj.target:
+            out.append((name, "has no measurable target"))
     return sorted(out)
 
 
@@ -890,15 +1036,37 @@ def _tally(found, label: str) -> str:
 
 
 def health(found, warned=()) -> str:
+    """Failures are counted; every warning is listed, so what waits for the user is in front of them each session."""
     if not found and not warned:
         return "clean"
-    parts = []
-    if found:
-        parts.append(_tally(found, "failing"))
-    if warned:
-        parts.append(_tally(warned, "warning" + "s" * (len(warned) != 1)))
-    head = "no failures, " + parts[0] if not found else ", ".join(parts)
-    return f"{head}. Run `check` for the details."
+    head = f"{_tally(found, 'failing')}. Run `check` for the details." if found else "no failures"
+    return "\n".join([head] + [f"warning: {subject}: {note}" for subject, note in warned])
+
+
+def _requirement_tree(graph: Graph, situation=None) -> list[str]:
+    """Features, their stories and the stories' criteria, each criterion tagged with how it is verified. Given a
+    situation, only the stories that happen in it."""
+    if situation is not None and not isinstance(situation, Situation):
+        raise SystemExit(f"not a situation: {graph.name_of[situation]}")
+    def kids(cls, attr, owner):
+        return [o for o in graph.objs if isinstance(o, cls) and getattr(o, attr) is owner]
+    def story(s, indent):
+        where = f"; in {graph.name_of[s.situation]}" if s.situation else ""
+        lines = [f"{indent}- {graph.name_of[s]}: {s.summary} (as {graph.name_of[s.user]}{where})"]
+        return lines + [f"{indent}  {_line(graph, c)}" for c in kids(Criterion, "of", s)]
+    def feature(f, indent):
+        stories = [x for x in kids(Story, "of", f) if situation is None or x.situation is situation]
+        below = [line for sub in kids(Feature, "parent", f) for line in feature(sub, indent + "  ")]
+        if situation is not None and not stories and not below:
+            return []
+        lines = [f"{indent}{_line(graph, f)}"]
+        return lines + [line for x in stories for line in story(x, indent + "  ")] + below
+    out = [f"## Requirements{' in ' + graph.name_of[situation] if situation else ''}"]
+    out += [line for f in graph.objs if isinstance(f, Feature) and f.parent is None for line in feature(f, "")]
+    loose = [c for c in graph.objs if isinstance(c, Criterion) and c.of is None]
+    if loose and situation is None:
+        out += ["", "## Criteria in no story"] + [_line(graph, c) for c in loose]
+    return out
 
 
 def _chain(graph: Graph, start, depth: int) -> list[str]:
@@ -1059,6 +1227,8 @@ def main(argv=None):
         if len(hits) != 1:
             raise SystemExit(f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}")
         print(hits[0].markdown(), end="")
+    elif command == "requirements" and len(args) <= 1:
+        print("\n".join(_requirement_tree(graph, graph.find(args[0]) if args else None)))
     elif command == "area" and len(args) == 1:
         if args[0] == "system":
             members, heading = [
@@ -1119,5 +1289,5 @@ def main(argv=None):
         print("\n".join(out))
     else:
         raise SystemExit(
-            "usage: (none) | check | types | render | guide <name> | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
+            "usage: (none) | check | types | render | guide <name> | requirements [situation] | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
         )

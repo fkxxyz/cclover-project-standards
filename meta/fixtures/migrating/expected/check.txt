@@ -1,3 +1,8 @@
 warning: architecture.modules.debts: 1 file still holds the prose of arc42 chapter 11, to become objects
 warning: architecture.modules.glossary: 1 file still holds the prose of arc42 chapter 12, to become objects
 warning: architecture.modules.runtime: 2 files still hold the prose of arc42 chapter 6, to become objects
+warning: requirements.fast: has no measurable target
+warning: requirements.one_minute: a gap: no test or manual check verifies it
+warning: requirements.one_minute: belongs to no story yet
+warning: requirements.one_minute: provisional: inferred by an agent, not yet confirmed by the user
+warning: requirements.searches_miss: provisional: inferred by an agent, not yet confirmed by the user

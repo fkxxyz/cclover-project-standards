@@ -1,4 +1,5 @@
-from ._meta import Quality, Requirement
+from ._meta import Criterion, Fact, Quality
 
-fast = Quality(summary="A page answers quickly", target="95% of pages under 300 ms")
-checkout = Requirement(summary="A shopper can pay for a cart")
+fast = Quality(summary="A page answers quickly")
+one_minute = Criterion(summary="No reader needs rows finer than one minute", provisional=True)
+searches_miss = Fact(summary="A search finds only what one thought to look for", provisional=True)

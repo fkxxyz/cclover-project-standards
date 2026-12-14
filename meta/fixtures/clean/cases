@@ -11,3 +11,6 @@ chain 0 chain latency
 where 0 where src/web/cart.py
 where-none 1 where docs/readme.md
 no-object 1 dependents nothing
+requirements 0 requirements
+requirements-leaving 0 requirements leaving
+requirements-not 1 requirements sell

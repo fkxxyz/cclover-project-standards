@@ -2,6 +2,10 @@
 faults.one: bound to several names: faults.one, faults.two
 guidance.long: items: a reference does not resolve: NameError: name 'gone' is not defined
 faults.inside: depends on faults.whole, which contains it or is contained by it
+needs.adrift: is a top-level feature serving no goal
+needs.bare: has no criterion: say how one observes it is met
+needs.loose: belongs to no story; only a provisional criterion may wait for one
+needs.placed: references faults.whole, a Probe: a need rests on nothing above it
 faults.failing: the code disagrees
 faults.idle: nothing references it, so it leaves (Git keeps it)
 faults.lonely: nothing references it, so it leaves (Git keeps it)
@@ -14,13 +18,14 @@ guidance.long: items[2]: holds a line break; make it a tuple of sentences
 guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
 guidance.present: nothing references it, so it leaves (Git keeps it)
 guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
+needs.loose: test tests/none.py::missing: no file tests/none.py
+needs.loose: test no-separator is not written path::name
 faults.first: cycle: faults.first -> faults.second -> faults.first
 faults.left: cycle: faults.left -> faults.right -> faults.left
-structure: arc42 chapter 1 has no object
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
 structure: arc42 chapter 6 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
-structure: first layer is 623 tokens, over the budget of 50
+structure: first layer is 770 tokens, over the budget of 50

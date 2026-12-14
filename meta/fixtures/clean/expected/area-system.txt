@@ -1,7 +1,14 @@
 ## Area (whole system)
 
+### Circumstance (1)
+- requirements.one_hand: The shopper holds the phone in one hand
+
 ### Constraint (1)
 - architecture.goals.one_currency: Prices are in one currency
+
+### Criterion (2)
+- requirements.emptied [1 test]: A paid cart is empty
+- requirements.thumb [manual]: Every button is reachable with the thumb
 
 ### Customer (1)
 - architecture.goals.shopper: A person who buys
@@ -15,20 +22,36 @@
 ### Evidence (1)
 - architecture.modules.latency: A page renders in 120 ms on one core
 
+### Fact (1)
+- requirements.slow_kills: Every extra second of waiting loses buyers
+
+### Feature (2)
+- requirements.buying: Buying what is in the cart
+- requirements.paying: Paying for the cart
+
 ### Goal (1)
 - architecture.goals.sell: Sell goods to shoppers
 
-### Quality (1)
-- requirements.fast: A page answers quickly
+### Problem (1)
+- requirements.abandoned: Shoppers leave when paying takes more than one page
 
-### Requirement (1)
-- requirements.checkout: A shopper can pay for a cart
+### Quality (1)
+- requirements.fast [PERF]: A page answers quickly
+
+### Situation (1)
+- requirements.leaving: The shopper has chosen goods and is about to leave the site
 
 ### Standard (1)
 - architecture.goals.commit_rule: Commits
+
+### Story (1)
+- requirements.checkout: Pay for the cart in one page
 
 ### Strategy (1)
 - architecture.goals.monolith: One deployable web application
 
 ### Term (1)
 - architecture.goals.terms: Cart: the goods a shopper has chosen and not yet paid for
+
+### User (1)
+- requirements.shopper: A person buying from a phone
