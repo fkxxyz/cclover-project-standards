@@ -1,5 +1,6 @@
 from .._meta import ROOT, Actor, Node, Scenario, Strategy
-from . import decisions, goals, modules
+from ..requirements import product
+from . import decisions, modules
 
 
 class Party(Actor):
@@ -17,7 +18,7 @@ reader = Party(summary="A person reading the public repository without an agent 
 
 routed_guidance = Strategy(
     summary="A short router loaded in every session sends the agent to one guide at the moment it is needed, so a session pays only for what its task reaches.",
-    because=(goals.maintainable,),
+    because=(product.maintainable,),
 )
 
 checked_knowledge = Strategy(
