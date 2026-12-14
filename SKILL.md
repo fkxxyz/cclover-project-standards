@@ -59,6 +59,7 @@ This is not licence to rewrite what you have not understood. A design judgment n
 | Behavior differs from what is expected (a bug report, a failing test, any error): before investigating or fixing | `references/defects.md` |
 | Before running any check, adding or removing a test, or when told to tidy the tests | `references/verification.md` |
 | Writing or editing documents; deciding where knowledge belongs; told to tidy documents; setting up or migrating a project's knowledge system | `references/knowledge-system.md` |
+| Before turning a document into knowledge objects, and before migrating the next one | `references/objectifying.md` |
 | Any statement about the machine or deployment, including what runs or happens there (a host, path, address, domain, what is installed, stored or running here); a script that needs one; setting up a project's environment knowledge; removing a machine's identity from a repository | `references/environment.md` |
 | Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system | `references/irreversible.md` |
 | Before each report to the user, including when you believe the task is complete (it holds the finishing checks, the reflection, and the report) | `references/reporting.md` |

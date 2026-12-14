@@ -1,6 +1,6 @@
 """Cites `reporting`, which cites this guide back: the forward citation is a lambda."""
 
-from .._meta import Case, Guide, Point, Question, Section, Step
+from .._meta import Case, Guide, Measure, Point, Question, Rejected, Section, Step
 from . import hand, reporting
 
 working = Guide(
@@ -25,3 +25,14 @@ order = Section(
 restraint = Section(of=working, summary="Restraint", items=(Point("Later is nobody.", why="The session holding the context is the cheapest moment."),))
 
 doubts = Section(of=restraint, summary="Doubts", items=(Question("Where did I take the cheap path?", more=("A copy.", "A flag.")),))
+
+weighed = Section(
+    of=working,
+    summary="Weighed",
+    items=(
+        Rejected("Move the bars", why="It tests the alpha's boundaries as well as its timing."),
+        Rejected("A random draw", why="It needs a seed to reproduce."),
+        Measure("Recomputing history after a deploy", 23, unit="s", method="Six years of minute bars"),
+        Measure("Agreement with the plain run", "floating precision"),
+    ),
+)

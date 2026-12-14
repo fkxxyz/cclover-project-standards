@@ -41,6 +41,7 @@ for the guidance its current step needs.
 | `references/defects.md` | behavior differs from expectation |
 | `references/verification.md` | running a check or changing a test |
 | `references/knowledge-system.md` | writing documents, deciding where knowledge belongs |
+| `references/objectifying.md` | turning a document into knowledge objects |
 | `references/environment.md` | a fact about the machine or deployment |
 | `references/irreversible.md` | an operation that cannot be undone |
 | `references/reporting.md` | before each report to the user |

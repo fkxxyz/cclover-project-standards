@@ -130,6 +130,26 @@ class Question:
     see: object = None
 
 
+@dataclasses.dataclass(frozen=True)
+class Rejected:
+    """An option weighed and not taken, with why: a row of a rejected-options table."""
+
+    option: str
+    why: str
+    see: object = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Measure:
+    """One measured value, with its unit and how it was measured: a row of a measurements table."""
+
+    what: str
+    value: object  # a number, or a string when the value is not one number
+    unit: str = ""
+    method: str = ""
+    see: object = None
+
+
 def _sentences(value, field: str):
     """Every string in a field, with the path that names it, skipping the objects it references."""
     if isinstance(value, str):
@@ -402,6 +422,12 @@ def _render_run(kind, run, guide) -> list[str]:
     if kind is Case:
         out += ["| When | Do |", "| --- | --- |"]
         out += [f"| {c.when} | {c.do}{_cite(c.see, guide)} |" for c in run]
+    elif kind is Rejected:
+        out += ["| Rejected | Why not |", "| --- | --- |"]
+        out += [f"| {r.option} | {r.why}{_cite(r.see, guide)} |" for r in run]
+    elif kind is Measure:
+        out += ["| Measured | Value | How |", "| --- | --- | --- |"]
+        out += [f"| {m.what} | {m.value}{' ' + m.unit if m.unit else ''} | {m.method}{_cite(m.see, guide)} |" for m in run]
     for n, item in enumerate(run, 1):
         if kind is Point:
             out.append(f"- **{item.claim}**{' ' + item.why if item.why else ''}{_cite(item.see, guide)}")

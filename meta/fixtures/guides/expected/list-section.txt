@@ -3,3 +3,4 @@
 - guides.working.doubts: Doubts
 - guides.working.order: Order
 - guides.working.restraint: Restraint
+- guides.working.weighed: Weighed
