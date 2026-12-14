@@ -1,24 +1,27 @@
 from .._meta import ROOT, Actor, Node, Scenario, Strategy
-from ..requirements import product
+from ..requirements import facts, features, users
 from . import decisions, modules
 
 
 class Party(Actor):
-    """Who uses the skill, checked by the file through which they use it."""
+    """What crosses the boundary, checked by the file it crosses through; who it is, is the user it names."""
 
     via: str
+    user: "users.User | None" = None
 
     def check(self):
         return [] if (ROOT / self.via).exists() else [f"path does not exist: {self.via}"]
 
 
-agent = Party(summary="An agent that loads the skill in a session and works in some project.", via="SKILL.md", uses=(modules.router, modules.guides))
+agent = Party(
+    summary="Loads SKILL.md and prints the guides it routes to.", via="SKILL.md", user=users.agent, uses=(modules.router, modules.guides)
+)
 copying_project = Party(summary="A project that holds a copy of the meta-code and its own knowledge package.", via="meta/update", uses=(modules.meta,))
-reader = Party(summary="A person reading the public repository without an agent session.", via="README.md", uses=(modules.front_page,))
+reader = Party(summary="Reads README.md, the entry of the repository's GitHub page.", via="README.md", user=users.reader, uses=(modules.front_page,))
 
 routed_guidance = Strategy(
     summary="A short router loaded in every session sends the agent to one guide at the moment it is needed, so a session pays only for what its task reaches.",
-    because=(product.maintainable,),
+    because=(features.always_loaded, facts.context_cost),
 )
 
 checked_knowledge = Strategy(

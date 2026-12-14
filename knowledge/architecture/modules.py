@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from .._meta import ROOT, Concept, Module
+from ..requirements import features
 from . import decisions
 
 
@@ -38,16 +39,19 @@ router = Part(
     summary="The skill's entry: when it loads, the agent's stance toward a project, the briefing as the first act, and the routes to the guides.",
     paths=("SKILL.md", "knowledge/skill.py"),
     depends_on=(guides,),
+    because=(features.always_loaded,),
 )
 
 front_page = Part(
     summary="The public repository's front page, for a reader with no agent session, rendered from its page object.",
     paths=("README.md", "knowledge/readme.py"),
     depends_on=(guides,),
+    because=(decisions.files_for_readers_without_commands,),
 )
 
 knowledge = Part(
     summary="This project's own knowledge objects, the AGENTS.md rendered from them, and the repository's ignore list.",
     paths=("knowledge", "AGENTS.md", ".gitignore"),
     depends_on=(meta,),
+    because=(features.self_applied,),
 )

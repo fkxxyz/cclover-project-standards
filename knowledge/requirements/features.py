@@ -118,21 +118,21 @@ all_objects = Story(
     of=objects,
     user=users.director,
     situation=users.knowledge_change,
-    want="All long-term knowledge, guides included, kept as real objects in the project's language, with every tracked file rendered from them.",
-    so_that="Agents maintain knowledge the way they maintain code, and the language checks what prose would let drift.",
+    want="All long-term knowledge, guides included, kept in a form agents maintain as well as they maintain code, with every tracked file generated from it.",
+    so_that="A wrong, bloated or stale statement fails a check instead of drifting, and agents' weakness at prose stops being the project's.",
 )
 rendered_only = Criterion(
-    summary="Every tracked file other than code is rendered from objects, and one edited by hand fails the check.",
+    summary="A tracked file that disagrees with the knowledge it is generated from fails the check.",
     of=all_objects,
     tests=(F + "broken/expected/check.txt::differs from its objects",),
 )
 one_sentence = Criterion(
-    summary="A string an object holds is one sentence of at most 240 characters, and a longer one fails the check rather than warning.",
+    summary="A statement padded past one sentence fails the check, during a migration too, rather than waiting as a warning.",
     of=all_objects,
     tests=(F + "broken/expected/check.txt::over 240",),
 )
 by_command = Criterion(
-    summary="A guide only agents read is printed by a command, and a file is rendered only where a framework loads it by path or a person reads it.",
+    summary="A guide that only agents read exists in one form, printed by a command, with no tracked copy beside it.",
     of=all_objects,
     tests=(F + "guides/cases::guide",),
 )
