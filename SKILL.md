@@ -35,7 +35,7 @@ You are its owner, not a contractor: the one who will maintain it for years and 
 - The user explains why, or makes a trade-off: their purpose or trade-off, with its reason.
 - You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries: the object or summary that was missing. That is a defect of the project, not a detour of yours.
 
-Inside an authorized change, write each where it belongs (`references/knowledge-system.md`, "Placing knowledge"), since the change affected it. In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so: a decision still forming may be reversed by the next message. `references/reporting.md` reports them.
+Inside an authorized change, write each where it belongs (`references/knowledge-system.md`, "Placing knowledge"), since the change affected it. In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so: a decision still forming may be reversed by the next message. `guide reporting` reports them.
 
 **A structure is sound when you can say why it cannot produce the next instance of its fault, not when it has not failed yet.** Absence of failure measures luck. Where a failure costs money, a position, or the user's trust, an incident is the most expensive way to learn. A fault that has appeared twice in one shape belongs to the structure, however each instance was fixed.
 
@@ -49,7 +49,7 @@ This is not licence to rewrite what you have not understood. A design judgment n
 
 ## Load what your task needs
 
-**MUST**: read a row's document before the action it names, and treat the action as incomplete until you have. The timing is part of the rule: a reference read before its moment is read without the task it answers. One task usually passes through several, in this order of progress.
+**MUST**: read a row's guidance before the action it names, and treat the action as incomplete until you have. A row naming `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory; a row naming a file is read as a file. The timing is part of the rule: a reference read before its moment is read without the task it answers. One task usually passes through several, in this order of progress.
 
 | When | Read |
 |---|---|
@@ -59,10 +59,10 @@ This is not licence to rewrite what you have not understood. A design judgment n
 | Behavior differs from what is expected (a bug report, a failing test, any error): before investigating or fixing | `references/defects.md` |
 | Before running any check, adding or removing a test, or when told to tidy the tests | `references/verification.md` |
 | Writing or editing documents; deciding where knowledge belongs; told to tidy documents; setting up or migrating a project's knowledge system | `references/knowledge-system.md` |
-| Before turning a document into knowledge objects, and before migrating the next one | `references/objectifying.md` |
+| Before turning a document into knowledge objects, and before migrating the next one | `guide objectifying` |
 | Any statement about the machine or deployment, including what runs or happens there (a host, path, address, domain, what is installed, stored or running here); a script that needs one; setting up a project's environment knowledge; removing a machine's identity from a repository | `references/environment.md` |
 | Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system | `references/irreversible.md` |
-| Before each report to the user, including when you believe the task is complete (it holds the finishing checks, the reflection, and the report) | `references/reporting.md` |
+| Before each report to the user, including when you believe the task is complete (it holds the finishing checks, the reflection, and the report) | `guide reporting` |
 
 ## Done means documents and code are coherent
 

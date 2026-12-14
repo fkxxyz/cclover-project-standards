@@ -55,7 +55,7 @@ A new case revises the governing model or rule; it does not join an override or 
 
 ### Replace, do not add beside
 
-When you replace a mechanism, delete the old one in the same change (the finishing checks in `references/reporting.md` find what you missed). A fix that adds a wrapper, adapter, fallback, assertion, or flag without lowering the total burden is layered on the symptom: repair the cause. A check that an asset exists blocks its own deletion; prefer one that fails when nothing references the asset, and where a gate must name an asset, record what retires the asset and then the gate. Do not mechanize a preference.
+When you replace a mechanism, delete the old one in the same change (the finishing checks in `guide reporting` find what you missed). A fix that adds a wrapper, adapter, fallback, assertion, or flag without lowering the total burden is layered on the symptom: repair the cause. A check that an asset exists blocks its own deletion; prefer one that fails when nothing references the asset, and where a gate must name an asset, record what retires the asset and then the gate. Do not mechanize a preference.
 
 ### Keep change local
 

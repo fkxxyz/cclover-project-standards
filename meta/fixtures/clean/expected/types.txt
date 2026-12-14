@@ -42,13 +42,16 @@ Goal [arc42 1] (full)
   parameters: summary, text?  (? = optional)
 Guide
   What must an agent do at one moment of a task, and why?
-  parameters: summary, text?, path, title, why?  (? = optional)
+  parameters: summary, text?, title, why?  (? = optional)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?  (? = optional)
 Node [arc42 7]
   What role does a machine play when the system is deployed? (bound values stay in Environment)
   parameters: summary, text?, runs?  (? = optional)
+Page
+  Which file does a framework load or a person read, and what does it say?
+  parameters: summary, text?, path, title, why?  (? = optional)
 Quality [arc42 1, 10]
   Which quality does a stakeholder require, and by what measurable target?
   parameters: summary, text?, target  (? = optional)

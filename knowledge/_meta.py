@@ -150,6 +150,13 @@ class Measure:
     see: object = None
 
 
+@dataclasses.dataclass(frozen=True)
+class Command:
+    """A shell command, written as it is run: a run of them is one code block."""
+
+    line: str
+
+
 def _sentences(value, field: str):
     """Every string in a field, with the path that names it, skipping the objects it references."""
     if isinstance(value, str):
@@ -334,38 +341,56 @@ class Generated(CodeObject):
         return []
 
 
-class Guide(Generated):
-    """Guidance for one moment of a task, rendered to Markdown. The summary says when to read it; its sections are the
-    Section objects whose `of` is this guide, in the order they were created."""
+def _compose(whole) -> str:
+    """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created."""
+    out = [f"# {whole.title}", "", " ".join((whole.summary,) + tuple(whole.why))]
+    for section in _parts(whole):
+        out += section.lines(whole, 2)
+    return "\n".join(out) + "\n"
+
+
+class Guide(KnowledgeObject):
+    """Guidance for one moment of a task. Only agents read it, so it is never a file: `guide <name>` prints it, the name
+    being the last part of its own. The summary says when to read it; its sections are the Section objects whose `of`
+    is this guide."""
 
     question = "What must an agent do at one moment of a task, and why?"
     title: str
-    why: tuple = ()  # why the guidance exists, rendered under the title
+    why: tuple = ()  # why the guidance exists, printed under the title
+
+    def markdown(self) -> str:
+        return _compose(self)
+
+
+class Page(Generated):
+    """A tracked file composed of sections like a guide, for a reader that cannot run a command: a framework that loads
+    it by its path, or a person."""
+
+    question = "Which file does a framework load or a person read, and what does it say?"
+    title: str
+    why: tuple = ()
 
     def render(self) -> str:
-        out = [f"# {self.title}", "", " ".join((self.summary,) + tuple(self.why))]
-        for section in _parts(self):
-            out += section.lines(self, 2)
-        return "\n".join(out) + "\n"
+        return _compose(self)
 
 
 class Section(KnowledgeObject):
     """A part of a guide, or of another section. The summary is its heading."""
 
     question = "Which part of a guide is this, and what does it hold?"
-    of: "Guide | Section"
+    of: "Guide | Page | Section"
     items: tuple = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
 
-    def guide(self) -> "Guide":
-        return self.of if isinstance(self.of, Guide) else self.of.guide()
+    def whole(self) -> "Guide | Page":
+        return self.of if isinstance(self.of, (Guide, Page)) else self.of.whole()
 
-    def lines(self, guide, level: int) -> list[str]:
+    def lines(self, whole, level: int) -> list[str]:
         out = ["", f"{'#' * level} {self.summary}"]
-        for kind, run in itertools.groupby(self.items, type):
+        for kind, run in itertools.groupby(map(_resolve, self.items), _kind):
             out.append("")
-            out += _render_run(kind, list(run), guide)
+            out += _render_run(kind, list(run), whole)
         for section in _parts(self):
-            out += section.lines(guide, level + 1)
+            out += section.lines(whole, level + 1)
         return out
 
 
@@ -393,7 +418,19 @@ def _resolve(value):
     return value() if callable(value) and not isinstance(value, (type, KnowledgeObject)) else value
 
 
-def _cite(see, guide) -> str:
+def _kind(item):
+    return Route if isinstance(item, (Guide, Document)) else type(item)
+
+
+class Route:
+    """The kind of a guide or a document placed among a section's items: a run of them is a table of what to read when."""
+
+
+def _short(guide: Guide) -> str:
+    return _current.name_of[guide].rsplit(".", 1)[-1] if _current else guide.title
+
+
+def _cite(see, whole) -> str:
     if see is None:
         return ""
     targets = _resolve(see)
@@ -401,8 +438,11 @@ def _cite(see, guide) -> str:
     cites = []
     for target in map(_resolve, targets):
         if isinstance(target, Section):
-            home = target.guide()
-            cites.append(f'"{target.summary}"' if home is guide else f'`{home.path}`, "{target.summary}"')
+            home = target.whole()
+            where = f"`guide {_short(home)}`" if isinstance(home, Guide) else f"`{home.path}`"
+            cites.append(f'"{target.summary}"' if home is whole else f'{where}, "{target.summary}"')
+        elif isinstance(target, Guide):
+            cites.append(f"`guide {_short(target)}`")
         elif isinstance(target, (Generated, Document)):
             cites.append(f"`{target.path}`")
         elif isinstance(target, Anchor):
@@ -412,31 +452,36 @@ def _cite(see, guide) -> str:
     return f" ({'; '.join(cites)})"
 
 
-def _render_run(kind, run, guide) -> list[str]:
+def _render_run(kind, run, whole) -> list[str]:
     def more(item, indent):
         return [f"{indent}- {m}" for m in item.more]
 
     if kind is str:
         return [" ".join(run)]
     out = []
+    if kind is Command:
+        return ["```bash", *(c.line for c in run), "```"]
+    if kind is Route:
+        out += ["| Read | When |", "| --- | --- |"]
+        out += [f"| `guide {_short(r)}` | {r.summary} |" if isinstance(r, Guide) else f"| `{r.path}` | {r.when} |" for r in run]
     if kind is Case:
         out += ["| When | Do |", "| --- | --- |"]
-        out += [f"| {c.when} | {c.do}{_cite(c.see, guide)} |" for c in run]
+        out += [f"| {c.when} | {c.do}{_cite(c.see, whole)} |" for c in run]
     elif kind is Rejected:
         out += ["| Rejected | Why not |", "| --- | --- |"]
-        out += [f"| {r.option} | {r.why}{_cite(r.see, guide)} |" for r in run]
+        out += [f"| {r.option} | {r.why}{_cite(r.see, whole)} |" for r in run]
     elif kind is Measure:
         out += ["| Measured | Value | How |", "| --- | --- | --- |"]
-        out += [f"| {m.what} | {m.value}{' ' + m.unit if m.unit else ''} | {m.method}{_cite(m.see, guide)} |" for m in run]
+        out += [f"| {m.what} | {m.value}{' ' + m.unit if m.unit else ''} | {m.method}{_cite(m.see, whole)} |" for m in run]
     for n, item in enumerate(run, 1):
         if kind is Point:
-            out.append(f"- **{item.claim}**{' ' + item.why if item.why else ''}{_cite(item.see, guide)}")
+            out.append(f"- **{item.claim}**{' ' + item.why if item.why else ''}{_cite(item.see, whole)}")
             out += more(item, "  ")
         elif kind is Step:
-            out.append(f"{n}. **{item.do}**{' ' + item.how if item.how else ''}{_cite(item.see, guide)}")
+            out.append(f"{n}. **{item.do}**{' ' + item.how if item.how else ''}{_cite(item.see, whole)}")
             out += more(item, "   ")
         elif kind is Question:
-            out.append(f"- {item.ask}{_cite(item.see, guide)}")
+            out.append(f"- {item.ask}{_cite(item.see, whole)}")
             out += more(item, "  ")
     return out
 
@@ -697,10 +742,18 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
     return found
 
 
+def _guide_names(graph: Graph) -> list[tuple[str, Problem]]:
+    """A guide is asked for, and cited, by the last part of its name, so no two may share it."""
+    names: dict = {}
+    for guide in (o for o in graph.objs if isinstance(o, Guide)):
+        names.setdefault(_short(guide), []).append(graph.name_of[guide])
+    return [(full[0], f"shares the guide name {short} with {', '.join(full[1:])}") for short, full in names.items() if len(full) > 1]
+
+
 def problems(
     graph: Graph, project: Project, limit, size: int
 ) -> list[tuple[str, Problem]]:
-    found = list(graph.naming) + _structure(graph)
+    found = list(graph.naming) + _structure(graph) + _guide_names(graph)
     for obj in graph.objs:
         found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
@@ -786,6 +839,8 @@ def first_layer(graph: Graph, project: Project) -> str:
         "- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
         "- `check` runs every check; `types` lists the classes and their fields",
     ]
+    if any(isinstance(o, Guide) for o in graph.objs):
+        out.insert(-1, "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and when to read it")
     return "\n".join(out)
 
 
@@ -979,6 +1034,12 @@ def main(argv=None):
                 file.write_text(text, encoding="utf-8")
                 written.append(obj.path)
         print("\n".join(f"wrote {p}" for p in written) if written else "every rendered file is current")
+    elif command == "guide" and len(args) == 1:
+        guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=_short)
+        hits = [g for g in guides if _short(g) == args[0]]
+        if len(hits) != 1:
+            raise SystemExit(f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}")
+        print(hits[0].markdown(), end="")
     elif command == "area" and len(args) == 1:
         if args[0] == "system":
             members, heading = [
@@ -1039,5 +1100,5 @@ def main(argv=None):
         print("\n".join(out))
     else:
         raise SystemExit(
-            "usage: (none) | check | types | render | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
+            "usage: (none) | check | types | render | guide <name> | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
         )

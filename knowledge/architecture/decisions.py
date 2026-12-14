@@ -14,8 +14,9 @@ one_sentence = Decision(
     text=("An agent writing prose lets it grow, and a warning is postponed forever.",),
 )
 
-rendered_guides = Decision(
-    summary="Guides are objects rendered to tracked Markdown, because agents in other projects read the skill's files.",
-    because=(goals.maintainable, constraints.hand_written_files),
-    options=("Agents run a command that prints a guide",),
+files_for_readers_without_commands = Decision(
+    summary="Only a file that a framework loads by its path or a person reads is rendered, and agents read every guide through `guide <name>`.",
+    because=(goals.maintainable,),
+    options=("Render every guide to tracked Markdown, so agents in other projects read it as a file",),
+    text=("A rendered file beside the objects is a second copy that someone edits, and an agent anywhere can run a command in the skill's directory.",),
 )

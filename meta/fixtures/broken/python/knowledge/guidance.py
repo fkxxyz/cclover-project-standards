@@ -1,7 +1,7 @@
-from ._meta import Anchor, Guide, Point, Section
+from ._meta import Anchor, Page, Point, Section
 
-stale = Guide(summary="Read when the file has drifted.", title="Stale", path="docs/stale.md")
-missing = Guide(summary="Read when the file was never rendered.", title="Missing", path="docs/missing.md")
+stale = Page(summary="Read when the file has drifted.", title="Stale", path="docs/stale.md")
+missing = Page(summary="Read when the file was never rendered.", title="Missing", path="docs/missing.md")
 
 long = Section(
     of=missing,

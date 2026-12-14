@@ -13,6 +13,6 @@ standard_library_only = Constraint(
     text=("A TypeScript project must not need Python, so each language gets its own copy.",),
 )
 
-hand_written_files = Constraint(
-    summary="SKILL.md and README.md are written by hand: the agent framework loads SKILL.md as a file, and README.md is for people.",
+hand_written_skill = Constraint(
+    summary="SKILL.md is written by hand, by the user's decision, though the agent framework loads it by its path.",
 )

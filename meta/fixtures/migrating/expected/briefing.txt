@@ -26,6 +26,7 @@ A commit message is one line in English.
 - Guide (0): What must an agent do at one moment of a task, and why?
 - Module (3): What is this part of the system responsible for? (the summary)
 - Node (1): What role does a machine play when the system is deployed? (bound values stay in Environment)
+- Page (0): Which file does a framework load or a person read, and what does it say?
 - Quality (1): Which quality does a stakeholder require, and by what measurable target?
 - Requirement (1): What functional behavior is required?
 - Rule (1): Which property of the whole project holds, and how is it checked?
@@ -48,7 +49,7 @@ A commit message is one line in English.
 - `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 604 of 2000 tokens
+first layer: 625 of 2000 tokens
 
 ## Health
 no failures, 3 warnings: architecture.modules.debts (1), architecture.modules.glossary (1), architecture.modules.runtime (1). Run `check` for the details.

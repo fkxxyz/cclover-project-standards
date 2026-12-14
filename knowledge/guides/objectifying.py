@@ -2,9 +2,8 @@ from .._meta import Case, Guide, Measure, Point, Section, Step
 from . import anchors, documents
 
 objectifying = Guide(
-    summary="Read before turning a document into knowledge objects, and before migrating the next one.",
+    summary="Before turning a document into knowledge objects, and before migrating the next one.",
     title="Turning documents into objects",
-    path="references/objectifying.md",
     why=(
         "Prose maintained by agents grows without bound, and an object's fields with the one-sentence limit are what keep it bounded.",
         "A conversion done by one method gives every document the same shape, whoever converts it.",
@@ -23,11 +22,27 @@ worth = Section(
             when="An incident analysis, a history section, or a note added later about what changed",
             do="Move the conclusion that still holds into the object it concerns, then delete the text; Git keeps it",
         ),
-        Case(
-            when="A document only people read: the README, and what it links because it cannot hold it",
-            do="Keep it as prose",
+        Case(when="Anything else tracked in the repository", do="Turn it into objects"),
+    ),
+)
+
+files = Section(
+    of=objectifying,
+    summary="Decide what becomes a file",
+    items=(
+        "Who reads the text decides it, and there are only two answers.",
+        Point(
+            "Render a file only for a reader that cannot run a command: a framework that loads it by its path, or a person.",
+            why="Such a file is a `Page`, tracked in the repository, and the check fails when it differs from its objects.",
         ),
-        Case(when="Anything else tracked in the repository", do="Turn it into objects, and render any file an agent or a framework must read"),
+        Point(
+            "Render nothing that only agents read.",
+            why="An agent runs `python -m knowledge guide <name>`, and a file beside the objects is a second copy that someone edits by hand.",
+        ),
+        Point(
+            "A file a framework loads is an entry, and it names the command an agent runs next.",
+            why="Knowledge written into an entry is outside every query of the briefing.",
+        ),
     ),
 )
 
@@ -62,6 +77,8 @@ elements = Section(
         Case(when="A question the reader answers about their own work", do="A `Question`"),
         Case(when="An option that was weighed and not taken", do="A `Rejected`"),
         Case(when="A measured value", do="A `Measure`, with its unit and method"),
+        Case(when="A command the reader runs as written", do="A `Command`"),
+        Case(when="A list of what to read when", do="The guides and documents themselves, placed among the items"),
         Case(when="Context a reader needs before the rest", do="A plain sentence"),
         Case(when="A known gap, a limitation, or work left for later", do="A debt object"),
         Case(when="The meaning of a word", do="A term object"),
@@ -122,20 +139,20 @@ account = Section(
     of=objectifying,
     summary="Render, and account for every claim",
     items=(
-        Step("Render the file and run the check.", how="The check must be clean before anything is compared."),
+        Step("Print the guide, or render the page, and run the check.", how="The check must be clean before anything is compared."),
         Step(
-            "Compare the old file with the rendered one, claim by claim.",
+            "Compare the old file with the printed guide or the rendered page, claim by claim.",
             how="Each old claim is kept, merged into another object, or dropped with a reason.",
         ),
         Step(
             "List for the user every claim you dropped or reworded.",
-            how="What a conversion loses is a judgment, and the user weighs it on the rendered result.",
+            how="What a conversion loses is a judgment, and the user weighs it on the printed result.",
         ),
         Point(
             "How much a document shrinks depends on how bloated it was.",
             why="The limit first changes the structure, so a dense document that barely shrinks is not a failed conversion.",
         ),
-        Measure("Size of `references/reporting.md`, converted", "8.8 to 8.1", unit="KB", method="Bytes before and after, a document that was already dense"),
+        Measure("Size of the guide `reporting`, converted", "8.8 to 8.1", unit="KB", method="Bytes of the old file and of the printed guide, a document already dense"),
     ),
 )
 
@@ -144,8 +161,11 @@ finish = Section(
     summary="Finish one document before the next",
     items=(
         Step("Convert one document per change.", how="Each change can be stopped after, and a reviewer sees one conversion at a time."),
-        Step("Delete the document object that registered the file."),
-        Step("Replace every anchor into the file with a reference to the section that now holds it."),
+        Step("Delete the old file, unless a page now renders it, and the document object that registered it."),
+        Step(
+            "Replace every anchor into the file with a reference to the section that now holds it.",
+            how="A hand-written file that named it names the guide instead, as `guide <name>`.",
+        ),
         Step("Run the check until it is clean, then commit."),
     ),
 )

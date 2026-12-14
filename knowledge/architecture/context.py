@@ -21,12 +21,12 @@ routed_guidance = Strategy(
 )
 
 checked_knowledge = Strategy(
-    summary="Knowledge is objects checked by the language and by the gate, and rendered to Markdown only where a file must be read.",
-    because=(decisions.language_objects, decisions.rendered_guides),
+    summary="Knowledge is objects checked by the language and by the gate, read through commands, and rendered only for a framework or a person.",
+    because=(decisions.language_objects, decisions.files_for_readers_without_commands),
 )
 
 session = Scenario(
-    summary="An agent loads SKILL.md, runs the project's briefing, then reads each guide the routing table names as its task reaches that moment.",
+    summary="An agent loads SKILL.md, runs the project's briefing, then prints each guide the routing table names as its task reaches that moment.",
     involves=(modules.router, modules.guides),
 )
 

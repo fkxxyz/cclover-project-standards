@@ -86,7 +86,7 @@ Building a briefing is a migration, done only on the user's instruction (SKILL.m
 3. **Start minimal:** copy the meta-code, write the goals, the constraints, the modules with their checks, the rules, and the session-wide standards, and reduce `AGENTS.md` to the one command. While areas remain unmigrated, their old documents are registered with `unmigrated` and one standard says how to find them; each warning goes with its files and the standard with the last.
 4. **Migrate one area at a time.** Before generating objects from a body of similar documents, show the user the shape the four questions found: the objects, their attributes and types, and the references between them with their direction (who names whom): it decides what every later session reads. Then turn the area's documents into objects, cutting what restates the code (`references/coding.md`, step 5), and retire the old navigation for that area. Each area is usable on its own, and the next is chosen on the user's instruction (`references/refactoring.md`, "Regaining control").
 
-Whether it works shows in the locating cost each later report states (`references/reporting.md`).
+Whether it works shows in the locating cost each later report states (`guide reporting`).
 
 ## When it breaks
 

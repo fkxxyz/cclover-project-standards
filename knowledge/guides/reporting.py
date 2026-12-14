@@ -2,9 +2,8 @@ from .._meta import Case, Guide, Point, Question, Section, Step
 from . import anchors, documents
 
 reporting = Guide(
-    summary="Read before each report to the user: a finished task above all, but also any finding.",
+    summary="Before each report to the user: a finished task above all, but also any finding.",
     title="Reporting",
-    path="references/reporting.md",
     why=(
         "The report is the user's only channel, because they direct by outcome and read neither code nor documents.",
         "It is where the costs your change created become visible, so a report that only says done hides what this skill exists to surface.",

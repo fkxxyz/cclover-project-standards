@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from .._meta import ROOT, Concept, Module
-from . import decisions
+from . import constraints, decisions
 
 
 class Part(Module):
@@ -31,18 +31,19 @@ guides = Part(
     summary="The guidance for each moment of a task: guide objects, and the references they render to.",
     paths=("references", "knowledge/guides"),
     depends_on=(meta,),
-    because=(decisions.rendered_guides, one_moment_per_guide),
+    because=(decisions.files_for_readers_without_commands, one_moment_per_guide),
 )
 
 router = Part(
     summary="The skill's entry: when it loads, the agent's stance toward a project, the briefing as the first act, and the routes to the guides.",
     paths=("SKILL.md",),
+    because=(constraints.hand_written_skill,),
     depends_on=(guides,),
 )
 
 front_page = Part(
-    summary="The public repository's front page, for a reader with no agent session.",
-    paths=("README.md",),
+    summary="The public repository's front page, for a reader with no agent session, rendered from its page object.",
+    paths=("README.md", "knowledge/readme.py"),
     depends_on=(guides,),
 )
 

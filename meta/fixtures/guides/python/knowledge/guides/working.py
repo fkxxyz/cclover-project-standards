@@ -1,4 +1,5 @@
-"""Cites `reporting`, which cites this guide back: the forward citation is a lambda."""
+"""A guide, printed by `guide working`, never a file. It cites the page `reporting`, which cites it back: the forward
+citation is a lambda."""
 
 from .._meta import Case, Guide, Measure, Point, Question, Rejected, Section, Step
 from . import hand, reporting
@@ -7,7 +8,6 @@ working = Guide(
     summary="Read before changing anything.",
     title="Working",
     why=("A change made in the wrong order is redone.",),
-    path="docs/working.md",
 )
 
 order = Section(

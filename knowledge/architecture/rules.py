@@ -1,7 +1,7 @@
 import re
 import subprocess
 
-from .._meta import ROOT, Generated, Rule, objects
+from .._meta import ROOT, Guide, Rule, _short, objects
 from . import modules
 
 
@@ -23,14 +23,15 @@ class EveryPathHasPart(Rule):
         return [f"no part owns {p}" for p in loose]
 
 
-class RoutesNameEveryReference(Rule):
-    """SKILL.md's routing table and README.md's reference table name exactly the files in references/."""
+class RoutesNameEveryGuide(Rule):
+    """SKILL.md's routing table and README.md's table name every guide and every file in references/, and nothing else."""
 
     def check(self):
         files = {p.relative_to(ROOT).as_posix() for p in (ROOT / "references").glob("*.md")}
+        files |= {f"guide {_short(o)}" for o in objects() if isinstance(o, Guide)}
         found = []
         for page in ("SKILL.md", "README.md"):
-            named = set(re.findall(r"^\|.*?`(references/[a-z-]+\.md)`", (ROOT / page).read_text(encoding="utf-8"), re.M))
+            named = set(re.findall(r"^\|.*?`(references/[a-z-]+\.md|guide [a-z_]+)`", (ROOT / page).read_text(encoding="utf-8"), re.M))
             found += [f"{page} does not route to {f}" for f in sorted(files - named)]
             found += [f"{page} routes to {f}, which does not exist" for f in sorted(named - files)]
         return found
@@ -38,4 +39,4 @@ class RoutesNameEveryReference(Rule):
 
 copy_is_current = CopyIsCurrent(summary="knowledge/_meta.py is a byte-for-byte copy of meta/python/_meta.py.")
 every_path_has_part = EveryPathHasPart(summary="Every tracked top-level path belongs to exactly one part.")
-routes_name_every_reference = RoutesNameEveryReference(summary="The routing tables in SKILL.md and README.md name every reference and nothing else.")
+routes_name_every_guide = RoutesNameEveryGuide(summary="The routing tables in SKILL.md and README.md name every guide and every reference file, and nothing else.")
