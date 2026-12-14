@@ -1,6 +1,9 @@
 Actor [arc42 3] (abstract)
   Who or what outside the system exchanges information with it?
   parameters: summary, text?, uses?  (? = optional)
+Anchor
+  Which place in a hand-written file is cited?
+  parameters: summary, text?, file  (? = optional)
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
@@ -31,9 +34,15 @@ EveryFileIsDocument
 Evidence (collect, acyclic)
   What measurement or finding supports a decision?
   parameters: summary, text?, material  (? = optional)
+Generated (abstract)
+  Which tracked file is rendered from objects?
+  parameters: summary, text?, path  (? = optional)
 Goal [arc42 1] (full)
   What must the system achieve, and for whom?
   parameters: summary, text?  (? = optional)
+Guide
+  What must an agent do at one moment of a task, and why?
+  parameters: summary, text?, path, title, why?  (? = optional)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?  (? = optional)
@@ -52,6 +61,9 @@ Rule (abstract)
 Scenario [arc42 6]
   How do the parts interact at runtime in an important case?
   parameters: summary, text?, involves  (? = optional)
+Section
+  Which part of a guide is this, and what does it hold?
+  parameters: summary, text?, of, items?  (? = optional)
 Standard (full)
   What must every session know or do, whatever its task?
   parameters: summary, text?, rule  (? = optional)

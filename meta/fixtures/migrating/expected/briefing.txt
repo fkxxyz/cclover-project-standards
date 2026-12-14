@@ -14,19 +14,23 @@ A commit message is one line in English.
 
 ## Types
 - Actor (1): Who or what outside the system exchanges information with it?
+- Anchor (0): Which place in a hand-written file is cited?
 - Concept (1): Which practice do many modules follow, and what does it require?
 - Constraint (1): What may the design not choose freely, and why?
 - Debt (0): What known cost is carried, and when is it worth paying?
 - Decision (1): What was chosen, among which options, and because of which premises?
 - Document (4): What prose lives in a file, and when should it be read?
 - Evidence (1): What measurement or finding supports a decision?
+- Generated (0): Which tracked file is rendered from objects?
 - Goal (1): What must the system achieve, and for whom?
+- Guide (0): What must an agent do at one moment of a task, and why?
 - Module (3): What is this part of the system responsible for? (the summary)
 - Node (1): What role does a machine play when the system is deployed? (bound values stay in Environment)
 - Quality (1): Which quality does a stakeholder require, and by what measurable target?
 - Requirement (1): What functional behavior is required?
 - Rule (1): Which property of the whole project holds, and how is it checked?
 - Scenario (0): How do the parts interact at runtime in an important case?
+- Section (0): Which part of a guide is this, and what does it hold?
 - Standard (1): What must every session know or do, whatever its task?
 - Strategy (1): Which fundamental approach shapes the system, and what does it rest on?
 - Term (0): What does a word mean in this project?
@@ -44,7 +48,7 @@ A commit message is one line in English.
 - `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 539 of 2000 tokens
+first layer: 604 of 2000 tokens
 
 ## Health
 no failures, 3 warnings: architecture.modules.debts (1), architecture.modules.glossary (1), architecture.modules.runtime (1). Run `check` for the details.

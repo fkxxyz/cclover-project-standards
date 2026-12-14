@@ -1,10 +1,17 @@
 <unnamed Term: Reachable only through the deb>: bound to no name in the package
 faults.one: bound to several names: faults.one, faults.two
+guidance.long: items: a reference does not resolve: NameError: name 'gone' is not defined
 faults.inside: depends on faults.whole, which contains it or is contained by it
 faults.failing: the code disagrees
 faults.idle: nothing references it, so it leaves (Git keeps it)
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.raising: check raised ValueError: boom
+guidance.absent: HAND.md has no heading "Absent"
+guidance.long: items[0]: 319 characters, over 240; say less, or make it a tuple of sentences
+guidance.long: items[1]: holds more than one sentence; make it a tuple of sentences
+guidance.long: items[2]: holds a line break; make it a tuple of sentences
+guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
+guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
 faults.first: cycle: faults.first -> faults.second -> faults.first
 faults.left: cycle: faults.left -> faults.right -> faults.left
 structure: arc42 chapter 1 has no object
@@ -14,4 +21,4 @@ structure: arc42 chapter 4 has no object
 structure: arc42 chapter 6 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
-structure: first layer is 537 tokens, over the budget of 50
+structure: first layer is 602 tokens, over the budget of 50

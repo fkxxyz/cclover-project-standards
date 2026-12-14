@@ -1,0 +1,40 @@
+# Guides: briefing
+
+## Types
+- Actor (0): Who or what outside the system exchanges information with it?
+- Anchor (1): Which place in a hand-written file is cited?
+- Concept (0): Which practice do many modules follow, and what does it require?
+- Constraint (0): What may the design not choose freely, and why?
+- Debt (0): What known cost is carried, and when is it worth paying?
+- Decision (0): What was chosen, among which options, and because of which premises?
+- Document (0): What prose lives in a file, and when should it be read?
+- Evidence (0): What measurement or finding supports a decision?
+- Generated (2): Which tracked file is rendered from objects?
+- Goal (0): What must the system achieve, and for whom?
+- Guide (2): What must an agent do at one moment of a task, and why?
+- Module (0): What is this part of the system responsible for? (the summary)
+- Node (0): What role does a machine play when the system is deployed? (bound values stay in Environment)
+- Quality (0): Which quality does a stakeholder require, and by what measurable target?
+- Requirement (0): What functional behavior is required?
+- Rule (0): Which property of the whole project holds, and how is it checked?
+- Scenario (0): How do the parts interact at runtime in an important case?
+- Section (4): Which part of a guide is this, and what does it hold?
+- Standard (0): What must every session know or do, whatever its task?
+- Strategy (0): Which fundamental approach shapes the system, and what does it rest on?
+- Term (0): What does a word mean in this project?
+
+## Areas
+- (whole system) (7): objects that touch no module
+
+## Ask further
+- a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
+- a module name: `python -m knowledge area <module>`
+- every object of a class: `python -m knowledge list <Class>`
+- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
+- `check` runs every check; `types` lists the classes and their fields
+
+## Size
+first layer: 527 of 2000 tokens
+
+## Health
+12 failing: structure (12). Run `check` for the details.

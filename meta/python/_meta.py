@@ -9,7 +9,9 @@ import dataclasses
 import gc
 import importlib
 import io
+import itertools
 import pkgutil
+import re
 import sys
 import threading
 import traceback
@@ -25,6 +27,9 @@ ROOT = (
 )  # the project's root: the directory holding the knowledge package
 _PACKAGE = __package__ or ""
 _NAMELESS = "(whole system)"
+_born = itertools.count()  # creation order, which is the order a guide's sections are rendered in
+LIMIT = 240  # characters in one string: every string an object holds is one sentence
+_BREAK = re.compile(r"[.!?][\"')\]`*]*\s+[A-Z\"'(`*]")
 
 
 # --- Objects -----------------------------------------------------------------------------------------------------
@@ -46,7 +51,7 @@ class KnowledgeObject(ABC):
     )
 
     summary: str
-    text: str = ""
+    text: tuple = ()  # further sentences, for what the summary and the fields cannot say
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -62,6 +67,7 @@ class KnowledgeObject(ABC):
         self._home = (
             frame.f_globals.get("__name__", "") if frame else ""
         )  # the module that created it
+        self._order = next(_born)
 
     def check(self) -> list[Problem]:
         return []
@@ -76,7 +82,76 @@ class KnowledgeObject(ABC):
         return []
 
     def prose(self) -> list[str]:
-        return [self.text] if self.text else []
+        return [self.text] if isinstance(self.text, str) else list(self.text)
+
+
+# --- Elements: the statements an object is written in -----------------------------------------------------------
+# An element is a value inside an object's field, not an object: it has no name of its own and is reached through
+# the object holding it. Every string is one sentence; a field that needs several holds a tuple of them. `see` holds
+# what the element cites: an object, a tuple of them, or `lambda: module.name` for one defined later, which is how
+# two guides cite each other without a circular import.
+
+
+@dataclasses.dataclass(frozen=True)
+class Point:
+    """A claim a reader acts on, with the reason that lets them check it."""
+
+    claim: str
+    why: str = ""
+    more: tuple = ()
+    see: object = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Step:
+    """One action in an order that matters, with how to do it."""
+
+    do: str
+    how: str = ""
+    more: tuple = ()
+    see: object = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Case:
+    """What to do in one situation: a row of a when-then table."""
+
+    when: str
+    do: str
+    see: object = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Question:
+    """A question the reader answers about their own work."""
+
+    ask: str
+    more: tuple = ()
+
+
+def _sentences(value, field: str):
+    """Every string in a field, with the path that names it, skipping the objects it references."""
+    if isinstance(value, str):
+        yield field, value
+    elif isinstance(value, (list, tuple)):
+        for i, item in enumerate(value):
+            yield from _sentences(item, f"{field}[{i}]")
+    elif dataclasses.is_dataclass(value) and not isinstance(value, (type, KnowledgeObject)):
+        for f in dataclasses.fields(value):
+            yield from _sentences(getattr(value, f.name), f"{field}.{f.name}")
+
+
+def _sentence_problems(obj) -> list[Problem]:
+    found = []
+    for f in dataclasses.fields(obj):
+        for field, text in _sentences(getattr(obj, f.name), f.name):
+            if "\n" in text:
+                found.append(f"{field}: holds a line break; make it a tuple of sentences")
+            elif len(text) > LIMIT:
+                found.append(f"{field}: {len(text)} characters, over {LIMIT}; say less, or make it a tuple of sentences")
+            elif _BREAK.search(text):
+                found.append(f"{field}: holds more than one sentence; make it a tuple of sentences")
+    return found
 
 
 @dataclasses.dataclass(eq=False, repr=False, kw_only=True)
@@ -220,6 +295,123 @@ class Document(CodeObject):
         return _exists(self.path)
 
 
+class Generated(CodeObject):
+    """A tracked file rendered from objects. The objects are the source; the file is checked to be their rendering."""
+
+    question = "Which tracked file is rendered from objects?"
+    path: str  # under the project root
+
+    @abstractmethod
+    def render(self) -> str: ...
+
+    def check(self):
+        file = ROOT / self.path
+        if not file.exists():
+            return [f"{self.path} is missing: run `python -m {_PACKAGE} render`"]
+        if file.read_text(encoding="utf-8") != self.render():
+            return [f"{self.path} differs from its objects: edit the objects, then run `python -m {_PACKAGE} render`"]
+        return []
+
+
+class Guide(Generated):
+    """Guidance for one moment of a task, rendered to Markdown. The summary says when to read it; its sections are the
+    Section objects whose `of` is this guide, in the order they were created."""
+
+    question = "What must an agent do at one moment of a task, and why?"
+    title: str
+    why: tuple = ()  # why the guidance exists, rendered under the title
+
+    def render(self) -> str:
+        out = [f"# {self.title}", "", " ".join((self.summary,) + tuple(self.why))]
+        for section in _parts(self):
+            out += section.lines(self, 2)
+        return "\n".join(out) + "\n"
+
+
+class Section(KnowledgeObject):
+    """A part of a guide, or of another section. The summary is its heading."""
+
+    question = "Which part of a guide is this, and what does it hold?"
+    of: "Guide | Section"
+    items: tuple = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
+
+    def guide(self) -> "Guide":
+        return self.of if isinstance(self.of, Guide) else self.of.guide()
+
+    def lines(self, guide, level: int) -> list[str]:
+        out = ["", f"{'#' * level} {self.summary}"]
+        for kind, run in itertools.groupby(self.items, type):
+            out.append("")
+            out += _render_run(kind, list(run), guide)
+        for section in _parts(self):
+            out += section.lines(guide, level + 1)
+        return out
+
+
+class Anchor(CodeObject):
+    """A heading, or the bold opening of a paragraph, in a file written by hand: what an object cites there."""
+
+    question = "Which place in a hand-written file is cited?"
+    file: str  # under the project root; the summary is the heading or the paragraph's opening words
+
+    def check(self):
+        file = ROOT / self.file
+        if not file.exists():
+            return [f"path does not exist: {self.file}"]
+        start = re.compile(rf"^(#+ |\*\*){re.escape(self.summary)}", re.M)
+        return [] if start.search(file.read_text(encoding="utf-8")) else [f'{self.file} has no heading "{self.summary}"']
+
+
+def _parts(whole) -> list:
+    return sorted((o for o in objects() if isinstance(o, Section) and o.of is whole), key=lambda o: o._order)
+
+
+def _resolve(value):
+    return value() if callable(value) and not isinstance(value, (type, KnowledgeObject)) else value
+
+
+def _cite(see, guide) -> str:
+    if see is None:
+        return ""
+    targets = _resolve(see)
+    targets = targets if isinstance(targets, tuple) else (targets,)
+    cites = []
+    for target in map(_resolve, targets):
+        if isinstance(target, Section):
+            home = target.guide()
+            cites.append(f'"{target.summary}"' if home is guide else f'`{home.path}`, "{target.summary}"')
+        elif isinstance(target, Generated):
+            cites.append(f"`{target.path}`")
+        elif isinstance(target, Anchor):
+            cites.append(f'`{target.file}`, "{target.summary}"')
+        else:
+            cites.append(f"`{_current.name_of[target]}`" if _current else target.summary)
+    return f" ({'; '.join(cites)})"
+
+
+def _render_run(kind, run, guide) -> list[str]:
+    def more(item, indent):
+        return [f"{indent}- {m}" for m in item.more]
+
+    if kind is str:
+        return [" ".join(run)]
+    out = []
+    if kind is Case:
+        out += ["| When | Do |", "| --- | --- |"]
+        out += [f"| {c.when} | {c.do}{_cite(c.see, guide)} |" for c in run]
+    for n, item in enumerate(run, 1):
+        if kind is Point:
+            out.append(f"- **{item.claim}**{' ' + item.why if item.why else ''}{_cite(item.see, guide)}")
+            out += more(item, "  ")
+        elif kind is Step:
+            out.append(f"{n}. **{item.do}**{' ' + item.how if item.how else ''}{_cite(item.see, guide)}")
+            out += more(item, "   ")
+        elif kind is Question:
+            out.append(f"- {item.ask}")
+            out += more(item, "  ")
+    return out
+
+
 class EveryFileIsDocument(Rule):
     """Every file matching `glob` (relative to the root) is named by a Document's path or an Evidence's material."""
 
@@ -273,6 +465,11 @@ def objects() -> list[KnowledgeObject]:
 def _refs(value):
     if isinstance(value, KnowledgeObject):
         yield value
+    elif callable(value) and not isinstance(value, type):
+        yield from _refs(value())
+    elif dataclasses.is_dataclass(value) and not isinstance(value, type):
+        for f in dataclasses.fields(value):
+            yield from _refs(getattr(value, f.name))
     elif isinstance(value, (list, tuple, set, frozenset)):
         for item in value:
             yield from _refs(item)
@@ -346,17 +543,17 @@ class Graph:
         self.objs = sorted(
             self.name_of, key=lambda o: (o not in bound, self.name_of[o])
         )
-        self.out = {
-            o: list(
-                dict.fromkeys(
-                    r
-                    for k, v in vars(o).items()
-                    if not k.startswith("_")
-                    for r in _refs(v)
-                )
-            )
-            for o in self.objs
-        }
+        self.out = {}
+        for o in self.objs:
+            refs = []
+            for k, v in vars(o).items():
+                if k.startswith("_"):
+                    continue
+                try:
+                    refs += _refs(v)
+                except Exception as exc:
+                    self.naming.append((self.name_of[o], f"{k}: a reference does not resolve: {type(exc).__name__}: {exc}"))
+            self.out[o] = [r for r in dict.fromkeys(refs) if r in self.name_of]
         self.inn = {o: [] for o in self.objs}
         for o, refs in self.out.items():
             for r in refs:
@@ -476,6 +673,7 @@ def problems(
 ) -> list[tuple[str, Problem]]:
     found = list(graph.naming) + _structure(graph)
     for obj in graph.objs:
+        found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
         if obj.collect and not graph.inn[obj]:
             found.append(
@@ -743,6 +941,15 @@ def main(argv=None):
         raise SystemExit(1 if found else 0)
     elif command == "types":
         print(describe_types())
+    elif command == "render":
+        written = []
+        for obj in (o for o in graph.objs if isinstance(o, Generated)):
+            text, file = obj.render(), ROOT / obj.path
+            if not file.exists() or file.read_text(encoding="utf-8") != text:
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(text, encoding="utf-8")
+                written.append(obj.path)
+        print("\n".join(f"wrote {p}" for p in written) if written else "every rendered file is current")
     elif command == "area" and len(args) == 1:
         if args[0] == "system":
             members, heading = [
@@ -803,5 +1010,5 @@ def main(argv=None):
         print("\n".join(out))
     else:
         raise SystemExit(
-            "usage: (none) | check | types | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
+            "usage: (none) | check | types | render | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
         )
