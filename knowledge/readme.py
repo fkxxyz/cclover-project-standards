@@ -2,11 +2,13 @@
 
 from ._meta import Command, Page, Section
 from . import skill
+from .requirements import users
 
 readme = Page(
     summary="An agent skill that keeps a software project maintainable across sessions.",
     title="cclover-project-standards",
     path="README.md",
+    when=users.on_github,
 )
 
 why = Section(

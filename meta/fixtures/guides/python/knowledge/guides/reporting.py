@@ -7,6 +7,7 @@ reporting = Page(
     summary="How to report, for a person.",
     title="Reporting",
     path="docs/reporting.md",
+    when=facts.releasing,
     front=(("name", "reporting"), ("description", "Use before each report.")),
 )
 

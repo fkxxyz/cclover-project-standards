@@ -1,5 +1,6 @@
 from .. import project
 from .._meta import Generated
+from ..requirements import users
 
 
 class AgentsMd(Generated):
@@ -11,4 +12,4 @@ class AgentsMd(Generated):
         )
 
 
-agents_md = AgentsMd(summary="AGENTS.md, which every agent framework loads, names the briefing and nothing else.", path="AGENTS.md")
+agents_md = AgentsMd(summary="AGENTS.md, which every agent framework loads, names the briefing and nothing else.", path="AGENTS.md", when=users.session_start)

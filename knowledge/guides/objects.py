@@ -95,7 +95,7 @@ classes = Section(
         Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it."),
         Point("`acyclic` fails a cycle of references through objects of such classes."),
         Point(
-            "`reasoned` names the field holding the reason, and fails an object whose field references no object: `because` on constraints, strategies, concepts, decisions, rules and standards, `when` on guides.",
+            "`reasoned` names the field holding the reason, and fails an object whose field references no object: `because` on constraints, strategies, concepts, decisions, rules and standards, `when` on guides and rendered files.",
             why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
         ),
         Point(
@@ -193,7 +193,7 @@ rendering = Section(
     summary="Guides and pages",
     items=(
         Point(
-            "A guide's or a document's `when` names the situations it is read in, so when to read it is the requirements' wording, never a second copy.",
+            "A guide's, a document's or a rendered file's `when` names the situations it is read in, so when to read it is the requirements' wording, never a second copy.",
             why="A sentence of its own would restate the situation, and the two drift apart.",
             more=("A document may give a sentence until the project's requirements name the situation.",),
         ),

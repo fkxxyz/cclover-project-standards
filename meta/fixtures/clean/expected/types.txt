@@ -46,9 +46,9 @@ Fact (collect)
 Feature [arc42 1] (acyclic)
   Which capability does the product offer, and where does it stop?
   parameters: summary, text?, provisional?, parent?, serves?, qualities?, excludes?  (? = optional)
-Generated (abstract)
+Generated (reasoned by when, abstract)
   Which tracked file is rendered from objects?
-  parameters: summary, text?, path  (? = optional)
+  parameters: summary, text?, path, when  (? = optional)
 Goal [arc42 1] (full)
   What must the product achieve, and for whom?
   parameters: summary, text?, provisional?, solves?, metrics?  (? = optional)
@@ -64,9 +64,9 @@ Need [arc42 1]
 Node [arc42 7]
   What role does a machine play when the system is deployed? (bound values stay in Environment)
   parameters: summary, text?, runs?  (? = optional)
-Page
+Page (reasoned by when)
   Which file does a framework load or a person read, and what does it say?
-  parameters: summary, text?, path, title, why?, front?  (? = optional)
+  parameters: summary, text?, path, when, title, why?, front?  (? = optional)
 Premise
   
   parameters: summary, text?, provisional?  (? = optional)

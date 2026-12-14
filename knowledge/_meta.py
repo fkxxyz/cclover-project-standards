@@ -464,7 +464,9 @@ class Generated(CodeObject):
     """A tracked file rendered from objects. The objects are the source; the file is checked to be their rendering."""
 
     question = "Which tracked file is rendered from objects?"
+    reasoned = "when"  # a file exists for the situations it is read in
     path: str  # under the project root
+    when: object  # one Situation or a tuple of them: where a framework loads it or a person reads it
 
     @abstractmethod
     def render(self) -> str: ...

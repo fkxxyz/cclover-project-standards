@@ -24,7 +24,7 @@
 - Rule (0): Which property of the whole project holds, and how is it checked?
 - Scenario (0): How do the parts interact at runtime in an important case?
 - Section (1): Which part of a guide is this, and what does it hold?
-- Situation (0): In which situation does a user come to the product?
+- Situation (1): In which situation does a user come to the product?
 - Standard (0): What must every session know or do, whatever its task?
 - Story (1): Which user, in which situation, wants to do what, and why?
 - Strategy (0): Which fundamental approach shapes the system, and what does it rest on?

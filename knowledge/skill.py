@@ -8,6 +8,7 @@ skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
     title="Project Standards",
     path="SKILL.md",
+    when=users.session_start,
     front=(
         ("name", "cclover-project-standards"),
         (
