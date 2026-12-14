@@ -348,7 +348,7 @@ written = Criterion(
     manual="Correct a convention in a session and read its diff or its last reply.",
 )
 no_home = Criterion(
-    summary="Knowledge with no stated home is recorded in the closest class as a candidate, not asked about.",
+    summary="Long-term knowledge with no stated home is recorded in the closest class, marked provisional, not asked about.",
     of=capture,
     manual="Read where a session put knowledge no document placed.",
 )

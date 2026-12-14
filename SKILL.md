@@ -188,15 +188,19 @@ So:
 
 ## Knowledge born in a session
 
-**Knowledge born in a session dies with it unless you write it down.**
+**Knowledge born in a session dies with it unless you write it down, and only what still holds a month later belongs in the repository.**
 
 Because:
 1. The code keeps what was done.
 2. Why, what was tried and failed, what the user wants, and how things are done here exist only in the conversation and your work.
 3. What a session learned, such as a failed attempt, a convention in practice, or the user's purpose, is lost unless the user orders it written down.
+4. Whatever has just entered an agent's context looks important to it, so it cannot tell what will last from what will not.
+5. An agent writes whatever it found in a session into the repository as if it were lasting, so the repository fills with stale state and its commits churn with corrections.
 
 So:
 - Note as you go what was learned and where it belongs, at the moments it is born.
+- Before a note goes into the repository, ask whether it still holds a month later: progress, plans, next steps and what this session did never do.
+- What fails that test goes into your report and nowhere else.
 
 | When | Do |
 | --- | --- |

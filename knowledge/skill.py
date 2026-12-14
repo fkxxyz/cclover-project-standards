@@ -230,13 +230,19 @@ knowledge_born = Section(
     summary="Knowledge born in a session",
     items=(
         Principle(
-            "Knowledge born in a session dies with it unless you write it down.",
+            "Knowledge born in a session dies with it unless you write it down, and only what still holds a month later belongs in the repository.",
             because=(
                 "The code keeps what was done.",
                 "Why, what was tried and failed, what the user wants, and how things are done here exist only in the conversation and your work.",
                 product.forgotten,
+                users.salience,
+                product.over_recorded,
             ),
-            so=("Note as you go what was learned and where it belongs, at the moments it is born.",),
+            so=(
+                "Note as you go what was learned and where it belongs, at the moments it is born.",
+                "Before a note goes into the repository, ask whether it still holds a month later: progress, plans, next steps and what this session did never do.",
+                "What fails that test goes into your report and nowhere else.",
+            ),
         ),
         Case(
             when="You abandon an approach: a proof of concept fails, a library cannot, a proposal is rejected",

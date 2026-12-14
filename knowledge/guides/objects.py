@@ -36,6 +36,12 @@ writing = Section(
     summary="Writing an object",
     items=(
         Point(
+            "An object holds only what still holds a month later and still changes what a reader does.",
+            why="Progress, plans, next steps and what a session did belong in the report, and Git keeps what was done; an object holding them goes stale and is corrected commit after commit.",
+            more=("A debt is a cost the structure keeps imposing until someone acts, never the next step of work in progress.",),
+            see=lambda: skill.knowledge_born,
+        ),
+        Point(
             "An object's name is the module-level name it is bound to, such as `architecture.decisions.broker_in_cpp`.",
             why="Objects live in submodules, never in `__init__.py`, and one bound to no name or to two fails the check.",
         ),
@@ -115,8 +121,8 @@ requirements = Section(
     summary="Requirements",
     items=(
         Point(
-            "A requirement holds only what still holds a month later.",
-            why="Status, priority, tasks and test results belong to sessions, Git or a tracker, and a known defect is a debt.",
+            "A requirement states what the users need, never its status, priority or test results.",
+            why="Whether a criterion is met is derived from its tests, and a known defect of the product is a debt.",
         ),
         Point(
             "A criterion names the tests that verify it as `path::name`, or says in `manual` how a person checks it.",

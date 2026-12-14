@@ -1,4 +1,4 @@
-"""References still written by hand, registered until each becomes a guide (`architecture.debts.hand_written_references`)."""
+"""References still written by hand, registered until each becomes a guide."""
 
 from .._meta import Document
 

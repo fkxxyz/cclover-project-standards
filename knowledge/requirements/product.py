@@ -18,6 +18,9 @@ drifting_prose = Problem(
 forgotten = Problem(
     summary="What a session learned, such as a failed attempt, a convention in practice, or the user's purpose, is lost unless the user orders it written down."
 )
+over_recorded = Problem(
+    summary="An agent writes whatever it found in a session into the repository as if it were lasting, so the repository fills with stale state and its commits churn with corrections."
+)
 full_suites = Problem(
     summary="Every session runs the full test suite while many sessions work in parallel, which occupies the machine and costs the user minutes each time."
 )
@@ -28,7 +31,7 @@ maintainable = Goal(
         "Each task designs before it codes, verifies minimally, updates the knowledge its change affects, and reports the debt and knowledge problems it introduced or found.",
         "Judgment is the agent's and trade-offs are the user's, so the skill makes costs visible rather than deciding them.",
     ),
-    solves=(rot, lost_control, knowledge_rot, drifting_prose, forgotten, full_suites),
+    solves=(rot, lost_control, knowledge_rot, drifting_prose, forgotten, over_recorded, full_suites),
     metrics=(
         "A small task needs little exploration before the agent knows where to edit, as the locating cost each report states shows.",
         "The user no longer orders the tidying, recording or repair of knowledge that the change itself should have done.",

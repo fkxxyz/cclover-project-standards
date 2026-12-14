@@ -16,7 +16,7 @@ Read when the user instructs a repair, a refactor, or a hunt for problems, when 
 
 **Decide.** In order: delete it if nothing consumes it, or fix it now if cheap and low-risk; report it to its owner if the lever is outside the system; otherwise put it to the user with the cost of repairing it, the cost of leaving it, and your recommendation, and let them choose to repair, schedule, or decline it. Repairing is on their instruction; leaving it is their decision, not yours.
 
-**Record** only what the user has decided to defer or decline, stating the decision, the event that brings it back, and the cost until then; a flaw not yet decided is a proposal awaiting their reply, kept with status `candidate` so it is not lost. Record it only when a later reader would act differently: one entry in the status document, covering many symptoms, with the mechanism and cost (each part marked measured, inferred, or unknown), the governing state and repair direction, exit criteria, priority, and the condition to re-evaluate. Measurements and experiments are records linked from the entry.
+**Record** only what the user has decided to defer or decline, stating the decision, the event that brings it back, and the cost until then; a flaw not yet decided is a proposal awaiting their reply, which lives in the report, not in the repository. Record it only when a later reader would act differently: one entry in the status document, covering many symptoms, with the mechanism and cost (each part marked measured, inferred, or unknown), the governing state and repair direction, exit criteria, priority, and the condition to re-evaluate. Measurements and experiments are records linked from the entry.
 
 ## Regaining control
 

@@ -35,6 +35,10 @@ search_reflex = Circumstance(
 no_time_sense = Circumstance(
     summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.", of=agent
 )
+salience = Circumstance(
+    summary="Whatever has just entered an agent's context looks important to it, so it cannot tell what will last from what will not.",
+    of=agent,
+)
 code_not_prose = Circumstance(
     summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.", of=agent
 )

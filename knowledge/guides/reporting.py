@@ -158,7 +158,7 @@ knowledge_introduced = Section(
         Question("Which claim did I leave as prose that a module, decision, or debt would name if it were an object?"),
         Question(
             "What did I learn that a later session would redo or get wrong, and where did I put it?",
-            more=("Anything placed with status candidate is reported with its location.",),
+            more=("Only what still holds a month later went into the repository, and the rest is in this report.",),
         ),
         Question("Which statement did I leave unverified, which document could I not update, and which coupling did I learn and not record?"),
     ),
@@ -184,7 +184,7 @@ found = Section(
             more=(
                 "For each, give what it is, the cost of leaving it, the cost of repairing it, how sure you are, your recommendation, and the instruction that authorizes the repair.",
                 "An instruction names the work, such as tidy `docs/build.md` or pay down the duplicated config schema.",
-                "Until they answer, keep it with status candidate.",
+                "Until they answer, it lives in the report, not in the repository.",
                 "Say so when you introduced it, without waiting to be asked.",
                 "When the cause lies outside the project, name its owner: it is reported to that owner, not recorded.",
             ),
