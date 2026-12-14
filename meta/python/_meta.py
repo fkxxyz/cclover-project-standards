@@ -763,12 +763,39 @@ class Graph:
         for o, refs in self.out.items():
             for r in refs:
                 self.inn[r].append(o)
+        self.home = self._homes(package)
+
+    def _homes(self, package: str) -> dict:
+        """The module owning the file each object is defined in. The module owning the package itself is no object's
+        home: knowledge about the system is not part of the module that holds the knowledge."""
+        modules = [o for o in self.objs if isinstance(o, Module)]
+
+        def owner(file):
+            try:
+                path = Path(file).resolve().relative_to(ROOT).as_posix()
+                score, module = max(((m.owns(path), m) for m in modules), key=lambda c: c[0], default=(0, None))
+            except Exception:
+                return None
+            return module if score else None
+
+        root = owner(getattr(sys.modules.get(package), "__file__", None) or "")
+        homes = {}
+        for o in self.objs:
+            if not isinstance(o, Module):
+                module = owner(getattr(sys.modules.get(o._home), "__file__", None) or "")
+                if module is not None and module is not root:
+                    homes[o] = module
+        return homes
+
+    def touching(self, obj) -> list:
+        """The modules an object belongs with: those it references, those referencing it, and the one owning its file."""
+        near = [m for m in self.out[obj] + self.inn[obj] if isinstance(m, Module)]
+        return near + ([self.home[obj]] if obj in self.home else [])
 
     def areas(self, obj) -> list[Module]:
         if isinstance(obj, Module):
             return [_root(obj)]
-        near = [m for m in self.out[obj] + self.inn[obj] if isinstance(m, Module)]
-        return sorted({_root(m) for m in near}, key=self.name_of.__getitem__)
+        return sorted({_root(m) for m in self.touching(obj)}, key=self.name_of.__getitem__)
 
     def within(self, area: Module) -> set:
         """The module and every part below it, at any depth."""
@@ -781,7 +808,7 @@ class Graph:
         def belongs(o) -> bool:
             if isinstance(o, Module):
                 return o in inside
-            return any(m in inside for m in self.out[o] + self.inn[o] if isinstance(m, Module))
+            return any(m in inside for m in self.touching(o))
 
         return [o for o in self.objs if belongs(o)]
 
@@ -969,7 +996,7 @@ def first_layer(graph: Graph, project: Project) -> str:
     ]
     members: dict = {}
     for obj in graph.objs:
-        for area in graph.areas(obj) or [None]:
+        for area in graph.areas(obj) or [None] * (not isinstance(obj, Premise)):
             members.setdefault(area, []).append(obj)
     out += ["", "## Areas"]
     out += [
@@ -981,7 +1008,7 @@ def first_layer(graph: Graph, project: Project) -> str:
     ]
     if None in members:
         out.append(
-            f"- {_NAMELESS} ({len(members[None])}): objects that touch no module"
+            f"- {_NAMELESS} ({len(members[None])}): objects that touch no module, requirements and facts aside"
         )
     out += [
         "",
@@ -1232,7 +1259,7 @@ def main(argv=None):
     elif command == "area" and len(args) == 1:
         if args[0] == "system":
             members, heading = [
-                o for o in graph.objs if not graph.areas(o)
+                o for o in graph.objs if not graph.areas(o) and not isinstance(o, Premise)
             ], f"## Area {_NAMELESS}"
         else:
             area = graph.find(args[0])

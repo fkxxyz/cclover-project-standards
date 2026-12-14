@@ -1,0 +1,25 @@
+## Area modules.guidance: Writes the guides
+
+### Anchor (1)
+- guides.hand.the_rule: The rule holds everywhere
+
+### Fact (1)
+- guides.facts.memory: A later session lacks the memory that made the repair worth noticing.
+
+### Guide (1)
+- guides.working.working: Read before changing anything.
+
+### Page (1)
+- guides.reporting.reporting: How to report, for a person.
+
+### Part (1)
+- modules.guidance: Writes the guides
+
+### Section (7)
+- guides.reporting.form: Form
+- guides.reporting.read: Read
+- guides.reporting.why: Why
+- guides.working.doubts: Doubts
+- guides.working.order: Order
+- guides.working.restraint: Restraint
+- guides.working.weighed: Weighed

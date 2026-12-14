@@ -71,6 +71,11 @@ never_fails = Criterion(
     of=one_command,
     tests=(F + "broken/cases::briefing 0",),
 )
+mapped = Criterion(
+    summary="An object written in a file a module owns is found in that module's area, so only session-wide knowledge is left to the whole system.",
+    of=one_command,
+    tests=(F + "guides/expected/area-guidance.txt::guides.working.working",),
+)
 health_first = Criterion(
     summary="An agent's first reply in a project opens with the briefing's health line.",
     of=one_command,

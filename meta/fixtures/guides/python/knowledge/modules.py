@@ -1,0 +1,16 @@
+from ._meta import ROOT, Module, Standard
+
+
+class Part(Module):
+    paths: tuple
+
+    def check(self):
+        return [f"path does not exist: {p}" for p in self.paths if not (ROOT / p).exists()]
+
+    def owns(self, path):
+        return max((len(p) for p in self.paths if path == p or path.startswith(p + "/")), default=0)
+
+
+package = Part(summary="Holds the knowledge package", paths=("knowledge",))
+guidance = Part(summary="Writes the guides", paths=("knowledge/guides", "docs"))
+first = Standard(summary="Briefing first", rule="Read the briefing before anything else.")
