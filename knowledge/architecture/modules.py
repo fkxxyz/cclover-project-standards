@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from .._meta import ROOT, Concept, Module
-from ..requirements import features
+from ..requirements import facts, features
 from . import decisions
 
 
@@ -20,6 +20,7 @@ class Part(Module):
 one_moment_per_guide = Concept(
     summary="A guide serves one moment of a task",
     rule="A guide says which moment of a task it serves and runs in the order the task meets its steps.",
+    because=(facts.context_cost,),
 )
 
 meta = Part(

@@ -17,3 +17,10 @@ knowledge_is_understanding = Fact(
     summary="An agent knows a project only through its knowledge, so when the knowledge loses control the agent does too.",
     text=("It starts each session with no memory, and the code shows what is done but not why or what must keep holding.",),
 )
+english_cheapest = Fact(
+    summary="On the tokenizers of the models in use, English states the same content in the fewest tokens, and models reason best in it.",
+    text=(
+        "Tokenizers and models are trained mostly on English text, so a common English word is often one token where other languages need several.",
+        "An agent still answers the user in the user's language, whatever language its prompts are in.",
+    ),
+)

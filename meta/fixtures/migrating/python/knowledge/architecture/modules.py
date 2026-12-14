@@ -1,5 +1,6 @@
 from .._meta import Concept, Decision, Document, Evidence, EveryFileIsDocument, Node
 from ..types import Directory
+from .. import requirements
 from .goals import monolith, sell, shopper
 
 latency = Evidence(summary="A page renders in 120 ms on one core", material="docs/measure.md")
@@ -8,13 +9,19 @@ server_side = Decision(
     because=(sell, latency, monolith),
     options=("render in the browser",),
 )
-cache = Concept(summary="Reads go through a cache", rule="A module reads the catalogue only through the cache.")
+cache = Concept(
+    summary="Reads go through a cache",
+    rule="A module reads the catalogue only through the cache.",
+    because=(lambda: requirements.fast,),
+)
 web = Directory(summary="Serves pages to shoppers", directory="src/web", because=(server_side, cache))
 cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web)
 store = Directory(summary="Keeps the catalogue", directory="src/store", because=(cache,))
 host = Node(summary="The machine that runs the application", runs=(web,))
 guide = Document(summary="How to run the shop", path="docs/guide.md", when="before starting the application")
-every_doc = EveryFileIsDocument(summary="Every file under docs is named by an object", glob="docs/*.md")
+every_doc = EveryFileIsDocument(
+    summary="Every file under docs is named by an object", glob="docs/*.md", because=(lambda: requirements.searches_miss,)
+)
 runtime = Document(summary="How the parts interact", path="docs/runtime", when="before changing a flow", unmigrated=(6,))
 debts = Document(summary="The known costs", path="docs/debts.md", when="before choosing work", unmigrated=(11,))
 glossary = Document(summary="What the words mean", path="docs/glossary.md", when="meeting an unknown word", unmigrated=(12,))

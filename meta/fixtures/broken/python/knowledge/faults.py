@@ -17,7 +17,7 @@ class Probe(Module):
 one = Term(summary="Bound to two names")
 two = one
 debt = Debt(summary="Names an object nothing binds", concerns=(Term(summary="Reachable only through the debt"),))
-idle = Concept(summary="No module follows it", rule="Nothing obeys this.")
+idle = Concept(summary="No module follows it and it gives no reason", rule="Nothing obeys this.", because=())
 lonely = Decision(summary="Nothing rests on it", because=(), options=())
 first = Decision(summary="Rests on the second", because=[], options=())
 second = Decision(summary="Rests on the first", because=[first], options=())

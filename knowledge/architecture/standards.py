@@ -1,28 +1,44 @@
 from .._meta import Standard
+from ..requirements import facts, features, product, users
+from . import context, decisions
 
-english = Standard(summary="English only", rule="Write everything in English: every string is a prompt read by an agent with no memory of this project.")
+english = Standard(
+    summary="English only",
+    rule="Write everything in English, every string included.",
+    because=(facts.english_cheapest,),
+)
 router_stays_router = Standard(
     summary="SKILL.md stays a router",
     rule="SKILL.md's description says only when to load the skill, because the user's global AGENTS.md loads it in every session.",
+    because=(features.always_loaded, facts.context_cost),
 )
 by_moment = Standard(
     summary="Guidance by moment",
     rule="New guidance goes to the guide of the moment in a task it is needed, with one routing row, never to a guide by topic.",
+    because=(context.routed_guidance,),
 )
-one_home = Standard(summary="One home per rule", rule="A rule has one home, and another guide cites it with `see` instead of restating it.")
+one_home = Standard(
+    summary="One home per rule",
+    rule="A rule has one home, and another guide cites it with `see` instead of restating it.",
+    because=(product.rot, facts.context_cost),
+)
 edit_objects = Standard(
     summary="Objects, not rendered files",
     rule="Edit the objects and run `python -m knowledge render`; a rendered file edited by hand fails the check.",
+    because=(features.all_objects,),
 )
 costs_not_exhortation = Standard(
     summary="Costs, not exhortation",
     rule="Phrase a rule as a cost made visible or as part of the work, because the reader serves only its instruction.",
+    because=(users.instruction_only,),
 )
 merge_first = Standard(
     summary="Merge before adding",
     rule="For each added item, name the existing item it was tried against for a merge; an item beside an unchanged neighbour is a missed merge.",
+    because=(product.rot, product.knowledge_rot),
 )
 verify = Standard(
     summary="Verification",
     rule="Before a commit run `python -m knowledge check`, and `meta/test` after changing the meta-code; the diff is the product.",
+    because=(features.self_applied, decisions.fixtures_define),
 )

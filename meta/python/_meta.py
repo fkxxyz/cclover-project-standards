@@ -49,6 +49,7 @@ class KnowledgeObject(ABC):
     acyclic: ClassVar[bool] = (
         False  # a cycle of references through such objects is a failure
     )
+    reasoned: ClassVar[bool] = False  # a rule or a choice: a `because` that references no object is a failure
 
     summary: str
     text: tuple = ()  # further sentences, for what the summary and the fields cannot say
@@ -337,6 +338,8 @@ class Fact(Premise):
 class Constraint(KnowledgeObject):
     question = "What may the design not choose freely, and why?"
     chapter = (2,)
+    reasoned = True
+    because: tuple
 
 
 class Actor(CodeObject):
@@ -348,6 +351,7 @@ class Actor(CodeObject):
 class Strategy(KnowledgeObject):
     question = "Which fundamental approach shapes the system, and what does it rest on?"
     chapter = (4,)
+    reasoned = True
     because: tuple
 
 
@@ -381,7 +385,9 @@ class Concept(KnowledgeObject):
     question = "Which practice do many modules follow, and what does it require?"
     chapter = (8,)
     collect = True  # a rule no module follows leaves; a module follows one by naming it in `because`
+    reasoned = True
     rule: str
+    because: tuple
 
     def prose(self):
         return [self.rule] + super().prose()
@@ -395,6 +401,7 @@ class Decision(KnowledgeObject):
     chapter = (9,)
     collect = True
     acyclic = True
+    reasoned = True
     because: tuple
     options: tuple
 
@@ -426,12 +433,16 @@ class Evidence(KnowledgeObject):
 
 class Rule(CodeObject):
     question = "Which property of the whole project holds, and how is it checked?"
+    reasoned = True
+    because: tuple
 
 
 class Standard(KnowledgeObject):
     question = "What must every session know or do, whatever its task?"
     full = True
+    reasoned = True
     rule: str
+    because: tuple
 
     def prose(self):
         return [self.rule] + super().prose()
@@ -947,6 +958,8 @@ def problems(
     for obj in graph.objs:
         found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
+        if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in obj.because):
+            found.append((graph.name_of[obj], "gives no reason: `because` references no requirement, fact or other object"))
         if obj.collect and not graph.inn[obj]:
             found.append(
                 (
@@ -1173,6 +1186,7 @@ def describe_types() -> str:
             ["full"] * cls.full
             + ["collect"] * cls.collect
             + ["acyclic"] * cls.acyclic
+            + ["reasoned"] * cls.reasoned
             + ["abstract"] * bool(cls.__abstractmethods__)
         )
         fields = _parameters(cls)

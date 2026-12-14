@@ -2,7 +2,8 @@ import re
 import subprocess
 
 from .._meta import ROOT, Guide, Rule, _short, objects
-from . import modules
+from ..requirements import features
+from . import context, decisions, modules
 
 
 class CopyIsCurrent(Rule):
@@ -37,6 +38,13 @@ class RoutesNameEveryGuide(Rule):
         return found
 
 
-copy_is_current = CopyIsCurrent(summary="knowledge/_meta.py is a byte-for-byte copy of meta/python/_meta.py.")
-every_path_has_part = EveryPathHasPart(summary="Every tracked top-level path belongs to exactly one part.")
-routes_name_every_guide = RoutesNameEveryGuide(summary="The routing tables in SKILL.md and README.md name every guide and every reference file, and nothing else.")
+copy_is_current = CopyIsCurrent(
+    summary="knowledge/_meta.py is a byte-for-byte copy of meta/python/_meta.py.", because=(decisions.plain_overwrite,)
+)
+every_path_has_part = EveryPathHasPart(
+    summary="Every tracked top-level path belongs to exactly one part.", because=(features.one_command,)
+)
+routes_name_every_guide = RoutesNameEveryGuide(
+    summary="The routing tables in SKILL.md and README.md name every guide and every reference file, and nothing else.",
+    because=(context.routed_guidance, features.public),
+)

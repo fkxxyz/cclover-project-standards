@@ -87,6 +87,10 @@ classes = Section(
         Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it."),
         Point("`acyclic` fails a cycle of references through objects of such classes."),
         Point(
+            "`reasoned` fails an object of the class whose `because` references no object, and is set on constraints, strategies, concepts, decisions, rules and standards.",
+            why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
+        ),
+        Point(
             "A class that describes code inherits `CodeObject`, and the project implements its abstract `check()` before it can create one.",
             why="An architecture module is not a language's module, so how it is checked is the project's choice.",
         ),

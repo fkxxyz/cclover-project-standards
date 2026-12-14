@@ -7,6 +7,8 @@ shopper = User(summary="A person buying from a phone")
 one_hand = Circumstance(summary="The shopper holds the phone in one hand", of=shopper)
 leaving = Situation(summary="The shopper has chosen goods and is about to leave the site")
 slow_kills = Fact(summary="Every extra second of waiting loses buyers")
+one_line = Fact(summary="The history is read one line per commit")
+unnamed_unread = Fact(summary="A document no object names is never read")
 buying = Feature(summary="Buying what is in the cart", serves=(lambda: goals.sell,), qualities=(fast,), excludes=("Gift wrapping",))
 paying = Feature(summary="Paying for the cart", parent=buying)
 checkout = Story(

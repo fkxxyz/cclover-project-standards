@@ -7,7 +7,9 @@ needs.bare: has no criterion: say how one observes it is met
 needs.loose: belongs to no story; only a provisional criterion may wait for one
 needs.placed: references faults.whole, a Probe: a need rests on nothing above it
 faults.failing: the code disagrees
+faults.idle: gives no reason: `because` references no requirement, fact or other object
 faults.idle: nothing references it, so it leaves (Git keeps it)
+faults.lonely: gives no reason: `because` references no requirement, fact or other object
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.raising: check raised ValueError: boom
 guidance.absent: HAND.md has no heading "Absent"

@@ -1,4 +1,5 @@
 from .._meta import Constraint
+from ..requirements import features
 
 installed_by_name = Constraint(
     summary="The directory's name and path are used outside it; renaming or moving it means changing every user.",
@@ -6,9 +7,11 @@ installed_by_name = Constraint(
         "The skill is installed as the symlink `~/.agents/skills/cclover-project-standards`.",
         "Pi's methodology extension `~/pi/extensions/code/methodology/project-standards.ts` names it, tested by `~/pi/tests/thinking-methodology.test.ts`.",
     ),
+    because=(features.always_loaded,),
 )
 
 standard_library_only = Constraint(
     summary="The meta-code uses the standard library only and runs with no build step, because every project copies it.",
     text=("A TypeScript project must not need Python, so each language gets its own copy.",),
+    because=(features.own_language,),
 )

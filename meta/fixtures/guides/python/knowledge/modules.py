@@ -1,4 +1,5 @@
 from ._meta import ROOT, Module, Standard
+from .guides import facts
 
 
 class Part(Module):
@@ -13,4 +14,4 @@ class Part(Module):
 
 package = Part(summary="Holds the knowledge package", paths=("knowledge",))
 guidance = Part(summary="Writes the guides", paths=("knowledge/guides", "docs"))
-first = Standard(summary="Briefing first", rule="Read the briefing before anything else.")
+first = Standard(summary="Briefing first", rule="Read the briefing before anything else.", because=(facts.memory,))
