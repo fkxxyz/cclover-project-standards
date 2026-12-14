@@ -1,0 +1,8 @@
+## Area faults.failing: Disagrees with the code
+
+### Parts (1)
+- faults.fine: Agrees
+
+### Probe (2)
+- faults.failing: Disagrees with the code
+- faults.fine: Agrees

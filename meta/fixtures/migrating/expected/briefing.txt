@@ -1,0 +1,50 @@
+# Shop: briefing
+
+## Goal
+
+### architecture.goals.sell
+Sell goods to shoppers
+Revenue comes from completed checkouts.
+
+## Standard
+
+### architecture.goals.commit_rule
+Commits
+A commit message is one line in English.
+
+## Types
+- Actor (1): Who or what outside the system exchanges information with it?
+- Concept (1): Which practice do many modules follow, and what does it require?
+- Constraint (1): What may the design not choose freely, and why?
+- Debt (0): What known cost is carried, and when is it worth paying?
+- Decision (1): What was chosen, among which options, and because of which premises?
+- Document (4): What prose lives in a file, and when should it be read?
+- Evidence (1): What measurement or finding supports a decision?
+- Goal (1): What must the system achieve, and for whom?
+- Module (3): What is this part of the system responsible for? (the summary)
+- Node (1): What role does a machine play when the system is deployed? (bound values stay in Environment)
+- Quality (1): Which quality does a stakeholder require, and by what measurable target?
+- Requirement (1): What functional behavior is required?
+- Rule (1): Which property of the whole project holds, and how is it checked?
+- Scenario (0): How do the parts interact at runtime in an important case?
+- Standard (1): What must every session know or do, whatever its task?
+- Strategy (1): Which fundamental approach shapes the system, and what does it rest on?
+- Term (0): What does a word mean in this project?
+
+## Areas
+- architecture.modules.store (2): Keeps the catalogue
+- architecture.modules.web (5): Serves pages to shoppers
+- (whole system) (13): objects that touch no module
+
+## Ask further
+- a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
+- a module name: `python -m knowledge area <module>`
+- every object of a class: `python -m knowledge list <Class>`
+- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
+- `check` runs every check; `types` lists the classes and their fields
+
+## Size
+first layer: 539 of 2000 tokens
+
+## Health
+no failures, 3 warnings: architecture.modules.debts (1), architecture.modules.glossary (1), architecture.modules.runtime (1). Run `check` for the details.

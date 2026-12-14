@@ -1,0 +1,8 @@
+## Area architecture.modules.cart: Keeps a shopper's cart
+
+### Parts (1)
+- architecture.modules.price [src/web]: Prices a cart
+
+### Directory (2)
+- architecture.modules.cart [src/web]: Keeps a shopper's cart
+- architecture.modules.price [src/web]: Prices a cart

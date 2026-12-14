@@ -1,0 +1,807 @@
+"""Knowledge objects and the briefing runner (meta-code, version 1).
+
+Copied from the cclover-project-standards skill into a project's `knowledge/` package and never edited there; a change
+is made in the skill with a fixture and copied by `meta/update`. The design is `meta/README.md`; what it is for is
+`references/briefing.md`. Standard library only, Python 3.11 or later.
+"""
+
+import dataclasses
+import gc
+import importlib
+import io
+import pkgutil
+import sys
+import threading
+import traceback
+from abc import ABC, abstractmethod
+from collections import deque
+from pathlib import Path
+from typing import ClassVar, cast, dataclass_transform
+
+VERSION = 1
+Problem = str
+ROOT = (
+    Path(__file__).resolve().parent.parent
+)  # the project's root: the directory holding the knowledge package
+_PACKAGE = __package__ or ""
+_NAMELESS = "(whole system)"
+
+
+# --- Objects -----------------------------------------------------------------------------------------------------
+
+
+@dataclass_transform(eq_default=False, kw_only_default=True)
+@dataclasses.dataclass(eq=False, repr=False, kw_only=True)
+class KnowledgeObject(ABC):
+    """Base of every object. A subclass declares its parameters as annotated fields and is made a dataclass here."""
+
+    question: ClassVar[str] = (
+        ""  # what an object of this class answers; printed by `types`
+    )
+    chapter: ClassVar[tuple[int, ...]] = ()  # the arc42 chapters it answers
+    full: ClassVar[bool] = False  # printed in full in the briefing
+    collect: ClassVar[bool] = False  # unreferenced is a failure, so it leaves
+    acyclic: ClassVar[bool] = (
+        False  # a cycle of references through such objects is a failure
+    )
+
+    summary: str
+    text: str = ""
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        dataclasses.dataclass(cls, eq=False, repr=False, kw_only=True)
+
+    def __post_init__(self):
+        frame = sys._getframe(1)
+        while frame and (
+            frame.f_code.co_filename == "<string>"
+            or frame.f_globals.get("__name__") == __name__
+        ):
+            frame = frame.f_back
+        self._home = (
+            frame.f_globals.get("__name__", "") if frame else ""
+        )  # the module that created it
+
+    def check(self) -> list[Problem]:
+        return []
+
+    def tag(self) -> str:
+        """A few words shown after the name on a query line, for what a reader chooses by besides the summary."""
+        return ""
+
+    def detail(self) -> list[str]:
+        """What a reader about to change the code it governs needs beyond the summary, without opening another file:
+        `where` prints it under the object's line."""
+        return []
+
+    def prose(self) -> list[str]:
+        return [self.text] if self.text else []
+
+
+@dataclasses.dataclass(eq=False, repr=False, kw_only=True)
+class CodeObject(KnowledgeObject):
+    """An object that describes code: it cannot be created until its class says how it is checked against the code."""
+
+    @abstractmethod
+    def check(self) -> list[Problem]: ...
+
+
+class Goal(KnowledgeObject):
+    question = "What must the system achieve, and for whom?"
+    chapter = (1,)
+    full = True
+
+
+class Quality(KnowledgeObject):
+    question = (
+        "Which quality does a stakeholder require, and by what measurable target?"
+    )
+    chapter = (1, 10)
+    target: str
+
+
+class Requirement(KnowledgeObject):
+    question = "What functional behavior is required?"
+
+
+class Constraint(KnowledgeObject):
+    question = "What may the design not choose freely, and why?"
+    chapter = (2,)
+
+
+class Actor(CodeObject):
+    question = "Who or what outside the system exchanges information with it?"
+    chapter = (3,)
+    uses: tuple = ()
+
+
+class Strategy(KnowledgeObject):
+    question = "Which fundamental approach shapes the system, and what does it rest on?"
+    chapter = (4,)
+    because: tuple
+
+
+class Module(CodeObject):
+    question = "What is this part of the system responsible for? (the summary)"
+    chapter = (5,)
+    acyclic = True  # `depends_on` cannot loop
+    parent: "Module | None" = None  # the part of which this one is a part; a module without one is an area
+    depends_on: tuple = ()  # the modules this one needs, never its own whole or its own parts
+    because: tuple = ()
+
+    def owns(self, path: str) -> int:
+        """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
+        specific. A class that names paths overrides this; `where` answers with the module that claims a path most."""
+        return 0
+
+
+class Scenario(KnowledgeObject):
+    question = "How do the parts interact at runtime in an important case?"
+    chapter = (6,)
+    involves: tuple
+
+
+class Node(KnowledgeObject):
+    question = "What role does a machine play when the system is deployed? (bound values stay in Environment)"
+    chapter = (7,)
+    runs: tuple = ()
+
+
+class Concept(KnowledgeObject):
+    question = "Which practice do many modules follow, and what does it require?"
+    chapter = (8,)
+    collect = True  # a rule no module follows leaves; a module follows one by naming it in `because`
+    rule: str
+
+    def prose(self):
+        return [self.rule] + super().prose()
+
+    def detail(self):
+        return [self.rule]
+
+
+class Decision(KnowledgeObject):
+    question = "What was chosen, among which options, and because of which premises?"
+    chapter = (9,)
+    collect = True
+    acyclic = True
+    because: tuple
+    options: tuple
+
+    def detail(self):
+        rejected = [o if isinstance(o, str) else o.summary for o in self.options]
+        return [f"rejected: {'; '.join(rejected)}"] if rejected else []
+
+
+class Debt(KnowledgeObject):
+    question = "What known cost is carried, and when is it worth paying?"
+    chapter = (11,)
+    concerns: tuple
+
+
+class Term(KnowledgeObject):
+    question = "What does a word mean in this project?"
+    chapter = (12,)
+
+
+class Evidence(KnowledgeObject):
+    question = "What measurement or finding supports a decision?"
+    collect = True
+    acyclic = True
+    material: str  # a path under the project root
+
+    def check(self):
+        return _exists(self.material)
+
+
+class Rule(CodeObject):
+    question = "Which property of the whole project holds, and how is it checked?"
+
+
+class Standard(KnowledgeObject):
+    question = "What must every session know or do, whatever its task?"
+    full = True
+    rule: str
+
+    def prose(self):
+        return [self.rule] + super().prose()
+
+
+class Document(CodeObject):
+    question = "What prose lives in a file, and when should it be read?"
+    path: str  # under the project root
+    when: str
+    unmigrated: tuple[
+        int, ...
+    ] = ()  # arc42 chapters whose prose this still holds and which are to become objects
+
+    def check(self):
+        return _exists(self.path)
+
+
+class EveryFileIsDocument(Rule):
+    """Every file matching `glob` (relative to the root) is named by a Document's path or an Evidence's material."""
+
+    glob: str
+
+    def check(self):
+        named = {
+            str(Path(o.path if isinstance(o, Document) else o.material))
+            for o in objects()
+            if isinstance(o, (Document, Evidence))
+        }
+        loose = sorted(
+            str(p.relative_to(ROOT))
+            for p in ROOT.glob(self.glob)
+            if p.is_file() and str(p.relative_to(ROOT)) not in named
+        )
+        return (
+            [
+                f"{len(loose)} files match {self.glob} and no Document names them, first: {', '.join(loose[:3])}"
+            ]
+            if loose
+            else []
+        )
+
+
+def _exists(path: str) -> list[Problem]:
+    return [] if (ROOT / path).exists() else [f"path does not exist: {path}"]
+
+
+@dataclasses.dataclass(frozen=True)
+class Project:
+    name: str
+    budget: (
+        int  # first layer's limit, in estimated tokens (UTF-8 bytes / 4, rounded up)
+    )
+    check_timeout: float = (
+        3  # seconds the briefing gives each check(); `check` gives them no limit
+    )
+
+
+# --- The graph ---------------------------------------------------------------------------------------------------
+
+_current: "Graph | None" = None
+
+
+def objects() -> list[KnowledgeObject]:
+    """Every object of the package being run, for a Rule's check."""
+    return list(_current.objs) if _current else []
+
+
+def _refs(value):
+    if isinstance(value, KnowledgeObject):
+        yield value
+    elif isinstance(value, (list, tuple, set, frozenset)):
+        for item in value:
+            yield from _refs(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _refs(item)
+
+
+def _classes(base=KnowledgeObject):
+    for sub in base.__subclasses__():
+        yield sub
+        yield from _classes(sub)
+
+
+def _root(module: Module) -> Module:
+    while module.parent is not None:
+        module = module.parent
+    return module
+
+
+def _above(module: Module) -> list[Module]:
+    """The modules that contain this one, nearest first."""
+    out = []
+    while module.parent is not None:
+        module = module.parent
+        out.append(module)
+    return out
+
+
+class Graph:
+    def __init__(self, package: str):
+        bound: dict = {}
+        for modname, mod in list(sys.modules.items()):
+            if (
+                mod is None
+                or not modname.startswith(package + ".")
+                or modname == __name__
+            ):
+                continue
+            for key, val in list(vars(mod).items()):
+                if (
+                    isinstance(val, KnowledgeObject)
+                    and getattr(val, "_home", None) == modname
+                ):
+                    bound.setdefault(val, []).append(
+                        f"{modname[len(package) + 1:]}.{key}"
+                    )
+        self.naming: list[tuple[str, Problem]] = []
+        self.name_of: dict = {}
+        for obj in (o for o in gc.get_objects() if isinstance(o, KnowledgeObject)):
+            names = sorted(bound.get(obj, []))
+            if len(names) == 1:
+                self.name_of[obj] = names[0]
+                continue
+            self.name_of[obj] = (
+                f"<unnamed {type(obj).__name__}: {obj.summary[:30]}>"
+                if not names
+                else names[0]
+            )
+            self.naming.append(
+                (
+                    self.name_of[obj],
+                    (
+                        "bound to no name in the package"
+                        if not names
+                        else f"bound to several names: {', '.join(names)}"
+                    ),
+                )
+            )
+        self.naming.sort()
+        self.objs = sorted(
+            self.name_of, key=lambda o: (o not in bound, self.name_of[o])
+        )
+        self.out = {
+            o: list(
+                dict.fromkeys(
+                    r
+                    for k, v in vars(o).items()
+                    if not k.startswith("_")
+                    for r in _refs(v)
+                )
+            )
+            for o in self.objs
+        }
+        self.inn = {o: [] for o in self.objs}
+        for o, refs in self.out.items():
+            for r in refs:
+                self.inn[r].append(o)
+
+    def areas(self, obj) -> list[Module]:
+        if isinstance(obj, Module):
+            return [_root(obj)]
+        near = [m for m in self.out[obj] + self.inn[obj] if isinstance(m, Module)]
+        return sorted({_root(m) for m in near}, key=self.name_of.__getitem__)
+
+    def within(self, area: Module) -> set:
+        """The module and every part below it, at any depth."""
+        return {o for o in self.objs if isinstance(o, Module) and (o is area or area in _above(o))}
+
+    def members(self, area: Module) -> list:
+        """What belongs to the module: its parts, and the objects that reference or are referenced by any of them."""
+        inside = self.within(area)
+
+        def belongs(o) -> bool:
+            if isinstance(o, Module):
+                return o in inside
+            return any(m in inside for m in self.out[o] + self.inn[o] if isinstance(m, Module))
+
+        return [o for o in self.objs if belongs(o)]
+
+    def find(self, name: str):
+        hits = [o for o in self.objs if self.name_of[o] == name] or [
+            o for o in self.objs if self.name_of[o].endswith("." + name)
+        ]
+        if len(hits) != 1:
+            raise SystemExit(
+                f"{'no object' if not hits else 'ambiguous name'}: {name}"
+                + (f" ({', '.join(self.name_of[o] for o in hits)})" if hits else "")
+            )
+        return hits[0]
+
+
+def _run_check(obj, limit):
+    def call():
+        try:
+            return list(obj.check())
+        except Exception as exc:
+            return [f"check raised {type(exc).__name__}: {exc}"]
+
+    if limit is None:
+        return call()
+    result: list = []
+    worker = threading.Thread(target=lambda: result.append(call()), daemon=True)
+    worker.start()
+    worker.join(limit)
+    return result[0] if result else [f"check exceeded {limit:g} s"]
+
+
+def _cycles(graph: Graph) -> list[tuple[str, Problem]]:
+    state: dict = {}
+    stack: list = []
+    found: dict = {}
+
+    def visit(obj):
+        state[obj] = 1
+        stack.append(obj)
+        for ref in graph.out[obj]:
+            if ref.acyclic and state.get(ref) == 1:
+                loop = stack[stack.index(ref) :]
+                found[frozenset(loop)] = loop + [ref]
+            elif ref.acyclic and ref not in state:
+                visit(ref)
+        stack.pop()
+        state[obj] = 2
+
+    for obj in graph.objs:
+        if obj.acyclic and obj not in state:
+            visit(obj)
+    return [
+        (
+            graph.name_of[loop[0]],
+            "cycle: " + " -> ".join(graph.name_of[o] for o in loop),
+        )
+        for loop in found.values()
+    ]
+
+
+def _structure(graph: Graph) -> list[tuple[str, Problem]]:
+    """What a module may depend on: a module that is not its whole or its part, and a dependency between parts
+    is also declared by the parts that contain them, one level below their nearest common whole."""
+    found = []
+    for mod in (o for o in graph.objs if isinstance(o, Module)):
+        name, up = graph.name_of[mod], _above(mod)
+        for dep in mod.depends_on:
+            if not isinstance(dep, Module):
+                found.append((name, f"depends_on holds a {type(dep).__name__}, not a module"))
+                continue
+            theirs = [dep] + _above(dep)
+            if dep is mod or dep in up or mod in theirs:
+                found.append((name, f"depends on {graph.name_of[dep]}, which contains it or is contained by it"))
+                continue
+            common = next((x for x in up if x in theirs), None)
+            if common is None:
+                continue  # different wholes: nothing above them to agree with
+            mine = ([mod] + up)[: ([mod] + up).index(common)]
+            wide = theirs[: theirs.index(common)]
+            lifted, target = mine[-1], wide[-1]
+            if (lifted is not mod or target is not dep) and target not in lifted.depends_on:
+                found.append(
+                    (
+                        name,
+                        f"depends on {graph.name_of[dep]}, so {graph.name_of[lifted]} must depend on "
+                        f"{graph.name_of[target]}: a dependency between parts shows one level up",
+                    )
+                )
+    return found
+
+
+def problems(
+    graph: Graph, project: Project, limit, size: int
+) -> list[tuple[str, Problem]]:
+    found = list(graph.naming) + _structure(graph)
+    for obj in graph.objs:
+        found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
+        if obj.collect and not graph.inn[obj]:
+            found.append(
+                (
+                    graph.name_of[obj],
+                    "nothing references it, so it leaves (Git keeps it)",
+                )
+            )
+    found += _cycles(graph)
+    answered = {c for o in graph.objs for c in o.chapter}
+    covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
+    found += [
+        ("structure", f"arc42 chapter {n} has no object")
+        for n in range(1, 13)
+        if n not in answered and n not in covered
+    ]
+    if size > project.budget:
+        found.append(
+            (
+                "structure",
+                f"first layer is {size} tokens, over the budget of {project.budget}",
+            )
+        )
+    return found
+
+
+# --- Output ------------------------------------------------------------------------------------------------------
+
+
+def _tokens(text: str) -> int:
+    return -(-len(text.encode()) // 4)
+
+
+def _line(graph, obj):
+    tag = f" [{obj.tag()}]" if obj.tag() else ""
+    return f"- {graph.name_of[obj]}{tag}: {obj.summary}"
+
+
+def first_layer(graph: Graph, project: Project) -> str:
+    out = [f"# {project.name}: briefing"]
+    full = sorted(
+        (o for o in graph.objs if o.full),
+        key=lambda o: (not isinstance(o, Goal), type(o).__name__, graph.name_of[o]),
+    )
+    shown = None
+    for obj in full:
+        if type(obj) is not shown:
+            shown = type(obj)
+            out += ["", f"## {shown.__name__}"]
+        out += ["", f"### {graph.name_of[obj]}", obj.summary] + [
+            p for p in obj.prose() if p.strip()
+        ]
+    out += ["", "## Types"]
+    out += [
+        f"- {c.__name__} ({sum(isinstance(o, c) for o in graph.objs)}): {c.question}"
+        for c in sorted(_classes(), key=lambda c: c.__name__)
+        if "question" in vars(c)
+    ]
+    members: dict = {}
+    for obj in graph.objs:
+        for area in graph.areas(obj) or [None]:
+            members.setdefault(area, []).append(obj)
+    out += ["", "## Areas"]
+    out += [
+        f"- {graph.name_of[a]} ({len(m)}): {a.summary}"
+        for a, m in sorted(
+            members.items(), key=lambda kv: graph.name_of.get(kv[0], "~")
+        )
+        if a
+    ]
+    if None in members:
+        out.append(
+            f"- {_NAMELESS} ({len(members[None])}): objects that touch no module"
+        )
+    out += [
+        "",
+        "## Ask further",
+        "- a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full",
+        "- a module name: `python -m knowledge area <module>`",
+        "- every object of a class: `python -m knowledge list <Class>`",
+        "- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
+        "- `check` runs every check; `types` lists the classes and their fields",
+    ]
+    return "\n".join(out)
+
+
+def warnings(graph: Graph) -> list[tuple[str, Problem]]:
+    """What is known and declared but not done: shown in every briefing, never a failure."""
+    out = []
+    for obj in graph.objs:
+        if isinstance(obj, Document) and obj.unmigrated:
+            path = ROOT / obj.path
+            files = len(list(path.rglob("*.md"))) if path.is_dir() else 1
+            chapters = ", ".join(map(str, obj.unmigrated))
+            out.append(
+                (
+                    graph.name_of[obj],
+                    f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects",
+                )
+            )
+    return sorted(out)
+
+
+def _tally(found, label: str) -> str:
+    counts: dict = {}
+    for subject, _ in found:
+        counts[subject] = counts.get(subject, 0) + 1
+    shown = [f"{s} ({n})" for s, n in sorted(counts.items())]
+    more = f", +{len(shown) - 10} more" if len(shown) > 10 else ""
+    return f"{len(found)} {label}: {', '.join(shown[:10])}{more}"
+
+
+def health(found, warned=()) -> str:
+    if not found and not warned:
+        return "clean"
+    parts = []
+    if found:
+        parts.append(_tally(found, "failing"))
+    if warned:
+        parts.append(_tally(warned, "warning" + "s" * (len(warned) != 1)))
+    head = "no failures, " + parts[0] if not found else ", ".join(parts)
+    return f"{head}. Run `check` for the details."
+
+
+def _chain(graph: Graph, start, depth: int) -> list[str]:
+    """What rests on `start`, as a tree: each object once, under the first object that reaches it, with the field that holds the reference."""
+    out = [_line(graph, start).removeprefix("- ")]
+    seen = {start}
+
+    def walk(obj, level):
+        if level == depth:
+            return
+        for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
+            if dep in seen:
+                continue
+            seen.add(dep)
+            fields = ",".join(k for k, v in vars(dep).items() if not k.startswith("_") and obj in _refs(v))
+            summary = dep.summary if len(dep.summary) <= 90 else dep.summary[:87] + "..."
+            out.append(f"{'  ' * (level + 1)}{fields} <- {graph.name_of[dep]}: {summary}")
+            walk(dep, level + 1)
+
+    walk(start, 0)
+    return out
+
+
+def _area(graph: Graph, area: Module):
+    """What belongs to a module, and the heading that says what it depends on, what uses it and its parts."""
+    uses = [m for m in graph.inn[area] if isinstance(m, Module) and area in m.depends_on]
+    parts = [m for m in graph.objs if isinstance(m, Module) and m.parent is area]
+
+    def names(mods):
+        return ", ".join(graph.name_of[m] for m in mods)
+
+    heading = "\n".join(
+        [f"## Area {graph.name_of[area]}: {area.summary}"]
+        + area.detail()
+        + [f"Depends on: {names(area.depends_on)}"] * bool(area.depends_on)
+        + [f"Used by: {names(uses)}"] * bool(uses)
+        + (["", f"### Parts ({len(parts)})"] + [_line(graph, m) for m in parts] if parts else [])
+    )
+    return graph.members(area), heading
+
+
+def _group(graph, objs, heading, detail=False):
+    by_class: dict = {}
+    for obj in objs:
+        by_class.setdefault(type(obj).__name__, []).append(obj)
+    out = [heading]
+    for name, group in sorted(by_class.items()):
+        out += ["", f"### {name} ({len(group)})"]
+        for obj in group:
+            out.append(_line(graph, obj))
+            if detail and not isinstance(obj, Module):
+                out += ["  " + line for d in obj.detail() for line in d.splitlines()]
+    return out
+
+
+def describe_types() -> str:
+    out = []
+    for cls in sorted(_classes(), key=lambda c: c.__name__):
+        flags = (
+            ["full"] * cls.full
+            + ["collect"] * cls.collect
+            + ["acyclic"] * cls.acyclic
+            + ["abstract"] * bool(cls.__abstractmethods__)
+        )
+        fields = ", ".join(
+            f.name
+            + (
+                ""
+                if f.default is dataclasses.MISSING
+                and f.default_factory is dataclasses.MISSING
+                else "?"
+            )
+            for f in dataclasses.fields(cls)
+        )
+        chapter = f" [arc42 {', '.join(map(str, cls.chapter))}]" if cls.chapter else ""
+        out += [
+            f"{cls.__name__}{chapter}{' (' + ', '.join(flags) + ')' if flags else ''}",
+            f"  {cls.question}",
+            f"  parameters: {fields}  (? = optional)",
+        ]
+    return "\n".join(out)
+
+
+# --- The runner --------------------------------------------------------------------------------------------------
+
+
+def _import_error(exc: BaseException) -> str:
+    where = ""
+    if isinstance(exc, SyntaxError) and exc.filename:
+        where = f"{_relative(exc.filename)}:{exc.lineno}: "
+    else:
+        for frame in reversed(traceback.extract_tb(exc.__traceback__)):
+            if (
+                Path(frame.filename).name != "_meta.py"
+                and _relative(frame.filename) != frame.filename
+            ):
+                where = f"{_relative(frame.filename)}:{frame.lineno}: "
+                break
+    return f"IMPORT ERROR, fix this first\n{where}{type(exc).__name__}: {exc}"
+
+
+def _relative(filename: str) -> str:
+    try:
+        return Path(filename).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return filename
+
+
+def load(package: str):
+    pkg = importlib.import_module(package)
+    for info in pkgutil.walk_packages(pkg.__path__, package + "."):
+        if info.name.rsplit(".", 1)[-1] not in ("_meta", "__main__"):
+            importlib.import_module(info.name)
+    project = getattr(pkg, "project", None)
+    if not isinstance(project, Project):
+        raise RuntimeError(f"{package}/__init__.py defines no `project = Project(...)`")
+    return Graph(package), project
+
+
+def main(argv=None):
+    global _current
+    cast(io.TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8")
+    argv = sys.argv[1:] if argv is None else argv
+    command, args = (argv[0] if argv else ""), argv[1:]
+    try:
+        graph, project = load(_PACKAGE)
+    except Exception as exc:
+        print(_import_error(exc))
+        raise SystemExit(1)
+    _current = graph
+    if not command:
+        layer = first_layer(graph, project)
+        size = _tokens(layer)
+        found = problems(graph, project, project.check_timeout, size)
+        print(
+            f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warnings(graph))}"
+        )
+    elif command == "check":
+        found = problems(graph, project, None, _tokens(first_layer(graph, project)))
+        lines = [f"{subject}: {problem}" for subject, problem in found]
+        lines += [f"warning: {subject}: {note}" for subject, note in warnings(graph)]
+        print("\n".join(lines) if lines else "clean")
+        raise SystemExit(1 if found else 0)
+    elif command == "types":
+        print(describe_types())
+    elif command == "area" and len(args) == 1:
+        if args[0] == "system":
+            members, heading = [
+                o for o in graph.objs if not graph.areas(o)
+            ], f"## Area {_NAMELESS}"
+        else:
+            area = graph.find(args[0])
+            if not isinstance(area, Module):
+                raise SystemExit(f"not a module: {args[0]}")
+            members, heading = _area(graph, area)
+        print("\n".join(_group(graph, members, heading)))
+    elif command == "where" and len(args) == 1:
+        path = _relative(args[0]).removeprefix("./").rstrip("/")
+        claims = [(m.owns(path), m) for m in graph.objs if isinstance(m, Module)]
+        score, part = max(claims, key=lambda c: c[0], default=(0, None))
+        if not score or part is None:
+            raise SystemExit(f"no module owns {path}")
+        members, heading = _area(graph, part)
+        up = _above(part)
+        members += [  # what the wholes it is part of follow binds it too
+            o for m in up for o in graph.out[m] + graph.inn[m] if not isinstance(o, Module) and o not in members
+        ]
+        within = " < ".join(graph.name_of[m] for m in up)
+        print(
+            "\n".join(
+                [f"{path} belongs to {graph.name_of[part]}" + (f", part of {within}" if within else "")]
+                + _group(graph, list(dict.fromkeys(members)), heading, detail=True)
+            )
+        )
+    elif command == "list" and len(args) == 1:
+        cls = next((c for c in _classes() if c.__name__ == args[0]), None)
+        if cls is None:
+            raise SystemExit(
+                f"no class {args[0]}; classes: {', '.join(sorted(c.__name__ for c in _classes()))}"
+            )
+        print(
+            "\n".join(
+                [f"## {cls.__name__}"]
+                + [_line(graph, o) for o in graph.objs if isinstance(o, cls)]
+            )
+        )
+    elif command == "chain" and 1 <= len(args) <= 2:
+        print("\n".join(_chain(graph, graph.find(args[0]), int(args[1]) if len(args) == 2 else 3)))
+    elif command == "dependents" and len(args) == 1:
+        start = graph.find(args[0])
+        seen, queue, out = (
+            {start},
+            deque([(start, 0)]),
+            [f"## Dependents of {graph.name_of[start]}"],
+        )
+        while queue:
+            obj, distance = queue.popleft()
+            for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
+                if dep not in seen:
+                    seen.add(dep)
+                    queue.append((dep, distance + 1))
+                    out.append(f"{distance + 1} {_line(graph, dep)}")
+        print("\n".join(out))
+    else:
+        raise SystemExit(
+            "usage: (none) | check | types | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
+        )

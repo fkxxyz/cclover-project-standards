@@ -1,0 +1,17 @@
+<unnamed Term: Reachable only through the deb>: bound to no name in the package
+faults.one: bound to several names: faults.one, faults.two
+faults.inside: depends on faults.whole, which contains it or is contained by it
+faults.failing: the code disagrees
+faults.idle: nothing references it, so it leaves (Git keeps it)
+faults.lonely: nothing references it, so it leaves (Git keeps it)
+faults.raising: check raised ValueError: boom
+faults.first: cycle: faults.first -> faults.second -> faults.first
+faults.left: cycle: faults.left -> faults.right -> faults.left
+structure: arc42 chapter 1 has no object
+structure: arc42 chapter 2 has no object
+structure: arc42 chapter 3 has no object
+structure: arc42 chapter 4 has no object
+structure: arc42 chapter 6 has no object
+structure: arc42 chapter 7 has no object
+structure: arc42 chapter 10 has no object
+structure: first layer is 537 tokens, over the budget of 50

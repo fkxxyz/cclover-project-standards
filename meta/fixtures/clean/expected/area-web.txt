@@ -1,0 +1,22 @@
+## Area architecture.modules.web: Serves pages to shoppers
+Depends on: architecture.modules.store
+
+### Parts (1)
+- architecture.modules.cart [src/web]: Keeps a shopper's cart
+
+### Concept (1)
+- architecture.modules.cache: Reads go through a cache
+
+### Decision (1)
+- architecture.modules.server_side: Pages are rendered on the server
+
+### Directory (3)
+- architecture.modules.cart [src/web]: Keeps a shopper's cart
+- architecture.modules.price [src/web]: Prices a cart
+- architecture.modules.web [src/web]: Serves pages to shoppers
+
+### Node (1)
+- architecture.modules.host: The machine that runs the application
+
+### Scenario (1)
+- architecture.modules.pay: A shopper pays

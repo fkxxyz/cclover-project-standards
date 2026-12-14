@@ -1,0 +1,36 @@
+import time
+
+from ._meta import Concept, Debt, Decision, Module, Term
+
+
+class Probe(Module):
+    how: str
+
+    def check(self):
+        if self.how == "raise":
+            raise ValueError("boom")
+        if self.how == "sleep":
+            time.sleep(2)
+        return ["the code disagrees"] if self.how == "fail" else []
+
+
+one = Term(summary="Bound to two names")
+two = one
+debt = Debt(summary="Names an object nothing binds", concerns=(Term(summary="Reachable only through the debt"),))
+idle = Concept(summary="No module follows it", rule="Nothing obeys this.")
+lonely = Decision(summary="Nothing rests on it", because=(), options=())
+first = Decision(summary="Rests on the second", because=[], options=())
+second = Decision(summary="Rests on the first", because=[first], options=())
+first.because.append(second)
+failing = Probe(summary="Disagrees with the code", how="fail")
+raising = Probe(summary="Raises", how="raise")
+slow = Probe(summary="Takes too long", how="sleep")
+fine = Probe(summary="Agrees", how="ok", parent=failing)
+whole = Probe(summary="A whole", how="ok")
+inside = Probe(summary="Its part, wrongly the whole's dependency's user", how="ok", parent=whole, depends_on=(whole,))
+home = Probe(summary="Holds a part that reaches outside it", how="ok")
+away = Probe(summary="Another whole", how="ok")
+deep = Probe(summary="Reaches into away without home saying so", how="ok", parent=home, depends_on=(away,))
+left = Probe(summary="Depends on right", how="ok")
+right = Probe(summary="Depends on left", how="ok", depends_on=(left,))
+left.depends_on = (right,)

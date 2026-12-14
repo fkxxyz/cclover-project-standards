@@ -1,0 +1,23 @@
+src/web/cart.py belongs to architecture.modules.cart, part of architecture.modules.web
+## Area architecture.modules.cart: Keeps a shopper's cart
+
+### Parts (1)
+- architecture.modules.price [src/web]: Prices a cart
+
+### Concept (1)
+- architecture.modules.cache: Reads go through a cache
+  A module reads the catalogue only through the cache.
+
+### Decision (1)
+- architecture.modules.server_side: Pages are rendered on the server
+  rejected: render in the browser
+
+### Directory (2)
+- architecture.modules.cart [src/web]: Keeps a shopper's cart
+- architecture.modules.price [src/web]: Prices a cart
+
+### Node (1)
+- architecture.modules.host: The machine that runs the application
+
+### Scenario (1)
+- architecture.modules.pay: A shopper pays

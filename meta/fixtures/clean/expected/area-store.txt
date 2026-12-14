@@ -1,0 +1,18 @@
+## Area architecture.modules.store: Keeps the catalogue
+Used by: architecture.modules.web
+
+### Parts (1)
+- architecture.modules.stock [src/store]: Counts what is on the shelves
+
+### Concept (1)
+- architecture.modules.cache: Reads go through a cache
+
+### Debt (1)
+- architecture.modules.slow_start: The catalogue loads on every start
+
+### Directory (2)
+- architecture.modules.stock [src/store]: Counts what is on the shelves
+- architecture.modules.store [src/store]: Keeps the catalogue
+
+### Scenario (1)
+- architecture.modules.pay: A shopper pays

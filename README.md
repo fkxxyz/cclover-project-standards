@@ -35,6 +35,7 @@ for the guidance its current step needs.
 
 | File | Moment |
 |---|---|
+| `references/briefing.md` | writing knowledge objects; building or repairing the one command that tells every session what it must know |
 | `references/coding.md` | designing or changing code |
 | `references/refactoring.md` | instructed to repair, refactor, or regain control |
 | `references/defects.md` | behavior differs from expectation |
@@ -46,5 +47,5 @@ for the guidance its current step needs.
 
 ## What it is not
 
-It is not a style guide, a linter, or a checklist. It holds no code. Its rules are written as costs made visible,
+It is not a style guide, a linter, or a checklist. Its only code is the briefing tool in `meta/` that a project copies. Its rules are written as costs made visible,
 because an agent follows the instruction it was given and exhortation changes nothing.

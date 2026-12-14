@@ -1,0 +1,34 @@
+## Area (whole system)
+
+### Constraint (1)
+- architecture.goals.one_currency: Prices are in one currency
+
+### Customer (1)
+- architecture.goals.shopper: A person who buys
+
+### Document (1)
+- architecture.modules.guide: How to run the shop
+
+### EveryFileIsDocument (1)
+- architecture.modules.every_doc: Every file under docs is named by an object
+
+### Evidence (1)
+- architecture.modules.latency: A page renders in 120 ms on one core
+
+### Goal (1)
+- architecture.goals.sell: Sell goods to shoppers
+
+### Quality (1)
+- requirements.fast: A page answers quickly
+
+### Requirement (1)
+- requirements.checkout: A shopper can pay for a cart
+
+### Standard (1)
+- architecture.goals.commit_rule: Commits
+
+### Strategy (1)
+- architecture.goals.monolith: One deployable web application
+
+### Term (1)
+- architecture.goals.terms: Cart: the goods a shopper has chosen and not yet paid for

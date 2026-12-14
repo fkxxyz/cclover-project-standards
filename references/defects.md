@@ -44,7 +44,7 @@ Before fixing, use the defect as a counterexample. The located fault explains ho
 - **Model:** can the representation hold illegal, contradictory, or implicit states?
 - **Architecture:** are sources of truth, consistency, and communication placed so that errors stay local and ordinary changes stay understandable?
 - **Requirement:** is the acceptance intent stated clearly, completely, and currently, or must it be reconstructed from scattered or stale statements?
-- **Route:** could a session starting from `AGENTS.md` have avoided this, or did a fact it needed live where no route led?
+- **Route:** could a session starting from the briefing have avoided this, or did a fact it needed live where no route led?
 
 Judge cost and effort out of the question; ask only whether a concrete improvement in clarity, constraint, boundary, representation, or single source would have prevented, limited, detected, contained, or eased recovery from this fault. Finding one at a layer does not rule out others there, and a lower layer is not clear until the layers above it have been checked. Before stopping, set aside your first conclusion and search the higher layers again for a smaller, still relevant improvement. Grammar, style, and elegance with no tie to this fault are not findings, and neither is a criticism that holds only after you invent a requirement or design.
 

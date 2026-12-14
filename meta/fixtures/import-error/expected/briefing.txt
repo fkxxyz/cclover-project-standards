@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/goals.py:4: TypeError: Goal.__init__() missing 1 required keyword-only argument: 'summary'

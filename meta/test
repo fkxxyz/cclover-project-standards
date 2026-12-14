@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Runs the Python implementation on every fixture and compares its output with the expected one, byte for byte.
+
+A case is a line of `<fixture>/cases`: `<name> <exit status> <arguments...>`; its expected stdout is `expected/<name>.txt`.
+`meta/test --write` records the current output as expected: read the diff before committing it, because the expected
+files are the definition of the behavior.
+"""
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+META = Path(__file__).resolve().parent
+write = "--write" in sys.argv
+failed = 0
+
+for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "project"
+        shutil.copytree(fixture / "python", root)
+        shutil.copy(META / "python" / "_meta.py", root / "knowledge" / "_meta.py")
+        for line in (fixture / "cases").read_text().splitlines():
+            name, status, *args = line.split()
+            done = subprocess.run([sys.executable, "-m", "knowledge", *args], cwd=root, capture_output=True, text=True)
+            expected = fixture / "expected" / f"{name}.txt"
+            if write:
+                expected.parent.mkdir(exist_ok=True)
+                expected.write_text(done.stdout)
+            ok = expected.exists() and done.stdout == expected.read_text() and done.returncode == int(status)
+            failed += not ok
+            print(("ok   " if ok else "FAIL ") + f"{fixture.name}/{name}" + ("" if ok else f" (exit {done.returncode}, expected {status})"))
+            if not ok and not write:
+                print(done.stdout + done.stderr)
+sys.exit(1 if failed and not write else 0)

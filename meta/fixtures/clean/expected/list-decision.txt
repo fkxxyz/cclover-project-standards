@@ -1,0 +1,2 @@
+## Decision
+- architecture.modules.server_side: Pages are rendered on the server

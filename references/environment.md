@@ -18,9 +18,12 @@ fact with one command, and runs the deploy scripts without being told a host.
 
 ## What is the machine's
 
-A value is the machine's when a clone on another machine would have to change it: a host, ssh alias, address, domain,
-account or absolute path. Hardware descriptions, role names and identifiers other software reads as a format (a message
-field key) stay. Tracked files name the role or a placeholder (`<live-host>`, `<data_root>`).
+A statement is the machine's when it would be false in a clone that never ran here: identity (a host, ssh alias, address,
+domain, account, absolute path) and state (what runs or trades there, which instances exist, whether a backup or timer is
+present, what happened on a given day). Tracked files hold what a role **requires** and runs, never what its host **is
+doing**; a gap in the product's own procedures ("nothing makes a backup") is the product's and stays. Hardware
+descriptions, role names and identifiers other software reads as a format (a message field key) stay. Tracked files name
+the role or a placeholder (`<live-host>`, `<data_root>`).
 
 ## The files
 
@@ -28,7 +31,7 @@ A strong default; the names are free, the separation is not.
 
 | File | Holds | Tracked |
 |---|---|---|
-| Route: a section of `AGENTS.md` | that the files below exist, their language, when to read them, what to do when a fact is missing | yes |
+| Route: a standard the briefing prints | that the files below exist, their language, when to read them, what to do when a fact is missing | yes |
 | Index (`environment.md`) | what this place provides and what is bound to each requirement: roles, services, paths, resources, known gaps | no |
 | Bindings (`deploy.env`) | the values scripts read: hosts, directories, registry | no; the `.example` listing every variable is |
 | Guard list (`bindings.txt`) | every bound value with its placeholder | no |

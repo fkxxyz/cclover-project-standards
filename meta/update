@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Copies the current Python meta-code into the projects named, then runs their `check`.
+
+usage: meta/update <project-root>...
+A project is updated when `<root>/knowledge/_meta.py` exists; a first copy is made by hand (`meta/README.md`).
+"""
+import filecmp
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+source = Path(__file__).resolve().parent / "python" / "_meta.py"
+for root in map(Path, sys.argv[1:] or sys.exit(__doc__)):
+    target = root / "knowledge" / "_meta.py"
+    if not target.exists():
+        print(f"{root}: no knowledge/_meta.py, skipped")
+        continue
+    changed = not filecmp.cmp(source, target, shallow=False)
+    shutil.copy(source, target)
+    done = subprocess.run([sys.executable, "-m", "knowledge", "check"], cwd=root, capture_output=True, text=True)
+    print(f"{root}: {'updated' if changed else 'already current'}; check exit {done.returncode}")
+    print(done.stdout + done.stderr, end="")

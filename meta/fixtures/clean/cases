@@ -1,0 +1,13 @@
+briefing 0
+check 0 check
+types 0 types
+area-web 0 area web
+area-system 0 area system
+area-cart 0 area cart
+area-store 0 area store
+list-decision 0 list Decision
+dependents 0 dependents latency
+chain 0 chain latency
+where 0 where src/web/cart.py
+where-none 1 where docs/readme.md
+no-object 1 dependents nothing
