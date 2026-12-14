@@ -7,10 +7,12 @@ faults.idle: nothing references it, so it leaves (Git keeps it)
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.raising: check raised ValueError: boom
 guidance.absent: HAND.md has no heading "Absent"
+guidance.absent: nothing references it, so it leaves (Git keeps it)
 guidance.long: items[0]: 319 characters, over 240; say less, or make it a tuple of sentences
 guidance.long: items[1]: holds more than one sentence; make it a tuple of sentences
 guidance.long: items[2]: holds a line break; make it a tuple of sentences
 guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
+guidance.present: nothing references it, so it leaves (Git keeps it)
 guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
 faults.first: cycle: faults.first -> faults.second -> faults.first
 faults.left: cycle: faults.left -> faults.right -> faults.left

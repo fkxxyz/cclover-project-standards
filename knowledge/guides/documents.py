@@ -9,6 +9,5 @@ environment = Document(summary="Environment knowledge", path="references/environ
 irreversible = Document(summary="Irreversible operations", path="references/irreversible.md", when="Before an operation that cannot be undone.")
 knowledge_system = Document(summary="The knowledge system", path="references/knowledge-system.md", when="When placing knowledge or tidying documents.")
 refactoring = Document(summary="Refactoring", path="references/refactoring.md", when="When the user instructs a repair, a refactor, or a hunt for problems.")
-reporting = Document(summary="Reporting", path="references/reporting.md", when="Before each report to the user.")
 verification = Document(summary="Verification", path="references/verification.md", when="Before running any check or changing a test.")
 meta_design = Document(summary="The meta-code's design", path="meta/README.md", when="Before changing the meta-code or its fixtures.")

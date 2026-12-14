@@ -1,0 +1,207 @@
+from .._meta import Case, Guide, Point, Question, Section, Step
+from . import anchors, documents
+
+reporting = Guide(
+    summary="Read before each report to the user: a finished task above all, but also any finding.",
+    title="Reporting",
+    path="references/reporting.md",
+    why=(
+        "The report is the user's only channel, because they direct by outcome and read neither code nor documents.",
+        "It is where the costs your change created become visible, so a report that only says done hides what this skill exists to surface.",
+    ),
+)
+
+finish = Section(
+    of=reporting,
+    summary="Before you report: finish the work",
+    items=(
+        "Keep it proportionate: a change that touches no project knowledge and leaves nothing obsolete needs no further edit.",
+        Step(
+            "Name the delta.",
+            how="Say what the change made newly true, false, or obsolete, and what a fresh session would otherwise redo or get wrong.",
+            more=("Start from your notes of the moments knowledge was born, then findings, procedures, and facts about the machine or deployment.",),
+            see=anchors.knowledge_born,
+        ),
+        Step(
+            "Find the affected statements.",
+            how="Search the knowledge for the identifiers, paths, commands, and terms the change touched, from the briefing's queries and the diff, not by rereading everything.",
+        ),
+        Step(
+            "Rewrite the smallest enclosing object or section of each hit so it states the current state.",
+            how="Read it to its end first, and change it rather than append below it.",
+            more=(
+                "Delete what is now false, duplicated, or derivable from what the knowledge already says.",
+                "Write the state, not the change: no now, recently, previously, or no longer, because history belongs to Git.",
+                "A new fact goes to the home of its class with its source, date or version, status, and limits, or merges into the copy already recorded.",
+            ),
+            see=(anchors.what_stays, anchors.placing_knowledge),
+        ),
+        Step(
+            "Retire what the change orphaned.",
+            how="Search the family of names it had (file, symbol, build target, script path, configuration key) and delete each hit no one consumes.",
+            more=(
+                "That includes a test or gate that only asserts the removed thing exists.",
+                "When a new proof supersedes old ones, decide for each whether to retain, migrate, or retire it.",
+                "A hit with a live consumer stays, and deleting needs no record because Git keeps it.",
+            ),
+        ),
+        Step(
+            "Do not layer.",
+            how="A fix that adds a wrapper, adapter, fallback, or flag without lowering the total burden is layered on the symptom.",
+            see=documents.coding,
+        ),
+        Step(
+            "Check the net.",
+            how="Knowledge, code, and tests grow only when information or capability grew, and an addition beside an unchanged neighbour is a missed merge.",
+        ),
+        Step(
+            "Verify minimally.",
+            how="Run the smallest check that proves the deliverable, and at a commit the checks the project says the change owes.",
+            more=(
+                "Wrap each in time, stop when they pass, and never rerun what already passed.",
+                "Never run the full test suite on your own initiative.",
+            ),
+            see=documents.verification,
+        ),
+        Case(
+            when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",
+            do="Do not fix it on sight; restraint says when to fix it and when to put it to the user",
+            see=anchors.restraint,
+        ),
+        Case(
+            when="A document is too rotten for a section rewrite, or a burden outgrows your change: a duplicated source, growth with no retirement, repairs on repairs, a gate over budget",
+            do="Do not widen your scope: report it as a finding, with the instruction that would authorize the wider work",
+        ),
+        Case(
+            when="It makes the task itself cost far beyond its size",
+            do="Stop and put to the user whether to finish the task on it",
+            see=anchors.reassess,
+        ),
+    ),
+)
+
+always = Section(
+    of=reporting,
+    summary="Always report",
+    items=(
+        Point(
+            "Knowledge system:",
+            why="one line saying this change left it better, unchanged, or worse, and why.",
+            more=(
+                "Then what locating the change took (files read, searches) against the change's size.",
+                "The claims you found false, and the rules you obeyed without finding their reason, with what they cost.",
+                "What this session taught that you wrote down, and where.",
+                "The briefing's size against its budget, when this change moved it.",
+            ),
+        ),
+        Point(
+            "Code structure:",
+            why="one line saying this change left it better, unchanged, or worse, and why.",
+            more=("Worse in either line is acceptable only with the user's prior consent, and names what it cost.",),
+        ),
+        Point("Scope of change:", why="the paths changed, grouped by purpose rather than file by file."),
+        Point(
+            "Verification:",
+            why="what you ran, with its time and result, and what you did not run and why.",
+            more=(
+                "Separate what you ran yourself from what you only read or inferred.",
+                "A negative claim states its boundary: not found in `src/`, never does not exist.",
+            ),
+        ),
+        Point("Open risks and unfinished work:", why="anything you could not confirm, left undone, or are unsure of."),
+        Point(
+            "Decisions you made for the user:",
+            why="each assumption, interpretation, trade-off, and design choice that shapes how the system is used or maintained.",
+            more=("Name the rejected alternatives that matter and what you deleted.", "State the choice and what would change it."),
+        ),
+    ),
+)
+
+reflect = Section(
+    of=reporting,
+    summary="Reflect before reporting",
+    items=(
+        "Answer these about your own work before writing, and put every answer in the report.",
+        "Debt and knowledge problems are always present, so an answer of nothing means you have not looked yet.",
+    ),
+)
+
+debt_introduced = Section(
+    of=reflect,
+    summary="Technical debt you introduced",
+    items=(
+        Question("Where did I take the cheap path: a shortcut, a copy, a special case, a wrapper, a fallback, a flag, a hard-coded value, a skipped edge case?"),
+        Question("What did I add that has no exit condition, is a second source of truth, or overlaps an existing proof?"),
+        Question("Did the gate time, the test count, or a file's size move because of me?"),
+    ),
+)
+
+debt_discovered = Section(
+    of=reflect,
+    summary="Technical debt you discovered",
+    items=(
+        Question("What did I trip over that costs every later change: a duplicated definition, an unexplained restriction, a slow or flaky check, an asset nobody can retire, a leaking boundary?"),
+        Question("Which of these did I not fix, and why: outside the change, not cheap, or not safe?"),
+    ),
+)
+
+knowledge_introduced = Section(
+    of=reflect,
+    summary="Knowledge problems you introduced",
+    items=(
+        Question(
+            "Which strings in my objects are a closed vocabulary, repeat across objects, or are checked by searching text, and what should they be instead?",
+            see=anchors.what_an_object_buys,
+        ),
+        Question("Which claim did I leave as prose that a module, decision, or debt would name if it were an object?"),
+        Question(
+            "What did I learn that a later session would redo or get wrong, and where did I put it?",
+            more=("Anything placed with status candidate is reported with its location.",),
+        ),
+        Question("Which statement did I leave unverified, which document could I not update, and which coupling did I learn and not record?"),
+    ),
+)
+
+knowledge_discovered = Section(
+    of=reflect,
+    summary="Knowledge problems you discovered",
+    items=(
+        Question("Which document was false, contradictory, duplicated, unrouted, missing, bloated, a copy of the code, or a rule with a name or a date where its reason should be?"),
+        Question("Which facts did I find outside a route?", more=("Each is a missing or wrong route, whoever walked the detour.",)),
+        Question("Is any convention in force that no document states?"),
+    ),
+)
+
+found = Section(
+    of=reporting,
+    summary="How to report what you found",
+    items=(
+        Point(
+            "Put what you did not fix to the user.",
+            why="The choice between repairing and leaving it is theirs, not yours.",
+            more=(
+                "For each, give what it is, the cost of leaving it, the cost of repairing it, how sure you are, your recommendation, and the instruction that authorizes the repair.",
+                "An instruction names the work, such as tidy `docs/build.md` or pay down the duplicated config schema.",
+                "Until they answer, keep it with status candidate.",
+                "Say so when you introduced it, without waiting to be asked.",
+                "When the cause lies outside the project, name its owner: it is reported to that owner, not recorded.",
+            ),
+            see=anchors.record,
+        ),
+        Point("Fix what is cheap, low-risk, and inside your change instead of reporting it.", why="Say so in one clause."),
+        Point("Do not invent findings, and do not soften real ones.", why="A cost you cannot name is a suspicion: say it is one, or drop it."),
+        Point("Never write a line saying nothing was found."),
+    ),
+)
+
+form = Section(
+    of=reporting,
+    summary="Form",
+    items=(
+        Point("Lead with the outcome and the two structure lines, then what needs the user's decision, then the rest."),
+        Point("Write for a reader who has not seen the session.", why="No process narration, and no restating the diff."),
+        Point("Keep a category only if it has content.", why="Omit empty ones without announcing them."),
+        Point("Order findings by the cost they impose, and give at most the few that matter.", why="A long list buries the one that does."),
+        Point("Each item stands alone: what, cost, and what to do."),
+    ),
+)

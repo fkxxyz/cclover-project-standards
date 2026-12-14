@@ -1,7 +1,7 @@
 Actor [arc42 3] (abstract)
   Who or what outside the system exchanges information with it?
   parameters: summary, text?, uses?  (? = optional)
-Anchor
+Anchor (collect)
   Which place in a hand-written file is cited?
   parameters: summary, text?, file  (? = optional)
 CodeObject (abstract)

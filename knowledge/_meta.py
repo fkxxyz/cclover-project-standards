@@ -127,6 +127,7 @@ class Question:
 
     ask: str
     more: tuple = ()
+    see: object = None
 
 
 def _sentences(value, field: str):
@@ -349,16 +350,18 @@ class Section(KnowledgeObject):
 
 
 class Anchor(CodeObject):
-    """A heading, or the bold opening of a paragraph, in a file written by hand: what an object cites there."""
+    """A heading, or the bold opening of a paragraph, in a file written by hand: what an object cites there. A leading
+    number such as `2. ` is not part of the summary."""
 
     question = "Which place in a hand-written file is cited?"
+    collect = True  # an anchor nothing cites leaves
     file: str  # under the project root; the summary is the heading or the paragraph's opening words
 
     def check(self):
         file = ROOT / self.file
         if not file.exists():
             return [f"path does not exist: {self.file}"]
-        start = re.compile(rf"^(#+ |\*\*){re.escape(self.summary)}", re.M)
+        start = re.compile(rf"^(#+ |\*\*)(\d+\. )?{re.escape(self.summary)}", re.M)
         return [] if start.search(file.read_text(encoding="utf-8")) else [f'{self.file} has no heading "{self.summary}"']
 
 
@@ -380,7 +383,7 @@ def _cite(see, guide) -> str:
         if isinstance(target, Section):
             home = target.guide()
             cites.append(f'"{target.summary}"' if home is guide else f'`{home.path}`, "{target.summary}"')
-        elif isinstance(target, Generated):
+        elif isinstance(target, (Generated, Document)):
             cites.append(f"`{target.path}`")
         elif isinstance(target, Anchor):
             cites.append(f'`{target.file}`, "{target.summary}"')
@@ -407,7 +410,7 @@ def _render_run(kind, run, guide) -> list[str]:
             out.append(f"{n}. **{item.do}**{' ' + item.how if item.how else ''}{_cite(item.see, guide)}")
             out += more(item, "   ")
         elif kind is Question:
-            out.append(f"- {item.ask}")
+            out.append(f"- {item.ask}{_cite(item.see, guide)}")
             out += more(item, "  ")
     return out
 
