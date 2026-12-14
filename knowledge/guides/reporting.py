@@ -1,12 +1,14 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
 from .. import skill
+from ..requirements import users
 from . import anchors, documents
 
 reporting = Guide(
     summary="Before each report to the user, including when you believe the task is complete: it holds the finishing checks, the reflection, and the report.",
     title="Reporting",
     why=(
-        "The report is the user's only channel, because they direct by outcome and read neither code nor documents.",
+        users.by_outcome,
+        "So the report is the user's only channel.",
         "It is where the costs your change created become visible, so a report that only says done hides what this skill exists to surface.",
     ),
 )

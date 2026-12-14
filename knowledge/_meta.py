@@ -87,7 +87,9 @@ class KnowledgeObject(ABC):
 
 # --- Elements: the statements an object is written in -----------------------------------------------------------
 # An element is a value inside an object's field, not an object: it has no name of its own and is reached through
-# the object holding it. Every string is one sentence; a field that needs several holds a tuple of them. `see` holds
+# the object holding it. Every string is one sentence; a field that needs several holds a tuple of them. A reason
+# (a principle's premise, a point's why, a step's how, a guide's why) may be an object instead, printed as its summary.
+# `see` holds
 # what the element cites: an object, a tuple of them, or `lambda: module.name` for one defined later, which is how
 # two guides cite each other without a circular import.
 
@@ -468,7 +470,7 @@ class Generated(CodeObject):
 def _compose(whole) -> str:
     """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created."""
     front = [f"{key}: {value}" for key, value in getattr(whole, "front", ())]
-    out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", "", " ".join((whole.summary,) + tuple(whole.why))]
+    out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", "", " ".join(map(_say, (whole.summary,) + tuple(whole.why)))]
     for section in _parts(whole):
         out += section.lines(whole, 2)
     return "\n".join(out) + "\n"
@@ -556,6 +558,12 @@ def _short(guide: Guide) -> str:
     return _current.name_of[guide].rsplit(".", 1)[-1] if _current else guide.title
 
 
+def _say(reason) -> str:
+    """A reason as a sentence: a string as written, an object as its summary, which is how a guide's wording rests on a
+    requirement or a fact instead of restating it."""
+    return reason if isinstance(reason, str) else _resolve(reason).summary
+
+
 def _cite(see, whole) -> str:
     if see is None:
         return ""
@@ -590,7 +598,7 @@ def _render_run(kind, run, whole) -> list[str]:
     if kind is Principle:
         for n, p in enumerate(run):
             out += ([""] if n else []) + [f"**{p.claim}**{_cite(p.see, whole)}"]
-            premises = [b if isinstance(b, str) else _resolve(b).summary for b in p.because]
+            premises = [_say(b) for b in p.because]
             out += (["", "Because:"] + [f"{i}. {b}" for i, b in enumerate(premises, 1)]) if premises else []
             out += (["", "So:"] + [f"- {c}" for c in p.so]) if p.so else []
         return out
@@ -608,10 +616,10 @@ def _render_run(kind, run, whole) -> list[str]:
         out += [f"| {m.what} | {m.value}{' ' + m.unit if m.unit else ''} | {m.method}{_cite(m.see, whole)} |" for m in run]
     for n, item in enumerate(run, 1):
         if kind is Point:
-            out.append(f"- **{item.claim}**{' ' + item.why if item.why else ''}{_cite(item.see, whole)}")
+            out.append(f"- **{item.claim}**{' ' + _say(item.why) if item.why else ''}{_cite(item.see, whole)}")
             out += more(item, "  ")
         elif kind is Step:
-            out.append(f"{n}. **{item.do}**{' ' + item.how if item.how else ''}{_cite(item.see, whole)}")
+            out.append(f"{n}. **{item.do}**{' ' + _say(item.how) if item.how else ''}{_cite(item.see, whole)}")
             out += more(item, "   ")
         elif kind is Question:
             out.append(f"- {item.ask}{_cite(item.see, whole)}")

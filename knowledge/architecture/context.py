@@ -17,7 +17,7 @@ agent = Party(
     summary="Loads SKILL.md and prints the guides it routes to.", via="SKILL.md", user=users.agent, uses=(modules.router, modules.guides)
 )
 copying_project = Party(summary="A project that holds a copy of the meta-code and its own knowledge package.", via="meta/update", uses=(modules.meta,))
-reader = Party(summary="Reads README.md, the entry of the repository's GitHub page.", via="README.md", user=users.reader, uses=(modules.front_page,))
+reader = Party(summary="Reads README.md, the entry of the repository's GitHub page.", via="README.md", user=users.user, uses=(modules.front_page,))
 
 routed_guidance = Strategy(
     summary="A short router loaded in every session sends the agent to one guide at the moment it is needed, so a session pays only for what its task reaches.",

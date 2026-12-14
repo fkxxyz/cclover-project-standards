@@ -2,12 +2,12 @@
 citation is a lambda."""
 
 from .._meta import Case, Guide, Measure, Point, Question, Rejected, Section, Step
-from . import hand, reporting
+from . import facts, hand, reporting
 
 working = Guide(
     summary="Read before changing anything.",
     title="Working",
-    why=("A change made in the wrong order is redone.",),
+    why=("A change made in the wrong order is redone.", facts.memory),
 )
 
 order = Section(
@@ -22,7 +22,7 @@ order = Section(
     ),
 )
 
-restraint = Section(of=working, summary="Restraint", items=(Point("Later is nobody.", why="The session holding the context is the cheapest moment."),))
+restraint = Section(of=working, summary="Restraint", items=(Point("Later is nobody.", why=facts.memory),))
 
 doubts = Section(of=restraint, summary="Doubts", items=(Question("Where did I take the cheap path?", more=("A copy.", "A flag.")),))
 

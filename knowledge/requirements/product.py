@@ -1,5 +1,5 @@
-"""Why the skill exists. Stated by the director in this project's sessions and global AGENTS.md; what an agent inferred
-beyond that is marked provisional."""
+"""Why the skill exists: the problems its users have and what must solve them. What an agent inferred and no user has
+confirmed is marked provisional."""
 
 from .._meta import Goal, Problem, Quality, QualityKind
 
@@ -16,10 +16,10 @@ drifting_prose = Problem(
     summary="Prose an agent maintains grows special cases and needless detail, and nothing fails when it drifts from the code it describes."
 )
 forgotten = Problem(
-    summary="What a session learned, such as a failed attempt, a convention in practice, or the director's purpose, is lost unless the director orders it written down."
+    summary="What a session learned, such as a failed attempt, a convention in practice, or the user's purpose, is lost unless the user orders it written down."
 )
 full_suites = Problem(
-    summary="Every session runs the full test suite while many sessions work in parallel, which occupies the machine and costs the director minutes each time."
+    summary="Every session runs the full test suite while many sessions work in parallel, which occupies the machine and costs the user minutes each time."
 )
 
 maintainable = Goal(
@@ -31,7 +31,7 @@ maintainable = Goal(
     solves=(rot, lost_control, knowledge_rot, drifting_prose, forgotten, full_suites),
     metrics=(
         "A small task needs little exploration before the agent knows where to edit, as the locating cost each report states shows.",
-        "The director no longer orders the tidying, recording or repair of knowledge that the change itself should have done.",
+        "The user no longer orders the tidying, recording or repair of knowledge that the change itself should have done.",
     ),
 )
 

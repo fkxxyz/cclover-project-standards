@@ -1,6 +1,6 @@
 # Working
 
-Read before changing anything. A change made in the wrong order is redone.
+Read before changing anything. A change made in the wrong order is redone. A later session lacks the memory that made the repair worth noticing.
 
 ## Order
 
@@ -18,7 +18,7 @@ Keep it proportionate.
 
 ## Restraint
 
-- **Later is nobody.** The session holding the context is the cheapest moment.
+- **Later is nobody.** A later session lacks the memory that made the repair worth noticing.
 
 ### Doubts
 

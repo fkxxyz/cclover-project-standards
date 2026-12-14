@@ -1,11 +1,13 @@
 from .._meta import Case, Guide, Measure, Point, Section, Step
+from ..requirements import users
 from . import anchors, objects
 
 objectifying = Guide(
     summary="Before turning a document into knowledge objects, and before migrating the next one.",
     title="Turning documents into objects",
     why=(
-        "Prose maintained by agents grows without bound, and an object's fields with the one-sentence limit are what keep it bounded.",
+        users.code_not_prose,
+        "So prose maintained by agents grows without bound, and an object's fields with the one-sentence limit are what keep it bounded.",
         "A conversion done by one method gives every document the same shape, whoever converts it.",
     ),
 )

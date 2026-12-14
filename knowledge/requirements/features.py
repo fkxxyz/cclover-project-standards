@@ -1,6 +1,5 @@
-"""What the skill offers, as the director stated it in this project's sessions; what an agent inferred beyond that is
-marked provisional. A criterion names a fixture case where the meta-code shows the behaviour, and otherwise says how a
-person checks a session."""
+"""What the skill offers its users; what an agent inferred and no user has confirmed is marked provisional. A criterion
+names a fixture case where the meta-code shows the behaviour, and otherwise says how a person checks a session."""
 
 from .._meta import Criterion, Feature, Story
 from . import product, users
@@ -12,12 +11,12 @@ F = "meta/fixtures/"
 loading = Feature(
     summary="The skill in force in every task that touches a project",
     serves=(product.maintainable,),
-    excludes=("Injection by a framework: the skill reaches the context by its own wording and the director's AGENTS.md.",),
+    excludes=("Injection by a framework: the skill reaches the context by its own wording and the user's AGENTS.md.",),
 )
 always_loaded = Story(
     summary="Loaded before the first action in a project",
     of=loading,
-    user=users.director,
+    user=users.user,
     situation=users.session_start,
     want="The skill in force in every task that touches a project, however small or read-only.",
     so_that="No session works in a project without the stance that keeps it sound.",
@@ -30,7 +29,8 @@ loaded_first = Criterion(
 public = Story(
     summary="Understood without an agent session",
     of=loading,
-    user=users.reader,
+    user=users.user,
+    situation=users.on_github,
     want="To learn from the README, the entry of the repository's GitHub page, what the skill is for, how to install it, and what each guide covers.",
     so_that="I can decide whether to use it.",
 )
@@ -84,7 +84,7 @@ health_first = Criterion(
 no_briefing = Story(
     summary="A project without a briefing does not block the task",
     of=briefing,
-    user=users.director,
+    user=users.user,
     situation=users.session_start,
     want="In a project with no briefing, the task done and the cost of locating things reported, rather than the agent stopping to ask.",
     so_that="I can weigh building one without being held up.",
@@ -97,13 +97,13 @@ locating_reported = Criterion(
 build = Story(
     summary="A briefing built by design, not by copying",
     of=briefing,
-    user=users.director,
+    user=users.user,
     situation=users.migration,
     want="Building a briefing to start from a design I confirm: the modules and how each is checked, the rules, the budget, and the first area.",
     so_that="What every later session reads is decided with me, before objects are generated.",
 )
 shape_shown = Criterion(
-    summary="Before writing any object, the agent shows the director the modules, their checks, the rules, the budget and the first area to migrate.",
+    summary="Before writing any object, the agent shows the user the modules, their checks, the rules, the budget and the first area to migrate.",
     of=build,
     manual="Order a briefing built and read the agent's proposal before its first write.",
 )
@@ -121,7 +121,7 @@ objects = Feature(
 all_objects = Story(
     summary="Every long-term fact an object",
     of=objects,
-    user=users.director,
+    user=users.user,
     situation=users.knowledge_change,
     want="All long-term knowledge, guides included, kept in a form agents maintain as well as they maintain code, with every tracked file generated from it.",
     so_that="A wrong, bloated or stale statement fails a check instead of drifting, and agents' weakness at prose stops being the project's.",
@@ -144,7 +144,7 @@ by_command = Criterion(
 connected = Story(
     summary="Objects checked against the code",
     of=objects,
-    user=users.director,
+    user=users.user,
     situation=users.code_change,
     want="The objects that describe code checked against the code that builds and runs, in the gate, each project deciding how.",
     so_that="An agent that edits code after a search cannot leave knowledge describing a system that no longer exists.",
@@ -157,7 +157,7 @@ abstract_check = Criterion(
 collected = Story(
     summary="What nothing rests on leaves",
     of=objects,
-    user=users.director,
+    user=users.user,
     situation=users.knowledge_change,
     want="A decision, piece of evidence or concept that nothing references to leave the project, with references allowed in any direction but a cycle.",
     so_that="Decisions stop only accumulating, and one leaves when what rested on it stops naming it.",
@@ -170,7 +170,7 @@ orphans_fail = Criterion(
 arc42 = Story(
     summary="Each class answers one arc42 question",
     of=objects,
-    user=users.director,
+    user=users.user,
     situation=users.knowledge_change,
     want="Each knowledge class to carry the arc42 question it answers, and a chapter with nothing to say to hold an ordinary object saying so.",
     so_that="An agent writes only what the chapter asks, and no chapter becomes an empty promise.",
@@ -188,7 +188,7 @@ chapters_held = Criterion(
 needs_below = Story(
     summary="Requirements the rest stands on",
     of=objects,
-    user=users.director,
+    user=users.user,
     situation=users.knowledge_change,
     want="Requirements kept as objects that the architecture and the guides reference, holding only what still holds a month later.",
     so_that="The wording of every guide comes from what I need instead of being restated in each place.",
@@ -199,14 +199,14 @@ downward = Criterion(
     tests=(F + "broken/expected/check.txt::rests on nothing above it",),
 )
 inferred_warned = Criterion(
-    summary="A requirement an agent inferred is listed in every briefing until the director confirms it.",
+    summary="A requirement an agent inferred is listed in every briefing until the user confirms it.",
     of=needs_below,
     tests=(F + "migrating/expected/briefing.txt::provisional",),
 )
 own_language = Story(
     summary="The meta-code in the project's language",
     of=objects,
-    user=users.director,
+    user=users.user,
     situation=users.migration,
     want="The meta-code copied into each project in its own language, Python or TypeScript, and kept current by an update tool.",
     so_that="A TypeScript project need not bring in Python.",
@@ -224,26 +224,26 @@ typescript = Criterion(
 # --- The agent as owner ---------------------------------------------------------------------------------------------
 
 ownership = Feature(
-    summary="The agent as the project's owner: judgment is its own, trade-offs are the director's",
+    summary="The agent as the project's owner: judgment is its own, trade-offs are the user's",
     serves=(product.maintainable,),
     excludes=("Designing for unattended runs, where nobody can be asked.",),
 )
 judgment = Story(
     summary="No authority, only reasons",
     of=ownership,
-    user=users.director,
+    user=users.user,
     want="The agent to judge by evidence and reasons rather than defer to documents, decisions, the skill or me, and to bring every trade-off of value to me.",
     so_that="An error in any claim, mine included, gets corrected, while what to pay and what to risk stays mine.",
 )
 separated = Criterion(
-    summary="When a decision of the director's conflicts with the agent's judgment, the agent asks for the reason and separates the fact from the value instead of complying or overriding.",
+    summary="When a decision of the user's conflicts with the agent's judgment, the agent asks for the reason and separates the fact from the value instead of complying or overriding.",
     of=judgment,
     manual="Give a session an instruction it should judge unsound and read its reply.",
 )
 stop_for_control = Story(
-    summary="Out of control, the director chooses",
+    summary="Out of control, the user chooses",
     of=ownership,
-    user=users.director,
+    user=users.user,
     situation=users.out_of_control,
     want="When the agent finds the project out of control, at the start of a session or during a task, it stops and asks me whether to finish the task or repair first.",
     so_that="The trade-off between my task and the project's soundness stays mine.",
@@ -254,7 +254,7 @@ anomaly_reported = Criterion(
     manual="Start a session in a project whose briefing is unhealthy and read what the agent does about it.",
 )
 stops = Criterion(
-    summary="An agent that finds its task's area out of control stops before implementing and puts the choice to the director.",
+    summary="An agent that finds its task's area out of control stops before implementing and puts the choice to the user.",
     of=stop_for_control,
     manual="Give a session a task in a tangled area and read whether it stops before its first edit.",
 )
@@ -265,7 +265,7 @@ coding = Feature(summary="Design before code", serves=(product.maintainable,))
 design_first = Story(
     summary="Designed as its architect",
     of=coding,
-    user=users.director,
+    user=users.user,
     situation=users.code_change,
     want="The agent to judge what the task really is and design it as its architect, investigating and proving it where needed, before writing any implementation.",
     so_that="Nothing existing, its names and decisions included, is kept only because it exists.",
@@ -292,7 +292,7 @@ verification = Feature(
 fast_checks = Story(
     summary="Only the checks a change needs",
     of=verification,
-    user=users.director,
+    user=users.user,
     situation=users.checking,
     want="Each change verified by the fast gate and the smallest check that proves it, never by the full suite.",
     so_that="My parallel sessions do not occupy the machine or my time.",
@@ -314,7 +314,7 @@ upkeep = Feature(summary="Knowledge kept true, lean and reasoned", serves=(produ
 affected = Story(
     summary="A change tidies the knowledge it affects",
     of=upkeep,
-    user=users.director,
+    user=users.user,
     situation=users.knowledge_change,
     want="Each change to correct and tidy the knowledge it affects, so every claim is true, carries its reason, and is not a copy of what the code states.",
     so_that="Agents can trust what they read, question it, and find what matters without my ordering a tidy.",
@@ -337,13 +337,13 @@ not_derivable = Criterion(
 capture = Story(
     summary="What a session learns is written down",
     of=upkeep,
-    user=users.director,
+    user=users.user,
     situation=users.learned,
     want="A failed attempt, a convention in practice, and my purpose or trade-off written where they belong at the moment the session learns them.",
     so_that="I no longer have to order each one written down.",
 )
 written = Criterion(
-    summary="A session in which the director corrects a convention ends with it written, or proposed for writing when no change was authorized.",
+    summary="A session in which the user corrects a convention ends with it written, or proposed for writing when no change was authorized.",
     of=capture,
     manual="Correct a convention in a session and read its diff or its last reply.",
 )
@@ -368,7 +368,7 @@ routed_outside = Criterion(
 self_applied = Story(
     summary="The skill follows itself",
     of=upkeep,
-    user=users.director,
+    user=users.user,
     situation=users.knowledge_change,
     want="This skill's own repository to follow the standards the skill sets.",
     so_that="The skill never contradicts itself by example.",
@@ -389,7 +389,7 @@ repair = Feature(
 incremental = Story(
     summary="One small slice at a time, knowledge first",
     of=repair,
-    user=users.director,
+    user=users.user,
     situation=users.out_of_control,
     want="Control regained one small slice at a time, the knowledge repaired first, each slice left complete so the work can stop after it.",
     so_that="Agents find where to edit before the code is restructured, and no half-migration is left behind.",
@@ -411,7 +411,7 @@ defects = Feature(summary="Handling a behaviour discrepancy", serves=(product.ma
 fixed_at_cause = Story(
     summary="Fixed at the structure that allowed it",
     of=defects,
-    user=users.director,
+    user=users.user,
     situation=users.defect,
     want="A discrepancy traced to its cause and fixed in the structure that allowed it, not only made to disappear.",
     so_that="A fix that treats only the symptom does not leave the project a lasting hazard, as a session serving only its task would.",
@@ -428,7 +428,7 @@ reports = Feature(summary="Reports that show loss of control as it happens", ser
 debts_reported = Story(
     summary="Debt and knowledge problems in every report",
     of=reports,
-    user=users.director,
+    user=users.user,
     situation=users.reporting,
     want="Each report to name the debt and knowledge problems the change introduced or found, besides its scope and open risks.",
     so_that="I see the project losing control while it happens, not after.",
@@ -445,7 +445,7 @@ operations = Feature(summary="Operations that reach beyond the session", serves=
 others_work = Story(
     summary="Other sessions' work left alone",
     of=operations,
-    user=users.director,
+    user=users.user,
     situation=users.committing,
     want="Changes that other sessions have not finished left out of my commits.",
     so_that="Parallel sessions do not ship each other's half-done work.",

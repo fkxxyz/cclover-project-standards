@@ -1,4 +1,5 @@
 from .._meta import Command, Guide, Point, Section, Step
+from .. import skill
 
 objects = Guide(
     summary="Before writing a knowledge object or class, for how the meta-code names, checks and renders it, and before changing the meta-code itself.",
@@ -118,12 +119,26 @@ requirements = Section(
             why="Whether it is met is derived from those, and one with neither is a gap warned in every briefing.",
         ),
         Point(
-            "Mark what an agent inferred and the user has not confirmed with `provisional=True`.",
-            why="Every briefing lists it until the user confirms it, and only a provisional criterion may belong to no story yet.",
+            "Write a requirement for everyone who uses the product, never for the person directing the session.",
+            why="That person may build the product as well as use it, so their words are one user's case, and copied as said they read as a wish rather than a need.",
+        ),
+        Point(
+            "A requirement holds by its reason, never by who stated it.",
+            why="Support recorded as who said it is authority, which nobody in a project is.",
+            more=(
+                "A need is a user's trade-off, so it carries the user's reason, and one an agent inferred is `provisional=True` until a user confirms it.",
+                "Every briefing lists a provisional requirement until it is confirmed, and only a provisional criterion may belong to no story yet.",
+                "A fact holds by its mechanism or its evidence, in `text` or `evidence`, and who stated it is provenance at most.",
+                "Finding the user's words in a session shows that a requirement was not invented, not that it holds.",
+            ),
+            see=lambda: skill.who_you_are,
         ),
         Point(
             "A requirement references only requirements, facts and terms, and a fact only facts, evidence and terms.",
-            why="The architecture and the guides reference both, which is how their wording comes from what the user needs.",
+            why="The architecture and the guides reference both, which is how their wording comes from what the users need.",
+            more=(
+                "A guide gives a requirement or a fact as a reason: a principle's premise, a point's why, a step's how, or a guide's why prints as its summary.",
+            ),
         ),
         Point(
             "A story needs a criterion, and a top-level feature serves a goal.",
@@ -173,7 +188,7 @@ rendering = Section(
             "Sections render in the order they were created, and a run of one kind of item forms one block.",
             more=(
                 "Sentences form a paragraph, points and questions a list, and steps a numbered list.",
-                "A principle renders as a bold claim, its numbered premises, and what follows, and a premise that is an object renders its summary.",
+                "A principle renders as a bold claim, its numbered premises, and what follows.",
                 "Commands form a code block, and cases, rejected options and measures a table each.",
                 "Guides and documents placed among the items form a table of what to read when.",
             ),

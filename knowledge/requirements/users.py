@@ -2,24 +2,23 @@
 
 from .._meta import Circumstance, Situation, User
 
-director = User(summary="The person who owns the projects and directs agents to work in them.")
-agent = User(summary="An agent that loads the skill in a session and works in one of the director's projects.")
-reader = User(summary="A person or an agent who meets the repository on GitHub without having loaded the skill.")
+user = User(summary="A person who directs agents in their software projects with this skill.")
+agent = User(summary="An agent that loads the skill in a session and works in one of the user's projects.")
 
 by_outcome = Circumstance(
-    summary="The director follows only the direction of the work and reads neither the code nor the documents.", of=director
+    summary="The user follows only the direction of the work and reads neither the code nor the documents.", of=user
 )
 scarce_attention = Circumstance(
-    summary="The director's attention and typing are the scarcest resources of a session.", of=director
+    summary="The user's attention and typing are the scarcest resources of a session.", of=user
 )
 parallel_sessions = Circumstance(
-    summary="The director runs many sessions on many worktrees of one machine at once, each changing its own small feature.",
-    of=director,
+    summary="The user runs many sessions on many worktrees of one machine at once, each changing its own small feature.",
+    of=user,
 )
-fallible = Circumstance(summary="The director is a person, not an oracle, and can be wrong about what is better.", of=director)
+fallible = Circumstance(summary="The user is a person, not an oracle, and can be wrong about what is better.", of=user)
 agents_operate = Circumstance(
-    summary="Agents do all maintenance of the director's projects, operations included, and no person maintains them by hand.",
-    of=director,
+    summary="Agents do all maintenance of the user's projects, operations included, and no person maintains them by hand.",
+    of=user,
 )
 
 no_memory = Circumstance(
@@ -34,7 +33,7 @@ search_reflex = Circumstance(
     summary="An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.", of=agent
 )
 no_time_sense = Circumstance(
-    summary="An agent does not feel how long a tool call takes, because the waiting is borne by the director.", of=agent
+    summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.", of=agent
 )
 code_not_prose = Circumstance(
     summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.", of=agent
@@ -47,8 +46,9 @@ stuffs_arc42 = Circumstance(
     summary="An agent knows arc42 yet puts everything into it unless reminded of what each chapter is for.", of=agent
 )
 
+on_github = Situation(summary="A user meets the skill's repository on GitHub before installing it.")
 session_start = Situation(summary="An agent begins a session in a project.")
-migration = Situation(summary="The director orders a project's knowledge built or migrated.")
+migration = Situation(summary="The user orders a project's knowledge built or migrated.")
 knowledge_change = Situation(summary="An agent writes or changes knowledge: an object, a guide, or a rendered file.")
 code_change = Situation(summary="An agent is about to design or change code.")
 checking = Situation(summary="An agent is about to verify a change.")
@@ -57,8 +57,8 @@ learned = Situation(
 )
 machine_fact = Situation(summary="A task needs a fact about the machine or the deployment.")
 out_of_control = Situation(
-    summary="An agent finds a project, or the area of its task, out of control, or the director orders a repair."
+    summary="An agent finds a project, or the area of its task, out of control, or the user orders a repair."
 )
 defect = Situation(summary="Behaviour differs from what is expected: a bug report, a failing test, or any error.")
-reporting = Situation(summary="An agent is about to report to the director.")
+reporting = Situation(summary="An agent is about to report to the user.")
 committing = Situation(summary="An agent is about to commit or push.")
