@@ -14,9 +14,11 @@ How to report, for a person.
 
 ## Read
 
-| Read | When |
+| When | Read |
 | --- | --- |
-| `guide working` | Read before changing anything. |
+| An agent is about to change anything. | `guide working`, `docs/notes.md` |
+| An agent is about to cut a release. | `docs/notes.md` |
+| When a user asks what changed. | `docs/notes.md` |
 
 ```bash
 git clone https://example.com/project

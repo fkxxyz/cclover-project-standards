@@ -1,8 +1,10 @@
 from .._meta import Command, Guide, Point, Section, Step
+from ..requirements import users
 from .. import skill
 
 objects = Guide(
-    summary="Before writing a knowledge object or class, for how the meta-code names, checks and renders it, and before changing the meta-code itself.",
+    summary="How the meta-code names, checks and renders knowledge objects, and how the meta-code itself is changed.",
+    when=users.knowledge_change,
     title="Writing knowledge objects",
     why=(
         "The meta-code checks what you write, so knowing what it checks saves a failed run.",
@@ -93,7 +95,7 @@ classes = Section(
         Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it."),
         Point("`acyclic` fails a cycle of references through objects of such classes."),
         Point(
-            "`reasoned` fails an object of the class whose `because` references no object, and is set on constraints, strategies, concepts, decisions, rules and standards.",
+            "`reasoned` names the field holding the reason, and fails an object whose field references no object: `because` on constraints, strategies, concepts, decisions, rules and standards, `when` on guides.",
             why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
         ),
         Point(
@@ -191,6 +193,11 @@ rendering = Section(
     summary="Guides and pages",
     items=(
         Point(
+            "A guide's or a document's `when` names the situations it is read in, so when to read it is the requirements' wording, never a second copy.",
+            why="A sentence of its own would restate the situation, and the two drift apart.",
+            more=("A document may give a sentence until the project's requirements name the situation.",),
+        ),
+        Point(
             "A `Guide` is read only by agents and printed by `guide <name>`, and a `Page` is a file a framework loads or a person reads.",
             why="Both are composed of `Section` objects whose `of` is the guide, the page, or another section, and whose summary is the heading.",
         ),
@@ -200,7 +207,7 @@ rendering = Section(
                 "Sentences form a paragraph, points and questions a list, and steps a numbered list.",
                 "A principle renders as a bold claim, its numbered premises, and what follows.",
                 "Commands form a code block, and cases, rejected options and measures a table each.",
-                "Guides and documents placed among the items form a table of what to read when.",
+                "Guides and documents placed among the items form a table with one row per situation, naming everything read in it.",
             ),
         ),
         Point(

@@ -17,14 +17,15 @@ skill = Page(
     ),
 )
 
-# The guidance a task loads, in the order a task usually reaches it; README.md lists the same.
+# The guidance a task loads; the table has a row per situation, in the order a task usually reaches it, so the order here
+# is the order their situations first appear. README.md lists the same.
 routes = (
-    documents.briefing,
-    lambda: objects.objects,
     documents.coding,
     documents.refactoring,
     documents.defects,
     documents.verification,
+    documents.briefing,
+    lambda: objects.objects,
     documents.knowledge_system,
     lambda: objectifying.objectifying,
     documents.environment,
@@ -272,10 +273,10 @@ load = Section(
     summary="Load what your task needs",
     items=(
         Point(
-            "MUST: read a row's guidance before the action it names, and treat the action as incomplete until you have.",
+            "MUST: read everything a row names before you act in its situation, and treat the action as incomplete until you have.",
             why="The timing is part of the rule: guidance read before its moment is read without the task it answers.",
         ),
-        "A row naming `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory, and a row naming a file is read as a file.",
+        "A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory, and a file is read as a file.",
         "One task usually passes through several, in this order of progress.",
         *routes,
     ),

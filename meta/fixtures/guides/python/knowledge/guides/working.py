@@ -5,7 +5,8 @@ from .._meta import Case, Guide, Measure, Point, Question, Rejected, Section, St
 from . import facts, hand, reporting
 
 working = Guide(
-    summary="Read before changing anything.",
+    summary="The order of a change, and the restraint it keeps.",
+    when=facts.changing,
     title="Working",
     why=("A change made in the wrong order is redone.", facts.memory),
 )

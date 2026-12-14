@@ -4,7 +4,8 @@ from ..requirements import users
 from . import anchors, documents
 
 reporting = Guide(
-    summary="Before each report to the user, including when you believe the task is complete: it holds the finishing checks, the reflection, and the report.",
+    summary="The finishing checks, the reflection, and the report.",
+    when=users.reporting,
     title="Reporting",
     why=(
         users.by_outcome,

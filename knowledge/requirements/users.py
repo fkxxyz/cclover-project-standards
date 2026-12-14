@@ -53,16 +53,20 @@ stuffs_arc42 = Circumstance(
 on_github = Situation(summary="A user meets the skill's repository on GitHub before installing it.")
 session_start = Situation(summary="An agent begins a session in a project.")
 migration = Situation(summary="The user orders a project's knowledge built or migrated.")
-knowledge_change = Situation(summary="An agent writes or changes knowledge: an object, a guide, or a rendered file.")
+knowledge_change = Situation(
+    summary="An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them."
+)
 code_change = Situation(summary="An agent is about to design or change code.")
-checking = Situation(summary="An agent is about to verify a change.")
+checking = Situation(summary="An agent is about to run a check, add or remove a test, or tidy the tests.")
 learned = Situation(
     summary="A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off."
 )
-machine_fact = Situation(summary="A task needs a fact about the machine or the deployment.")
+machine_fact = Situation(
+    summary="A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there."
+)
 out_of_control = Situation(
-    summary="An agent finds a project, or the area of its task, out of control, or the user orders a repair."
+    summary="An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems."
 )
 defect = Situation(summary="Behaviour differs from what is expected: a bug report, a failing test, or any error.")
-reporting = Situation(summary="An agent is about to report to the user.")
+reporting = Situation(summary="An agent is about to report to the user, including when it believes the task is complete.")
 committing = Situation(summary="An agent is about to commit or push.")

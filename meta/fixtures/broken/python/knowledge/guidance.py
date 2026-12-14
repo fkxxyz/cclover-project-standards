@@ -1,4 +1,4 @@
-from ._meta import Anchor, Page, Point, Section
+from ._meta import Anchor, Guide, Page, Point, Section
 
 stale = Page(summary="Read when the file has drifted.", title="Stale", path="docs/stale.md")
 missing = Page(summary="Read when the file was never rendered.", title="Missing", path="docs/missing.md")
@@ -13,6 +13,8 @@ long = Section(
         Point("Cites a name that is gone.", see=lambda: gone),
     ),
 )
+
+unplaced = Guide(summary="Guidance no situation asks for", title="Unplaced", when="Whenever it seems useful.")
 
 absent = Anchor(summary="Absent", file="HAND.md")
 present = Anchor(summary="Present", file="HAND.md")

@@ -3,7 +3,8 @@ from ..requirements import users
 from . import anchors, objects
 
 objectifying = Guide(
-    summary="Before turning a document into knowledge objects, and before migrating the next one.",
+    summary="How a document becomes knowledge objects, one area at a time.",
+    when=users.migration,
     title="Turning documents into objects",
     why=(
         users.code_not_prose,

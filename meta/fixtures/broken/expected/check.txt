@@ -20,6 +20,7 @@ guidance.long: items[2]: holds a line break; make it a tuple of sentences
 guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
 guidance.present: nothing references it, so it leaves (Git keeps it)
 guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
+guidance.unplaced: gives no reason: `when` references no requirement, fact or other object
 needs.loose: test tests/none.py::missing: no file tests/none.py
 needs.loose: test no-separator is not written path::name
 faults.first: cycle: faults.first -> faults.second -> faults.first
@@ -30,4 +31,4 @@ structure: arc42 chapter 4 has no object
 structure: arc42 chapter 6 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
-structure: first layer is 785 tokens, over the budget of 50
+structure: first layer is 816 tokens, over the budget of 50

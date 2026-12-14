@@ -32,7 +32,8 @@ class RoutesNameEveryGuide(Rule):
         files |= {f"guide {_short(o)}" for o in objects() if isinstance(o, Guide)}
         found = []
         for page in ("SKILL.md", "README.md"):
-            named = set(re.findall(r"^\|.*?`(references/[a-z-]+\.md|guide [a-z_]+)`", (ROOT / page).read_text(encoding="utf-8"), re.M))
+            rows = [line for line in (ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("|")]
+            named = {n for line in rows for n in re.findall(r"`(references/[a-z-]+\.md|guide [a-z_]+)`", line)}
             found += [f"{page} does not route to {f}" for f in sorted(files - named)]
             found += [f"{page} routes to {f}, which does not exist" for f in sorted(named - files)]
         return found

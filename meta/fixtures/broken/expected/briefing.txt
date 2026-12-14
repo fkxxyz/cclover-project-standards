@@ -15,7 +15,7 @@
 - Feature (2): Which capability does the product offer, and where does it stop?
 - Generated (2): Which tracked file is rendered from objects?
 - Goal (0): What must the product achieve, and for whom?
-- Guide (0): What must an agent do at one moment of a task, and why?
+- Guide (1): What must an agent do at one moment of a task, and why?
 - Module (11): What is this part of the system responsible for? (the summary)
 - Node (0): What role does a machine play when the system is deployed? (bound values stay in Environment)
 - Page (2): Which file does a framework load or a person read, and what does it say?
@@ -40,7 +40,7 @@
 - faults.right (1): Depends on left
 - faults.slow (1): Takes too long
 - faults.whole (3): A whole
-- (whole system) (12): objects that touch no module, requirements and facts aside
+- (whole system) (13): objects that touch no module, requirements and facts aside
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
@@ -48,10 +48,11 @@
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
+- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds
 - `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 785 of 50 tokens
+first layer: 816 of 50 tokens
 
 ## Health
-34 failing: <unnamed Term: Reachable only through the deb> (1), faults.failing (1), faults.first (1), faults.idle (2), faults.inside (1), faults.left (1), faults.lonely (2), faults.one (1), faults.raising (1), faults.slow (1), +10 more. Run `check` for the details.
+35 failing: <unnamed Term: Reachable only through the deb> (1), faults.failing (1), faults.first (1), faults.idle (2), faults.inside (1), faults.left (1), faults.lonely (2), faults.one (1), faults.raising (1), faults.slow (1), +11 more. Run `check` for the details.

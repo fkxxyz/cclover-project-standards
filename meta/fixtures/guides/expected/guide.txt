@@ -1,6 +1,8 @@
 # Working
 
-Read before changing anything. A change made in the wrong order is redone. A later session lacks the memory that made the repair worth noticing.
+Read when: An agent is about to change anything.
+
+The order of a change, and the restraint it keeps. A change made in the wrong order is redone. A later session lacks the memory that made the repair worth noticing.
 
 ## Order
 

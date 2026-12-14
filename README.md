@@ -21,19 +21,18 @@ A session then loads it whenever a task touches a project. Its trigger is delibe
 
 `SKILL.md` is a router: the reason the skill exists, the agent's stance toward the project, and a table mapping each moment in a task to the guidance that answers it. A guide is written for agents and kept as objects, not as a file: `python3 -m knowledge guide <name>` in the skill's directory prints it. Guidance not yet turned into a guide is a file under `references/`, and either is read only at its moment, so a session pays only for what its current step needs.
 
-| Read | When |
+| When | Read |
 | --- | --- |
-| `references/briefing.md` | Before writing or changing a knowledge object (a module, decision, requirement, debt…) or a project's briefing, and when a briefing fails, misleads, or exceeds its budget. |
-| `guide objects` | Before writing a knowledge object or class, for how the meta-code names, checks and renders it, and before changing the meta-code itself. |
-| `references/coding.md` | Before designing, writing, or changing code, since design comes first. |
-| `references/refactoring.md` | When the user instructs a repair, a refactor, or a hunt for problems, or a task stopped because its area is out of control and the user chose to repair it first. |
-| `references/defects.md` | When behaviour differs from what is expected (a bug report, a failing test, any error), before investigating or fixing. |
-| `references/verification.md` | Before running any check, adding or removing a test, or when told to tidy the tests. |
-| `references/knowledge-system.md` | When writing or editing documents, deciding where knowledge belongs, tidying documents, or setting up or migrating a project's knowledge system. |
-| `guide objectifying` | Before turning a document into knowledge objects, and before migrating the next one. |
-| `references/environment.md` | Before any statement about the machine or deployment (a host, path, address, domain, or what is installed, stored or running there), a script that needs one, or a machine's identity in a repository. |
-| `references/irreversible.md` | Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system. |
-| `guide reporting` | Before each report to the user, including when you believe the task is complete: it holds the finishing checks, the reflection, and the report. |
+| An agent is about to design or change code. | `references/coding.md` |
+| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `references/briefing.md` |
+| Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
+| An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
+| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `references/briefing.md`, `guide objects`, `references/knowledge-system.md` |
+| A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `references/knowledge-system.md` |
+| The user orders a project's knowledge built or migrated. | `references/knowledge-system.md`, `guide objectifying` |
+| A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `references/environment.md` |
+| Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system. | `references/irreversible.md` |
+| An agent is about to report to the user, including when it believes the task is complete. | `guide reporting` |
 
 `meta/` holds the briefing tool every project copies, and `knowledge/` this project's own knowledge, its guides included.
 

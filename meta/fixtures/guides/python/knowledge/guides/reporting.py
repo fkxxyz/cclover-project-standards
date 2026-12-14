@@ -1,6 +1,6 @@
 """A page: a file for a reader that cannot run a command. It cites the guide `working`, and is cited by it."""
 
-from .._meta import Command, Page, Point, Principle, Section
+from .._meta import Command, Document, Page, Point, Principle, Section
 from . import facts, working
 
 reporting = Page(
@@ -16,10 +16,12 @@ form = Section(
     items=(Point("Lead with the outcome.", see=lambda: working.order), Point("Each item stands alone.", see=lambda: working.working)),
 )
 
+notes = Document(summary="Release notes", path="docs/notes.md", when=(facts.changing, facts.releasing, "When a user asks what changed."))
+
 read = Section(
     of=reporting,
     summary="Read",
-    items=(lambda: working.working, Command("git clone https://example.com/project"), Command("python -m knowledge guide working")),
+    items=(lambda: working.working, notes, Command("git clone https://example.com/project"), Command("python -m knowledge guide working")),
 )
 
 why = Section(

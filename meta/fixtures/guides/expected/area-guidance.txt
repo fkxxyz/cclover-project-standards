@@ -3,11 +3,14 @@
 ### Anchor (1)
 - guides.hand.the_rule: The rule holds everywhere
 
+### Document (1)
+- guides.reporting.notes: Release notes
+
 ### Fact (1)
 - guides.facts.memory: A later session lacks the memory that made the repair worth noticing.
 
 ### Guide (1)
-- guides.working.working: Read before changing anything.
+- guides.working.working: The order of a change, and the restraint it keeps.
 
 ### Page (1)
 - guides.reporting.reporting: How to report, for a person.
@@ -23,3 +26,7 @@
 - guides.working.order: Order
 - guides.working.restraint: Restraint
 - guides.working.weighed: Weighed
+
+### Situation (2)
+- guides.facts.changing: An agent is about to change anything.
+- guides.facts.releasing: An agent is about to cut a release.

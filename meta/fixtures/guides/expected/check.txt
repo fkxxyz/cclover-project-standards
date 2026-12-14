@@ -1,4 +1,3 @@
-structure: arc42 chapter 1 has no object
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

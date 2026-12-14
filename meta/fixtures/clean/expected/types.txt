@@ -10,10 +10,10 @@ Circumstance [arc42 1]
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
-Concept [arc42 8] (collect, reasoned)
+Concept [arc42 8] (collect, reasoned by because)
   Which practice do many modules follow, and what does it require?
   parameters: summary, text?, rule, because  (? = optional)
-Constraint [arc42 2] (reasoned)
+Constraint [arc42 2] (reasoned by because)
   What may the design not choose freely, and why?
   parameters: summary, text?, because  (? = optional)
 Criterion [arc42 1]
@@ -25,7 +25,7 @@ Customer [arc42 3]
 Debt [arc42 11]
   What known cost is carried, and when is it worth paying?
   parameters: summary, text?, concerns  (? = optional)
-Decision [arc42 9] (collect, acyclic, reasoned)
+Decision [arc42 9] (collect, acyclic, reasoned by because)
   What was chosen, among which options, and because of which premises?
   parameters: summary, text?, because, options  (? = optional)
 Directory [arc42 5] (acyclic)
@@ -34,7 +34,7 @@ Directory [arc42 5] (acyclic)
 Document
   What prose lives in a file, and when should it be read?
   parameters: summary, text?, path, when, unmigrated?  (? = optional)
-EveryFileIsDocument (reasoned)
+EveryFileIsDocument (reasoned by because)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because, glob  (? = optional)
 Evidence (collect, acyclic)
@@ -52,9 +52,9 @@ Generated (abstract)
 Goal [arc42 1] (full)
   What must the product achieve, and for whom?
   parameters: summary, text?, provisional?, solves?, metrics?  (? = optional)
-Guide
+Guide (reasoned by when)
   What must an agent do at one moment of a task, and why?
-  parameters: summary, text?, title, why?  (? = optional)
+  parameters: summary, text?, title, when, why?  (? = optional)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?  (? = optional)
@@ -76,7 +76,7 @@ Problem [arc42 1]
 Quality [arc42 1, 10]
   Which quality is required, and by what measurable target?
   parameters: summary, text?, provisional?, kind?, target?  (? = optional)
-Rule (reasoned, abstract)
+Rule (reasoned by because, abstract)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because  (? = optional)
 Scenario [arc42 6]
@@ -88,13 +88,13 @@ Section
 Situation [arc42 1] (collect)
   In which situation does a user come to the product?
   parameters: summary, text?, provisional?  (? = optional)
-Standard (full, reasoned)
+Standard (full, reasoned by because)
   What must every session know or do, whatever its task?
   parameters: summary, text?, rule, because  (? = optional)
 Story [arc42 1]
   Which user, in which situation, wants to do what, and why?
   parameters: summary, text?, provisional?, of, user, want, so_that, situation?  (? = optional)
-Strategy [arc42 4] (reasoned)
+Strategy [arc42 4] (reasoned by because)
   Which fundamental approach shapes the system, and what does it rest on?
   parameters: summary, text?, because  (? = optional)
 Term [arc42 12]

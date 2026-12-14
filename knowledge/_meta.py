@@ -49,7 +49,7 @@ class KnowledgeObject(ABC):
     acyclic: ClassVar[bool] = (
         False  # a cycle of references through such objects is a failure
     )
-    reasoned: ClassVar[bool] = False  # a rule or a choice: a `because` that references no object is a failure
+    reasoned: ClassVar[str] = ""  # the field holding a rule's or a choice's reason: one that references no object is a failure
 
     summary: str
     text: tuple = ()  # further sentences, for what the summary and the fields cannot say
@@ -338,7 +338,7 @@ class Fact(Premise):
 class Constraint(KnowledgeObject):
     question = "What may the design not choose freely, and why?"
     chapter = (2,)
-    reasoned = True
+    reasoned = "because"
     because: tuple
 
 
@@ -351,7 +351,7 @@ class Actor(CodeObject):
 class Strategy(KnowledgeObject):
     question = "Which fundamental approach shapes the system, and what does it rest on?"
     chapter = (4,)
-    reasoned = True
+    reasoned = "because"
     because: tuple
 
 
@@ -385,7 +385,7 @@ class Concept(KnowledgeObject):
     question = "Which practice do many modules follow, and what does it require?"
     chapter = (8,)
     collect = True  # a rule no module follows leaves; a module follows one by naming it in `because`
-    reasoned = True
+    reasoned = "because"
     rule: str
     because: tuple
 
@@ -401,7 +401,7 @@ class Decision(KnowledgeObject):
     chapter = (9,)
     collect = True
     acyclic = True
-    reasoned = True
+    reasoned = "because"
     because: tuple
     options: tuple
 
@@ -433,14 +433,14 @@ class Evidence(KnowledgeObject):
 
 class Rule(CodeObject):
     question = "Which property of the whole project holds, and how is it checked?"
-    reasoned = True
+    reasoned = "because"
     because: tuple
 
 
 class Standard(KnowledgeObject):
     question = "What must every session know or do, whatever its task?"
     full = True
-    reasoned = True
+    reasoned = "because"
     rule: str
     because: tuple
 
@@ -451,7 +451,7 @@ class Standard(KnowledgeObject):
 class Document(CodeObject):
     question = "What prose lives in a file, and when should it be read?"
     path: str  # under the project root
-    when: str
+    when: object  # the situations it is read in, one or a tuple, each a Situation or, before requirements exist, a sentence
     unmigrated: tuple[
         int, ...
     ] = ()  # arc42 chapters whose prose this still holds and which are to become objects
@@ -481,7 +481,9 @@ class Generated(CodeObject):
 def _compose(whole) -> str:
     """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created."""
     front = [f"{key}: {value}" for key, value in getattr(whole, "front", ())]
-    out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", "", " ".join(map(_say, (whole.summary,) + tuple(whole.why)))]
+    out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", ""]
+    out += ["Read when: " + " ".join(map(_say, _many(whole.when))), ""] if isinstance(whole, Guide) else []
+    out += [" ".join(map(_say, (whole.summary,) + tuple(whole.why)))]
     for section in _parts(whole):
         out += section.lines(whole, 2)
     return "\n".join(out) + "\n"
@@ -489,11 +491,13 @@ def _compose(whole) -> str:
 
 class Guide(KnowledgeObject):
     """Guidance for one moment of a task. Only agents read it, so it is never a file: `guide <name>` prints it, the name
-    being the last part of its own. The summary says when to read it; its sections are the Section objects whose `of`
-    is this guide."""
+    being the last part of its own. The summary says what it holds and `when` the situations it serves; its sections are
+    the Section objects whose `of` is this guide."""
 
     question = "What must an agent do at one moment of a task, and why?"
+    reasoned = "when"  # a guide exists for the situations it serves
     title: str
+    when: object  # one Situation or a tuple of them
     why: tuple = ()  # why the guidance exists, printed under the title
 
     def markdown(self) -> str:
@@ -569,6 +573,11 @@ def _short(guide: Guide) -> str:
     return _current.name_of[guide].rsplit(".", 1)[-1] if _current else guide.title
 
 
+def _many(value) -> tuple:
+    """A field that holds one item or a tuple of them, as a tuple."""
+    return tuple(value) if isinstance(value, (tuple, list)) else (value,)
+
+
 def _say(reason) -> str:
     """A reason as a sentence: a string as written, an object as its summary, which is how a guide's wording rests on a
     requirement or a fact instead of restating it."""
@@ -578,10 +587,8 @@ def _say(reason) -> str:
 def _cite(see, whole) -> str:
     if see is None:
         return ""
-    targets = _resolve(see)
-    targets = targets if isinstance(targets, tuple) else (targets,)
     cites = []
-    for target in map(_resolve, targets):
+    for target in map(_resolve, _many(_resolve(see))):
         if isinstance(target, Section):
             home = target.whole()
             where = f"`guide {_short(home)}`" if isinstance(home, Guide) else f"`{home.path}`"
@@ -614,8 +621,11 @@ def _render_run(kind, run, whole) -> list[str]:
             out += (["", "So:"] + [f"- {c}" for c in p.so]) if p.so else []
         return out
     if kind is Route:
-        out += ["| Read | When |", "| --- | --- |"]
-        out += [f"| `guide {_short(r)}` | {r.summary} |" if isinstance(r, Guide) else f"| `{r.path}` | {r.when} |" for r in run]
+        rows = {}  # one row per situation, in the order the run first reaches it, naming everything read in it
+        for r in run:
+            for w in map(_resolve, _many(r.when)):
+                rows.setdefault(w, []).append(f"`guide {_short(r)}`" if isinstance(r, Guide) else f"`{r.path}`")
+        out += ["| When | Read |", "| --- | --- |"] + [f"| {_say(w)} | {', '.join(reads)} |" for w, reads in rows.items()]
     if kind is Case:
         out += ["| When | Do |", "| --- | --- |"]
         out += [f"| {c.when} | {c.do}{_cite(c.see, whole)} |" for c in run]
@@ -958,8 +968,8 @@ def problems(
     for obj in graph.objs:
         found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
-        if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in obj.because):
-            found.append((graph.name_of[obj], "gives no reason: `because` references no requirement, fact or other object"))
+        if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in _many(getattr(obj, obj.reasoned))):
+            found.append((graph.name_of[obj], f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object"))
         if obj.collect and not graph.inn[obj]:
             found.append(
                 (
@@ -1045,7 +1055,7 @@ def first_layer(graph: Graph, project: Project) -> str:
     if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
         out.insert(-1, "- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified")
     if any(isinstance(o, Guide) for o in graph.objs):
-        out.insert(-1, "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and when to read it")
+        out.insert(-1, "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds")
     return "\n".join(out)
 
 
@@ -1186,7 +1196,7 @@ def describe_types() -> str:
             ["full"] * cls.full
             + ["collect"] * cls.collect
             + ["acyclic"] * cls.acyclic
-            + ["reasoned"] * cls.reasoned
+            + [f"reasoned by {cls.reasoned}"] * bool(cls.reasoned)
             + ["abstract"] * bool(cls.__abstractmethods__)
         )
         fields = _parameters(cls)
