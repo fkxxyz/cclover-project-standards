@@ -2,7 +2,7 @@
 """Copies the current Python meta-code into the projects named, then runs their `check`.
 
 usage: meta/update <project-root>...
-A project is updated when `<root>/knowledge/_meta.py` exists; a first copy is made by hand (`meta/README.md`).
+A project is updated when `<root>/knowledge/_meta.py` exists, and a first copy is made by hand.
 """
 import filecmp
 import shutil

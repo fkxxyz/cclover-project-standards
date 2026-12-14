@@ -1,6 +1,6 @@
 # Briefing and knowledge objects
 
-Read before writing or changing a knowledge object or a project's briefing, and when a project's briefing fails, misleads you, or exceeds its budget. SKILL.md says when to run the briefing and what to do when a project has none; this document says what it is built from and how it lives. The base classes, the type library, and the commands are `meta/README.md` in this skill.
+Read before writing or changing a knowledge object or a project's briefing, and when a project's briefing fails, misleads you, or exceeds its budget. SKILL.md says when to run the briefing and what to do when a project has none; this document says what it is built from and how it lives. How objects are written, and the meta-code that reads them, is `guide objects`.
 
 An agent's first reflex in a project is to search the code, and a route that takes several steps to follow loses to that reflex. So what every session needs arrives from one command and is read in full. It is printed from objects the language itself checks, so it cannot drift from them, and its size is measured on every run, so bloat of the knowledge or of the structure shows as one number.
 
@@ -75,7 +75,7 @@ An agent may read the briefing, search, and edit the code without touching an ob
 
 ## The tool
 
-The base classes and the runner are meta-code from this skill, copied into `knowledge/` in the project's language and never edited there; the project's budget and timeouts are a `Project` object of its own. A project that needs the meta-code changed gets the change made in this skill, with a fixture, and then copied by update (`meta/README.md`, "Versions"). `check` runs in the lightweight gate (`references/verification.md`).
+The base classes and the runner are meta-code from this skill, copied into `knowledge/` in the project's language and never edited there; the project's budget and timeouts are a `Project` object of its own. A project that needs the meta-code changed gets the change made in this skill, with a fixture, and then copied by update (`guide objects`, "Changing the meta-code"). `check` runs in the lightweight gate (`references/verification.md`).
 
 ## Building one
 

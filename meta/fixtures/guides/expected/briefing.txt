@@ -48,10 +48,10 @@ Read the briefing before anything else.
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and when to read it
-- `check` runs every check; `types` lists the classes and their fields
+- `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 743 of 2000 tokens
+first layer: 751 of 2000 tokens
 
 ## Health
 11 failing: structure (11). Run `check` for the details.

@@ -1,5 +1,5 @@
 from .._meta import Case, Guide, Measure, Point, Section, Step
-from . import anchors, documents
+from . import anchors, objects
 
 objectifying = Guide(
     summary="Before turning a document into knowledge objects, and before migrating the next one.",
@@ -102,11 +102,7 @@ references = Section(
         Point(
             "A link, or prose that says see another place, becomes a reference to the object there.",
             why="A deleted target then fails the import or the check, where a link only goes dead.",
-        ),
-        Point(
-            "A reference to an object defined later is `lambda: module.name`.",
-            why="Two guides that cite each other would otherwise be a circular import.",
-            see=documents.meta_design,
+            see=objects.writing,
         ),
         Point(
             "A place in a hand-written file is an anchor.",

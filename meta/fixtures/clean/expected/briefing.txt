@@ -55,10 +55,10 @@ A commit message is one line in English.
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
-- `check` runs every check; `types` lists the classes and their fields
+- `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 795 of 2000 tokens
+first layer: 803 of 2000 tokens
 
 ## Health
 clean

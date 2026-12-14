@@ -1,0 +1,210 @@
+from .._meta import Command, Guide, Point, Section, Step
+
+objects = Guide(
+    summary="Before writing a knowledge object or class, for how the meta-code names, checks and renders it, and before changing the meta-code itself.",
+    title="Writing knowledge objects",
+    why=(
+        "The meta-code checks what you write, so knowing what it checks saves a failed run.",
+        "What an object means and how it lives is `references/briefing.md`; this guide is how it is written.",
+    ),
+)
+
+package = Section(
+    of=objects,
+    summary="The package",
+    items=(
+        Command("knowledge/"),
+        Command("  _meta.py           copied from this skill, never edited"),
+        Command("  __init__.py        project = Project(name=..., budget=..., check_timeout=...)"),
+        Command("  __main__.py        runs the runner, so `python -m knowledge` is what AGENTS.md names"),
+        Command("  requirements/      requirements and facts, importing nothing from architecture"),
+        Command("  architecture/      one file per kind, and a package when a file grows too large"),
+        Point(
+            "`Project` holds the title's name, the first layer's budget in estimated tokens, and the seconds the briefing gives each check.",
+            why="The default is three seconds, and `check` gives no limit.",
+        ),
+        Point(
+            "Import direction is the layering.",
+            why="A file imports only what it references and Python refuses a circular import, so requirements and facts sit below decisions, decisions below modules, and modules below what names them.",
+        ),
+    ),
+)
+
+writing = Section(
+    of=objects,
+    summary="Writing an object",
+    items=(
+        Point(
+            "An object's name is the module-level name it is bound to, such as `architecture.decisions.broker_in_cpp`.",
+            why="Objects live in submodules, never in `__init__.py`, and one bound to no name or to two fails the check.",
+        ),
+        Point(
+            "Attributes are constructor parameters.",
+            why="A subclass declares its own as annotated fields with no decorator, and a required one has no default, so leaving it out is a `TypeError` at import.",
+        ),
+        Point(
+            "A reference is an attribute holding an object, directly, in a tuple, list or dict, or inside an element.",
+            why="The runner finds references by walking attributes, so nothing declares them twice.",
+        ),
+        Point(
+            "A reference to an object defined later is `lambda: module.name`.",
+            why="It resolves after every module loads, which is how two guides cite each other, and one that does not resolve fails the check.",
+        ),
+        Point(
+            "Every string is one sentence: no line break, at most 240 characters, no second sentence.",
+            why="A field that needs several holds a tuple of them, and the limit fails the check rather than warning.",
+        ),
+        Point(
+            "Code is reached through `check()`, never through an attribute the meta-code reads.",
+            why="Which directory, file, symbol or build target an object describes is whatever its check reads.",
+        ),
+        Point(
+            "`tag()` returns a few words every query line shows after the name, such as a debt's state.",
+            why="A reader then chooses among many objects by more than the summary.",
+        ),
+        Point(
+            "`detail()` returns what a reader about to change the governed code needs beyond the summary.",
+            why="Only `where` prints it, because the reader holding a path is the one about to change it.",
+        ),
+    ),
+)
+
+classes = Section(
+    of=objects,
+    summary="Classes",
+    items=(
+        "`python -m knowledge types` lists every class and element with its question and parameters, and these class attributes set how a class behaves.",
+        Point("`question` is what an object of the class answers, printed by `types` so the writer reads the purpose first."),
+        Point(
+            "`chapter` is the arc42 chapter the class answers.",
+            why="A chapter with no object fails the check unless a `Document` with `unmigrated` covers it.",
+        ),
+        Point(
+            "A module follows a `Concept` by naming it in `because`, and a `Situation` is where a user comes to the product, not arc42's runtime `Scenario`."
+        ),
+        Point("`full` prints every object of the class in full in the briefing."),
+        Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it."),
+        Point("`acyclic` fails a cycle of references through objects of such classes."),
+        Point(
+            "A class that describes code inherits `CodeObject`, and the project implements its abstract `check()` before it can create one.",
+            why="An architecture module is not a language's module, so how it is checked is the project's choice.",
+        ),
+        Point(
+            "A subclass that sets its own `question` gets its own line in the briefing's types; one that does not is counted under its parent.",
+            more=(
+                "A project that splits decisions into trade-offs and findings, or debts by what they wait for, subclasses.",
+            ),
+        ),
+        Point(
+            "A `Document` registers prose that is not one object, and with `unmigrated` names the arc42 chapters it still holds.",
+            why="Every briefing warns for it, counting its files, so the warning shrinks as the files are deleted.",
+        ),
+        Point(
+            "`EveryFileIsDocument(glob)` is a rule the project instantiates, so a new document cannot go unregistered."
+        ),
+    ),
+)
+
+requirements = Section(
+    of=objects,
+    summary="Requirements",
+    items=(
+        Point(
+            "A requirement holds only what still holds a month later.",
+            why="Status, priority, tasks and test results belong to sessions, Git or a tracker, and a known defect is a debt.",
+        ),
+        Point(
+            "A criterion names the tests that verify it as `path::name`, or says in `manual` how a person checks it.",
+            why="Whether it is met is derived from those, and one with neither is a gap warned in every briefing.",
+        ),
+        Point(
+            "Mark what an agent inferred and the user has not confirmed with `provisional=True`.",
+            why="Every briefing lists it until the user confirms it, and only a provisional criterion may belong to no story yet.",
+        ),
+        Point(
+            "A requirement references only requirements, facts and terms, and a fact only facts, evidence and terms.",
+            why="The architecture and the guides reference both, which is how their wording comes from what the user needs.",
+        ),
+        Point(
+            "A story needs a criterion, and a top-level feature serves a goal.",
+            why="The check fails either one missing.",
+        ),
+    ),
+)
+
+modules = Section(
+    of=objects,
+    summary="Modules and areas",
+    items=(
+        Point(
+            "A module with a `parent` is a part of it, and one without is an area.",
+            why="The briefing lists only areas, so its size does not grow with depth, and `area` walks down one level at a time.",
+        ),
+        Point(
+            "Any other object belongs to the areas of the modules it references or that reference it, one step only.",
+            more=(
+                "It also belongs to the area of the module owning the file it is defined in, unless that module owns the knowledge package itself.",
+                "One that touches no module belongs to the whole system, except a requirement or a fact, which `requirements` and `dependents` reach.",
+            ),
+        ),
+        Point(
+            "`owns(path)` says how well a module owns a path, by the length of the match.",
+            why="`where` and the areas both need it, so a module class that owns no paths leaves its objects to references alone.",
+        ),
+        Point(
+            "`depends_on` names the modules a module needs, and the check fails a dependency on itself, its whole or its part, and a loop.",
+            more=(
+                "When a part of one whole depends on a part of another, the parts just below their nearest common whole must depend the same way.",
+                "Comparing `depends_on` with the real imports is the project's own `check()`.",
+            ),
+        ),
+    ),
+)
+
+rendering = Section(
+    of=objects,
+    summary="Guides and pages",
+    items=(
+        Point(
+            "A `Guide` is read only by agents and printed by `guide <name>`, and a `Page` is a file a framework loads or a person reads.",
+            why="Both are composed of `Section` objects whose `of` is the guide, the page, or another section, and whose summary is the heading.",
+        ),
+        Point(
+            "Sections render in the order they were created, and a run of one kind of item forms one block.",
+            more=(
+                "Sentences form a paragraph, points and questions a list, and steps a numbered list.",
+                "A principle renders as a bold claim, its numbered premises, and what follows, and a premise that is an object renders its summary.",
+                "Commands form a code block, and cases, rejected options and measures a table each.",
+                "Guides and documents placed among the items form a table of what to read when.",
+            ),
+        ),
+        Point(
+            "`see` renders a citation in parentheses: a guide's section as `guide <name>` and its heading, a page's section as its path and heading, a document as its path.",
+        ),
+        Point(
+            "An `Anchor` cites a heading or a bold paragraph opening in a hand-written file, and its check fails when the file no longer has it.",
+        ),
+        Point(
+            "A `Generated` file fails the check when it is missing or differs from its rendering, so edit the objects and run `render`.",
+        ),
+    ),
+)
+
+updating = Section(
+    of=objects,
+    summary="Changing the meta-code",
+    items=(
+        Step(
+            "Make the change in this skill, starting with a fixture under `meta/fixtures/`.",
+            how="The fixtures' expected output defines the behaviour, so the fixture says what the change is before the code does.",
+        ),
+        Step(
+            "Run `meta/test`, or `meta/test --write` to record new output, and read the diff of the expected files.",
+        ),
+        Step(
+            "Copy it into the projects by `meta/update <project>...`, which overwrites their copy, runs their check, and says what changed.",
+            how="A project never patches its copy, because a patched copy drifts from every other project.",
+        ),
+        Point("`python -m knowledge help` describes every command, from the code that runs it."),
+    ),
+)

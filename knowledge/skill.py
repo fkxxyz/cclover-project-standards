@@ -1,7 +1,7 @@
 """SKILL.md, the skill's entry: a page, because the agent framework loads it by its path in every session."""
 
 from ._meta import Case, Page, Point, Principle, Section
-from .guides import anchors, documents, objectifying, reporting  # the guides cite this page back, so they are cited lazily
+from .guides import anchors, documents, objectifying, objects, reporting  # the guides cite this page back, so they are cited lazily
 
 skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
@@ -19,6 +19,7 @@ skill = Page(
 # The guidance a task loads, in the order a task usually reaches it; README.md lists the same.
 routes = (
     documents.briefing,
+    lambda: objects.objects,
     documents.coding,
     documents.refactoring,
     documents.defects,

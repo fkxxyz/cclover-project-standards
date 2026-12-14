@@ -1,8 +1,7 @@
 """Knowledge objects and the briefing runner (meta-code, version 1).
 
 Copied from the cclover-project-standards skill into a project's `knowledge/` package and never edited there; a change
-is made in the skill with a fixture and copied by `meta/update`. The design is `meta/README.md`; what it is for is
-`references/briefing.md`. Standard library only, Python 3.11 or later.
+is made in the skill with a fixture and copied by `meta/update`. Standard library only, Python 3.11 or later.
 """
 
 import dataclasses
@@ -167,6 +166,9 @@ class Command:
     """A shell command, written as it is run: a run of them is one code block."""
 
     line: str
+
+
+_ELEMENTS = (Point, Step, Case, Question, Rejected, Measure, Principle, Command)
 
 
 def _sentences(value, field: str):
@@ -1017,7 +1019,7 @@ def first_layer(graph: Graph, project: Project) -> str:
         "- a module name: `python -m knowledge area <module>`",
         "- every object of a class: `python -m knowledge list <Class>`",
         "- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
-        "- `check` runs every check; `types` lists the classes and their fields",
+        "- `help` describes every command; `check` runs every check; `types` lists the classes and their fields",
     ]
     if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
         out.insert(-1, "- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified")
@@ -1149,6 +1151,13 @@ def _group(graph, objs, heading, detail=False):
     return out
 
 
+def _parameters(cls) -> str:
+    return ", ".join(
+        f.name + ("" if f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING else "?")
+        for f in dataclasses.fields(cls)
+    )
+
+
 def describe_types() -> str:
     out = []
     for cls in sorted(_classes(), key=lambda c: c.__name__):
@@ -1158,21 +1167,18 @@ def describe_types() -> str:
             + ["acyclic"] * cls.acyclic
             + ["abstract"] * bool(cls.__abstractmethods__)
         )
-        fields = ", ".join(
-            f.name
-            + (
-                ""
-                if f.default is dataclasses.MISSING
-                and f.default_factory is dataclasses.MISSING
-                else "?"
-            )
-            for f in dataclasses.fields(cls)
-        )
+        fields = _parameters(cls)
         chapter = f" [arc42 {', '.join(map(str, cls.chapter))}]" if cls.chapter else ""
         out += [
             f"{cls.__name__}{chapter}{' (' + ', '.join(flags) + ')' if flags else ''}",
             f"  {cls.question}",
             f"  parameters: {fields}  (? = optional)",
+        ]
+    for cls in _ELEMENTS:  # values inside a field, not objects, so `_classes` does not reach them
+        out += [
+            f"{cls.__name__} (element)",
+            f"  {' '.join(cls.__doc__.split())}",
+            f"  parameters: {_parameters(cls)}  (? = optional)",
         ]
     return "\n".join(out)
 
@@ -1213,108 +1219,169 @@ def load(package: str):
     return Graph(package), project
 
 
+_COMMANDS: dict = {}
+
+
+def _command(usage: str, does: str, arity: tuple = (0, 0)):
+    """Registers a command: its usage, what it does in one sentence, and how many arguments it takes, beside its code."""
+
+    def register(fn):
+        _COMMANDS[usage.split()[0] if usage else ""] = (usage, does, arity, fn)
+        return fn
+
+    return register
+
+
+def _help() -> str:
+    return "\n".join(f"{usage or '(none)'}: {does}" for usage, does, _, _ in _COMMANDS.values())
+
+
+@_command("", "Prints the first layer: goals and standards in full, the classes, the areas, how to ask further, the size against the budget, and the health line.")
+def _briefing(graph, project, args):
+    layer = first_layer(graph, project)
+    size = _tokens(layer)
+    found = problems(graph, project, project.check_timeout, size)
+    print(f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warnings(graph))}")
+
+
+@_command("check", "Lists every failure and then every warning, and exits non-zero when anything fails.")
+def _check(graph, project, args):
+    found = problems(graph, project, None, _tokens(first_layer(graph, project)))
+    lines = [f"{subject}: {problem}" for subject, problem in found]
+    lines += [f"warning: {subject}: {note}" for subject, note in warnings(graph)]
+    print("\n".join(lines) if lines else "clean")
+    raise SystemExit(1 if found else 0)
+
+
+@_command("types", "Lists every class in effect with its question, arc42 chapter, flags and parameters.")
+def _types(graph, project, args):
+    print(describe_types())
+
+
+@_command("render", "Writes every rendered file whose content differs from its objects, and names them.")
+def _render(graph, project, args):
+    written = []
+    for obj in (o for o in graph.objs if isinstance(o, Generated)):
+        text, file = obj.render(), ROOT / obj.path
+        if not file.exists() or file.read_text(encoding="utf-8") != text:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text, encoding="utf-8")
+            written.append(obj.path)
+    print("\n".join(f"wrote {p}" for p in written) if written else "every rendered file is current")
+
+
+@_command("guide <name>", "Prints a guide as Markdown, named by the last part of its object's name.", (1, 1))
+def _guide(graph, project, args):
+    guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=_short)
+    hits = [g for g in guides if _short(g) == args[0]]
+    if len(hits) != 1:
+        raise SystemExit(f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}")
+    print(hits[0].markdown(), end="")
+
+
+@_command(
+    "requirements [situation]",
+    "Prints the features, their stories and the stories' criteria, each tagged with how it is verified; given a situation, only the stories in it.",
+    (0, 1),
+)
+def _requirements_command(graph, project, args):
+    print("\n".join(_requirement_tree(graph, graph.find(args[0]) if args else None)))
+
+
+@_command(
+    "area <module|system>",
+    "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints what touches no module.",
+    (1, 1),
+)
+def _area_command(graph, project, args):
+    if args[0] == "system":
+        members = [o for o in graph.objs if not graph.areas(o) and not isinstance(o, Premise)]
+        heading = f"## Area {_NAMELESS}"
+    else:
+        area = graph.find(args[0])
+        if not isinstance(area, Module):
+            raise SystemExit(f"not a module: {args[0]}")
+        members, heading = _area(graph, area)
+    print("\n".join(_group(graph, members, heading)))
+
+
+@_command(
+    "where <path>",
+    "Names the module that owns a file and prints its area with each object's detail, which is what binds a change to the file.",
+    (1, 1),
+)
+def _where(graph, project, args):
+    path = _relative(args[0]).removeprefix("./").rstrip("/")
+    claims = [(m.owns(path), m) for m in graph.objs if isinstance(m, Module)]
+    score, part = max(claims, key=lambda c: c[0], default=(0, None))
+    if not score or part is None:
+        raise SystemExit(f"no module owns {path}")
+    members, heading = _area(graph, part)
+    up = _above(part)
+    members += [  # what the wholes it is part of follow binds it too
+        o for m in up for o in graph.out[m] + graph.inn[m] if not isinstance(o, Module) and o not in members
+    ]
+    within = " < ".join(graph.name_of[m] for m in up)
+    print(
+        "\n".join(
+            [f"{path} belongs to {graph.name_of[part]}" + (f", part of {within}" if within else "")]
+            + _group(graph, list(dict.fromkeys(members)), heading, detail=True)
+        )
+    )
+
+
+@_command("list <class>", "Prints every object of a class, one line each.", (1, 1))
+def _list(graph, project, args):
+    cls = next((c for c in _classes() if c.__name__ == args[0]), None)
+    if cls is None:
+        raise SystemExit(f"no class {args[0]}; classes: {', '.join(sorted(c.__name__ for c in _classes()))}")
+    print("\n".join([f"## {cls.__name__}"] + [_line(graph, o) for o in graph.objs if isinstance(o, cls)]))
+
+
+@_command(
+    "dependents <name>",
+    "Prints everything resting on an object, directly or not, each with its distance, for judging a change to a premise.",
+    (1, 1),
+)
+def _dependents(graph, project, args):
+    start = graph.find(args[0])
+    seen, queue, out = {start}, deque([(start, 0)]), [f"## Dependents of {graph.name_of[start]}"]
+    while queue:
+        obj, distance = queue.popleft()
+        for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
+            if dep not in seen:
+                seen.add(dep)
+                queue.append((dep, distance + 1))
+                out.append(f"{distance + 1} {_line(graph, dep)}")
+    print("\n".join(out))
+
+
+@_command(
+    "chain <name> [depth]",
+    "Prints what rests on an object as a tree, through the fields that link them, three levels deep by default.",
+    (1, 2),
+)
+def _chain_command(graph, project, args):
+    print("\n".join(_chain(graph, graph.find(args[0]), int(args[1]) if len(args) == 2 else 3)))
+
+
+@_command("help", "Describes every command.")
+def _help_command(graph, project, args):
+    print(_help())
+
+
 def main(argv=None):
     global _current
     cast(io.TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8")
     argv = sys.argv[1:] if argv is None else argv
     command, args = (argv[0] if argv else ""), argv[1:]
+    usage, _, (least, most), run = _COMMANDS.get(command, ("", "", (-1, -1), None))
+    if run is None or not least <= len(args) <= most:
+        raise SystemExit(f"unknown command or arguments; the commands are:\n{_help()}")
     try:
         graph, project = load(_PACKAGE)
     except Exception as exc:
         print(_import_error(exc))
         raise SystemExit(1)
     _current = graph
-    if not command:
-        layer = first_layer(graph, project)
-        size = _tokens(layer)
-        found = problems(graph, project, project.check_timeout, size)
-        print(
-            f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warnings(graph))}"
-        )
-    elif command == "check":
-        found = problems(graph, project, None, _tokens(first_layer(graph, project)))
-        lines = [f"{subject}: {problem}" for subject, problem in found]
-        lines += [f"warning: {subject}: {note}" for subject, note in warnings(graph)]
-        print("\n".join(lines) if lines else "clean")
-        raise SystemExit(1 if found else 0)
-    elif command == "types":
-        print(describe_types())
-    elif command == "render":
-        written = []
-        for obj in (o for o in graph.objs if isinstance(o, Generated)):
-            text, file = obj.render(), ROOT / obj.path
-            if not file.exists() or file.read_text(encoding="utf-8") != text:
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_text(text, encoding="utf-8")
-                written.append(obj.path)
-        print("\n".join(f"wrote {p}" for p in written) if written else "every rendered file is current")
-    elif command == "guide" and len(args) == 1:
-        guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=_short)
-        hits = [g for g in guides if _short(g) == args[0]]
-        if len(hits) != 1:
-            raise SystemExit(f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}")
-        print(hits[0].markdown(), end="")
-    elif command == "requirements" and len(args) <= 1:
-        print("\n".join(_requirement_tree(graph, graph.find(args[0]) if args else None)))
-    elif command == "area" and len(args) == 1:
-        if args[0] == "system":
-            members, heading = [
-                o for o in graph.objs if not graph.areas(o) and not isinstance(o, Premise)
-            ], f"## Area {_NAMELESS}"
-        else:
-            area = graph.find(args[0])
-            if not isinstance(area, Module):
-                raise SystemExit(f"not a module: {args[0]}")
-            members, heading = _area(graph, area)
-        print("\n".join(_group(graph, members, heading)))
-    elif command == "where" and len(args) == 1:
-        path = _relative(args[0]).removeprefix("./").rstrip("/")
-        claims = [(m.owns(path), m) for m in graph.objs if isinstance(m, Module)]
-        score, part = max(claims, key=lambda c: c[0], default=(0, None))
-        if not score or part is None:
-            raise SystemExit(f"no module owns {path}")
-        members, heading = _area(graph, part)
-        up = _above(part)
-        members += [  # what the wholes it is part of follow binds it too
-            o for m in up for o in graph.out[m] + graph.inn[m] if not isinstance(o, Module) and o not in members
-        ]
-        within = " < ".join(graph.name_of[m] for m in up)
-        print(
-            "\n".join(
-                [f"{path} belongs to {graph.name_of[part]}" + (f", part of {within}" if within else "")]
-                + _group(graph, list(dict.fromkeys(members)), heading, detail=True)
-            )
-        )
-    elif command == "list" and len(args) == 1:
-        cls = next((c for c in _classes() if c.__name__ == args[0]), None)
-        if cls is None:
-            raise SystemExit(
-                f"no class {args[0]}; classes: {', '.join(sorted(c.__name__ for c in _classes()))}"
-            )
-        print(
-            "\n".join(
-                [f"## {cls.__name__}"]
-                + [_line(graph, o) for o in graph.objs if isinstance(o, cls)]
-            )
-        )
-    elif command == "chain" and 1 <= len(args) <= 2:
-        print("\n".join(_chain(graph, graph.find(args[0]), int(args[1]) if len(args) == 2 else 3)))
-    elif command == "dependents" and len(args) == 1:
-        start = graph.find(args[0])
-        seen, queue, out = (
-            {start},
-            deque([(start, 0)]),
-            [f"## Dependents of {graph.name_of[start]}"],
-        )
-        while queue:
-            obj, distance = queue.popleft()
-            for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
-                if dep not in seen:
-                    seen.add(dep)
-                    queue.append((dep, distance + 1))
-                    out.append(f"{distance + 1} {_line(graph, dep)}")
-        print("\n".join(out))
-    else:
-        raise SystemExit(
-            "usage: (none) | check | types | render | guide <name> | requirements [situation] | area <module|system> | where <path> | list <class> | dependents <name> | chain <name> [depth]"
-        )
+    run(graph, project, args)

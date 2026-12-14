@@ -28,6 +28,44 @@ meta = Part(
     because=(decisions.language_objects, decisions.one_sentence),
 )
 
+python = Part(
+    summary="The Python meta-code: the base classes, the elements, the checks, and the runner and its commands.",
+    paths=("meta/python",),
+    parent=meta,
+    because=(
+        decisions.identity_is_binding,
+        decisions.walked_references,
+        decisions.lazy_references,
+        decisions.elements_are_values,
+        decisions.token_estimate,
+        decisions.rollup,
+        decisions.home_area,
+        decisions.derived_status,
+        decisions.warnings_listed,
+        decisions.commands_beside_code,
+    ),
+)
+fixtures = Part(
+    summary="Small knowledge packages, each with the output every language's copy must print.",
+    paths=("meta/fixtures",),
+    parent=meta,
+    because=(decisions.fixtures_define,),
+)
+test_runner = Part(
+    summary="Runs every implementation on every fixture and compares its output byte for byte with the expected files.",
+    paths=("meta/test",),
+    parent=meta,
+    depends_on=(python, fixtures),
+    text=("`meta/test --write` records the current output, so read its diff: the expected files define the behaviour.",),
+)
+updater = Part(
+    summary="Copies the current meta-code into the projects named, runs their check, and says what changed.",
+    paths=("meta/update",),
+    parent=meta,
+    depends_on=(python,),
+    because=(decisions.plain_overwrite,),
+)
+
 guides = Part(
     summary="The guidance for each moment of a task: guide objects, and the references they render to.",
     paths=("references", "knowledge/guides"),

@@ -1,0 +1,12 @@
+(none): Prints the first layer: goals and standards in full, the classes, the areas, how to ask further, the size against the budget, and the health line.
+check: Lists every failure and then every warning, and exits non-zero when anything fails.
+types: Lists every class in effect with its question, arc42 chapter, flags and parameters.
+render: Writes every rendered file whose content differs from its objects, and names them.
+guide <name>: Prints a guide as Markdown, named by the last part of its object's name.
+requirements [situation]: Prints the features, their stories and the stories' criteria, each tagged with how it is verified; given a situation, only the stories in it.
+area <module|system>: Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints what touches no module.
+where <path>: Names the module that owns a file and prints its area with each object's detail, which is what binds a change to the file.
+list <class>: Prints every object of a class, one line each.
+dependents <name>: Prints everything resting on an object, directly or not, each with its distance, for judging a change to a premise.
+chain <name> [depth]: Prints what rests on an object as a tree, through the fields that link them, three levels deep by default.
+help: Describes every command.

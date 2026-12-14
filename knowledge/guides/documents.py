@@ -10,4 +10,3 @@ irreversible = Document(summary="Irreversible operations", path="references/irre
 knowledge_system = Document(summary="The knowledge system", path="references/knowledge-system.md", when="When writing or editing documents, deciding where knowledge belongs, tidying documents, or setting up or migrating a project's knowledge system.")
 refactoring = Document(summary="Refactoring", path="references/refactoring.md", when="When the user instructs a repair, a refactor, or a hunt for problems, or a task stopped because its area is out of control and the user chose to repair it first.")
 verification = Document(summary="Verification", path="references/verification.md", when="Before running any check, adding or removing a test, or when told to tidy the tests.")
-meta_design = Document(summary="The meta-code's design", path="meta/README.md", when="Before changing the meta-code or its fixtures.")

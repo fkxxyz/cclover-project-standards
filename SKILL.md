@@ -211,6 +211,7 @@ A row naming `guide <name>` is read by running `python3 -m knowledge guide <name
 | Read | When |
 | --- | --- |
 | `references/briefing.md` | Before writing or changing a knowledge object (a module, decision, requirement, debt…) or a project's briefing, and when a briefing fails, misleads, or exceeds its budget. |
+| `guide objects` | Before writing a knowledge object or class, for how the meta-code names, checks and renders it, and before changing the meta-code itself. |
 | `references/coding.md` | Before designing, writing, or changing code, since design comes first. |
 | `references/refactoring.md` | When the user instructs a repair, a refactor, or a hunt for problems, or a task stopped because its area is out of control and the user chose to repair it first. |
 | `references/defects.md` | When behaviour differs from what is expected (a bug report, a failing test, any error), before investigating or fixing. |

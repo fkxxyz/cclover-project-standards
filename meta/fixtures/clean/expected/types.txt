@@ -103,3 +103,27 @@ Term [arc42 12]
 User [arc42 1] (collect)
   Who uses the product?
   parameters: summary, text?, provisional?  (? = optional)
+Point (element)
+  A claim a reader acts on, with the reason that lets them check it.
+  parameters: claim, why?, more?, see?  (? = optional)
+Step (element)
+  One action in an order that matters, with how to do it.
+  parameters: do, how?, more?, see?  (? = optional)
+Case (element)
+  What to do in one situation: a row of a when-then table.
+  parameters: when, do, see?  (? = optional)
+Question (element)
+  A question the reader answers about their own work.
+  parameters: ask, more?, see?  (? = optional)
+Rejected (element)
+  An option weighed and not taken, with why: a row of a rejected-options table.
+  parameters: option, why, see?  (? = optional)
+Measure (element)
+  One measured value, with its unit and how it was measured: a row of a measurements table.
+  parameters: what, value, unit?, method?, see?  (? = optional)
+Principle (element)
+  A claim argued, not listed: `because` is the chain of premises that makes it hold, each following from the ones before, and `so` is what follows from it for the reader's action.
+  parameters: claim, because?, so?, see?  (? = optional)
+Command (element)
+  A shell command, written as it is run: a run of them is one code block.
+  parameters: line  (? = optional)
