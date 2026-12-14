@@ -1,8 +1,9 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
+from .. import skill
 from . import anchors, documents
 
 reporting = Guide(
-    summary="Before each report to the user: a finished task above all, but also any finding.",
+    summary="Before each report to the user, including when you believe the task is complete: it holds the finishing checks, the reflection, and the report.",
     title="Reporting",
     why=(
         "The report is the user's only channel, because they direct by outcome and read neither code nor documents.",
@@ -19,7 +20,7 @@ finish = Section(
             "Name the delta.",
             how="Say what the change made newly true, false, or obsolete, and what a fresh session would otherwise redo or get wrong.",
             more=("Start from your notes of the moments knowledge was born, then findings, procedures, and facts about the machine or deployment.",),
-            see=anchors.knowledge_born,
+            see=lambda: skill.knowledge_born,
         ),
         Step(
             "Find the affected statements.",

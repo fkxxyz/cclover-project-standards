@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from .._meta import ROOT, Concept, Module
-from . import constraints, decisions
+from . import decisions
 
 
 class Part(Module):
@@ -36,8 +36,7 @@ guides = Part(
 
 router = Part(
     summary="The skill's entry: when it loads, the agent's stance toward a project, the briefing as the first act, and the routes to the guides.",
-    paths=("SKILL.md",),
-    because=(constraints.hand_written_skill,),
+    paths=("SKILL.md", "knowledge/skill.py"),
     depends_on=(guides,),
 )
 

@@ -12,7 +12,3 @@ standard_library_only = Constraint(
     summary="The meta-code uses the standard library only and runs with no build step, because every project copies it.",
     text=("A TypeScript project must not need Python, so each language gets its own copy.",),
 )
-
-hand_written_skill = Constraint(
-    summary="SKILL.md is written by hand, by the user's decision, though the agent framework loads it by its path.",
-)

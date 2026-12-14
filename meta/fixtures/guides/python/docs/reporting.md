@@ -1,3 +1,8 @@
+---
+name: reporting
+description: Use before each report.
+---
+
 # Reporting
 
 How to report, for a person.
@@ -17,3 +22,19 @@ How to report, for a person.
 git clone https://example.com/project
 python -m knowledge guide working
 ```
+
+## Why
+
+**Later is nobody.** (`guide working`, "Restraint")
+
+Because:
+1. The session holding the context is the cheapest moment to repair.
+2. A later session lacks the memory that made the repair worth noticing.
+
+So:
+- Put the repair to the user in the same message.
+
+**A structure is sound when you can say why it cannot fail again.**
+
+So:
+- Absence of failure measures luck.

@@ -1,7 +1,7 @@
 """README.md, the public repository's front page: a page, because a person reads it without an agent session."""
 
 from ._meta import Command, Page, Section
-from .guides import documents, objectifying, reporting
+from . import skill
 
 readme = Page(
     summary="An agent skill that keeps a software project maintainable across sessions.",
@@ -41,16 +41,7 @@ contents = Section(
         "`SKILL.md` is a router: the reason the skill exists, the agent's stance toward the project, and a table mapping each moment in a task to the guidance that answers it.",
         "A guide is written for agents and kept as objects, not as a file: `python3 -m knowledge guide <name>` in the skill's directory prints it.",
         "Guidance not yet turned into a guide is a file under `references/`, and either is read only at its moment, so a session pays only for what its current step needs.",
-        documents.briefing,
-        documents.coding,
-        documents.refactoring,
-        documents.defects,
-        documents.verification,
-        documents.knowledge_system,
-        objectifying.objectifying,
-        documents.environment,
-        documents.irreversible,
-        reporting.reporting,
+        *skill.routes,
         "`meta/` holds the briefing tool every project copies, and `knowledge/` this project's own knowledge, its guides included.",
     ),
 )

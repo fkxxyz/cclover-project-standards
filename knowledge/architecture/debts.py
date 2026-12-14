@@ -18,9 +18,3 @@ tidy_overlaps_objectifying = Debt(
     concerns=(modules.guides,),
     text=("Paid when knowledge-system is converted: its tidy procedure merges into the conversion method.",),
 )
-
-hand_written_entry = Debt(
-    summary="SKILL.md is an entry a framework loads by its path, yet it is written by hand and holds knowledge an entry should leave to objects.",
-    concerns=(modules.router,),
-    text=("Paid if the user lets it be rendered from objects, as a page whose sections hold the stance and the routing table.",),
-)

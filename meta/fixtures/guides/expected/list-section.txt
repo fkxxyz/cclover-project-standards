@@ -1,6 +1,7 @@
 ## Section
 - guides.reporting.form: Form
 - guides.reporting.read: Read
+- guides.reporting.why: Why
 - guides.working.doubts: Doubts
 - guides.working.order: Order
 - guides.working.restraint: Restraint

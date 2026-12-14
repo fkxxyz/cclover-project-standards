@@ -1,8 +1,7 @@
-"""Places in hand-written files that guides cite. A reference still hand-written is cited here until it becomes a guide."""
+"""Places in hand-written references that objects cite, each replaced by a section reference when its file becomes a guide."""
 
 from .._meta import Anchor
 
-knowledge_born = Anchor(summary="Knowledge born in a session", file="SKILL.md")
 what_stays = Anchor(summary="What stays", file="references/knowledge-system.md")
 placing_knowledge = Anchor(summary="Placing knowledge", file="references/knowledge-system.md")
 restraint = Anchor(summary="Restraint", file="references/coding.md")

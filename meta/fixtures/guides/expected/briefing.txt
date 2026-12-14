@@ -19,13 +19,13 @@
 - Requirement (0): What functional behavior is required?
 - Rule (0): Which property of the whole project holds, and how is it checked?
 - Scenario (0): How do the parts interact at runtime in an important case?
-- Section (6): Which part of a guide is this, and what does it hold?
+- Section (7): Which part of a guide is this, and what does it hold?
 - Standard (0): What must every session know or do, whatever its task?
 - Strategy (0): Which fundamental approach shapes the system, and what does it rest on?
 - Term (0): What does a word mean in this project?
 
 ## Areas
-- (whole system) (9): objects that touch no module
+- (whole system) (10): objects that touch no module
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full

@@ -23,16 +23,16 @@ A session then loads it whenever a task touches a project. Its trigger is delibe
 
 | Read | When |
 | --- | --- |
-| `references/briefing.md` | Before writing or changing a knowledge object or a project's briefing. |
-| `references/coding.md` | Before designing, writing, or changing code. |
-| `references/refactoring.md` | When the user instructs a repair, a refactor, or a hunt for problems. |
-| `references/defects.md` | When behaviour differs from what is expected. |
-| `references/verification.md` | Before running any check or changing a test. |
-| `references/knowledge-system.md` | When placing knowledge or tidying documents. |
+| `references/briefing.md` | Before writing or changing a knowledge object (a module, decision, requirement, debt…) or a project's briefing, and when a briefing fails, misleads, or exceeds its budget. |
+| `references/coding.md` | Before designing, writing, or changing code, since design comes first. |
+| `references/refactoring.md` | When the user instructs a repair, a refactor, or a hunt for problems, or a task stopped because its area is out of control and the user chose to repair it first. |
+| `references/defects.md` | When behaviour differs from what is expected (a bug report, a failing test, any error), before investigating or fixing. |
+| `references/verification.md` | Before running any check, adding or removing a test, or when told to tidy the tests. |
+| `references/knowledge-system.md` | When writing or editing documents, deciding where knowledge belongs, tidying documents, or setting up or migrating a project's knowledge system. |
 | `guide objectifying` | Before turning a document into knowledge objects, and before migrating the next one. |
-| `references/environment.md` | Before any statement about the machine or deployment. |
-| `references/irreversible.md` | Before an operation that cannot be undone. |
-| `guide reporting` | Before each report to the user: a finished task above all, but also any finding. |
+| `references/environment.md` | Before any statement about the machine or deployment (a host, path, address, domain, or what is installed, stored or running there), a script that needs one, or a machine's identity in a repository. |
+| `references/irreversible.md` | Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system. |
+| `guide reporting` | Before each report to the user, including when you believe the task is complete: it holds the finishing checks, the reflection, and the report. |
 
 `meta/` holds the briefing tool every project copies, and `knowledge/` this project's own knowledge, its guides included.
 

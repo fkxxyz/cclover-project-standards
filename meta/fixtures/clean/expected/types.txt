@@ -51,7 +51,7 @@ Node [arc42 7]
   parameters: summary, text?, runs?  (? = optional)
 Page
   Which file does a framework load or a person read, and what does it say?
-  parameters: summary, text?, path, title, why?  (? = optional)
+  parameters: summary, text?, path, title, why?, front?  (? = optional)
 Quality [arc42 1, 10]
   Which quality does a stakeholder require, and by what measurable target?
   parameters: summary, text?, target  (? = optional)

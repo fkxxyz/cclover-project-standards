@@ -151,6 +151,17 @@ class Measure:
 
 
 @dataclasses.dataclass(frozen=True)
+class Principle:
+    """A claim argued, not listed: `because` is the chain of premises that makes it hold, each following from the ones
+    before, and `so` is what follows from it for the reader's action."""
+
+    claim: str
+    because: tuple = ()
+    so: tuple = ()
+    see: object = None
+
+
+@dataclasses.dataclass(frozen=True)
 class Command:
     """A shell command, written as it is run: a run of them is one code block."""
 
@@ -343,7 +354,8 @@ class Generated(CodeObject):
 
 def _compose(whole) -> str:
     """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created."""
-    out = [f"# {whole.title}", "", " ".join((whole.summary,) + tuple(whole.why))]
+    front = [f"{key}: {value}" for key, value in getattr(whole, "front", ())]
+    out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", "", " ".join((whole.summary,) + tuple(whole.why))]
     for section in _parts(whole):
         out += section.lines(whole, 2)
     return "\n".join(out) + "\n"
@@ -369,6 +381,7 @@ class Page(Generated):
     question = "Which file does a framework load or a person read, and what does it say?"
     title: str
     why: tuple = ()
+    front: tuple = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
 
     def render(self) -> str:
         return _compose(self)
@@ -461,6 +474,12 @@ def _render_run(kind, run, whole) -> list[str]:
     out = []
     if kind is Command:
         return ["```bash", *(c.line for c in run), "```"]
+    if kind is Principle:
+        for n, p in enumerate(run):
+            out += ([""] if n else []) + [f"**{p.claim}**{_cite(p.see, whole)}"]
+            out += (["", "Because:"] + [f"{i}. {b}" for i, b in enumerate(p.because, 1)]) if p.because else []
+            out += (["", "So:"] + [f"- {c}" for c in p.so]) if p.so else []
+        return out
     if kind is Route:
         out += ["| Read | When |", "| --- | --- |"]
         out += [f"| `guide {_short(r)}` | {r.summary} |" if isinstance(r, Guide) else f"| `{r.path}` | {r.when} |" for r in run]
