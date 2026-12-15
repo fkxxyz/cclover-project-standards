@@ -58,19 +58,20 @@ design_before_code = Section(
             see=documents.verification,
         ),
         Step(
-            "Write the design where it stays true, first.",
-            how="Put each part of the target design in the strongest home that can hold it: enforced types, schemas, dependency rules and checked knowledge objects first, leaving prose only for contracts, weighings and user purpose.",
+            "Write the design in the knowledge objects first: requirements, then architecture.",
+            how="Update requirements (features, stories, criteria, qualities) before architecture (decisions, concepts, constraints, modules, rules, scenarios) so each layer rests on the one below.",
             more=(
+                "Put every enforceable constraint in the strongest home that holds it (enforced types, schemas, dependency rules, checked objects), leaving prose only for contracts, weighings and user purpose.",
                 "Before writing prose, ask its kind (boundary, reason, measurement, procedure or implementation), what question its section answers (for arc42, the chapter's stated intent), and whether it still holds if internals change.",
                 "If rewriting internals would invalidate it, it is implementation the code already states; a reason the code cannot show is a comment beside that code.",
                 "Record a measurement as an evidence object and a reason as a reference to premises with at most one line of weighing, making a long or repeatedly questioned weighing a decision object.",
-                "Replace what no longer holds and delete what is gone; commit the target design together with the code, and change nothing else until this step is done.",
+                "Replace what no longer holds and delete what is gone; commit the target design together with the code, and change no implementation or test until this step is done.",
             ),
             see=lambda: guides.objects.every_fact,
         ),
         Step(
-            "Implement to the design.",
-            how="The code realizes the design knowledge; if implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the design knowledge, then continue.",
+            "Implement to the design, and anchor new tests to the claims they verify.",
+            how="The code and its tests realize the requirements and architecture; if implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the objects, then continue.",
         ),
         Point(
             "Depth: steps 1 and 2 never skip, step 3 runs only for an unknown, and step 5 runs when changing a boundary, contract, invariant, briefing structure, user-visible behaviour, runtime or reason.",

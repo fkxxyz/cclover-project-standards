@@ -1,5 +1,5 @@
 from .._meta import Decision
-from ..requirements import facts, features, users
+from ..requirements import facts, features, product, users
 from . import constraints
 
 F = "meta/fixtures/"
@@ -102,4 +102,28 @@ plain_overwrite = Decision(
     because=(features.updated,),
     options=("A copy each project patches",),
     text=("A patched copy drifts from every other project and from the fixtures.",),
+)
+tests_on_claims_only = Decision(
+    summary="Only verifiable claim classes (criterion, quality, constraint, scenario, concept, decision and rule) carry `tests`, never modules.",
+    because=(features.admitted, features.anchored_tests),
+    options=(
+        "Allowing `Module` to hold `tests`",
+        "Creating a separate architecture object for each internal helper function's unit tests",
+    ),
+    text=(
+        "A module is a structural noun rather than a claim, so `Module.tests` becomes a catch-all drawer that defeats anti-bloat.",
+        "Tests for internal helpers belong on the boundary or on the claim the helper serves, so retiring the claim retires them too.",
+    ),
+    tests=(F + "clean/expected/types.txt", F + "broken/expected/check.txt"),
+)
+lightweight_test_guard = Decision(
+    summary="Orphan and fake test paths are checked by a lightweight rule over declared globs with optional `unmigrated` prefixes, rather than parsing runner configs or scanning the whole tree.",
+    because=(features.orphan_tests_fail, features.legacy_tests_warned, product.fast_gate),
+    options=(
+        "Scanning the whole repository or parsing test-runner configuration to catch hidden tests outside the test directory",
+    ),
+    text=(
+        "Agents follow the declared test layout and fail by forgetting to anchor or retire tests, not by hiding them, so heavy defensive scanning would slow the gate without matching the real risk.",
+    ),
+    tests=(F + "broken/expected/check.txt", F + "migrating/expected/check.txt"),
 )

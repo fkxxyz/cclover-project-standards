@@ -45,6 +45,8 @@ python = Part(
         decisions.derived_status,
         decisions.warnings_listed,
         decisions.commands_beside_code,
+        decisions.tests_on_claims_only,
+        decisions.lightweight_test_guard,
     ),
 )
 fixtures = Part(

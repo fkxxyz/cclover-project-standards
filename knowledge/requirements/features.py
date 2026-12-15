@@ -284,8 +284,8 @@ design_first = Story(
     want="The agent to judge what the task really is and design it as its architect, investigating and proving it where needed, before writing any implementation.",
     so_that="Nothing existing, its names and decisions included, is kept only because it exists.",
 )
-documents_first = Criterion(
-    summary="In a session that changes the design, the documents change before the implementation, and any proof of concept comes before both.",
+objects_first = Criterion(
+    summary="In a session that changes the design, requirements objects change before architecture objects and both change before the implementation, with any proof of concept before all three.",
     of=design_first,
     manual="Read the order of a coding session's edits.",
 )
@@ -320,6 +320,32 @@ admitted = Criterion(
     summary="A test is added only when it guards what nothing else does, and a test that guards nothing is deleted when the tests are tidied.",
     of=fast_checks,
     manual="Read the tests a session added and what each guards.",
+)
+anchored_tests = Story(
+    summary="Tests anchored to claims and covering all three layers",
+    of=verification,
+    user=users.user,
+    situation=users.checking,
+    want="Verification to cover the knowledge system, the product's invariants and criteria, and the test suite itself, with tests anchored to verifiable claims and feeding generated specs.",
+    so_that="No layer goes unchecked, tests cannot bloat as unowned files, and retiring a claim retires its tests.",
+)
+orphan_tests_fail = Criterion(
+    summary="An unreferenced test file matching a project's test rule, or a test path outside its declared test globs, fails the check.",
+    of=anchored_tests,
+    tests=(
+        F + "broken/expected/check.txt::and no claim names them",
+        F + "broken/expected/check.txt::does not match any EveryTestIsReferenced glob",
+    ),
+)
+legacy_tests_warned = Criterion(
+    summary="Unreferenced test files under an unmigrated prefix are listed as warnings in every briefing until migrated, without failing the check.",
+    of=anchored_tests,
+    tests=(F + "migrating/expected/check.txt::under unmigrated still lacks a claim",),
+)
+three_layers_covered = Criterion(
+    summary="Knowledge checks run in the lightweight gate, product proofs bind to criteria or invariants rather than line coverage, and the test harness guards itself against orphans and all-skip passes.",
+    of=anchored_tests,
+    manual="Read a project's verification setup and its check rules.",
 )
 
 # --- Knowledge kept true ----------------------------------------------------------------------------------------------

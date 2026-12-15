@@ -456,8 +456,8 @@ updating = Section(
     summary="Changing the meta-code",
     items=(
         Step(
-            "Make the change in this skill, starting with a fixture under `meta/fixtures/`.",
-            how="The fixtures' expected output defines the behaviour, so the fixture says what the change is before the code does.",
+            "Record the change in this skill's requirements and architecture decisions first, then add or update a fixture under `meta/fixtures/`.",
+            how="Requirements and decisions state why the behaviour exists, and the fixtures' expected output defines what every language's copy must print.",
         ),
         Step(
             "Run `meta/test`, or `meta/test --write` to record new output, and read the diff of the expected files.",
