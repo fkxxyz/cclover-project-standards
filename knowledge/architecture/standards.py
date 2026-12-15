@@ -1,5 +1,6 @@
 from .._meta import Standard
-from ..requirements import facts, features, product, users
+from ..requirements import facts, product, users
+from ..requirements.features import engineering, governance, knowledge_system
 from . import decisions, strategies
 
 english = Standard(
@@ -10,7 +11,7 @@ english = Standard(
 router_stays_router = Standard(
     summary="SKILL.md stays a router",
     rule="SKILL.md's description says only when to load the skill, because the user's global AGENTS.md loads it in every session.",
-    because=(features.always_loaded, facts.context_cost),
+    because=(governance.always_loaded, facts.context_cost),
 )
 by_moment = Standard(
     summary="Guidance by moment",
@@ -25,7 +26,7 @@ one_home = Standard(
 edit_objects = Standard(
     summary="Objects, not rendered files",
     rule="Edit the objects and run `python -m knowledge render`; a rendered file edited by hand fails the check.",
-    because=(features.all_objects,),
+    because=(knowledge_system.all_objects,),
 )
 costs_not_exhortation = Standard(
     summary="Costs, not exhortation",
@@ -40,5 +41,5 @@ merge_first = Standard(
 verify = Standard(
     summary="Verification",
     rule="`.githooks/pre-commit` runs `python3 -m knowledge check` at every commit (via `core.hooksPath`), and after changing `meta/` run targeted `meta/test <fixture>[/<case>]`.",
-    because=(features.self_applied, features.fast_checks, decisions.fixtures_define),
+    because=(governance.self_applied, engineering.fast_checks, decisions.fixtures_define),
 )

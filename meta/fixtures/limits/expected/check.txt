@@ -1,0 +1,10 @@
+limits.dir_entries: flat_hard has 21 entries, over 20: split into subdirectories or whitelist with a Decision or Debt
+limits.file_lines: whitelist for src/bad_exempt.py must reference a Decision or Debt
+limits.file_lines: whitelist for src/small.py is stale
+limits.file_lines: src/bad_exempt.py has 820 lines, over 800: split it or whitelist with a Decision or Debt
+limits.file_lines: src/hard.py has 810 lines, over 800: split it or whitelist with a Decision or Debt
+limits.raising_warn: warn raised ValueError: boom
+warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
+warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
+warning: limits.file_lines: 1 Debt-whitelisted file over 500 lines, worst: src/indebted.py (850)
+warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)

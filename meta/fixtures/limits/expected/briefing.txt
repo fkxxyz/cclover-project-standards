@@ -1,0 +1,65 @@
+# Limits: briefing
+
+## Goal
+
+### limits.goal
+Keep structure bounded
+
+## Standard
+
+### limits.rule
+Bounded
+Run checks before commit.
+
+## Types
+- Actor (1): Who or what outside the system exchanges information with it?
+- Anchor (0): Which place in a hand-written file is cited?
+- Circumstance (0): What holds of a user's situation that the product must work within?
+- Concept (1): Which practice do many modules follow, and what does it require?
+- Constraint (1): What may the design not choose freely, and why?
+- Criterion (0): How does one observe that a story is met?
+- Debt (2): What known cost is carried, and when is it worth paying?
+- Decision (3): What was chosen, among which options, and because of which premises?
+- Document (0): What prose lives in a file, and when should it be read?
+- Evidence (0): What measurement or finding supports a decision?
+- Fact (1): What holds of the world that the method rests on?
+- Feature (0): Which capability does the product offer, and where does it stop?
+- Generated (1): Which tracked file is rendered from objects?
+- Goal (1): What must the product achieve, and for whom?
+- Guide (0): What must an agent do at one moment of a task, and why?
+- Module (2): What is this part of the system responsible for? (the summary)
+- Node (1): What role does a machine play when the system is deployed? (bound values stay in Environment)
+- Page (1): Which file does a framework load or a person read, and what does it say?
+- Problem (1): What goes wrong without the product?
+- Quality (1): Which quality is required, and by what measurable target?
+- Rule (2): Which property of the whole project holds, and how is it checked?
+- Scenario (1): How do the parts interact at runtime in an important case?
+- Section (0): Which part of a guide is this, and what does it hold?
+- Situation (1): In which situation does a user come to the product?
+- Standard (1): What must every session know or do, whatever its task?
+- Story (0): Which user, in which situation, wants to do what, and why?
+- Strategy (1): Which fundamental approach shapes the system, and what does it rest on?
+- Term (1): What does a word mean in this project?
+- User (0): Who uses the product?
+
+## Areas
+- limits.area (7): Application code
+- limits.raising_warn (1): Broken warn hook
+- (whole system) (10): objects that touch no module, requirements and facts aside
+
+## Ask further
+- a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
+- a module name: `python -m knowledge area <module>`
+- every object of a class: `python -m knowledge list <Class>`
+- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
+- `help` describes every command; `check` runs every check; `types` lists the classes and their fields
+
+## Size
+first layer: 723 of 2000 tokens
+
+## Health
+6 failing: limits.dir_entries (1), limits.file_lines (4), limits.raising_warn (1). Run `check` for the details.
+warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
+warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
+warning: limits.file_lines: 1 Debt-whitelisted file over 500 lines, worst: src/indebted.py (850)
+warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)

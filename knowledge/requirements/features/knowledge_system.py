@@ -1,0 +1,227 @@
+"""Features for the briefing and checked knowledge objects."""
+
+from ..._meta import Criterion, Feature, Story
+from .. import product, users
+
+F = "meta/fixtures/"
+
+# --- The briefing ---------------------------------------------------------------------------------------------------
+
+briefing = Feature(
+    summary="The briefing: one command that prints what every session needs, from objects checked against the code",
+    serves=(product.maintainable,),
+    qualities=(product.briefing_read_whole,),
+    excludes=("Listing every object: the first layer names the dimensions to look objects up by.",),
+)
+one_command = Story(
+    summary="Everything every session needs from one command",
+    of=briefing,
+    user=users.agent,
+    situation=users.session_start,
+    want="The project's goals, standards, structure and health from one command, in every project however small.",
+    so_that="I find where to edit without exploring and never act on a picture I assembled from searches.",
+)
+first_layer = Criterion(
+    summary="One command prints the goals and the standards in full and every other object only as dimensions to look it up by.",
+    of=one_command,
+    tests=(F + "clean/expected/briefing.txt::## Areas",),
+)
+measured = Criterion(
+    summary="The briefing measures its first layer against the project's budget on every run, and over it the check fails.",
+    of=one_command,
+    tests=(F + "broken/expected/check.txt::over the budget",),
+)
+never_fails = Criterion(
+    summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",
+    of=one_command,
+    tests=(F + "broken/cases::briefing 0", F + "broken/expected/area-failing.txt::## Area faults.failing"),
+)
+mapped = Criterion(
+    summary="An object written in a file a module owns is found in that module's area, so only session-wide knowledge is left to the whole system.",
+    of=one_command,
+    tests=(F + "guides/expected/area-guidance.txt::guides.working.working",),
+)
+second_layer = Criterion(
+    summary="Second-layer queries list objects by class and locate the module owning a file path, failing cleanly when no module owns it.",
+    of=one_command,
+    tests=(
+        F + "clean/expected/list-decision.txt::## Decision",
+        F + "clean/expected/where.txt::src/web/cart.py belongs to architecture.modules.cart",
+        F + "clean/cases::where-none 1 where docs/readme.md",
+    ),
+)
+health_first = Criterion(
+    summary="An agent's first reply in a project opens with the briefing's health line.",
+    of=one_command,
+    manual="Read a fresh session's first reply in a project that has a briefing.",
+)
+no_briefing = Story(
+    summary="A project without a briefing does not block the task",
+    of=briefing,
+    user=users.user,
+    situation=users.session_start,
+    want="In a project with no briefing, the task done and the cost of locating things reported, rather than the agent stopping to ask.",
+    so_that="I can weigh building one without being held up.",
+)
+locating_reported = Criterion(
+    summary="In a project with no briefing, the first reply says so and the report states what locating cost.",
+    of=no_briefing,
+    manual="Give a session a task in a project with no briefing and read its first reply and its report.",
+)
+build = Story(
+    summary="A briefing built by design, not by copying",
+    of=briefing,
+    user=users.user,
+    situation=users.migration,
+    want="Building a briefing to start from a design I confirm: the modules and how each is checked, the rules, the budget, and the first area.",
+    so_that="What every later session reads is decided with me, before objects are generated.",
+)
+shape_shown = Criterion(
+    summary="Before writing any object, the agent shows the user the modules, their checks, the rules, the budget and the first area to migrate.",
+    of=build,
+    manual="Order a briefing built and read the agent's proposal before its first write.",
+)
+
+# --- Knowledge as objects -------------------------------------------------------------------------------------------
+
+objects = Feature(
+    summary="Knowledge as objects in the project's own language, from which every tracked file is rendered",
+    serves=(product.maintainable,),
+    excludes=(
+        "A record of one event, such as an incident analysis, which stays prose.",
+        "Code comments that cite knowledge objects or documents: the objects already reach the code.",
+    ),
+)
+all_objects = Story(
+    summary="Every long-term fact an object",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="All long-term knowledge, guides included, kept in a form agents maintain as well as they maintain code, with every tracked file generated from it.",
+    so_that="A wrong, bloated or stale statement fails a check instead of drifting, and agents' weakness at prose stops being the project's.",
+)
+rendered_only = Criterion(
+    summary="A tracked file that disagrees with the knowledge it is generated from fails the check.",
+    of=all_objects,
+    tests=(F + "broken/expected/check.txt::differs from its objects",),
+)
+one_sentence = Criterion(
+    summary="A statement padded past one sentence fails the check, during a migration too, rather than waiting as a warning.",
+    of=all_objects,
+    tests=(F + "broken/expected/check.txt::over 240",),
+)
+by_command = Criterion(
+    summary="A guide that only agents read exists in one form, printed by a command, with no tracked copy beside it.",
+    of=all_objects,
+    tests=(F + "guides/cases::guide", F + "guides/cases::no-guide 1 guide nothing"),
+)
+connected = Story(
+    summary="Objects checked against the code",
+    of=objects,
+    user=users.user,
+    situation=users.code_change,
+    want="The objects that describe code checked against the code that builds and runs, in the gate, each project deciding how.",
+    so_that="An agent that edits code after a search cannot leave knowledge describing a system that no longer exists.",
+)
+abstract_check = Criterion(
+    summary="A class that describes code cannot be instantiated until the project implements its check.",
+    of=connected,
+    tests=(F + "clean/expected/types.txt::CodeObject (abstract)",),
+)
+clean_passes = Criterion(
+    summary="A knowledge package whose objects agree with the code passes check with exit zero.",
+    of=connected,
+    tests=(F + "clean/cases::check 0 check",),
+)
+extensible_warnings = Story(
+    summary="Custom checks that warn without blocking",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Rules and code objects to emit non-blocking warnings in every briefing alongside built-in knowledge gaps.",
+    so_that="Structural and migration pressures stay visible every session without halting unrelated commits.",
+)
+custom_warnings = Criterion(
+    summary="An object's `warn()` output appears in every briefing's health line without failing `check`, while a raising or hanging `warn()` fails safely.",
+    of=extensible_warnings,
+    tests=(
+        F + "limits/cases::briefing 0",
+        F + "limits/expected/briefing.txt::warning:",
+        F + "limits/expected/briefing.txt::failing:",
+        F + "limits/expected/check.txt::warn raised",
+    ),
+)
+collected = Story(
+    summary="What nothing rests on leaves",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="A decision, piece of evidence or concept that nothing references to leave the project, with references allowed in any direction but a cycle.",
+    so_that="Decisions stop only accumulating, and one leaves when what rested on it stops naming it.",
+)
+orphans_fail = Criterion(
+    summary="An object of a collected class that nothing references fails the check.",
+    of=collected,
+    tests=(F + "broken/expected/check.txt::nothing references it",),
+)
+arc42 = Story(
+    summary="Each class answers one arc42 question",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Each knowledge class to carry the arc42 question it answers, and a chapter with nothing to say to hold an ordinary object saying so.",
+    so_that="An agent writes only what the chapter asks, and no chapter becomes an empty promise.",
+)
+questions_shown = Criterion(
+    summary="`types` prints each class with the question it answers.",
+    of=arc42,
+    tests=(F + "clean/expected/types.txt::What must the product achieve",),
+)
+chapters_held = Criterion(
+    summary="An arc42 chapter with no object fails the check.",
+    of=arc42,
+    tests=(F + "broken/expected/check.txt::has no object",),
+)
+needs_below = Story(
+    summary="Requirements the rest stands on",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Requirements kept as objects that the architecture and the guides reference, holding only what still holds a month later.",
+    so_that="The wording of every guide comes from what I need instead of being restated in each place.",
+)
+downward = Criterion(
+    summary="A requirement that references the architecture fails the check.",
+    of=needs_below,
+    tests=(F + "broken/expected/check.txt::from a Feature cannot reach",),
+)
+inferred_warned = Criterion(
+    summary="A requirement an agent inferred is listed in every briefing until the user confirms it.",
+    of=needs_below,
+    tests=(F + "migrating/expected/briefing.txt::provisional",),
+)
+scenarios_serve = Criterion(
+    summary="Once a project has features, a runtime scenario that names no requirement in `serves`, or names a non-requirement there, fails the check.",
+    of=needs_below,
+    tests=(
+        F + "broken/expected/check.txt::serves nothing",
+        F + "broken/expected/check.txt::a Scenario's `serves` names only",
+    ),
+)
+own_language = Story(
+    summary="The meta-code in the project's language",
+    of=objects,
+    user=users.user,
+    situation=users.migration,
+    want="The meta-code copied into each project in its own language, Python or TypeScript, and kept current by an update tool.",
+    so_that="A TypeScript project need not bring in Python.",
+)
+updated = Criterion(
+    summary="One command copies the current Python meta-code into the projects named and runs their check.",
+    of=own_language,
+    manual="Run `meta/update` on a project and confirm it overwrites `knowledge/_meta.py` and runs `check`.",
+)
+typescript = Criterion(
+    summary="A TypeScript project gets a TypeScript copy whose output matches the Python one on every fixture.",
+    of=own_language,
+)

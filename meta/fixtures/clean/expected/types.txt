@@ -40,6 +40,10 @@ Directory [arc42 5] (acyclic)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?, satisfies?, directory  (? = optional)
   relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
+DirectoryFileLimit (reasoned by because, anywhere)
+  Which property of the whole project holds, and how is it checked?
+  parameters: summary, text?, because, tests?, warn_files?, max_files?, exclude?, whitelist?  (? = optional)
+  relations: because (rests on), whitelist (rests on)
 Document (anywhere)
   What prose lives in a file, and when should it be read?
   parameters: summary, text?, path, when, unmigrated?  (? = optional)
@@ -63,6 +67,10 @@ Feature [arc42 1] (acyclic)
   Which capability does the product offer, and where does it stop?
   parameters: summary, text?, provisional?, parent?, serves?, qualities?, excludes?  (? = optional)
   relations: parent (composition), serves (rests on), qualities (rests on)
+FileLineLimit (reasoned by because, anywhere)
+  Which property of the whole project holds, and how is it checked?
+  parameters: summary, text?, because, tests?, globs, warn_lines?, max_lines?, exclude?, whitelist?  (? = optional)
+  relations: because (rests on), whitelist (rests on)
 Generated (reasoned by when, anywhere, abstract)
   Which tracked file is rendered from objects?
   parameters: summary, text?, path, when  (? = optional)

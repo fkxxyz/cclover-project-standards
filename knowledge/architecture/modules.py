@@ -1,7 +1,8 @@
 from pathlib import Path
 
 from .._meta import ROOT, Concept, Module
-from ..requirements import facts, features
+from ..requirements import facts
+from ..requirements.features import engineering, governance, knowledge_system
 from . import constraints, decisions, strategies
 
 
@@ -27,7 +28,7 @@ meta = Part(
     summary="The meta-code every project copies: the base classes, the elements, the runner, and the fixtures that define its behaviour.",
     paths=("meta",),
     because=(decisions.language_objects, decisions.one_sentence, strategies.checked_knowledge),
-    satisfies=(features.briefing, features.objects),
+    satisfies=(knowledge_system.briefing, knowledge_system.objects),
 )
 
 python = Part(
@@ -47,6 +48,8 @@ python = Part(
         decisions.commands_beside_code,
         decisions.tests_on_claims_only,
         decisions.lightweight_test_guard,
+        decisions.object_warnings,
+        decisions.reasoned_whitelist,
     ),
 )
 fixtures = Part(
@@ -79,13 +82,13 @@ guides = Part(
     depends_on=(meta,),
     because=(decisions.files_for_readers_without_commands, one_moment_per_guide, strategies.routed_guidance),
     satisfies=(
-        features.coding,
-        features.verification,
-        features.upkeep,
-        features.repair,
-        features.defects,
-        features.reports,
-        features.operations,
+        engineering.coding,
+        engineering.verification,
+        governance.upkeep,
+        engineering.repair,
+        engineering.defects,
+        governance.reports,
+        engineering.operations,
     ),
 )
 
@@ -94,7 +97,7 @@ router = Part(
     paths=("SKILL.md", "knowledge/skill.py"),
     depends_on=(guides,),
     because=(constraints.installed_by_name,),
-    satisfies=(features.always_loaded, features.ownership),
+    satisfies=(governance.always_loaded, governance.ownership),
 )
 
 front_page = Part(
@@ -102,12 +105,12 @@ front_page = Part(
     paths=("README.md", "knowledge/readme.py"),
     depends_on=(guides,),
     because=(decisions.files_for_readers_without_commands,),
-    satisfies=(features.public,),
+    satisfies=(governance.public,),
 )
 
 knowledge = Part(
     summary="This project's own knowledge objects, the AGENTS.md rendered from them, the repository's ignore list, and its pre-commit hook.",
     paths=("knowledge", "AGENTS.md", ".gitignore", ".githooks"),
     depends_on=(meta,),
-    satisfies=(features.self_applied,),
+    satisfies=(governance.self_applied,),
 )

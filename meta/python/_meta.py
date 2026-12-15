@@ -10,14 +10,16 @@ import gc
 import importlib
 import io
 import itertools
+import os
 import pkgutil
 import re
+import subprocess
 import sys
 import threading
 import traceback
 from abc import ABC, abstractmethod
 from collections import deque
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import ClassVar, cast, dataclass_transform
 
 VERSION = 1
@@ -101,6 +103,9 @@ class KnowledgeObject(ABC):
         self._order = next(_born)
 
     def check(self) -> list[Problem]:
+        return []
+
+    def warn(self) -> list[Problem]:
         return []
 
     def tag(self) -> str:
@@ -255,6 +260,9 @@ class Premise(KnowledgeObject):
 
     provisional: bool = False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
 
+    def warn(self):
+        return ["provisional: inferred by an agent, not yet confirmed by the user"] if self.provisional else []
+
 
 class Need(Premise):
     """Base of the requirement layer."""
@@ -313,6 +321,9 @@ class Quality(Need):
 
     def tag(self):
         return self.kind.name if self.kind else ""
+
+    def warn(self):
+        return super().warn() + (["has no measurable target"] if not self.target else [])
 
 
 class Feature(Need):
@@ -377,6 +388,14 @@ class Criterion(Need):
     def tag(self):
         n = len(self.tests)
         return f"{n} test{'s' * (n != 1)}" if n else "manual" if self.manual else "gap"
+
+    def warn(self):
+        out = super().warn()
+        if self.of is None and self.provisional:
+            out.append("belongs to no story yet")
+        if not self.tests and not self.manual:
+            out.append("a gap: no test or manual check verifies it")
+        return out
 
 
 class Fact(Premise):
@@ -538,6 +557,16 @@ class Document(CodeObject):
 
     def check(self):
         return _exists(self.path)
+
+    def warn(self):
+        if not self.unmigrated:
+            return []
+        path = ROOT / self.path
+        files = len(list(path.rglob("*.md"))) if path.is_dir() else 1
+        chapters = ", ".join(map(str, self.unmigrated))
+        return [
+            f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects"
+        ]
 
 
 class Generated(CodeObject):
@@ -802,6 +831,220 @@ class EveryTestIsReferenced(Rule):
                             found.append(f"test {t} does not match any EveryTestIsReferenced glob")
         return found
 
+    def warn(self):
+        if not self.unmigrated:
+            return []
+        named = {
+            Path(t.partition("::")[0]).as_posix()
+            for o in objects()
+            if isinstance(o, _TESTED)
+            for t in getattr(o, "tests", ())
+        }
+        legacy = [p for p in self._matches() if p not in named and self._under_unmigrated(p)]
+        if not legacy:
+            return []
+        n = len(legacy)
+        return [f"{n} test file{'s' * (n != 1)} under unmigrated still {'lack' if n != 1 else 'lacks'} a claim"]
+
+
+def _glob_match(path: str, pattern: str) -> bool:
+    pat = pattern.strip("/")
+    if pat.endswith("/**"):
+        base = pat[:-3]
+        return path == base or path.startswith(base + "/")
+    parts = pat.split("/")
+    rx = []
+    for i, part in enumerate(parts):
+        if part == "**":
+            rx.append(r".*" if i == len(parts) - 1 else r"(?:.+/)?")
+        else:
+            seg = "".join("[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c) for c in part)
+            rx.append(seg + ("/" if i < len(parts) - 1 else ""))
+    return re.fullmatch("".join(rx), path) is not None
+
+
+_run_cache: "dict | None" = None  # per-run scan cache, populated and cleared inside `_evaluate`
+
+
+def _project_files() -> list[str]:
+    """Tracked and unignored project files relative to ROOT, using `git ls-files` when inside a Git repository."""
+    cache = _run_cache
+    if cache is not None and "files" in cache:
+        return cache["files"]
+    files = None
+    if (ROOT / ".git").exists() or subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"], cwd=ROOT, capture_output=True, text=True
+    ).returncode == 0:
+        done = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        if done.returncode == 0:
+            raw = done.stdout.decode("utf-8", errors="surrogateescape").split("\0")
+            files = sorted(p for p in raw if p and (ROOT / p).is_file())
+    if files is None:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(ROOT):
+            dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d != "__pycache__")
+            rel_dir = Path(dirpath).relative_to(ROOT)
+            for name in sorted(filenames):
+                if name.startswith("."):
+                    continue
+                rel = (rel_dir / name).as_posix() if rel_dir != Path(".") else name
+                if (ROOT / rel).is_file():
+                    files.append(rel)
+    if cache is not None:
+        cache["files"] = files
+    return files
+
+
+def _check_limit(hits: list[tuple[str, int]], max_limit: "int | None", whitelist: dict, over_msg) -> list[Problem]:
+    active = {target for target, _ in hits}
+    found = []
+    valid_exempt: set[str] = set()
+    for target, reason in sorted(whitelist.items()):
+        resolved = _resolve(reason)
+        if not isinstance(resolved, (Decision, Debt)):
+            found.append(f"whitelist for {target} must reference a Decision or Debt")
+        elif target not in active:
+            found.append(f"whitelist for {target} is stale")
+        else:
+            valid_exempt.add(target)
+    if max_limit is not None:
+        over = sorted(
+            ((target, n) for target, n in hits if n > max_limit and target not in valid_exempt),
+            key=lambda item: (-item[1], item[0]),
+        )
+        for target, count in over:
+            found.append(over_msg(target, count, max_limit))
+    return found
+
+
+def _warn_limit(
+    hits: list[tuple[str, int]],
+    warn_limit: int,
+    max_limit: "int | None",
+    whitelist: dict,
+    singular: str,
+    plural: str,
+    unit: str,
+) -> list[Problem]:
+    soft = []
+    debt_items = []
+    for target, count in sorted(hits, key=lambda item: (-item[1], item[0])):
+        if count <= warn_limit:
+            continue
+        if target in whitelist:
+            resolved = _resolve(whitelist[target])
+            if isinstance(resolved, Decision):
+                continue
+            if isinstance(resolved, Debt):
+                debt_items.append((target, count))
+                continue
+        if max_limit is not None and count > max_limit:
+            continue
+        soft.append((target, count))
+    out = []
+    if soft:
+        noun = singular if len(soft) == 1 else plural
+        worst = ", ".join(f"{t} ({n})" for t, n in soft[:3])
+        out.append(f"{len(soft)} {noun} over {warn_limit} {unit}, worst: {worst}")
+    if debt_items:
+        noun = singular if len(debt_items) == 1 else plural
+        worst = ", ".join(f"{t} ({n})" for t, n in debt_items[:3])
+        out.append(f"{len(debt_items)} Debt-whitelisted {noun} over {warn_limit} {unit}, worst: {worst}")
+    return out
+
+
+class FileLineLimit(Rule):
+    """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted with
+    a `Decision` or `Debt`."""
+
+    relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
+    globs: tuple
+    warn_lines: int = 500
+    max_lines: "int | None" = 800
+    exclude: tuple = ()
+    whitelist: dict = dataclasses.field(default_factory=dict)
+
+    def _scan(self) -> list[tuple[str, int]]:
+        cache = _run_cache
+        if cache is not None and self in cache:
+            return cache[self]
+        generated = {Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)}
+        hits = []
+        for path in _project_files():
+            if path in generated or any(_glob_match(path, pat) for pat in self.exclude):
+                continue
+            if not any(_glob_match(path, pat) for pat in self.globs):
+                continue
+            lines = len((ROOT / path).read_text(encoding="utf-8", errors="replace").splitlines())
+            if lines > self.warn_lines or (self.max_lines is not None and lines > self.max_lines):
+                hits.append((path, lines))
+        if cache is not None:
+            cache[self] = hits
+        return hits
+
+    def check(self):
+        return _check_limit(
+            self._scan(),
+            self.max_lines,
+            self.whitelist,
+            lambda p, n, m: f"{p} has {n} lines, over {m}: split it or whitelist with a Decision or Debt",
+        )
+
+    def warn(self):
+        return _warn_limit(self._scan(), self.warn_lines, self.max_lines, self.whitelist, "file", "files", "lines")
+
+
+class DirectoryFileLimit(Rule):
+    """Tracked directories stay within `warn_files` direct entries warned and `max_files` maximum unless whitelisted
+    with a `Decision` or `Debt`."""
+
+    relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
+    warn_files: int = 12
+    max_files: "int | None" = 20
+    exclude: tuple = ()
+    whitelist: dict = dataclasses.field(default_factory=dict)
+
+    def _scan(self) -> list[tuple[str, int]]:
+        cache = _run_cache
+        if cache is not None and self in cache:
+            return cache[self]
+        generated = {Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)}
+        entries: dict[str, set[str]] = {}
+        for path in _project_files():
+            if path in generated or any(_glob_match(path, pat) for pat in self.exclude):
+                continue
+            parts = PurePosixPath(path).parts
+            for i in range(len(parts)):
+                parent = "." if i == 0 else "/".join(parts[:i])
+                if parent != "." and any(_glob_match(parent, pat) for pat in self.exclude):
+                    break
+                entries.setdefault(parent, set()).add(parts[i])
+        hits = [
+            (d, len(children))
+            for d, children in entries.items()
+            if len(children) > self.warn_files or (self.max_files is not None and len(children) > self.max_files)
+        ]
+        if cache is not None:
+            cache[self] = hits
+        return hits
+
+    def check(self):
+        return _check_limit(
+            self._scan(),
+            self.max_files,
+            self.whitelist,
+            lambda d, n, m: f"{d} has {n} entries, over {m}: split into subdirectories or whitelist with a Decision or Debt",
+        )
+
+    def warn(self):
+        return _warn_limit(
+            self._scan(), self.warn_files, self.max_files, self.whitelist, "directory", "directories", "entries"
+        )
+
 
 # --- What each relation joins -------------------------------------------------------------------------------------
 # Strict by design: a pairing no project has needed fails, and the skill adds it, with a fixture, when one does.
@@ -1046,12 +1289,12 @@ class Graph:
         return hits[0]
 
 
-def _run_check(obj, limit):
+def _run_method(obj, method: str, limit) -> tuple[list[Problem], bool]:
     def call():
         try:
-            return list(obj.check())
+            return list(getattr(obj, method)()), False
         except Exception as exc:
-            return [f"check raised {type(exc).__name__}: {exc}"]
+            return [f"{method} raised {type(exc).__name__}: {exc}"], True
 
     if limit is None:
         return call()
@@ -1059,7 +1302,11 @@ def _run_check(obj, limit):
     worker = threading.Thread(target=lambda: result.append(call()), daemon=True)
     worker.start()
     worker.join(limit)
-    return result[0] if result else [f"check exceeded {limit:g} s"]
+    return result[0] if result else ([f"{method} exceeded {limit:g} s"], True)
+
+
+def _run_check(obj, limit):
+    return _run_method(obj, "check", limit)[0]
 
 
 def _cycles(graph: Graph) -> list[tuple[str, Problem]]:
@@ -1198,50 +1445,68 @@ def _guide_names(graph: Graph) -> list[tuple[str, Problem]]:
     return [(full[0], f"shares the guide name {short} with {', '.join(full[1:])}") for short, full in names.items() if len(full) > 1]
 
 
+def _evaluate(
+    graph: Graph, project: Project, limit, size: int
+) -> tuple[list[tuple[str, Problem]], list[tuple[str, Problem]]]:
+    global _run_cache
+    prev, _run_cache = _run_cache, {}
+    try:
+        found = list(graph.naming) + _structure(graph) + _requirements(graph) + _guide_names(graph)
+        found += _joins(graph) + _unattached(graph) + _satisfied(graph)
+        warned = []
+        for obj in graph.objs:
+            name = graph.name_of[obj]
+            found += [(name, p) for p in _sentence_problems(obj)]
+            found += [(name, p) for p in _run_check(obj, limit)]
+            w_items, w_err = _run_method(obj, "warn", limit)
+            if w_err:
+                found += [(name, p) for p in w_items]
+            else:
+                warned += [(name, w) for w in w_items]
+            if not isinstance(obj, Criterion) and getattr(obj, "tests", ()):
+                found += [(name, p) for p in _check_tests(obj.tests)]
+            if isinstance(obj, Scenario):
+                for field, _, target in graph.edges[obj]:
+                    if field == "serves" and not isinstance(target, (Goal, Feature, Story, Quality)):
+                        found.append(
+                            (
+                                name,
+                                f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
+                            )
+                        )
+            if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in _many(getattr(obj, obj.reasoned))):
+                found.append((name, f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object"))
+            if obj.collect and not graph.inn[obj]:
+                found.append(
+                    (
+                        name,
+                        "nothing references it, so it leaves (Git keeps it)",
+                    )
+                )
+        found += _cycles(graph)
+        answered = {c for o in graph.objs for c in o.chapter}
+        covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
+        found += [
+            ("structure", f"arc42 chapter {n} has no object")
+            for n in range(1, 13)
+            if n not in answered and n not in covered
+        ]
+        if size > project.budget:
+            found.append(
+                (
+                    "structure",
+                    f"first layer is {size} tokens, over the budget of {project.budget}",
+                )
+            )
+        return found, sorted(warned)
+    finally:
+        _run_cache = prev
+
+
 def problems(
     graph: Graph, project: Project, limit, size: int
 ) -> list[tuple[str, Problem]]:
-    found = list(graph.naming) + _structure(graph) + _requirements(graph) + _guide_names(graph)
-    found += _joins(graph) + _unattached(graph) + _satisfied(graph)
-    for obj in graph.objs:
-        found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
-        found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
-        if not isinstance(obj, Criterion) and getattr(obj, "tests", ()):
-            found += [(graph.name_of[obj], p) for p in _check_tests(obj.tests)]
-        if isinstance(obj, Scenario):
-            for field, _, target in graph.edges[obj]:
-                if field == "serves" and not isinstance(target, (Goal, Feature, Story, Quality)):
-                    found.append(
-                        (
-                            graph.name_of[obj],
-                            f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
-                        )
-                    )
-        if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in _many(getattr(obj, obj.reasoned))):
-            found.append((graph.name_of[obj], f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object"))
-        if obj.collect and not graph.inn[obj]:
-            found.append(
-                (
-                    graph.name_of[obj],
-                    "nothing references it, so it leaves (Git keeps it)",
-                )
-            )
-    found += _cycles(graph)
-    answered = {c for o in graph.objs for c in o.chapter}
-    covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
-    found += [
-        ("structure", f"arc42 chapter {n} has no object")
-        for n in range(1, 13)
-        if n not in answered and n not in covered
-    ]
-    if size > project.budget:
-        found.append(
-            (
-                "structure",
-                f"first layer is {size} tokens, over the budget of {project.budget}",
-            )
-        )
-    return found
+    return _evaluate(graph, project, limit, size)[0]
 
 
 # --- Output ------------------------------------------------------------------------------------------------------
@@ -1308,46 +1573,13 @@ def first_layer(graph: Graph, project: Project) -> str:
     return "\n".join(out)
 
 
-def warnings(graph: Graph) -> list[tuple[str, Problem]]:
+def warnings(graph: Graph, limit=None) -> list[tuple[str, Problem]]:
     """What is known and declared but not done: shown in every briefing, never a failure."""
     out = []
     for obj in graph.objs:
-        if isinstance(obj, Document) and obj.unmigrated:
-            path = ROOT / obj.path
-            files = len(list(path.rglob("*.md"))) if path.is_dir() else 1
-            chapters = ", ".join(map(str, obj.unmigrated))
-            out.append(
-                (
-                    graph.name_of[obj],
-                    f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects",
-                )
-            )
-        if isinstance(obj, EveryTestIsReferenced) and obj.unmigrated:
-            named = {
-                Path(t.partition("::")[0]).as_posix()
-                for o in graph.objs
-                if isinstance(o, _TESTED)
-                for t in getattr(o, "tests", ())
-            }
-            legacy = [p for p in obj._matches() if p not in named and obj._under_unmigrated(p)]
-            if legacy:
-                n = len(legacy)
-                out.append(
-                    (
-                        graph.name_of[obj],
-                        f"{n} test file{'s' * (n != 1)} under unmigrated still {'lack' if n != 1 else 'lacks'} a claim",
-                    )
-                )
-    for obj in graph.objs:
-        name = graph.name_of[obj]
-        if isinstance(obj, Premise) and obj.provisional:
-            out.append((name, "provisional: inferred by an agent, not yet confirmed by the user"))
-        if isinstance(obj, Criterion) and obj.of is None and obj.provisional:
-            out.append((name, "belongs to no story yet"))
-        if isinstance(obj, Criterion) and not obj.tests and not obj.manual:
-            out.append((name, "a gap: no test or manual check verifies it"))
-        if isinstance(obj, Quality) and not obj.target:
-            out.append((name, "has no measurable target"))
+        w_items, w_err = _run_method(obj, "warn", limit)
+        if not w_err:
+            out += [(graph.name_of[obj], w) for w in w_items]
     return sorted(out)
 
 
@@ -1545,15 +1777,15 @@ def _help() -> str:
 def _briefing(graph, project, args):
     layer = first_layer(graph, project)
     size = _tokens(layer)
-    found = problems(graph, project, project.check_timeout, size)
-    print(f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warnings(graph))}")
+    found, warned = _evaluate(graph, project, project.check_timeout, size)
+    print(f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warned)}")
 
 
 @_command("check", "Lists every failure and then every warning, and exits non-zero when anything fails.")
 def _check(graph, project, args):
-    found = problems(graph, project, None, _tokens(first_layer(graph, project)))
+    found, warned = _evaluate(graph, project, None, _tokens(first_layer(graph, project)))
     lines = [f"{subject}: {problem}" for subject, problem in found]
-    lines += [f"warning: {subject}: {note}" for subject, note in warnings(graph)]
+    lines += [f"warning: {subject}: {note}" for subject, note in warned]
     print("\n".join(lines) if lines else "clean")
     raise SystemExit(1 if found else 0)
 

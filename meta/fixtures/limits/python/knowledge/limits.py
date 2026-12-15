@@ -1,0 +1,83 @@
+from ._meta import (
+    Actor,
+    Concept,
+    Constraint,
+    Debt,
+    Decision,
+    DirectoryFileLimit,
+    Fact,
+    FileLineLimit,
+    Goal,
+    Module,
+    Node,
+    Page,
+    Problem,
+    Quality,
+    Scenario,
+    Situation,
+    Standard,
+    Strategy,
+    Term,
+)
+
+
+class CodeDir(Module):
+    def check(self):
+        return []
+
+
+class BrokenWarn(Module):
+    def check(self):
+        return []
+
+    def warn(self):
+        raise ValueError("boom")
+
+
+class UserActor(Actor):
+    def check(self):
+        return []
+
+
+bloat = Problem(summary="Files and folders grow without bound")
+fast = Quality(summary="Checks stay fast", target="Under 1 second")
+used = Situation(summary="An agent checks the repository")
+one_file = Fact(summary="One file keeps distribution simple")
+no_deps = Constraint(summary="Standard library only", because=(bloat,))
+goal = Goal(summary="Keep structure bounded", solves=(bloat,))
+rule = Standard(summary="Bounded", rule="Run checks before commit.", because=(bloat,))
+user = UserActor(summary="Developer")
+strategy = Strategy(summary="Enforce limits in the gate", because=(goal, no_deps))
+practice = Concept(summary="Keep modules small", rule="Split large modules.", because=(bloat,))
+area = CodeDir(summary="Application code", because=(practice, strategy))
+raising_warn = BrokenWarn(summary="Broken warn hook")
+flow = Scenario(summary="Check runs", involves=(user, area))
+node = Node(summary="Workstation", runs=(area,))
+decided_long = Decision(summary="Single file kept for packaging", because=(one_file,), options=("Split",))
+stale_decision = Decision(summary="Old exemption", because=(one_file,), options=("None",))
+decided_flat = Decision(summary="Flat plugin folder by convention", because=(one_file,), options=("Nested",))
+split_indebted = Debt(summary="Split src/indebted.py", concerns=(area,))
+split_flat = Debt(summary="Group flat_indebted by domain", concerns=(area,))
+term = Term(summary="Entry: a direct child file or directory")
+readme = Page(path="README.md", when=used, title="Limits", summary="Fixture readme")
+
+file_lines = FileLineLimit(
+    summary="Python files stay bounded",
+    because=(goal,),
+    globs=("src/**/*.py",),
+    whitelist={
+        "src/decided.py": decided_long,
+        "src/indebted.py": split_indebted,
+        "src/bad_exempt.py": "convenient",
+        "src/small.py": stale_decision,
+    },
+)
+dir_entries = DirectoryFileLimit(
+    summary="Directories stay bounded",
+    because=(goal,),
+    exclude=("knowledge/**",),
+    whitelist={
+        "flat_decided": decided_flat,
+        "flat_indebted": split_flat,
+    },
+)

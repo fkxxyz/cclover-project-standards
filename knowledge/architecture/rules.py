@@ -2,8 +2,8 @@ from pathlib import Path
 import re
 import subprocess
 
-from .._meta import ROOT, Concept, Constraint, Criterion, Decision, Guide, Quality, Rule, Scenario, _short, objects
-from ..requirements import features
+from .._meta import ROOT, Concept, Constraint, Criterion, Decision, DirectoryFileLimit, FileLineLimit, Guide, Quality, Rule, Scenario, _short, objects
+from ..requirements.features import engineering, governance, knowledge_system
 from . import decisions, strategies, modules
 
 
@@ -79,13 +79,25 @@ copy_is_current = CopyIsCurrent(
     summary="knowledge/_meta.py is a byte-for-byte copy of meta/python/_meta.py.", because=(decisions.plain_overwrite,)
 )
 every_path_has_part = EveryPathHasPart(
-    summary="Every tracked top-level path belongs to exactly one part.", because=(features.one_command,)
+    summary="Every tracked top-level path belongs to exactly one part.", because=(knowledge_system.one_command,)
 )
 routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",
-    because=(strategies.routed_guidance, features.public),
+    because=(strategies.routed_guidance, governance.public),
 )
 every_test_is_referenced = EveryFixtureCaseIsReferenced(
     summary="Every fixture case under meta/fixtures/ is referenced by a verifiable claim object, every `tests` entry points to one, and no expected file is orphaned.",
-    because=(features.admitted, decisions.fixtures_define),
+    because=(engineering.admitted, decisions.fixtures_define),
+)
+file_lines = FileLineLimit(
+    summary="Hand-maintained Python files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
+    because=(engineering.file_lines_guarded, decisions.reasoned_whitelist),
+    globs=("**/*.py", "meta/test", "meta/update"),
+    exclude=("knowledge/_meta.py", "meta/fixtures/**"),
+    whitelist={"meta/python/_meta.py": decisions.single_file_meta},
+)
+directory_entries = DirectoryFileLimit(
+    summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless whitelisted with a reason.",
+    because=(engineering.directory_entries_guarded, decisions.reasoned_whitelist),
+    exclude=("meta/fixtures/**",),
 )

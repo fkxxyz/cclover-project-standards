@@ -168,6 +168,10 @@ connected = Section(
             more=("Examples are that every package has a module, no import crosses a boundary, and every document is registered.",),
         ),
         Point(
+            "Override `warn()` on a `CodeObject` or `Rule` when a pressure should surface in every briefing's health line without blocking commits.",
+            why="Warnings keep structural debt and migration gaps visible every session until resolved or whitelisted.",
+        ),
+        Point(
             "The briefing prints the check result as one health line: `clean`, or which checks fail and how many, leaving the details to `check`.",
             why="A check that raises or exceeds its time is a failure in that line, never a failure of the briefing.",
         ),
@@ -332,6 +336,7 @@ classes = Section(
             "A `Document` registers prose that is not one object, and `EveryFileIsDocument(glob)` stops new documents from going unregistered.",
             more=(
                 "`EveryTestIsReferenced(glob, unmigrated)` does the same for test files, failing unreferenced tests and test paths outside the declared globs while warning unmigrated prefixes.",
+                "`FileLineLimit(globs, ...)` and `DirectoryFileLimit(...)` warn and fail on oversized source files and flat directories unless whitelisted with a `Decision` or `Debt`.",
             ),
             see=connected,
         ),
