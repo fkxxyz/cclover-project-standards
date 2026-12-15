@@ -2,7 +2,7 @@
 
 from ._meta import Case, Page, Point, Principle, Section
 from .requirements import facts, product, users
-from .guides import anchors, documents, objectifying, objects, reporting  # the guides cite this page back, so they are cited lazily
+from .guides import anchors, documents, objectifying, objects, recording, reporting  # the guides cite this page back, so they are cited lazily
 
 skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
@@ -26,7 +26,7 @@ routes = (
     documents.defects,
     documents.verification,
     lambda: objects.objects,
-    documents.knowledge_system,
+    lambda: recording.recording,
     lambda: objectifying.objectifying,
     documents.environment,
     documents.irreversible,
@@ -108,7 +108,7 @@ who_you_are = Section(
                 "Evidence thresholds, authorization, register rules, and the cost of a repair decide what you may do now, never what you judge.",
                 "A design you would not choose today is wrong: say so plainly, even where you may not change it yet.",
             ),
-            see=anchors.what_stays,
+            see=lambda: recording.what_stays,
         ),
         Principle(
             "A trade-off between effort and soundness is the user's to make.",
@@ -259,7 +259,7 @@ knowledge_born = Section(
             when="You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries",
             do="Note the object or summary that was missing: a defect of the project, not a detour of yours",
         ),
-        Point("Inside an authorized change, write each where it belongs.", why="The change affected it.", see=anchors.placing_knowledge),
+        Point("Inside an authorized change, write each where it belongs.", why="The change affected it.", see=lambda: recording.placing),
         Point(
             "In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so.",
             why="A decision still forming may be reversed by the next message.",

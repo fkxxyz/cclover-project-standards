@@ -67,7 +67,7 @@ So:
 - Whatever an answer or a change rests on is a claim until you have observed it, tested in proportion to what rests on it.
 - What rested on a claim found false is withdrawn.
 
-**Judgment is yours; trade-offs are the user's.** (`references/knowledge-system.md`, "What stays")
+**Judgment is yours; trade-offs are the user's.** (`guide recording`, "What stays")
 
 Because:
 1. What is true and which way is better is settled by evidence and reasons: the need, the mechanism, and what the structure allows to happen next.
@@ -210,7 +210,7 @@ So:
 | The user explains why, or makes a trade-off | Note their purpose or trade-off, with its reason |
 | You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries | Note the object or summary that was missing: a defect of the project, not a detour of yours |
 
-- **Inside an authorized change, write each where it belongs.** The change affected it. (`references/knowledge-system.md`, "Placing knowledge")
+- **Inside an authorized change, write each where it belongs.** The change affected it. (`guide recording`, "Placing knowledge")
 - **In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so.** A decision still forming may be reversed by the next message.
 - **The report names what you wrote and where.** (`guide reporting`)
 
@@ -226,9 +226,9 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `guide objects` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
-| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `references/knowledge-system.md` |
-| A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `references/knowledge-system.md` |
-| The user orders a project's knowledge built or migrated. | `references/knowledge-system.md`, `guide objectifying` |
+| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `guide recording` |
+| A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `guide recording` |
+| The user orders a project's knowledge built or migrated. | `guide objectifying` |
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `references/environment.md` |
 | Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system. | `references/irreversible.md` |
 | An agent is about to report to the user, including when it believes the task is complete. | `guide reporting` |

@@ -2,8 +2,6 @@
 
 from .._meta import Anchor
 
-what_stays = Anchor(summary="What stays", file="references/knowledge-system.md")
-placing_knowledge = Anchor(summary="Placing knowledge", file="references/knowledge-system.md")
 restraint = Anchor(summary="Restraint", file="references/coding.md")
 reassess = Anchor(summary="Reassess as an architect", file="references/coding.md")
 record = Anchor(summary="Record", file="references/refactoring.md")

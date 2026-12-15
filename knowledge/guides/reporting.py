@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
 from .. import skill
 from ..requirements import users
-from . import anchors, documents, objects
+from . import anchors, documents, objects, recording
 
 reporting = Guide(
     summary="The finishing checks, the reflection, and the report.",
@@ -37,7 +37,7 @@ finish = Section(
                 "Write the state, not the change: no now, recently, previously, or no longer, because history belongs to Git.",
                 "A new fact goes to the home of its class with its source, date or version, status, and limits, or merges into the copy already recorded.",
             ),
-            see=(anchors.what_stays, anchors.placing_knowledge),
+            see=(recording.what_stays, recording.placing),
         ),
         Step(
             "Retire what the change orphaned.",

@@ -1,10 +1,10 @@
 from .._meta import Case, Guide, Measure, Point, Section, Step
 from .. import skill
 from ..requirements import users
-from . import anchors, objects, reporting
+from . import anchors, objects, recording, reporting
 
 objectifying = Guide(
-    summary="How a project's briefing is built and its documents become knowledge objects, one area at a time.",
+    summary="How a project's briefing is built, its documents become knowledge objects one area at a time, and existing documents are tidied.",
     when=users.migration,
     title="Building a briefing and turning documents into objects",
     why=(
@@ -204,5 +204,43 @@ finish = Section(
             how="A hand-written file that named it names the guide instead, as `guide <name>`.",
         ),
         Step("Run the check until it is clean, then commit."),
+    ),
+)
+
+tidy = Section(
+    of=objectifying,
+    summary="Tidying documents",
+    items=(
+        Point(
+            "Run a tidy when the user instructs it or a report escalated a document, staying within the scope the user named and committing apart from feature work.",
+            why="The instruction is the authorization, and mixing tidying with feature work hides both diffs.",
+        ),
+        Step(
+            "Inventory every document in scope.",
+            how="Read each in full and list its claims, one line each with location, fanning out across subagents and merging when there are many.",
+        ),
+        Step(
+            "Test claims against reality where cheap: commands, paths, names and behaviour.",
+            how="The code wins over the text.",
+        ),
+        Step(
+            "Classify every claim as keep, merge, drop or undecided, and rewrite each kind by its rule.",
+            how="Drop what is false, derivable, narrative history or has no decision value, and delete descriptions of gone things rather than rewriting them in the past tense.",
+            more=(
+                "For current truth, check derivability after each cut, rewrite as current state organized by what a reader is doing, and promote conclusions that exist only in a record up into their source.",
+                "Split a document only when a representative task reads all of it and needs little; size alone decides nothing.",
+                "For dated records, do not restate them as current state: mark corrections, fix links, and delete records that have met their exit.",
+                "For guidance, run what it says and correct or delete what fails.",
+                "For routes, run `python -m knowledge check` and register, merge or delete each unregistered document.",
+            ),
+            see=(recording.what_stays, recording.records),
+        ),
+        Step(
+            "Verify that every inventoried claim is kept, merged or dropped under a named reason, and that links, paths and routes resolve.",
+            see=account,
+        ),
+        Step(
+            "Report size before and after, what was dropped by reason, and undecided conflicts phrased as questions the user can answer without reading the documents.",
+        ),
     ),
 )

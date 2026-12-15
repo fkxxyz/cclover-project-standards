@@ -1,0 +1,138 @@
+from .._meta import Case, Guide, Point, Section
+from .. import skill
+from ..requirements import facts, product, users
+from . import documents, objects
+
+recording = Guide(
+    summary="What knowledge deserves keeping in a project, and where each kind is recorded.",
+    when=(users.knowledge_change, users.learned),
+    title="What stays and where to record it",
+    why=(
+        product.knowledge_rot,
+        product.forgotten,
+        "So every entry earns its reading cost, carries a reason a later reader can check, and lands in one place where later sessions find it.",
+    ),
+)
+
+what_stays = Section(
+    of=recording,
+    summary="What stays",
+    items=(
+        "Test every sentence or object, yours or inherited, against five criteria before keeping it.",
+        Point(
+            "Floor: a fresh agent starting from the briefing alone must be able to locate, interpret and act on all knowledge of continuing value.",
+            why="That covers decisions, findings and failed attempts with their boundaries, procedures, constraints, couplings, user preferences and authorization boundaries, external assets with how to obtain them, and recovery routes.",
+            more=(
+                "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it; who decided and when is provenance beside the reason, never instead of it.",
+                "Record a user's decision as their trade-off with its reason; ask when none was given, write reason unknown if there is still none, and never let maintainer decision stand for a reason.",
+                "Never turn not found in this search into does not exist.",
+            ),
+        ),
+        Point(
+            "Ceiling: a fact lives in one place, a rule set is a governing model rather than an incident ledger, and text that does not change what a reader does next is deleted.",
+            why="A second copy makes the next reader choose, and Git keeps what was cut, so deleting is the default and adding must justify itself.",
+            more=(
+                "Before adding anything, try to merge it into an existing principle, and replace a cluster of prohibitions with the positive principle they follow from.",
+                "Deliberate repetition stays justified only for safety-critical instructions, standalone runbooks, and fragile exact commands.",
+            ),
+        ),
+        Point(
+            "Cost: judge text by who loads it, preferring fewer steps, fewer detours, less irrelevant loading and leaner relevant text.",
+            why=facts.context_cost,
+            more=(
+                "Stale information costs more than missing information, and stating a path beats requiring a search.",
+                "Put information where the tasks that need it already pass, and put it on the path every task reads only when frequency times saving exceeds everyone's reading cost.",
+            ),
+        ),
+        Point(
+            "Scope: tracked files hold only long-term knowledge the repository owns.",
+            why="What the machine or deployment owns goes to Environment, and secrets, tool or runtime behaviour, session coordination and other people's uncommitted work stay out entirely.",
+            see=documents.environment,
+        ),
+        Point(
+            "Derivability: keep a statement only if a fresh agent without it would behave differently on a representative task and could not derive it from what is already stated or one cheap read of the code.",
+            why="Detail the code already states, such as signatures, field lists, call sequences and values, is a copy that drifts and buries what only knowledge can say.",
+        ),
+    ),
+)
+
+placing = Section(
+    of=recording,
+    summary="Placing knowledge",
+    items=(
+        "Decide where a fact belongs by what it is, checking first whether it will still hold a month later.",
+        Case(
+            when="Current truth about the system: architecture, requirements, contracts, conventions, procedures",
+            do="Update its knowledge object, or a registered `Document` when prose cannot be an object, rewritten in place as current state",
+            see=objects.every_fact,
+        ),
+        Case(
+            when="A lasting structural cost carried until someone acts",
+            do="Write a `Debt` object naming what it concerns and the condition that makes it worth paying",
+            see=objects.lifecycles,
+        ),
+        Case(
+            when="A choice weighed among options, a measurement, a failed attempt, or an incident analysis",
+            do="Write a `Decision` or `Evidence` object, or a dated record linked from what it supports",
+            see=lambda: records,
+        ),
+        Case(
+            when="A machine or deployment fact: host, path, address, local service or hardware",
+            do="Write it as git-ignored Environment knowledge, asking when missing and never guessing",
+            see=documents.environment,
+        ),
+        Case(
+            when="Volatile or session-lived state: progress, task state, open risks, undecided findings",
+            do="Put it in your report only, or replace it with the command that derives it; never commit it to the repository",
+            see=lambda: skill.knowledge_born,
+        ),
+        Case(
+            when="Long-term knowledge with no stated home yet",
+            do="Record it in the closest class marked `provisional`, rather than asking or dropping it (never for Environment facts)",
+        ),
+        Point(
+            "Recording takes one write: the object, whose references the language checks and whose queries reach it by area and class.",
+            why="An existing project keeps its paths and registers remaining prose with `Document` objects, named by subject rather than author or date alone.",
+            see=objects.what_an_object_buys,
+        ),
+        Point(
+            "Keep knowledge about one module in that module's area, and derive machine-owned facts such as test counts, versions and ports instead of copying them.",
+            why="Owners are objects and documents, not people; who is accountable is the project's business.",
+        ),
+        Point(
+            "External project knowledge kept outside Git is routed by a standard the briefing prints, saying it is ignored, how to obtain or recover it, and printing the route even when the file is absent.",
+            why="A fresh session still finds how to obtain it, and credentials never appear.",
+        ),
+        Point(
+            "Add a knowledge standard or rule only where placement errors recur, and enforce costly repeated invariants with a check rather than a knowledge database.",
+            why="Unchecked rules are forgotten while a database adds a second source to maintain.",
+        ),
+    ),
+)
+
+records = Section(
+    of=recording,
+    summary="Dated records and findings",
+    items=(
+        Point(
+            "A dated record keeps what was known and decided at its date and is never rewritten to current state.",
+            why="Rewriting history hides why earlier choices were made; correct errors, status and links in place with the correction marked.",
+        ),
+        Point(
+            "A record is not routed in the briefing; the source or object it supports links it, and it leaves when nothing cites it.",
+            why="Git keeps retired records, and `superseded` is a step to leaving rather than a place to stay.",
+            see=objects.lifecycles,
+        ),
+        Point(
+            "A result keeps its inputs, units and method, and a negative finding names the boundary within which it fails and when to revisit it.",
+            why="A finding without its inputs or boundary cannot be reused or re-tested when conditions change.",
+        ),
+        Point(
+            "Keep source found distinct from mechanism validated, and keep immutable sources separate from disposable working files.",
+        ),
+        Point(
+            "Use the date and the entry's own commit as provenance, never a commit hash in prose.",
+            why="A history rewrite invalidates commit hashes.",
+        ),
+    ),
+)
