@@ -1,72 +1,91 @@
 Actor [arc42 3] (abstract)
   Who or what outside the system exchanges information with it?
   parameters: summary, text?, uses?  (? = optional)
-Anchor (collect)
+  relations: uses (rests on)
+Anchor (collect, anywhere)
   Which place in a hand-written file is cited?
   parameters: summary, text?, file  (? = optional)
 Circumstance [arc42 1]
   What holds of a user's situation that the product must work within?
-  parameters: summary, text?, provisional?, of  (? = optional)
+  parameters: summary, text?, provisional?, user  (? = optional)
+  relations: user (applies to)
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
 Concept [arc42 8] (collect, reasoned by because)
   Which practice do many modules follow, and what does it require?
   parameters: summary, text?, rule, because  (? = optional)
-Constraint [arc42 2] (reasoned by because)
+  relations: because (rests on)
+Constraint [arc42 2] (collect, reasoned by because, anywhere)
   What may the design not choose freely, and why?
   parameters: summary, text?, because  (? = optional)
+  relations: because (rests on)
 Criterion [arc42 1]
   How does one observe that a story is met?
   parameters: summary, text?, provisional?, of?, tests?, manual?  (? = optional)
+  relations: of (composition)
 Customer [arc42 3]
   Who or what outside the system exchanges information with it?
   parameters: summary, text?, uses?  (? = optional)
+  relations: uses (rests on)
 Debt [arc42 11]
   What known cost is carried, and when is it worth paying?
   parameters: summary, text?, concerns  (? = optional)
+  relations: concerns (rests on)
 Decision [arc42 9] (collect, acyclic, reasoned by because)
   What was chosen, among which options, and because of which premises?
   parameters: summary, text?, because, options  (? = optional)
+  relations: because (rests on), options (trace)
 Directory [arc42 5] (acyclic)
   What is this part of the system responsible for? (the summary)
-  parameters: summary, text?, parent?, depends_on?, because?, directory  (? = optional)
-Document
+  parameters: summary, text?, parent?, depends_on?, because?, satisfies?, directory  (? = optional)
+  relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
+Document (anywhere)
   What prose lives in a file, and when should it be read?
   parameters: summary, text?, path, when, unmigrated?  (? = optional)
-EveryFileIsDocument (reasoned by because)
+  relations: when (applies to)
+EveryFileIsDocument (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because, glob  (? = optional)
+  relations: because (rests on)
 Evidence (collect, acyclic)
   What measurement or finding supports a decision?
   parameters: summary, text?, material  (? = optional)
 Fact (collect)
   What holds of the world that the method rests on?
   parameters: summary, text?, provisional?, evidence?  (? = optional)
+  relations: evidence (verify)
 Feature [arc42 1] (acyclic)
   Which capability does the product offer, and where does it stop?
   parameters: summary, text?, provisional?, parent?, serves?, qualities?, excludes?  (? = optional)
-Generated (reasoned by when, abstract)
+  relations: parent (composition), serves (rests on), qualities (rests on)
+Generated (reasoned by when, anywhere, abstract)
   Which tracked file is rendered from objects?
   parameters: summary, text?, path, when  (? = optional)
+  relations: when (applies to)
 Goal [arc42 1] (full)
   What must the product achieve, and for whom?
   parameters: summary, text?, provisional?, solves?, metrics?  (? = optional)
-Guide (reasoned by when)
+  relations: solves (rests on)
+Guide (reasoned by when, anywhere)
   What must an agent do at one moment of a task, and why?
   parameters: summary, text?, title, when, why?  (? = optional)
+  relations: when (applies to), why (rests on)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
-  parameters: summary, text?, parent?, depends_on?, because?  (? = optional)
+  parameters: summary, text?, parent?, depends_on?, because?, satisfies?  (? = optional)
+  relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
 Need [arc42 1]
   
   parameters: summary, text?, provisional?  (? = optional)
 Node [arc42 7]
   What role does a machine play when the system is deployed? (bound values stay in Environment)
   parameters: summary, text?, runs?  (? = optional)
-Page (reasoned by when)
+  relations: runs (rests on)
+Page (reasoned by when, anywhere)
   Which file does a framework load or a person read, and what does it say?
   parameters: summary, text?, path, when, title, why?, front?  (? = optional)
+  relations: when (applies to), why (rests on)
 Premise
   
   parameters: summary, text?, provisional?  (? = optional)
@@ -76,28 +95,34 @@ Problem [arc42 1]
 Quality [arc42 1, 10]
   Which quality is required, and by what measurable target?
   parameters: summary, text?, provisional?, kind?, target?  (? = optional)
-Rule (reasoned by because, abstract)
+Rule (reasoned by because, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because  (? = optional)
+  relations: because (rests on)
 Scenario [arc42 6]
   How do the parts interact at runtime in an important case?
   parameters: summary, text?, involves  (? = optional)
+  relations: involves (rests on)
 Section
   Which part of a guide is this, and what does it hold?
   parameters: summary, text?, of, items?  (? = optional)
+  relations: of (composition), items (trace)
 Situation [arc42 1] (collect)
   In which situation does a user come to the product?
   parameters: summary, text?, provisional?  (? = optional)
-Standard (full, reasoned by because)
+Standard (full, reasoned by because, anywhere)
   What must every session know or do, whatever its task?
   parameters: summary, text?, rule, because  (? = optional)
+  relations: because (rests on)
 Story [arc42 1]
   Which user, in which situation, wants to do what, and why?
   parameters: summary, text?, provisional?, of, user, want, so_that, situation?  (? = optional)
-Strategy [arc42 4] (reasoned by because)
+  relations: of (composition), user (applies to), situation (applies to)
+Strategy [arc42 4] (collect, reasoned by because, anywhere)
   Which fundamental approach shapes the system, and what does it rest on?
   parameters: summary, text?, because  (? = optional)
-Term [arc42 12]
+  relations: because (rests on)
+Term [arc42 12] (anywhere)
   What does a word mean in this project?
   parameters: summary, text?  (? = optional)
 User [arc42 1] (collect)
@@ -106,24 +131,51 @@ User [arc42 1] (collect)
 Point (element)
   A claim a reader acts on, with the reason that lets them check it.
   parameters: claim, why?, more?, see?  (? = optional)
+  relations: why (rests on), see (trace)
 Step (element)
   One action in an order that matters, with how to do it.
   parameters: do, how?, more?, see?  (? = optional)
+  relations: how (rests on), see (trace)
 Case (element)
   What to do in one situation: a row of a when-then table.
   parameters: when, do, see?  (? = optional)
+  relations: see (trace)
 Question (element)
   A question the reader answers about their own work.
   parameters: ask, more?, see?  (? = optional)
+  relations: see (trace)
 Rejected (element)
   An option weighed and not taken, with why: a row of a rejected-options table.
   parameters: option, why, see?  (? = optional)
+  relations: see (trace)
 Measure (element)
   One measured value, with its unit and how it was measured: a row of a measurements table.
   parameters: what, value, unit?, method?, see?  (? = optional)
+  relations: see (trace)
 Principle (element)
   A claim argued, not listed: `because` is the chain of premises that makes it hold, each following from the ones before, and `so` is what follows from it for the reader's action.
   parameters: claim, because?, so?, see?  (? = optional)
+  relations: because (rests on), see (trace)
 Command (element)
   A shell command, written as it is run: a run of them is one code block.
   parameters: line  (? = optional)
+composition (relation)
+  Module -> Module
+  Feature -> Feature
+  Story -> Feature
+  Criterion -> Story
+  Section -> Guide, Page, Section
+use (relation)
+  Module -> Module
+satisfy (relation)
+  Module -> Feature, Story, Quality
+verify (relation)
+  Fact -> Evidence
+applies to (relation)
+  Story, Circumstance, Actor, Guide, Generated, Document -> Situation, User
+rests on (relation)
+  Need -> Premise
+  Fact -> Fact
+  Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Guide, Page, Section -> Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
+trace (relation)
+  KnowledgeObject -> KnowledgeObject

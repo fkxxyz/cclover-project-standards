@@ -45,8 +45,8 @@ A commit message is one line in English.
 
 ## Areas
 - architecture.modules.store (2): Keeps the catalogue
-- architecture.modules.web (5): Serves pages to shoppers
-- (whole system) (10): objects that touch no module, requirements and facts aside
+- architecture.modules.web (6): Serves pages to shoppers
+- (whole system) (9): objects that touch no module, requirements and facts aside
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
@@ -57,7 +57,7 @@ A commit message is one line in English.
 - `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 788 of 2000 tokens
+first layer: 787 of 2000 tokens
 
 ## Health
 no failures

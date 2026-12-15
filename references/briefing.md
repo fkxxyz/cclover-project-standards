@@ -36,6 +36,7 @@ Each arc42 chapter states the relation its objects answer, which is where questi
 
 | Chapter | What refers to what |
 |---|---|
+| 1 | a module satisfies the features, stories or qualities it is responsible for, and every feature is satisfied |
 | 5 | a module is a part of another, depends on modules, and is depended on; each level's dependencies are the roll-up of the level below |
 | 6 | an interaction involves modules |
 | 8 | a module follows a practice, by naming it in `because` |
@@ -50,7 +51,7 @@ What none of the four reaches is prose: the weighing, the mechanism, the intent.
 **The first layer is the briefing**, the output of the one command `AGENTS.md` names. It prints the project's goals and the session-wide standards in full, then the dimensions to look everything else up by, then its own size against the budget, then its health. It never lists objects, because objects multiply and every session would pay for all of them.
 
 - **Types:** each with the question it answers and how many objects it has.
-- **Areas:** each top-level module with its responsibility. An object belongs to the areas of the modules it references or that reference it, one step only, and to the module owning the file it is written in, so a guide's objects sit in the guides' area; the module holding the knowledge package is nobody's home, because knowledge about the system is not part of it. One connected to no module belongs to the whole system, and a requirement or fact is reached through `requirements` instead; a whole-system count that grows is a map missing modules. An architecture module is the project's own division of the system, which need not follow any one language's packages; a list of areas too long to read is a structure to repair, not a list to group in prose.
+- **Areas:** each top-level module with its responsibility. An object belongs to the areas of the modules linked to it by any relation but a citation, one step only, and to the module owning the file it is written in, so a guide's objects sit in the guides' area; the module holding the knowledge package is nobody's home, because knowledge about the system is not part of it. Only a system-wide class may belong to no module, such as a standard, a strategy or a term; any other object that nothing but citations joins to a module, even through other objects, fails the check, and a requirement or fact is reached through `requirements` instead. An architecture module is the project's own division of the system, which need not follow any one language's packages; a list of areas too long to read is a structure to repair, not a list to group in prose.
 
 **The second layer** is a query along a dimension, `area <module>` or `list <type>`, which prints one summary line per object; then the object itself, read in its source. Deeper material is followed by its references: a decision's evidence is reached from the decision.
 

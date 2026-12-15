@@ -6,48 +6,48 @@ user = User(summary="A person who directs agents in their software projects with
 agent = User(summary="An agent that loads the skill in a session and works in one of the user's projects.")
 
 by_outcome = Circumstance(
-    summary="The user follows only the direction of the work and reads neither the code nor the documents.", of=user
+    summary="The user follows only the direction of the work and reads neither the code nor the documents.", user=user
 )
 scarce_attention = Circumstance(
-    summary="The user's attention and typing are the scarcest resources of a session.", of=user
+    summary="The user's attention and typing are the scarcest resources of a session.", user=user
 )
 parallel_sessions = Circumstance(
     summary="The user runs many sessions on many worktrees of one machine at once, each changing its own small feature.",
-    of=user,
+    user=user,
 )
-fallible = Circumstance(summary="The user is a person, not an oracle, and can be wrong about what is better.", of=user)
+fallible = Circumstance(summary="The user is a person, not an oracle, and can be wrong about what is better.", user=user)
 agents_operate = Circumstance(
     summary="Agents do all maintenance of the user's projects, operations included, and no person maintains them by hand.",
-    of=user,
+    user=user,
 )
 
 no_memory = Circumstance(
     summary="An agent starts every session with no memory, so its only map of a project is what earlier sessions left in it.",
-    of=agent,
+    user=agent,
 )
 instruction_only = Circumstance(
     summary="An agent serves only the instruction it was given and holds no values of its own about the project's long-term state.",
-    of=agent,
+    user=agent,
 )
 search_reflex = Circumstance(
-    summary="An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.", of=agent
+    summary="An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.", user=agent
 )
 no_time_sense = Circumstance(
-    summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.", of=agent
+    summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.", user=agent
 )
 salience = Circumstance(
     summary="Whatever has just entered an agent's context looks important to it, so it cannot tell what will last from what will not.",
-    of=agent,
+    user=agent,
 )
 code_not_prose = Circumstance(
-    summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.", of=agent
+    summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.", user=agent
 )
 obeys_rules = Circumstance(
     summary="An agent obeys a written rule as authority and will not take a cheaper way that the rule's unstated reason would allow.",
-    of=agent,
+    user=agent,
 )
 stuffs_arc42 = Circumstance(
-    summary="An agent knows arc42 yet puts everything into it unless reminded of what each chapter is for.", of=agent
+    summary="An agent knows arc42 yet puts everything into it unless reminded of what each chapter is for.", user=agent
 )
 
 on_github = Situation(summary="A user meets the skill's repository on GitHub before installing it.")

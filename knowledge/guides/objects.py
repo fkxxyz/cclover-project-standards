@@ -52,8 +52,8 @@ writing = Section(
             why="A subclass declares its own as annotated fields with no decorator, and a required one has no default, so leaving it out is a `TypeError` at import.",
         ),
         Point(
-            "A reference is an attribute holding an object, directly, in a tuple, list or dict, or inside an element.",
-            why="The runner finds references by walking attributes, so nothing declares them twice.",
+            "A reference is an attribute holding an object, directly, in a tuple, list or dict, or inside an element, and its class names the field's relation in `relations`.",
+            why="The runner finds references by walking attributes and each check reads one by its relation, so a field holding objects with no relation fails the check.",
         ),
         Point(
             "A reference to an object defined later is `lambda: module.name`.",
@@ -78,6 +78,38 @@ writing = Section(
     ),
 )
 
+relations = Section(
+    of=objects,
+    summary="Relations",
+    items=(
+        "A field declares one of seven relations, named as in UML and SysML, and `types` prints each class's.",
+        Point(
+            "Each relation joins only the classes `JOINS` lists for it, and `types` prints them.",
+            why="Most pairings mean nothing, so a pairing no project has needed fails until the skill adds it with a fixture.",
+        ),
+        Point("`COMPOSITION` is a part of its whole, as `parent` and `of`.", why="Areas roll up along it, and it cannot loop."),
+        Point("`USE` is a module needing another, as `depends_on`.", why="The layering rules read it."),
+        Point(
+            "`SATISFY` names the module responsible for a feature, a story or a quality, as `satisfies`.",
+            why="Once a project has features, every area satisfies one, and every feature is satisfied directly, through a story or through a sub-feature.",
+            more=("Whether it is met is its criteria's tests, so a module satisfies what it is responsible for before it is built.",),
+        ),
+        Point("`VERIFY` is what shows that something holds, as a fact's `evidence`.", why="A criterion's tests are the same relation, written as paths."),
+        Point(
+            "`APPLIES_TO` is the situation or the user an object is for, as `when`, a story's `user` and `situation`, and a circumstance's `user`.",
+            why="UML and SysML have no such relation, and this skill needs it because what an agent reads is keyed by its situation.",
+        ),
+        Point(
+            "`RESTS_ON` means that when the target changes the object is judged again, as `because`, `serves`, `solves`, `concerns`, `involves`, `runs` and `uses`.",
+            why="It is UML dependency in its general sense, and SysML's allocation is part of it because no check treats a module a node runs differently from one a debt concerns.",
+        ),
+        Point(
+            "`TRACE` is a citation or a category, as `see`, a section's items and a decision's options.",
+            why="It shows only that something uses the target, so it keeps an anchor from being collected and never places an object in an area.",
+        ),
+    ),
+)
+
 classes = Section(
     of=objects,
     summary="Classes",
@@ -94,6 +126,10 @@ classes = Section(
         Point("`full` prints every object of the class in full in the briefing."),
         Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it."),
         Point("`acyclic` fails a cycle of references through objects of such classes."),
+        Point(
+            "`anywhere` lets an object belong to no module: constraints, strategies, standards, rules, terms, guides, rendered files, documents and anchors.",
+            why="They are system-wide by nature, or pointers their own check guards.",
+        ),
         Point(
             "`reasoned` names the field holding the reason, and fails an object whose field references no object: `because` on constraints, strategies, concepts, decisions, rules and standards, `when` on guides and rendered files.",
             why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
@@ -146,7 +182,7 @@ requirements = Section(
             see=lambda: skill.who_you_are,
         ),
         Point(
-            "A requirement references only requirements, facts and terms, and a fact only facts, evidence and terms.",
+            "A requirement rests only on requirements and facts, and a fact only on facts, verified by evidence.",
             why="The architecture and the guides reference both, which is how their wording comes from what the users need.",
             more=(
                 "A guide gives a requirement or a fact as a reason: a principle's premise, a point's why, a step's how, or a guide's why prints as its summary.",
@@ -168,11 +204,15 @@ modules = Section(
             why="The briefing lists only areas, so its size does not grow with depth, and `area` walks down one level at a time.",
         ),
         Point(
-            "Any other object belongs to the areas of the modules it references or that reference it, one step only.",
+            "Any other object belongs to the areas of the modules linked to it by a relation other than a trace, one step only.",
             more=(
                 "It also belongs to the area of the module owning the file it is defined in, unless that module owns the knowledge package itself.",
                 "One that touches no module belongs to the whole system, except a requirement or a fact, which `requirements` and `dependents` reach.",
             ),
+        ),
+        Point(
+            "An object that no chain of relations other than traces joins to a module, a module's file or an `anywhere` object fails the check.",
+            why="Nothing in the architecture would notice it go stale, and the chain does not pass through requirements or facts, or everything resting on a goal would be joined.",
         ),
         Point(
             "`owns(path)` says how well a module owns a path, by the length of the match.",

@@ -14,5 +14,8 @@ Used by: architecture.modules.web
 - architecture.modules.stock [src/store]: Counts what is on the shelves
 - architecture.modules.store [src/store]: Keeps the catalogue
 
+### Quality (1)
+- requirements.fast [PERF]: A page answers quickly
+
 ### Scenario (1)
 - architecture.modules.pay: A shopper pays

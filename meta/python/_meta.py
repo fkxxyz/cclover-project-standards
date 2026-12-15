@@ -32,6 +32,34 @@ LIMIT = 240  # characters in one string: every string an object holds is one sen
 _BREAK = re.compile(r"[.!?][\"')\]`*]*\s+[A-Z\"'(`*]")
 
 
+# --- Relations ---------------------------------------------------------------------------------------------------
+
+
+class Relation(enum.Enum):
+    """How a field refers to the objects it holds. Every field that holds objects declares one, so a check treats a
+    reference by its kind, never by its field's name. The kinds are UML's and SysML's, with three departures: SysML's
+    allocate is part of RESTS_ON, a category is a TRACE, and APPLIES_TO has no counterpart there."""
+
+    COMPOSITION = "composition"  # a part of its whole: UML composition, SysML containment
+    USE = "use"  # a module needs another module: UML usage, «use»
+    SATISFY = "satisfy"  # the architecture element responsible for meeting a requirement: SysML «satisfy»
+    VERIFY = "verify"  # what shows that it holds: SysML «verify»
+    APPLIES_TO = "applies to"  # the situation or the user it is for: no UML or SysML counterpart
+    RESTS_ON = "rests on"  # when the target changes, this is judged again: UML dependency in its general sense
+    TRACE = "trace"  # a citation or a category, which shows only that something uses the target: SysML «trace»
+
+
+COMPOSITION, USE, SATISFY, VERIFY, APPLIES_TO, RESTS_ON, TRACE = Relation
+
+
+def _relations(cls) -> dict:
+    """The relation each field of a class declares, a subclass's declaration overriding its base's."""
+    out: dict = {}
+    for c in reversed(cls.__mro__):
+        out.update(vars(c).get("relations", {}))
+    return out
+
+
 # --- Objects -----------------------------------------------------------------------------------------------------
 
 
@@ -50,6 +78,8 @@ class KnowledgeObject(ABC):
         False  # a cycle of references through such objects is a failure
     )
     reasoned: ClassVar[str] = ""  # the field holding a rule's or a choice's reason: one that references no object is a failure
+    anywhere: ClassVar[bool] = False  # may belong to no module: system-wide by nature, or a pointer its own check guards
+    relations: ClassVar[dict] = {}  # field name -> Relation, for every field that holds objects
 
     summary: str
     text: tuple = ()  # further sentences, for what the summary and the fields cannot say
@@ -99,6 +129,7 @@ class KnowledgeObject(ABC):
 class Point:
     """A claim a reader acts on, with the reason that lets them check it."""
 
+    relations: ClassVar[dict] = {"why": RESTS_ON, "see": TRACE}
     claim: str
     why: str = ""
     more: tuple = ()
@@ -109,6 +140,7 @@ class Point:
 class Step:
     """One action in an order that matters, with how to do it."""
 
+    relations: ClassVar[dict] = {"how": RESTS_ON, "see": TRACE}
     do: str
     how: str = ""
     more: tuple = ()
@@ -119,6 +151,7 @@ class Step:
 class Case:
     """What to do in one situation: a row of a when-then table."""
 
+    relations: ClassVar[dict] = {"see": TRACE}
     when: str
     do: str
     see: object = None
@@ -128,6 +161,7 @@ class Case:
 class Question:
     """A question the reader answers about their own work."""
 
+    relations: ClassVar[dict] = {"see": TRACE}
     ask: str
     more: tuple = ()
     see: object = None
@@ -137,6 +171,7 @@ class Question:
 class Rejected:
     """An option weighed and not taken, with why: a row of a rejected-options table."""
 
+    relations: ClassVar[dict] = {"see": TRACE}
     option: str
     why: str
     see: object = None
@@ -146,6 +181,7 @@ class Rejected:
 class Measure:
     """One measured value, with its unit and how it was measured: a row of a measurements table."""
 
+    relations: ClassVar[dict] = {"see": TRACE}
     what: str
     value: object  # a number, or a string when the value is not one number
     unit: str = ""
@@ -158,6 +194,7 @@ class Principle:
     """A claim argued, not listed: `because` is the chain of premises that makes it hold, each following from the ones
     before, and `so` is what follows from it for the reader's action."""
 
+    relations: ClassVar[dict] = {"because": RESTS_ON, "see": TRACE}
     claim: str
     because: tuple = ()
     so: tuple = ()
@@ -232,6 +269,7 @@ class Problem(Need):
 class Goal(Need):
     question = "What must the product achieve, and for whom?"
     full = True
+    relations = {"solves": RESTS_ON}
     solves: tuple = ()  # the problems it answers
     metrics: tuple = ()  # sentences: how one tells it is achieved
 
@@ -246,7 +284,8 @@ class User(Need):
 
 class Circumstance(Need):
     question = "What holds of a user's situation that the product must work within?"
-    of: User
+    relations = {"user": APPLIES_TO}
+    user: User
 
 
 class Situation(Need):
@@ -278,6 +317,7 @@ class Quality(Need):
 class Feature(Need):
     question = "Which capability does the product offer, and where does it stop?"
     acyclic = True
+    relations = {"parent": COMPOSITION, "serves": RESTS_ON, "qualities": RESTS_ON}
     parent: "Feature | None" = None  # a feature without one is top-level and serves a goal
     serves: tuple = ()  # goals
     qualities: tuple = ()  # the qualities that cut across it, referenced rather than restated
@@ -289,6 +329,7 @@ class Feature(Need):
 
 class Story(Need):
     question = "Which user, in which situation, wants to do what, and why?"
+    relations = {"of": COMPOSITION, "user": APPLIES_TO, "situation": APPLIES_TO}
     of: Feature
     user: User
     want: str
@@ -305,6 +346,7 @@ class Criterion(Need):
     contain the name, and a project overrides `check` for a stricter test."""
 
     question = "How does one observe that a story is met?"
+    relations = {"of": COMPOSITION}
     of: "Story | None" = None  # only a provisional criterion may belong to no story yet
     tests: tuple = ()
     manual: str = ""  # one sentence: how a person checks it, when no test can
@@ -332,26 +374,34 @@ class Fact(Premise):
 
     question = "What holds of the world that the method rests on?"
     collect = True
+    relations = {"evidence": VERIFY}
     evidence: tuple = ()
 
 
 class Constraint(KnowledgeObject):
     question = "What may the design not choose freely, and why?"
     chapter = (2,)
+    collect = True  # a constraint nothing rests on constrains nothing
     reasoned = "because"
+    anywhere = True
+    relations = {"because": RESTS_ON}
     because: tuple
 
 
 class Actor(CodeObject):
     question = "Who or what outside the system exchanges information with it?"
     chapter = (3,)
+    relations = {"uses": RESTS_ON}
     uses: tuple = ()
 
 
 class Strategy(KnowledgeObject):
     question = "Which fundamental approach shapes the system, and what does it rest on?"
     chapter = (4,)
+    collect = True  # a strategy nothing rests on shapes nothing
     reasoned = "because"
+    anywhere = True
+    relations = {"because": RESTS_ON}
     because: tuple
 
 
@@ -359,9 +409,11 @@ class Module(CodeObject):
     question = "What is this part of the system responsible for? (the summary)"
     chapter = (5,)
     acyclic = True  # `depends_on` cannot loop
+    relations = {"parent": COMPOSITION, "depends_on": USE, "because": RESTS_ON, "satisfies": SATISFY}
     parent: "Module | None" = None  # the part of which this one is a part; a module without one is an area
     depends_on: tuple = ()  # the modules this one needs, never its own whole or its own parts
-    because: tuple = ()
+    because: tuple = ()  # the decisions that shape it and the concepts it follows
+    satisfies: tuple = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
 
     def owns(self, path: str) -> int:
         """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
@@ -372,12 +424,14 @@ class Module(CodeObject):
 class Scenario(KnowledgeObject):
     question = "How do the parts interact at runtime in an important case?"
     chapter = (6,)
+    relations = {"involves": RESTS_ON}
     involves: tuple
 
 
 class Node(KnowledgeObject):
     question = "What role does a machine play when the system is deployed? (bound values stay in Environment)"
     chapter = (7,)
+    relations = {"runs": RESTS_ON}
     runs: tuple = ()
 
 
@@ -386,6 +440,7 @@ class Concept(KnowledgeObject):
     chapter = (8,)
     collect = True  # a rule no module follows leaves; a module follows one by naming it in `because`
     reasoned = "because"
+    relations = {"because": RESTS_ON}
     rule: str
     because: tuple
 
@@ -402,6 +457,7 @@ class Decision(KnowledgeObject):
     collect = True
     acyclic = True
     reasoned = "because"
+    relations = {"because": RESTS_ON, "options": TRACE}
     because: tuple
     options: tuple
 
@@ -413,12 +469,14 @@ class Decision(KnowledgeObject):
 class Debt(KnowledgeObject):
     question = "What known cost is carried, and when is it worth paying?"
     chapter = (11,)
+    relations = {"concerns": RESTS_ON}
     concerns: tuple
 
 
 class Term(KnowledgeObject):
     question = "What does a word mean in this project?"
     chapter = (12,)
+    anywhere = True
 
 
 class Evidence(KnowledgeObject):
@@ -434,6 +492,8 @@ class Evidence(KnowledgeObject):
 class Rule(CodeObject):
     question = "Which property of the whole project holds, and how is it checked?"
     reasoned = "because"
+    anywhere = True
+    relations = {"because": RESTS_ON}
     because: tuple
 
 
@@ -441,6 +501,8 @@ class Standard(KnowledgeObject):
     question = "What must every session know or do, whatever its task?"
     full = True
     reasoned = "because"
+    anywhere = True
+    relations = {"because": RESTS_ON}
     rule: str
     because: tuple
 
@@ -450,6 +512,8 @@ class Standard(KnowledgeObject):
 
 class Document(CodeObject):
     question = "What prose lives in a file, and when should it be read?"
+    anywhere = True  # a registered file, guarded by its check and by EveryFileIsDocument
+    relations = {"when": APPLIES_TO}
     path: str  # under the project root
     when: object  # the situations it is read in, one or a tuple, each a Situation or, before requirements exist, a sentence
     unmigrated: tuple[
@@ -465,6 +529,8 @@ class Generated(CodeObject):
 
     question = "Which tracked file is rendered from objects?"
     reasoned = "when"  # a file exists for the situations it is read in
+    anywhere = True
+    relations = {"when": APPLIES_TO}
     path: str  # under the project root
     when: object  # one Situation or a tuple of them: where a framework loads it or a person reads it
 
@@ -498,6 +564,8 @@ class Guide(KnowledgeObject):
 
     question = "What must an agent do at one moment of a task, and why?"
     reasoned = "when"  # a guide exists for the situations it serves
+    anywhere = True
+    relations = {"when": APPLIES_TO, "why": RESTS_ON}
     title: str
     when: object  # one Situation or a tuple of them
     why: tuple = ()  # why the guidance exists, printed under the title
@@ -513,6 +581,7 @@ class Page(Generated):
     question = "Which file does a framework load or a person read, and what does it say?"
     title: str
     why: tuple = ()
+    relations = {"why": RESTS_ON}
     front: tuple = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
 
     def render(self) -> str:
@@ -523,6 +592,7 @@ class Section(KnowledgeObject):
     """A part of a guide, or of another section. The summary is its heading."""
 
     question = "Which part of a guide is this, and what does it hold?"
+    relations = {"of": COMPOSITION, "items": TRACE}  # an element among the items refers by its own fields' relations
     of: "Guide | Page | Section"
     items: tuple = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
 
@@ -545,6 +615,7 @@ class Anchor(CodeObject):
 
     question = "Which place in a hand-written file is cited?"
     collect = True  # an anchor nothing cites leaves
+    anywhere = True
     file: str  # under the project root; the summary is the heading or the paragraph's opening words
 
     def check(self):
@@ -675,6 +746,55 @@ class EveryFileIsDocument(Rule):
         )
 
 
+# --- What each relation joins -------------------------------------------------------------------------------------
+# Strict by design: a pairing no project has needed fails, and the skill adds it, with a fixture, when one does.
+
+_GROUNDS = (Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt)  # what can be rested on
+JOINS: dict = {
+    COMPOSITION: (
+        (Module, Module),
+        (Feature, Feature),
+        (Story, Feature),
+        (Criterion, Story),
+        (Section, (Guide, Page, Section)),
+    ),
+    USE: ((Module, Module),),
+    SATISFY: ((Module, (Feature, Story, Quality)),),
+    VERIFY: ((Fact, Evidence),),
+    APPLIES_TO: (((Story, Circumstance, Actor, Guide, Generated, Document), (Situation, User)),),
+    RESTS_ON: (
+        (Need, Premise),  # requirements rest only on requirements and facts, never on the architecture above them
+        (Fact, Fact),
+        ((Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Guide, Page, Section), _GROUNDS),
+    ),
+    TRACE: ((KnowledgeObject, KnowledgeObject),),
+}
+
+
+def _names(classes) -> str:
+    return ", ".join(c.__name__ for c in _many(classes))
+
+
+def _joins(graph: "Graph") -> list[tuple[str, Problem]]:
+    found = []
+    for obj in graph.objs:
+        for field, relation, target in graph.edges[obj]:
+            if relation is None:
+                continue
+            pairs = JOINS[relation]
+            if any(isinstance(obj, s) and isinstance(target, t) for s, t in pairs):
+                continue
+            allowed = [_names(t) for s, t in pairs if isinstance(obj, s)]
+            found.append(
+                (
+                    graph.name_of[obj],
+                    f"{field}: holds {graph.name_of[target]}, a {type(target).__name__}, which `{relation.value}` from a {type(obj).__name__} "
+                    + (f"cannot reach; it reaches only {'; '.join(allowed)}" if allowed else "cannot reach, since it starts from no such class"),
+                )
+            )
+    return found
+
+
 def _exists(path: str) -> list[Problem]:
     return [] if (ROOT / path).exists() else [f"path does not exist: {path}"]
 
@@ -700,20 +820,22 @@ def objects() -> list[KnowledgeObject]:
     return list(_current.objs) if _current else []
 
 
-def _refs(value):
+def _links(value, relation):
+    """Every (relation, object) a field's value holds. Inside an element, each of its fields carries its own relation."""
     if isinstance(value, KnowledgeObject):
-        yield value
+        yield relation, value
     elif callable(value) and not isinstance(value, type):
-        yield from _refs(value())
+        yield from _links(value(), relation)
     elif dataclasses.is_dataclass(value) and not isinstance(value, type):
+        own = _relations(type(value))
         for f in dataclasses.fields(value):
-            yield from _refs(getattr(value, f.name))
+            yield from _links(getattr(value, f.name), own.get(f.name))
     elif isinstance(value, (list, tuple, set, frozenset)):
         for item in value:
-            yield from _refs(item)
+            yield from _links(item, relation)
     elif isinstance(value, dict):
         for item in value.values():
-            yield from _refs(item)
+            yield from _links(item, relation)
 
 
 def _classes(base=KnowledgeObject):
@@ -781,21 +903,31 @@ class Graph:
         self.objs = sorted(
             self.name_of, key=lambda o: (o not in bound, self.name_of[o])
         )
-        self.out = {}
+        self.edges: dict = {}  # object -> [(field, relation, target)]
         for o in self.objs:
-            refs = []
+            declared, links = _relations(type(o)), []
             for k, v in vars(o).items():
                 if k.startswith("_"):
                     continue
                 try:
-                    refs += _refs(v)
+                    found = [(k, r, t) for r, t in _links(v, declared.get(k)) if t in self.name_of]
                 except Exception as exc:
                     self.naming.append((self.name_of[o], f"{k}: a reference does not resolve: {type(exc).__name__}: {exc}"))
-            self.out[o] = [r for r in dict.fromkeys(refs) if r in self.name_of]
+                    continue
+                if any(r is None for _, r, _ in found):
+                    self.naming.append((self.name_of[o], f"{k}: holds objects, but {type(o).__name__} declares no relation for it in `relations`"))
+                links += found
+            self.edges[o] = links
+        self.out = {o: list(dict.fromkeys(t for _, _, t in self.edges[o])) for o in self.objs}
         self.inn = {o: [] for o in self.objs}
-        for o, refs in self.out.items():
-            for r in refs:
+        self.near = {o: set() for o in self.objs}  # linked by any relation but a trace, either way
+        for o in self.objs:
+            for r in self.out[o]:
                 self.inn[r].append(o)
+            for _, relation, r in self.edges[o]:
+                if relation is not TRACE:
+                    self.near[o].add(r)
+                    self.near[r].add(o)
         self.home = self._homes(package)
 
     def _homes(self, package: str) -> dict:
@@ -821,8 +953,8 @@ class Graph:
         return homes
 
     def touching(self, obj) -> list:
-        """The modules an object belongs with: those it references, those referencing it, and the one owning its file."""
-        near = [m for m in self.out[obj] + self.inn[obj] if isinstance(m, Module)]
+        """The modules an object belongs with: those linked to it by any relation but a trace, and the one owning its file."""
+        near = sorted((m for m in self.near[obj] if isinstance(m, Module)), key=self.name_of.__getitem__)
         return near + ([self.home[obj]] if obj in self.home else [])
 
     def areas(self, obj) -> list[Module]:
@@ -910,8 +1042,7 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
         name, up = graph.name_of[mod], _above(mod)
         for dep in mod.depends_on:
             if not isinstance(dep, Module):
-                found.append((name, f"depends_on holds a {type(dep).__name__}, not a module"))
-                continue
+                continue  # what `use` may join is checked by JOINS
             theirs = [dep] + _above(dep)
             if dep is mod or dep in up or mod in theirs:
                 found.append((name, f"depends on {graph.name_of[dep]}, which contains it or is contained by it"))
@@ -934,24 +1065,66 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
 
 
 def _requirements(graph: Graph) -> list[tuple[str, Problem]]:
-    """The requirement layer's own rules: references point down only, and the tree is whole."""
-    allowed = {Need: (Need, Fact, Term), Fact: (Fact, Evidence, Term)}
+    """The requirement layer's tree is whole; that its references point down only is checked by JOINS."""
     found = []
     for obj in graph.objs:
         name = graph.name_of[obj]
-        for layer, ok in allowed.items():
-            if isinstance(obj, layer):
-                found += [
-                    (name, f"references {graph.name_of[r]}, a {type(r).__name__}: a {layer.__name__.lower()} rests on nothing above it")
-                    for r in graph.out[obj]
-                    if not isinstance(r, ok)
-                ]
         if isinstance(obj, Story) and not any(isinstance(o, Criterion) and o.of is obj for o in graph.inn[obj]):
             found.append((name, "has no criterion: say how one observes it is met"))
         if isinstance(obj, Criterion) and obj.of is None and not obj.provisional:
             found.append((name, "belongs to no story; only a provisional criterion may wait for one"))
         if isinstance(obj, Feature) and obj.parent is None and not obj.serves:
             found.append((name, "is a top-level feature serving no goal"))
+    return found
+
+
+def _unattached(graph: Graph) -> list[tuple[str, Problem]]:
+    """An object that no chain of relations other than traces joins to a module, to the file a module owns, or to a
+    system-wide object dangles: nothing in the architecture would notice it go stale. Requirements and facts have their
+    own rules, and a chain does not pass through them, or every object resting on a goal would be joined."""
+
+    def placed(o) -> bool:
+        return isinstance(o, Module) or o.anywhere or o in graph.home
+
+    found = []
+    for obj in graph.objs:
+        if isinstance(obj, Premise) or placed(obj):
+            continue
+        seen, queue = {obj}, [obj]
+        while queue and not any(placed(o) for o in seen):
+            for o in graph.near[queue.pop()] - seen:
+                if not isinstance(o, Premise):
+                    seen.add(o)
+                    queue.append(o)
+        if not any(placed(o) for o in seen):
+            found.append((graph.name_of[obj], "belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object"))
+    return found
+
+
+def _satisfied(graph: Graph) -> list[tuple[str, Problem]]:
+    """Once a project has features, every area is responsible for one, and every feature has a module responsible for it,
+    its stories or its sub-features."""
+    if not any(isinstance(o, Feature) for o in graph.objs):
+        return []
+    met = {t for o in graph.objs for _, r, t in graph.edges[o] if r is SATISFY}
+    modules = [o for o in graph.objs if isinstance(o, Module)]
+
+    def feature_met(f) -> bool:
+        return f in met or any(
+            (isinstance(o, Story) and o.of is f and o in met) or (isinstance(o, Feature) and o.parent is f and feature_met(o))
+            for o in graph.inn[f]
+        )
+
+    found = [
+        (graph.name_of[a], "satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for")
+        for a in modules
+        if a.parent is None and not any(m.satisfies for m in graph.within(a))
+    ]
+    found += [
+        (graph.name_of[f], "no module satisfies it, one of its stories, or a sub-feature")
+        for f in graph.objs
+        if isinstance(f, Feature) and not feature_met(f)
+    ]
     return found
 
 
@@ -967,6 +1140,7 @@ def problems(
     graph: Graph, project: Project, limit, size: int
 ) -> list[tuple[str, Problem]]:
     found = list(graph.naming) + _structure(graph) + _requirements(graph) + _guide_names(graph)
+    found += _joins(graph) + _unattached(graph) + _satisfied(graph)
     for obj in graph.objs:
         found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
@@ -1143,7 +1317,7 @@ def _chain(graph: Graph, start, depth: int) -> list[str]:
             if dep in seen:
                 continue
             seen.add(dep)
-            fields = ",".join(k for k, v in vars(dep).items() if not k.startswith("_") and obj in _refs(v))
+            fields = ",".join(dict.fromkeys(k for k, _, t in graph.edges[dep] if t is obj))
             summary = dep.summary if len(dep.summary) <= 90 else dep.summary[:87] + "..."
             out.append(f"{'  ' * (level + 1)}{fields} <- {graph.name_of[dep]}: {summary}")
             walk(dep, level + 1)
@@ -1191,6 +1365,11 @@ def _parameters(cls) -> str:
     )
 
 
+def _relation_line(cls) -> list[str]:
+    declared = _relations(cls)
+    return [f"  relations: {', '.join(f'{k} ({r.value})' for k, r in declared.items())}"] if declared else []
+
+
 def describe_types() -> str:
     out = []
     for cls in sorted(_classes(), key=lambda c: c.__name__):
@@ -1199,6 +1378,7 @@ def describe_types() -> str:
             + ["collect"] * cls.collect
             + ["acyclic"] * cls.acyclic
             + [f"reasoned by {cls.reasoned}"] * bool(cls.reasoned)
+            + ["anywhere"] * cls.anywhere
             + ["abstract"] * bool(cls.__abstractmethods__)
         )
         fields = _parameters(cls)
@@ -1207,13 +1387,15 @@ def describe_types() -> str:
             f"{cls.__name__}{chapter}{' (' + ', '.join(flags) + ')' if flags else ''}",
             f"  {cls.question}",
             f"  parameters: {fields}  (? = optional)",
-        ]
+        ] + _relation_line(cls)
     for cls in _ELEMENTS:  # values inside a field, not objects, so `_classes` does not reach them
         out += [
             f"{cls.__name__} (element)",
             f"  {' '.join(cls.__doc__.split())}",
             f"  parameters: {_parameters(cls)}  (? = optional)",
-        ]
+        ] + _relation_line(cls)
+    for relation, pairs in JOINS.items():
+        out += [f"{relation.value} (relation)"] + [f"  {_names(s)} -> {_names(t)}" for s, t in pairs]
     return "\n".join(out)
 
 

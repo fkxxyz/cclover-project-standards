@@ -1,6 +1,6 @@
 from .._meta import Standard
 from ..requirements import facts, features, product, users
-from . import context, decisions
+from . import decisions, strategies
 
 english = Standard(
     summary="English only",
@@ -15,7 +15,7 @@ router_stays_router = Standard(
 by_moment = Standard(
     summary="Guidance by moment",
     rule="New guidance goes to the guide of the moment in a task it is needed, with one routing row, never to a guide by topic.",
-    because=(context.routed_guidance,),
+    because=(strategies.routed_guidance,),
 )
 one_home = Standard(
     summary="One home per rule",

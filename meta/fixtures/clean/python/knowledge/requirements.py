@@ -4,7 +4,7 @@ from .architecture import goals
 abandoned = Problem(summary="Shoppers leave when paying takes more than one page")
 fast = Quality(summary="A page answers quickly", kind=QualityKind.PERF, target="95% of pages under 300 ms")
 shopper = User(summary="A person buying from a phone")
-one_hand = Circumstance(summary="The shopper holds the phone in one hand", of=shopper)
+one_hand = Circumstance(summary="The shopper holds the phone in one hand", user=shopper)
 leaving = Situation(summary="The shopper has chosen goods and is about to leave the site")
 slow_kills = Fact(summary="Every extra second of waiting loses buyers")
 one_line = Fact(summary="The history is read one line per commit")

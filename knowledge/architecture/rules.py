@@ -3,7 +3,7 @@ import subprocess
 
 from .._meta import ROOT, Guide, Rule, _short, objects
 from ..requirements import features
-from . import context, decisions, modules
+from . import decisions, strategies, modules
 
 
 class CopyIsCurrent(Rule):
@@ -47,5 +47,5 @@ every_path_has_part = EveryPathHasPart(
 )
 routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide and every reference file, and nothing else.",
-    because=(context.routed_guidance, features.public),
+    because=(strategies.routed_guidance, features.public),
 )

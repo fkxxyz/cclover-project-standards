@@ -21,3 +21,8 @@ src/web/cart.py belongs to architecture.modules.cart, part of architecture.modul
 
 ### Scenario (1)
 - architecture.modules.pay: A shopper pays
+
+### Story (1)
+- requirements.checkout: Pay for the cart in one page
+  wants: Pay without creating an account
+  so that: Leaving costs nothing more than the goods

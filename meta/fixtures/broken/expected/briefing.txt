@@ -22,13 +22,13 @@
 - Problem (0): What goes wrong without the product?
 - Quality (0): Which quality is required, and by what measurable target?
 - Rule (0): Which property of the whole project holds, and how is it checked?
-- Scenario (0): How do the parts interact at runtime in an important case?
+- Scenario (1): How do the parts interact at runtime in an important case?
 - Section (1): Which part of a guide is this, and what does it hold?
 - Situation (1): In which situation does a user come to the product?
 - Standard (0): What must every session know or do, whatever its task?
 - Story (1): Which user, in which situation, wants to do what, and why?
 - Strategy (0): Which fundamental approach shapes the system, and what does it rest on?
-- Term (2): What does a word mean in this project?
+- Term (3): What does a word mean in this project?
 - User (1): Who uses the product?
 
 ## Areas
@@ -39,8 +39,8 @@
 - faults.raising (1): Raises
 - faults.right (1): Depends on left
 - faults.slow (1): Takes too long
-- faults.whole (3): A whole
-- (whole system) (13): objects that touch no module, requirements and facts aside
+- faults.whole (4): A whole
+- (whole system) (14): objects that touch no module, requirements and facts aside
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
@@ -55,4 +55,4 @@
 first layer: 816 of 50 tokens
 
 ## Health
-35 failing: <unnamed Term: Reachable only through the deb> (1), faults.failing (1), faults.first (1), faults.idle (2), faults.inside (1), faults.left (1), faults.lonely (2), faults.one (1), faults.raising (1), faults.slow (1), +11 more. Run `check` for the details.
+51 failing: <unnamed Term: Reachable only through the deb> (1), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), faults.lonely (3), +19 more. Run `check` for the details.

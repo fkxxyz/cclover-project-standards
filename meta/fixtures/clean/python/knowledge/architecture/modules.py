@@ -14,13 +14,14 @@ cache = Concept(
     rule="A module reads the catalogue only through the cache.",
     because=(lambda: requirements.fast,),
 )
-store = Directory(summary="Keeps the catalogue", directory="src/store", because=(cache,))
+store = Directory(summary="Keeps the catalogue", directory="src/store", because=(cache,), satisfies=(lambda: requirements.fast,))
 stock = Directory(summary="Counts what is on the shelves", directory="src/store", parent=store)
 web = Directory(
     summary="Serves pages to shoppers",
     directory="src/web",
     depends_on=(store,),
     because=(server_side, cache),
+    satisfies=(lambda: requirements.checkout,),
 )
 cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web)
 price = Directory(summary="Prices a cart", directory="src/web", parent=cart, depends_on=(stock,))

@@ -45,8 +45,8 @@ A commit message is one line in English.
 - User (1): Who uses the product?
 
 ## Areas
-- architecture.modules.store (5): Keeps the catalogue
-- architecture.modules.web (7): Serves pages to shoppers
+- architecture.modules.store (6): Keeps the catalogue
+- architecture.modules.web (8): Serves pages to shoppers
 - (whole system) (8): objects that touch no module, requirements and facts aside
 
 ## Ask further

@@ -196,7 +196,7 @@ needs_below = Story(
 downward = Criterion(
     summary="A requirement that references the architecture fails the check.",
     of=needs_below,
-    tests=(F + "broken/expected/check.txt::rests on nothing above it",),
+    tests=(F + "broken/expected/check.txt::from a Feature cannot reach",),
 )
 inferred_warned = Criterion(
     summary="A requirement an agent inferred is listed in every briefing until the user confirms it.",

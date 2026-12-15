@@ -2,7 +2,7 @@ from pathlib import Path
 
 from .._meta import ROOT, Concept, Module
 from ..requirements import facts, features
-from . import decisions
+from . import constraints, decisions, strategies
 
 
 class Part(Module):
@@ -26,7 +26,8 @@ one_moment_per_guide = Concept(
 meta = Part(
     summary="The meta-code every project copies: the base classes, the elements, the runner, and the fixtures that define its behaviour.",
     paths=("meta",),
-    because=(decisions.language_objects, decisions.one_sentence),
+    because=(decisions.language_objects, decisions.one_sentence, strategies.checked_knowledge),
+    satisfies=(features.briefing, features.objects),
 )
 
 python = Part(
@@ -71,14 +72,24 @@ guides = Part(
     summary="The guidance for each moment of a task: guide objects, and the references they render to.",
     paths=("references", "knowledge/guides"),
     depends_on=(meta,),
-    because=(decisions.files_for_readers_without_commands, one_moment_per_guide),
+    because=(decisions.files_for_readers_without_commands, one_moment_per_guide, strategies.routed_guidance),
+    satisfies=(
+        features.coding,
+        features.verification,
+        features.upkeep,
+        features.repair,
+        features.defects,
+        features.reports,
+        features.operations,
+    ),
 )
 
 router = Part(
     summary="The skill's entry: when it loads, the agent's stance toward a project, the briefing as the first act, and the routes to the guides.",
     paths=("SKILL.md", "knowledge/skill.py"),
     depends_on=(guides,),
-    because=(features.always_loaded,),
+    because=(constraints.installed_by_name,),
+    satisfies=(features.always_loaded, features.ownership),
 )
 
 front_page = Part(
@@ -86,11 +97,12 @@ front_page = Part(
     paths=("README.md", "knowledge/readme.py"),
     depends_on=(guides,),
     because=(decisions.files_for_readers_without_commands,),
+    satisfies=(features.public,),
 )
 
 knowledge = Part(
     summary="This project's own knowledge objects, the AGENTS.md rendered from them, and the repository's ignore list.",
     paths=("knowledge", "AGENTS.md", ".gitignore"),
     depends_on=(meta,),
-    because=(features.self_applied,),
+    satisfies=(features.self_applied,),
 )

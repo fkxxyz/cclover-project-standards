@@ -1,11 +1,28 @@
 <unnamed Term: Reachable only through the deb>: bound to no name in the package
 faults.one: bound to several names: faults.one, faults.two
+faults.noted: about: holds objects, but Noted declares no relation for it in `relations`
 guidance.long: items: a reference does not resolve: NameError: name 'gone' is not defined
 faults.inside: depends on faults.whole, which contains it or is contained by it
 needs.adrift: is a top-level feature serving no goal
 needs.bare: has no criterion: say how one observes it is met
 needs.loose: belongs to no story; only a provisional criterion may wait for one
-needs.placed: references faults.whole, a Probe: a need rests on nothing above it
+faults.debt: concerns: holds <unnamed Term: Reachable only through the deb>, a Term, which `rests on` from a Debt cannot reach; it reaches only Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
+needs.placed: qualities: holds faults.whole, a Probe, which `rests on` from a Feature cannot reach; it reaches only Premise
+faults.first: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
+faults.idle: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
+faults.lonely: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
+faults.second: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
+faults.stray: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
+faults.away: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.failing: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.home: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.left: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.raising: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.right: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.slow: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+faults.whole: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
+needs.adrift: no module satisfies it, one of its stories, or a sub-feature
+needs.placed: no module satisfies it, one of its stories, or a sub-feature
 faults.failing: the code disagrees
 faults.idle: gives no reason: `because` references no requirement, fact or other object
 faults.idle: nothing references it, so it leaves (Git keeps it)
@@ -28,7 +45,6 @@ faults.left: cycle: faults.left -> faults.right -> faults.left
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
-structure: arc42 chapter 6 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
 structure: first layer is 816 tokens, over the budget of 50

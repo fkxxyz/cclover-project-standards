@@ -1,6 +1,6 @@
 import time
 
-from ._meta import Concept, Debt, Decision, Module, Term
+from ._meta import Concept, Debt, Decision, Module, Scenario, Term
 
 
 class Probe(Module):
@@ -12,6 +12,10 @@ class Probe(Module):
         if self.how == "sleep":
             time.sleep(2)
         return ["the code disagrees"] if self.how == "fail" else []
+
+
+class Noted(Term):
+    about: object
 
 
 one = Term(summary="Bound to two names")
@@ -34,3 +38,5 @@ deep = Probe(summary="Reaches into away without home saying so", how="ok", paren
 left = Probe(summary="Depends on right", how="ok")
 right = Probe(summary="Depends on left", how="ok", depends_on=(left,))
 left.depends_on = (right,)
+noted = Noted(summary="Holds an object in a field its class gives no relation", about=whole)
+stray = Scenario(summary="Involves no module", involves=())

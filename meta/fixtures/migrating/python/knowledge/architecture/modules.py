@@ -1,7 +1,7 @@
 from .._meta import Concept, Decision, Document, Evidence, EveryFileIsDocument, Node
-from ..types import Directory
+from ..types import Customer, Directory
 from .. import requirements
-from .goals import monolith, sell, shopper
+from .goals import monolith, sell
 
 latency = Evidence(summary="A page renders in 120 ms on one core", material="docs/measure.md")
 server_side = Decision(
@@ -15,6 +15,7 @@ cache = Concept(
     because=(lambda: requirements.fast,),
 )
 web = Directory(summary="Serves pages to shoppers", directory="src/web", because=(server_side, cache))
+shopper = Customer(summary="A person who buys", uses=(web,))
 cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web)
 store = Directory(summary="Keeps the catalogue", directory="src/store", because=(cache,))
 host = Node(summary="The machine that runs the application", runs=(web,))

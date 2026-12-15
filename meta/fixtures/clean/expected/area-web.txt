@@ -20,3 +20,6 @@ Depends on: architecture.modules.store
 
 ### Scenario (1)
 - architecture.modules.pay: A shopper pays
+
+### Story (1)
+- requirements.checkout: Pay for the cart in one page
