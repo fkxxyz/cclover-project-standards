@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
 from .. import guides, skill
 from ..requirements import users
-from . import documents, objects, recording
+from . import objects, recording
 
 reporting = Guide(
     summary="The finishing checks, the reflection, and the report.",
@@ -64,7 +64,7 @@ finish = Section(
                 "Wrap each in time, stop when they pass, and never rerun what already passed.",
                 "Never run the full test suite on your own initiative.",
             ),
-            see=documents.verification,
+            see=(lambda: guides.verification.when_to_stop, lambda: guides.verification.make_time_visible),
         ),
         Case(
             when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",

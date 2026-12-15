@@ -1,7 +1,6 @@
 from .._meta import Command, Guide, Point, Question, Section, Step
 from ..requirements import facts, product, users
 from .. import guides, skill
-from . import documents
 
 objects = Guide(
     summary="What knowledge objects and the briefing are, and how they are written, checked and rendered.",
@@ -157,7 +156,7 @@ connected = Section(
         Point(
             "Every object that describes code checks itself against the code in the lightweight gate and in every briefing, and what the code states is derived rather than written.",
             why="What is not written cannot drift.",
-            see=documents.verification,
+            see=lambda: guides.verification.layers,
         ),
         Point(
             "A class that describes code inherits `CodeObject` and implements its abstract `check()` before it can be instantiated.",

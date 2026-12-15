@@ -19,14 +19,14 @@ A session then loads it whenever a task touches a project. Its trigger is delibe
 
 ## Contents
 
-`SKILL.md` is a router: the reason the skill exists, the agent's stance toward the project, and a table mapping each moment in a task to the guidance that answers it. A guide is written for agents and kept as objects, not as a file: `python3 -m knowledge guide <name>` in the skill's directory prints it. Guidance not yet turned into a guide is a file under `references/`, and either is read only at its moment, so a session pays only for what its current step needs.
+`SKILL.md` is a router: the reason the skill exists, the agent's stance toward the project, and a table mapping each moment in a task to the guidance that answers it. A guide is written for agents and kept as objects, not as a file: `python3 -m knowledge guide <name>` in the skill's directory prints it. Each guide is read only at its moment, so a session pays only for what its current step needs.
 
 | When | Read |
 | --- | --- |
 | An agent is about to design or change code. | `guide coding` |
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `guide defects` |
-| An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
+| An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |
 | An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `guide recording` |
 | A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `guide recording` |
 | The user orders a project's knowledge built or migrated. | `guide objectifying` |

@@ -42,7 +42,7 @@ contents = Section(
     items=(
         "`SKILL.md` is a router: the reason the skill exists, the agent's stance toward the project, and a table mapping each moment in a task to the guidance that answers it.",
         "A guide is written for agents and kept as objects, not as a file: `python3 -m knowledge guide <name>` in the skill's directory prints it.",
-        "Guidance not yet turned into a guide is a file under `references/`, and either is read only at its moment, so a session pays only for what its current step needs.",
+        "Each guide is read only at its moment, so a session pays only for what its current step needs.",
         *skill.routes,
         "`meta/` holds the briefing tool every project copies, and `knowledge/` this project's own knowledge, its guides included.",
     ),

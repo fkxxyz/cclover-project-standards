@@ -1,7 +1,6 @@
 from .._meta import Guide, Point, Section
 from .. import guides
 from ..requirements import users
-from . import documents
 
 defects = Guide(
     summary="Investigating, tracing upstream, fixing, and reporting a behaviour discrepancy.",
@@ -156,7 +155,7 @@ trace_upstream = Section(
         Point(
             "Rank where the constraint should live by strength: contract code (type, schema, enforced invariant) over a fast, deterministic, in-process test (side-effect-free, well under the test-group limit) over one comment or documentation item.",
             why="Settle for the weaker form only when the stronger cannot express the constraint, and a defensive guard is not contract code.",
-            see=documents.verification,
+            see=lambda: guides.verification.admitting,
         ),
         Point(
             "Support each finding with anchors: path, lines, symbol or section, and the smallest excerpt that survives line drift.",
@@ -189,7 +188,7 @@ fix = Section(
                 "Add a regression test only when no existing proof covers the risk, as one cheap deterministic test, and only when contract code cannot carry the constraint.",
                 "A test added to freeze one symptom is a patch.",
             ),
-            see=documents.verification,
+            see=(lambda: guides.verification.when_to_stop, lambda: guides.verification.admitting),
         ),
     ),
 )

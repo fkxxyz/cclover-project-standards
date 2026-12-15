@@ -1,7 +1,6 @@
 from .._meta import Guide, Point, Section, Step
 from .. import guides, skill
 from ..requirements import product, users
-from . import documents
 
 coding = Guide(
     summary="Design-first coding: the six steps before and during implementation, the design rules, and restraint outside the design area.",
@@ -55,7 +54,7 @@ design_before_code = Section(
                 "Choose among alternatives rather than taking the first that works, noting why rejected options lost, and list what is deleted or replaced.",
                 "If live data or consumers exist, specify how they migrate, and name the cheapest sufficient proof for each invariant.",
             ),
-            see=documents.verification,
+            see=lambda: guides.verification.admitting,
         ),
         Step(
             "Write the design in the knowledge objects first: requirements, then architecture.",
@@ -96,7 +95,7 @@ bound_additions = Section(
                 "Flags, compatibility branches, migrations, adapters, staging code and temporary paths carry an observable exit condition.",
                 "Configuration, jobs, dependencies, caches and fixtures carry a way for them to leave, and tests follow the verification guide.",
             ),
-            see=documents.verification,
+            see=lambda: guides.verification.admitting,
         ),
         Point(
             "Growth stays proportional.",

@@ -71,8 +71,8 @@ updater = Part(
 )
 
 guides = Part(
-    summary="The guidance for each moment of a task: guide objects, and the references they render to.",
-    paths=("references", "knowledge/guides"),
+    summary="The guidance for each moment of a task, kept as guide objects printed by command.",
+    paths=("knowledge/guides",),
     depends_on=(meta,),
     because=(decisions.files_for_readers_without_commands, one_moment_per_guide, strategies.routed_guidance),
     satisfies=(

@@ -21,22 +21,21 @@ class EveryPathHasPart(Rule):
     def check(self):
         tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
         parts = [o for o in objects() if isinstance(o, modules.Part)]
-        loose = sorted({t.split("/")[0] for t in tracked if not any(p.owns(t) for p in parts)})
+        loose = sorted({t.split("/")[0] for t in tracked if (ROOT / t).exists() and not any(p.owns(t) for p in parts)})
         return [f"no part owns {p}" for p in loose]
 
 
 class RoutesNameEveryGuide(Rule):
-    """SKILL.md's routing table and README.md's table name every guide and every file in references/, and nothing else."""
+    """SKILL.md's routing table and README.md's table name every guide, and nothing else."""
 
     def check(self):
-        files = {p.relative_to(ROOT).as_posix() for p in (ROOT / "references").glob("*.md")}
-        files |= {f"guide {_short(o)}" for o in objects() if isinstance(o, Guide)}
+        expected = {f"guide {_short(o)}" for o in objects() if isinstance(o, Guide)}
         found = []
         for page in ("SKILL.md", "README.md"):
             rows = [line for line in (ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("|")]
             named = {n for line in rows for n in re.findall(r"`(references/[a-z-]+\.md|guide [a-z_]+)`", line)}
-            found += [f"{page} does not route to {f}" for f in sorted(files - named)]
-            found += [f"{page} routes to {f}, which does not exist" for f in sorted(named - files)]
+            found += [f"{page} does not route to {f}" for f in sorted(expected - named)]
+            found += [f"{page} routes to {f}, which does not exist" for f in sorted(named - expected)]
         return found
 
 
@@ -83,7 +82,7 @@ every_path_has_part = EveryPathHasPart(
     summary="Every tracked top-level path belongs to exactly one part.", because=(features.one_command,)
 )
 routes_name_every_guide = RoutesNameEveryGuide(
-    summary="The routing tables in SKILL.md and README.md name every guide and every reference file, and nothing else.",
+    summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",
     because=(strategies.routed_guidance, features.public),
 )
 every_test_is_referenced = EveryFixtureCaseIsReferenced(

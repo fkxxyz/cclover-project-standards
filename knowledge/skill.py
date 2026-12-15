@@ -2,7 +2,7 @@
 
 from ._meta import Case, Page, Point, Principle, Section
 from .requirements import facts, product, users
-from .guides import coding, defects, documents, environment, irreversible, objectifying, objects, recording, refactoring, reporting  # the guides cite this page back, so they are cited lazily
+from .guides import coding, defects, environment, irreversible, objectifying, objects, recording, refactoring, reporting, verification  # the guides cite this page back, so they are cited lazily
 
 skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
@@ -24,7 +24,7 @@ routes = (
     lambda: coding.coding,
     lambda: refactoring.refactoring,
     lambda: defects.defects,
-    documents.verification,
+    lambda: verification.verification,
     lambda: objects.objects,
     lambda: recording.recording,
     lambda: objectifying.objectifying,
@@ -276,7 +276,7 @@ load = Section(
             "MUST: read everything a row names before you act in its situation, and treat the action as incomplete until you have.",
             why="The timing is part of the rule: guidance read before its moment is read without the task it answers.",
         ),
-        "A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory, and a file is read as a file.",
+        "A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory.",
         "One task usually passes through several, in this order of progress.",
         *routes,
     ),
