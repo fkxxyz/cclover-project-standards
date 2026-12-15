@@ -92,9 +92,9 @@ class KnowledgeObject(ABC):
     anywhere: ClassVar[bool] = (
         False  # may belong to no module: system-wide by nature, or a pointer its own check guards
     )
-    relations: ClassVar[
-        dict
-    ] = {}  # field name -> Relation, for every field that holds objects
+    relations: ClassVar[dict] = (
+        {}
+    )  # field name -> Relation, for every field that holds objects
 
     summary: str
     text: (
@@ -281,7 +281,9 @@ class CodeObject(KnowledgeObject):
 class Premise(KnowledgeObject):
     """What the architecture and the guides rest on: a requirement or a fact."""
 
-    provisional: bool = False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
+    provisional: bool = (
+        False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
+    )
 
     def warn(self):
         return (
@@ -403,7 +405,9 @@ class Feature(Need):
         None  # a feature without one is top-level and serves a goal
     )
     serves: tuple = ()  # goals
-    qualities: tuple = ()  # the qualities that cut across it, referenced rather than restated
+    qualities: (
+        tuple
+    ) = ()  # the qualities that cut across it, referenced rather than restated
     excludes: tuple = ()  # sentences: what it deliberately does not do
 
     def detail(self):
@@ -551,9 +555,13 @@ class Module(CodeObject):
     parent: "Module | None" = (
         None  # the part of which this one is a part; a module without one is an area
     )
-    depends_on: tuple = ()  # the modules this one needs, never its own whole or its own parts
+    depends_on: (
+        tuple
+    ) = ()  # the modules this one needs, never its own whole or its own parts
     because: tuple = ()  # the decisions that shape it and the concepts it follows
-    satisfies: tuple = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
+    satisfies: (
+        tuple
+    ) = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
 
     def owns(self, path: str) -> int:
         """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
@@ -567,7 +575,9 @@ class Scenario(KnowledgeObject):
     chapter = (6,)
     relations = {"involves": RESTS_ON, "serves": RESTS_ON}
     involves: tuple
-    serves: tuple = ()  # goals, features, stories, or qualities this runtime interaction exists for
+    serves: (
+        tuple
+    ) = ()  # goals, features, stories, or qualities this runtime interaction exists for
     tests: tuple = ()
 
 
@@ -608,11 +618,11 @@ class Decision(KnowledgeObject):
 
     def detail(self):
         rejected = [
-            o
-            if isinstance(o, str)
-            else f"{o.option} ({o.why})"
-            if isinstance(o, Rejected)
-            else o.summary
+            (
+                o
+                if isinstance(o, str)
+                else f"{o.option} ({o.why})" if isinstance(o, Rejected) else o.summary
+            )
             for o in self.options
         ]
         return [f"rejected: {'; '.join(rejected)}"] if rejected else []
@@ -671,7 +681,9 @@ class Document(CodeObject):
     relations = {"when": APPLIES_TO, "because": RESTS_ON}
     path: str  # under the project root
     when: object  # the situations it is read in, one or a tuple, each a Situation or, before requirements exist, a sentence
-    because: object = ()  # Decision (human/external-tool entrypoint or manual) or Debt (unmigrated prose)
+    because: (
+        object
+    ) = ()  # Decision (human/external-tool entrypoint or manual) or Debt (unmigrated prose)
     unmigrated: tuple[
         int, ...
     ] = ()  # arc42 chapters whose prose this still holds and which are to become objects
@@ -774,7 +786,9 @@ class Page(Generated):
     title: str
     why: tuple = ()
     relations = {"why": RESTS_ON}
-    front: tuple = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
+    front: (
+        tuple
+    ) = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
 
     def render(self) -> str:
         return _compose(self)
@@ -789,7 +803,9 @@ class Section(KnowledgeObject):
         "items": TRACE,
     }  # an element among the items refers by its own fields' relations
     of: "Guide | Page | Section"
-    items: tuple = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
+    items: (
+        tuple
+    ) = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
 
     def whole(self) -> "Guide | Page":
         return self.of if isinstance(self.of, (Guide, Page)) else self.of.whole()
@@ -920,7 +936,9 @@ def _render_run(kind, run, whole) -> list[str]:
             out += (["", "So:"] + [f"- {c}" for c in p.so]) if p.so else []
         return out
     if kind is Route:
-        rows = {}  # one row per situation, in the order the run first reaches it, naming everything read in it
+        rows = (
+            {}
+        )  # one row per situation, in the order the run first reaches it, naming everything read in it
         for r in run:
             for w in map(_resolve, _many(r.when)):
                 rows.setdefault(w, []).append(
@@ -1015,7 +1033,9 @@ class EveryTestIsReferenced(Rule):
     """
 
     glob: str
-    unmigrated: tuple = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
+    unmigrated: (
+        tuple
+    ) = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
 
     def _matches(self) -> set[str]:
         return {
@@ -2235,7 +2255,9 @@ def describe_types() -> str:
             f"  {cls.question}",
             f"  parameters: {fields}  (? = optional)",
         ] + _relation_line(cls)
-    for cls in (
+    for (
+        cls
+    ) in (
         _ELEMENTS
     ):  # values inside a field, not objects, so `_classes` does not reach them
         out += [
