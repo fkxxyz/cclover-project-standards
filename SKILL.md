@@ -224,7 +224,7 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 | --- | --- |
 | An agent is about to design or change code. | `guide coding` |
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
-| Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
+| Behaviour differs from what is expected: a bug report, a failing test, or any error. | `guide defects` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
 | An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `guide recording` |
 | A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `guide recording` |
