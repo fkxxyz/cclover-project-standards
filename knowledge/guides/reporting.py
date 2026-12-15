@@ -1,5 +1,5 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
-from .. import skill
+from .. import guides, skill
 from ..requirements import users
 from . import anchors, documents, objects, recording
 
@@ -189,7 +189,7 @@ found = Section(
                 "Say so when you introduced it, without waiting to be asked.",
                 "When the cause lies outside the project, name its owner: it is reported to that owner, not recorded.",
             ),
-            see=anchors.record,
+            see=lambda: guides.refactoring.deciding,
         ),
         Point("Fix what is cheap, low-risk, and inside your change instead of reporting it.", why="Say so in one clause."),
         Point("Do not invent findings, and do not soften real ones.", why="A cost you cannot name is a suspicion: say it is one, or drop it."),

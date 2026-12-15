@@ -2,7 +2,7 @@
 
 from ._meta import Case, Page, Point, Principle, Section
 from .requirements import facts, product, users
-from .guides import anchors, documents, objectifying, objects, recording, reporting  # the guides cite this page back, so they are cited lazily
+from .guides import anchors, documents, objectifying, objects, recording, refactoring, reporting  # the guides cite this page back, so they are cited lazily
 
 skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
@@ -22,7 +22,7 @@ skill = Page(
 # is the order their situations first appear. README.md lists the same.
 routes = (
     documents.coding,
-    documents.refactoring,
+    lambda: refactoring.refactoring,
     documents.defects,
     documents.verification,
     lambda: objects.objects,
@@ -221,7 +221,7 @@ briefing = Section(
                 "State in the report what locating cost you, so the user can weigh building one.",
                 "A briefing that fails, misleads you, or exceeds its budget sends you to the briefing guidance before you go on.",
             ),
-            see=(lambda: objectifying.building, lambda: objects.breaks),
+            see=(lambda: objectifying.building, lambda: refactoring.briefing_breaks),
         ),
     ),
 )

@@ -1,5 +1,5 @@
 from .._meta import Case, Guide, Measure, Point, Section, Step
-from .. import skill
+from .. import guides, skill
 from ..requirements import users
 from . import anchors, objects, recording, reporting
 
@@ -42,7 +42,7 @@ building = Section(
                 "Then turn the area's documents into objects, cutting what restates the code, and retire the old navigation for that area.",
                 "Each area is usable on its own, and the next is chosen on the user's instruction.",
             ),
-            see=(objects.what_an_object_buys, anchors.write_design_first, anchors.regaining_control),
+            see=(objects.what_an_object_buys, anchors.write_design_first, lambda: guides.refactoring.regaining_control),
         ),
         Point(
             "Whether the briefing works shows in the locating cost each later report states.",

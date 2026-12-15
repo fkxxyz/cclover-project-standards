@@ -1,11 +1,11 @@
-from .._meta import Case, Command, Guide, Point, Question, Section, Step
+from .._meta import Command, Guide, Point, Question, Section, Step
 from ..requirements import facts, product, users
-from .. import skill
-from . import anchors, documents
+from .. import guides, skill
+from . import documents
 
 objects = Guide(
-    summary="What knowledge objects and the briefing are, how they are written, checked and rendered, and what to do when a briefing breaks.",
-    when=(users.knowledge_change, users.out_of_control),
+    summary="What knowledge objects and the briefing are, and how they are written, checked and rendered.",
+    when=users.knowledge_change,
     title="Knowledge objects and the briefing",
     why=(
         users.search_reflex,
@@ -186,7 +186,7 @@ connected = Section(
                 "An anomaly your change introduced is part of your change, and the gate stops the commit until it is fixed.",
                 "When an anomaly you did not cause blocks your commit, stop and put it to the user.",
             ),
-            see=anchors.regaining_control,
+            see=lambda: guides.refactoring.regaining_control,
         ),
         Point(
             "What no check can see is whether a summary still says what the code does.",
@@ -461,34 +461,5 @@ updating = Section(
             how="A project never patches its copy, because a patched copy drifts from every other project.",
         ),
         Point("`python -m knowledge help` describes every command, from the code that runs it."),
-    ),
-)
-
-breaks = Section(
-    of=objects,
-    summary="When the briefing breaks",
-    items=(
-        Case(
-            when="It fails to run",
-            do="Repair it as the first step of your task, fixing a meta-code fault in this skill and copying by update, or stop and put it to the user if that is not cheap",
-            see=updating,
-        ),
-        Case(
-            when="It is false: it says what the code does not",
-            do="Correct the object inside your change, and report it as a false claim",
-        ),
-        Case(
-            when="It is missing something: you found what you needed by searching",
-            do="Write the missing object or summary inside your change",
-        ),
-        Case(
-            when="It exceeds its budget",
-            do="Stop and put it to the user, because the knowledge or structure is losing control and raising the budget is the user's trade-off",
-            see=anchors.regaining_control,
-        ),
-        Case(
-            when="You can read it but cannot choose from it",
-            do="Put the model or class change to the user, making any meta-code change in this skill for an observed problem because every session pays for additions",
-        ),
     ),
 )

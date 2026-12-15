@@ -176,7 +176,7 @@ So:
 - Its health line says where the objects and the code disagree, and an anomaly already there is the user's to weigh, not yours to repair.
 - Your first reply in a project opens with that health line, so a skipped briefing shows.
 
-**A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.** (`guide objectifying`, "Building a briefing"; `guide objects`, "When the briefing breaks")
+**A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.** (`guide objectifying`, "Building a briefing"; `guide refactoring`, "When the briefing breaks")
 
 Because:
 1. Building a briefing is a migration, which is the user's to order.
@@ -223,7 +223,7 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 | When | Read |
 | --- | --- |
 | An agent is about to design or change code. | `references/coding.md` |
-| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `guide objects` |
+| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
 | An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `guide recording` |
