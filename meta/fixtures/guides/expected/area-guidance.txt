@@ -3,7 +3,8 @@
 ### Anchor (1)
 - guides.hand.the_rule: The rule holds everywhere
 
-### Document (1)
+### Document (2)
+- guides.hand.hand: A hand-written rule
 - guides.reporting.notes: Release notes
 
 ### Fact (1)

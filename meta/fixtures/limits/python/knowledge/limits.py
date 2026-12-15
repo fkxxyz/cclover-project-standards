@@ -5,6 +5,7 @@ from ._meta import (
     Debt,
     Decision,
     DirectoryFileLimit,
+    EveryFileIsDocument,
     Fact,
     FileLineLimit,
     Goal,
@@ -79,5 +80,16 @@ dir_entries = DirectoryFileLimit(
     whitelist={
         "flat_decided": decided_flat,
         "flat_indebted": split_flat,
+    },
+)
+docs_guarded = EveryFileIsDocument(
+    summary="Markdown files stay registered unless excluded or whitelisted",
+    because=(goal,),
+    exclude=("excluded/**",),
+    whitelist={
+        "docs/decided.md": decided_long,
+        "docs/indebted.md": split_indebted,
+        "docs/bad.md": "convenient",
+        "docs/missing.md": stale_decision,
     },
 )

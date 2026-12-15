@@ -333,8 +333,9 @@ classes = Section(
             ),
         ),
         Point(
-            "A `Document` registers prose that is not one object, and `EveryFileIsDocument(glob)` stops new documents from going unregistered.",
+            "Any tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared exclusions fails the check by default.",
             more=(
+                "Use `EveryFileIsDocument(glob=..., exclude=..., whitelist=...)` to extend the pattern, exclude fixture directories, or whitelist exceptions with a `Decision` or `Debt`.",
                 "`EveryTestIsReferenced(glob, unmigrated)` does the same for test files, failing unreferenced tests and test paths outside the declared globs while warning unmigrated prefixes.",
                 "`FileLineLimit(globs, ...)` and `DirectoryFileLimit(...)` warn and fail on oversized source files and flat directories unless whitelisted with a `Decision` or `Debt`.",
             ),

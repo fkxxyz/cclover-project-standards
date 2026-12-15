@@ -767,28 +767,44 @@ def _render_run(kind, run, whole) -> list[str]:
 
 
 class EveryFileIsDocument(Rule):
-    """Every file matching `glob` (relative to the root) is named by a Document's path or an Evidence's material."""
+    """Every tracked or unignored file matching `glob` (outside `exclude`) is a `Generated`, `Document`, or
+    `Evidence` object unless whitelisted with a `Decision` or `Debt`."""
 
-    glob: str
+    relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
+    glob: "str | tuple[str, ...]" = "**/*.md"
+    exclude: tuple = ()
+    whitelist: dict = dataclasses.field(default_factory=dict)
+
+    def _candidates(self) -> list[str]:
+        exact, prefixes = _known_documents()
+        globs = _many(self.glob)
+        return [
+            p
+            for p in _project_files()
+            if any(_glob_match(p, g) for g in globs)
+            and not any(_glob_match(p, pat) for pat in self.exclude)
+            and p not in exact
+            and not any(p.startswith(pre) for pre in prefixes)
+        ]
 
     def check(self):
-        named = {
-            str(Path(o.path if isinstance(o, Document) else o.material))
-            for o in objects()
-            if isinstance(o, (Document, Evidence))
-        }
-        loose = sorted(
-            str(p.relative_to(ROOT))
-            for p in ROOT.glob(self.glob)
-            if p.is_file() and str(p.relative_to(ROOT)) not in named
-        )
-        return (
-            [
-                f"{len(loose)} files match {self.glob} and no Document names them, first: {', '.join(loose[:3])}"
-            ]
-            if loose
-            else []
-        )
+        candidates = self._candidates()
+        found, exempt = _validate_whitelist(set(candidates), self.whitelist)
+        loose = [p for p in candidates if p not in exempt]
+        if loose:
+            label = ", ".join(_many(self.glob))
+            noun = "file matches" if len(loose) == 1 else "files match"
+            found.append(
+                f"{len(loose)} {noun} {label} and no Document or Generated names them, first: {', '.join(loose[:3])}"
+            )
+        return found
+
+    def warn(self):
+        debt_items = [p for p in self._candidates() if isinstance(_resolve(self.whitelist.get(p)), Debt)]
+        if not debt_items:
+            return []
+        noun = "document" if len(debt_items) == 1 else "documents"
+        return [f"{len(debt_items)} Debt-whitelisted {noun}, first: {', '.join(debt_items[:3])}"]
 
 
 _TESTED = (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)
@@ -899,8 +915,23 @@ def _project_files() -> list[str]:
     return files
 
 
-def _check_limit(hits: list[tuple[str, int]], max_limit: "int | None", whitelist: dict, over_msg) -> list[Problem]:
-    active = {target for target, _ in hits}
+def _known_documents() -> tuple[set[str], list[str]]:
+    exact: set[str] = set()
+    prefixes: list[str] = []
+    for o in objects():
+        if isinstance(o, Generated):
+            exact.add(Path(o.path).as_posix())
+        elif isinstance(o, Evidence):
+            exact.add(Path(o.material).as_posix())
+        elif isinstance(o, Document):
+            norm = Path(o.path).as_posix().rstrip("/")
+            exact.add(norm)
+            if norm:
+                prefixes.append(norm + "/")
+    return exact, prefixes
+
+
+def _validate_whitelist(active: set[str], whitelist: dict) -> tuple[list[Problem], set[str]]:
     found = []
     valid_exempt: set[str] = set()
     for target, reason in sorted(whitelist.items()):
@@ -911,6 +942,11 @@ def _check_limit(hits: list[tuple[str, int]], max_limit: "int | None", whitelist
             found.append(f"whitelist for {target} is stale")
         else:
             valid_exempt.add(target)
+    return found, valid_exempt
+
+
+def _check_limit(hits: list[tuple[str, int]], max_limit: "int | None", whitelist: dict, over_msg) -> list[Problem]:
+    found, valid_exempt = _validate_whitelist({target for target, _ in hits}, whitelist)
     if max_limit is not None:
         over = sorted(
             ((target, n) for target, n in hits if n > max_limit and target not in valid_exempt),
@@ -1484,6 +1520,28 @@ def _evaluate(
                     )
                 )
         found += _cycles(graph)
+        doc_rules = [o for o in graph.objs if isinstance(o, EveryFileIsDocument)]
+        exact, prefixes = _known_documents()
+        loose_docs = [
+            p
+            for p in _project_files()
+            if _glob_match(p, "**/*.md")
+            and p not in exact
+            and not any(p.startswith(pre) for pre in prefixes)
+            and not any(
+                any(_glob_match(p, g) for g in _many(r.glob))
+                or any(_glob_match(p, pat) for pat in r.exclude)
+                for r in doc_rules
+            )
+        ]
+        if loose_docs:
+            noun = "file matches" if len(loose_docs) == 1 else "files match"
+            found.append(
+                (
+                    "structure",
+                    f"{len(loose_docs)} {noun} **/*.md and no Document or Generated names them, first: {', '.join(loose_docs[:3])}",
+                )
+            )
         answered = {c for o in graph.objs for c in o.chapter}
         covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
         found += [

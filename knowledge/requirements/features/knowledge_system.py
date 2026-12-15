@@ -115,6 +115,14 @@ by_command = Criterion(
     of=all_objects,
     tests=(F + "guides/cases::guide", F + "guides/cases::no-guide 1 guide nothing"),
 )
+unregistered_docs_fail = Criterion(
+    summary="Any tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared exclusions fails the check by default.",
+    of=all_objects,
+    tests=(
+        F + "broken/expected/check.txt::no Document or Generated names them",
+        F + "limits/expected/check.txt::whitelist for docs/bad.md",
+    ),
+)
 connected = Story(
     summary="Objects checked against the code",
     of=objects,

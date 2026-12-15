@@ -47,6 +47,7 @@ needs.loose: test tests/none.py::missing: no file tests/none.py
 needs.loose: test no-separator is not written path::name
 faults.first: cycle: faults.first -> faults.second -> faults.first
 faults.left: cycle: faults.left -> faults.right -> faults.left
+structure: 1 file matches **/*.md and no Document or Generated names them, first: HAND.md
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

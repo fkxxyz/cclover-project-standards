@@ -50,6 +50,7 @@ python = Part(
         decisions.lightweight_test_guard,
         decisions.object_warnings,
         decisions.reasoned_whitelist,
+        decisions.default_document_guard,
     ),
 )
 fixtures = Part(

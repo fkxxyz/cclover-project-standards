@@ -50,8 +50,8 @@ Document (anywhere)
   relations: when (applies to)
 EveryFileIsDocument (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?, glob  (? = optional)
-  relations: because (rests on)
+  parameters: summary, text?, because, tests?, glob?, exclude?, whitelist?  (? = optional)
+  relations: because (rests on), whitelist (rests on)
 EveryTestIsReferenced (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because, tests?, glob, unmigrated?  (? = optional)

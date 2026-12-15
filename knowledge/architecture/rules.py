@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from .._meta import ROOT, Concept, Constraint, Criterion, Decision, DirectoryFileLimit, FileLineLimit, Guide, Quality, Rule, Scenario, _short, objects
+from .._meta import ROOT, Concept, Constraint, Criterion, Decision, DirectoryFileLimit, EveryFileIsDocument, FileLineLimit, Guide, Quality, Rule, Scenario, _short, objects
 from ..requirements.features import engineering, governance, knowledge_system
 from . import decisions, strategies, modules
 
@@ -99,5 +99,10 @@ file_lines = FileLineLimit(
 directory_entries = DirectoryFileLimit(
     summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless whitelisted with a reason.",
     because=(engineering.directory_entries_guarded, decisions.reasoned_whitelist),
+    exclude=("meta/fixtures/**",),
+)
+every_doc = EveryFileIsDocument(
+    summary="Every tracked or unignored Markdown file outside meta/fixtures/ is a Generated, Document, or Evidence object.",
+    because=(knowledge_system.unregistered_docs_fail, decisions.default_document_guard),
     exclude=("meta/fixtures/**",),
 )

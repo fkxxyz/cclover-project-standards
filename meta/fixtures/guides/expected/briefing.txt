@@ -15,7 +15,7 @@ Read the briefing before anything else.
 - Criterion (0): How does one observe that a story is met?
 - Debt (0): What known cost is carried, and when is it worth paying?
 - Decision (0): What was chosen, among which options, and because of which premises?
-- Document (1): What prose lives in a file, and when should it be read?
+- Document (2): What prose lives in a file, and when should it be read?
 - Evidence (0): What measurement or finding supports a decision?
 - Fact (1): What holds of the world that the method rests on?
 - Feature (0): Which capability does the product offer, and where does it stop?
@@ -38,7 +38,7 @@ Read the briefing before anything else.
 - User (0): Who uses the product?
 
 ## Areas
-- modules.guidance (15): Writes the guides
+- modules.guidance (16): Writes the guides
 - modules.package (1): Holds the knowledge package
 - (whole system) (1): objects that touch no module, requirements and facts aside
 

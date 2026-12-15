@@ -33,6 +33,7 @@ building = Section(
             how="Copy the meta-code, write the goals, constraints, modules with checks, rules and session-wide standards, and reduce `AGENTS.md` to the one briefing command.",
             more=(
                 "Register unmigrated documents with `unmigrated` and one standard saying how to find them, so each warning leaves with its files and the standard with the last.",
+                "Unregistered Markdown files fail the check by default, so add `EveryFileIsDocument` only when a pattern, exclusion, or `Decision`/`Debt` whitelist is needed.",
                 "Add `FileLineLimit` and `DirectoryFileLimit` rules so files and directories cannot quietly bloat as sessions add code.",
             ),
         ),

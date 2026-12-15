@@ -55,4 +55,4 @@
 first layer: 816 of 50 tokens
 
 ## Health
-56 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), +21 more. Run `check` for the details.
+57 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), +21 more. Run `check` for the details.

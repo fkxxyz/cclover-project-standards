@@ -158,3 +158,21 @@ single_file_meta = Decision(
     options=("Splitting `meta/python/_meta.py` into a multi-file package",),
     text=("A single file copied by `meta/update` leaves no orphaned submodules behind when internal helpers are renamed or removed.",),
 )
+default_document_guard = Decision(
+    summary="Every tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared `EveryFileIsDocument` exclusions fails the check by default.",
+    because=(knowledge_system.unregistered_docs_fail, knowledge_system.all_objects, reasoned_whitelist),
+    options=(
+        "Requiring every project to instantiate EveryFileIsDocument manually",
+        "Hardcoding filename exemptions such as AGENTS.md and README.md",
+        "Checking all text extensions such as .txt by default",
+    ),
+    text=(
+        "Leaving the guard opt-in lets unregistered prose accumulate silently, while hardcoding AGENTS.md or README.md lets unobjectified entry pages slip past instead of using Generated.",
+        "Scanning only **/*.md over tracked and unignored files avoids false positives on data files such as .txt fixtures and requirements.txt.",
+    ),
+    tests=(
+        F + "broken/expected/check.txt::no Document or Generated names them",
+        F + "limits/expected/briefing.txt::Debt-whitelisted document",
+        F + "limits/expected/check.txt::whitelist for docs/bad.md",
+    ),
+)
