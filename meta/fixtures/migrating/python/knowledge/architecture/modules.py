@@ -1,4 +1,4 @@
-from .._meta import Concept, Decision, Document, Evidence, EveryFileIsDocument, Node
+from .._meta import Concept, Decision, Document, Evidence, EveryFileIsDocument, EveryTestIsReferenced, Node
 from ..types import Customer, Directory
 from .. import requirements
 from .goals import monolith, sell
@@ -22,6 +22,12 @@ host = Node(summary="The machine that runs the application", runs=(web,))
 guide = Document(summary="How to run the shop", path="docs/guide.md", when="before starting the application")
 every_doc = EveryFileIsDocument(
     summary="Every file under docs is named by an object", glob="docs/*.md", because=(lambda: requirements.searches_miss,)
+)
+every_test = EveryTestIsReferenced(
+    summary="Every test file is named by a claim",
+    glob="tests/**/test_*.py",
+    unmigrated=("tests/legacy",),
+    because=(lambda: requirements.searches_miss,),
 )
 runtime = Document(summary="How the parts interact", path="docs/runtime", when="before changing a flow", unmigrated=(6,))
 debts = Document(summary="The known costs", path="docs/debts.md", when="before choosing work", unmigrated=(11,))

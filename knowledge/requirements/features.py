@@ -76,6 +76,15 @@ mapped = Criterion(
     of=one_command,
     tests=(F + "guides/expected/area-guidance.txt::guides.working.working",),
 )
+second_layer = Criterion(
+    summary="Second-layer queries list objects by class and locate the module owning a file path, failing cleanly when no module owns it.",
+    of=one_command,
+    tests=(
+        F + "clean/expected/list-decision.txt::## Decision",
+        F + "clean/expected/where.txt::src/web/cart.py belongs to architecture.modules.cart",
+        F + "clean/cases::where-none 1 where docs/readme.md",
+    ),
+)
 health_first = Criterion(
     summary="An agent's first reply in a project opens with the briefing's health line.",
     of=one_command,
@@ -154,6 +163,11 @@ abstract_check = Criterion(
     of=connected,
     tests=(F + "clean/expected/types.txt::CodeObject (abstract)",),
 )
+clean_passes = Criterion(
+    summary="A knowledge package whose objects agree with the code passes check with exit zero.",
+    of=connected,
+    tests=(F + "clean/cases::check 0 check",),
+)
 collected = Story(
     summary="What nothing rests on leaves",
     of=objects,
@@ -214,7 +228,7 @@ own_language = Story(
 updated = Criterion(
     summary="One command copies the current Python meta-code into the projects named and runs their check.",
     of=own_language,
-    tests=("meta/update::runs their `check`",),
+    manual="Run `meta/update` on a project and confirm it overwrites `knowledge/_meta.py` and runs `check`.",
 )
 typescript = Criterion(
     summary="A TypeScript project gets a TypeScript copy whose output matches the Python one on every fixture.",

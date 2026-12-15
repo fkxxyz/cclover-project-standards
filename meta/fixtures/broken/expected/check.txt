@@ -23,6 +23,8 @@ faults.slow: satisfies nothing: name in `satisfies` the features or qualities it
 faults.whole: satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for
 needs.adrift: no module satisfies it, one of its stories, or a sub-feature
 needs.placed: no module satisfies it, one of its stories, or a sub-feature
+faults.all_tests: 1 test files match tests/**/test_*.py and no claim names them, first: tests/test_orphan.py
+faults.all_tests: test HAND.md does not match any EveryTestIsReferenced glob
 faults.failing: the code disagrees
 faults.idle: gives no reason: `because` references no requirement, fact or other object
 faults.idle: nothing references it, so it leaves (Git keeps it)

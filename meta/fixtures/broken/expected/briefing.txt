@@ -21,7 +21,7 @@
 - Page (2): Which file does a framework load or a person read, and what does it say?
 - Problem (0): What goes wrong without the product?
 - Quality (0): Which quality is required, and by what measurable target?
-- Rule (0): Which property of the whole project holds, and how is it checked?
+- Rule (1): Which property of the whole project holds, and how is it checked?
 - Scenario (1): How do the parts interact at runtime in an important case?
 - Section (1): Which part of a guide is this, and what does it hold?
 - Situation (1): In which situation does a user come to the product?
@@ -39,7 +39,7 @@
 - faults.raising (1): Raises
 - faults.right (1): Depends on left
 - faults.slow (1): Takes too long
-- faults.whole (4): A whole
+- faults.whole (5): A whole
 - (whole system) (14): objects that touch no module, requirements and facts aside
 
 ## Ask further
@@ -55,4 +55,4 @@
 first layer: 816 of 50 tokens
 
 ## Health
-52 failing: <unnamed Term: Reachable only through the deb> (1), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), faults.lonely (4), +19 more. Run `check` for the details.
+54 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), +20 more. Run `check` for the details.

@@ -1,6 +1,6 @@
 import time
 
-from ._meta import Concept, Debt, Decision, Module, Scenario, Term
+from ._meta import Concept, Debt, Decision, EveryTestIsReferenced, Module, Scenario, Term
 
 
 class Probe(Module):
@@ -22,7 +22,7 @@ one = Term(summary="Bound to two names")
 two = one
 debt = Debt(summary="Names an object nothing binds", concerns=(Term(summary="Reachable only through the debt"),))
 idle = Concept(summary="No module follows it and it gives no reason", rule="Nothing obeys this.", because=())
-lonely = Decision(summary="Nothing rests on it", because=(), options=(), tests=("tests/missing.py",))
+lonely = Decision(summary="Nothing rests on it", because=(), options=(), tests=("tests/missing.py", "HAND.md"))
 first = Decision(summary="Rests on the second", because=[], options=())
 second = Decision(summary="Rests on the first", because=[first], options=())
 first.because.append(second)
@@ -40,3 +40,4 @@ right = Probe(summary="Depends on left", how="ok", depends_on=(left,))
 left.depends_on = (right,)
 noted = Noted(summary="Holds an object in a field its class gives no relation", about=whole)
 stray = Scenario(summary="Involves no module", involves=())
+all_tests = EveryTestIsReferenced(summary="Every test file is referenced", because=(whole,), glob="tests/**/test_*.py")

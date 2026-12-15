@@ -30,8 +30,6 @@ meta = Part(
     satisfies=(features.briefing, features.objects),
 )
 
-F = "meta/fixtures/"
-
 python = Part(
     summary="The Python meta-code: the base classes, the elements, the checks, and the runner and its commands.",
     paths=("meta/python",),
@@ -47,12 +45,6 @@ python = Part(
         decisions.derived_status,
         decisions.warnings_listed,
         decisions.commands_beside_code,
-    ),
-    tests=(
-        F + "clean/expected/check.txt",
-        F + "clean/expected/list-decision.txt",
-        F + "clean/expected/where.txt",
-        F + "clean/expected/where-none.txt",
     ),
 )
 fixtures = Part(

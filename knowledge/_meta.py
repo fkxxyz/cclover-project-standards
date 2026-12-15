@@ -425,7 +425,6 @@ class Module(CodeObject):
     depends_on: tuple = ()  # the modules this one needs, never its own whole or its own parts
     because: tuple = ()  # the decisions that shape it and the concepts it follows
     satisfies: tuple = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
-    tests: tuple = ()
 
     def owns(self, path: str) -> int:
         """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
@@ -760,6 +759,47 @@ class EveryFileIsDocument(Rule):
             if loose
             else []
         )
+
+
+_TESTED = (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)
+
+
+class EveryTestIsReferenced(Rule):
+    """Every test file matching `glob` (relative to the root, outside `unmigrated` prefixes) is named in `tests` on a
+    verifiable claim object, and every `tests` path matches a declared test rule's `glob`."""
+
+    glob: str
+    unmigrated: tuple = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
+
+    def _matches(self) -> set[str]:
+        return {p.relative_to(ROOT).as_posix() for p in ROOT.glob(self.glob) if p.is_file()}
+
+    def _under_unmigrated(self, path: str) -> bool:
+        return any(path == p or path.startswith(p.rstrip("/") + "/") for p in self.unmigrated)
+
+    def check(self):
+        named = {
+            Path(t.partition("::")[0]).as_posix()
+            for o in objects()
+            if isinstance(o, _TESTED)
+            for t in getattr(o, "tests", ())
+        }
+        loose = sorted(p for p in self._matches() if p not in named and not self._under_unmigrated(p))
+        found = (
+            [f"{len(loose)} test files match {self.glob} and no claim names them, first: {', '.join(loose[:3])}"]
+            if loose
+            else []
+        )
+        rules = [o for o in objects() if isinstance(o, EveryTestIsReferenced)]
+        if rules and rules[0] is self:
+            allowed = set().union(*(r._matches() for r in rules))
+            for o in objects():
+                if isinstance(o, _TESTED):
+                    for t in getattr(o, "tests", ()):
+                        path = Path(t.partition("::")[0]).as_posix()
+                        if (ROOT / path).is_file() and path not in allowed:
+                            found.append(f"test {t} does not match any EveryTestIsReferenced glob")
+        return found
 
 
 # --- What each relation joins -------------------------------------------------------------------------------------
@@ -1267,6 +1307,22 @@ def warnings(graph: Graph) -> list[tuple[str, Problem]]:
                     f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects",
                 )
             )
+        if isinstance(obj, EveryTestIsReferenced) and obj.unmigrated:
+            named = {
+                Path(t.partition("::")[0]).as_posix()
+                for o in graph.objs
+                if isinstance(o, _TESTED)
+                for t in getattr(o, "tests", ())
+            }
+            legacy = [p for p in obj._matches() if p not in named and obj._under_unmigrated(p)]
+            if legacy:
+                n = len(legacy)
+                out.append(
+                    (
+                        graph.name_of[obj],
+                        f"{n} test file{'s' * (n != 1)} under unmigrated still {'lack' if n != 1 else 'lacks'} a claim",
+                    )
+                )
     for obj in graph.objs:
         name = graph.name_of[obj]
         if isinstance(obj, Premise) and obj.provisional:

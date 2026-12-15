@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from .._meta import ROOT, Concept, Constraint, Criterion, Decision, Guide, Module, Quality, Rule, Scenario, _short, objects
+from .._meta import ROOT, Concept, Constraint, Criterion, Decision, Guide, Quality, Rule, Scenario, _short, objects
 from ..requirements import features
 from . import decisions, strategies, modules
 
@@ -40,8 +40,8 @@ class RoutesNameEveryGuide(Rule):
         return found
 
 
-class EveryTestIsReferenced(Rule):
-    """Every fixture case under meta/fixtures/ is named in `tests` on a requirement or architecture object, and no expected file is orphaned."""
+class EveryFixtureCaseIsReferenced(Rule):
+    """Every fixture case under meta/fixtures/ is named in `tests` on a verifiable claim object, every `tests` entry points to a fixture case, and no expected file is orphaned."""
 
     def check(self):
         defined = set()
@@ -61,18 +61,18 @@ class EveryTestIsReferenced(Rule):
                         found.append(f"meta/fixtures/{fixture}/expected/{exp.name} has no case in cases")
         referenced = set()
         for obj in objects():
-            if isinstance(obj, (Criterion, Quality, Constraint, Module, Scenario, Concept, Decision, Rule)):
+            if isinstance(obj, (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)):
                 for test in getattr(obj, "tests", ()):
                     path, _, name = test.partition("::")
                     parts = Path(path).parts
                     if len(parts) == 5 and parts[:2] == ("meta", "fixtures") and parts[3] == "expected" and parts[4].endswith(".txt"):
                         referenced.add((parts[2], Path(parts[4]).stem))
-                    elif len(parts) == 4 and parts[:2] == ("meta", "fixtures") and parts[3] == "cases" and name:
-                        case = name.split()[0]
-                        if (parts[2], case) in defined:
-                            referenced.add((parts[2], case))
+                    elif len(parts) == 4 and parts[:2] == ("meta", "fixtures") and parts[3] == "cases" and name and (parts[2], name.split()[0]) in defined:
+                        referenced.add((parts[2], name.split()[0]))
+                    else:
+                        found.append(f"test {test} does not point to a fixture case under meta/fixtures/")
         for fixture, case in sorted(defined - referenced):
-            found.append(f"fixture case {fixture}/{case} is not referenced by any requirement or architecture object")
+            found.append(f"fixture case {fixture}/{case} is not referenced by any verifiable claim object")
         return found
 
 
@@ -86,7 +86,7 @@ routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide and every reference file, and nothing else.",
     because=(strategies.routed_guidance, features.public),
 )
-every_test_is_referenced = EveryTestIsReferenced(
-    summary="Every fixture case under meta/fixtures/ is referenced by a requirement or architecture object, and no expected file is orphaned.",
+every_test_is_referenced = EveryFixtureCaseIsReferenced(
+    summary="Every fixture case under meta/fixtures/ is referenced by a verifiable claim object, every `tests` entry points to one, and no expected file is orphaned.",
     because=(features.admitted, decisions.fixtures_define),
 )

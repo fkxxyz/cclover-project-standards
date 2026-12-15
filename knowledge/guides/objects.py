@@ -279,7 +279,7 @@ relations = Section(
         ),
         Point(
             "`VERIFY` is what shows that something holds, as a fact's `evidence`.",
-            why="An object's `tests` field is the same relation written as paths (`path::name` on a criterion, or a file path on a quality or architecture object).",
+            why="The `tests` field on verifiable claims (criterion, quality, constraint, scenario, concept, decision or rule) is the same relation written as paths (`path::name` on a criterion, or a file path on the rest).",
         ),
         Point(
             "`APPLIES_TO` is the situation or the user an object is for, as `when`, a story's `user` and `situation`, and a circumstance's `user`.",
@@ -328,6 +328,9 @@ classes = Section(
         ),
         Point(
             "A `Document` registers prose that is not one object, and `EveryFileIsDocument(glob)` stops new documents from going unregistered.",
+            more=(
+                "`EveryTestIsReferenced(glob, unmigrated)` does the same for test files, failing unreferenced tests and test paths outside the declared globs while warning unmigrated prefixes.",
+            ),
             see=connected,
         ),
     ),
