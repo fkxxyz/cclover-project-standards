@@ -151,7 +151,7 @@ class Point:
 
     relations: ClassVar[dict] = {"why": RESTS_ON, "see": TRACE}
     claim: str
-    why: str = ""
+    why: str | KnowledgeObject = ""
     more: tuple = ()
     see: object = None
 
@@ -162,7 +162,7 @@ class Step:
 
     relations: ClassVar[dict] = {"how": RESTS_ON, "see": TRACE}
     do: str
-    how: str = ""
+    how: str | KnowledgeObject = ""
     more: tuple = ()
     see: object = None
 

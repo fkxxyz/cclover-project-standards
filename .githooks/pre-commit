@@ -1,4 +1,5 @@
 #!/bin/sh
 set -eu
 [ -d knowledge ] || exit 0
-exec python3 -m knowledge check
+python3 -m knowledge check
+exec basedpyright

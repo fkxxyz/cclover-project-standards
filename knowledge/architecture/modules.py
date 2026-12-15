@@ -112,7 +112,7 @@ front_page = Part(
 
 knowledge = Part(
     summary="This project's own knowledge objects, the AGENTS.md rendered from them, the repository's ignore list, and its pre-commit hook.",
-    paths=("knowledge", "AGENTS.md", ".gitignore", ".githooks"),
+    paths=("knowledge", "AGENTS.md", ".gitignore", ".githooks", "pyrightconfig.json"),
     depends_on=(meta,),
     satisfies=(governance.self_applied,),
 )
