@@ -22,7 +22,7 @@ every_fact = Section(
             "Nothing architectural lives outside an object: every module, actor, machine role, constraint, practice, decision, piece of evidence, debt and requirement is one.",
             why="Prose that no mechanism reads drifts unnoticed, whereas an object is checked, queried and referenced.",
             more=("A machine role states what it requires and runs, never what its host is doing.",),
-            see=(lambda: what_an_object_buys, documents.environment),
+            see=(lambda: what_an_object_buys, lambda: guides.environment.what_is_machines),
         ),
         Point(
             "Objects are written in the project's own language, Python or TypeScript, as instances of classes this skill provides and the project extends.",

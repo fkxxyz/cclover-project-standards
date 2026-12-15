@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Section
-from .. import skill
+from .. import guides, skill
 from ..requirements import facts, product, users
-from . import documents, objects
+from . import objects
 
 recording = Guide(
     summary="What knowledge deserves keeping in a project, and where each kind is recorded.",
@@ -47,7 +47,7 @@ what_stays = Section(
         Point(
             "Scope: tracked files hold only long-term knowledge the repository owns.",
             why="What the machine or deployment owns goes to Environment, and secrets, tool or runtime behaviour, session coordination and other people's uncommitted work stay out entirely.",
-            see=documents.environment,
+            see=lambda: guides.environment.what_is_machines,
         ),
         Point(
             "Derivability: keep a statement only if a fresh agent without it would behave differently on a representative task and could not derive it from what is already stated or one cheap read of the code.",
@@ -79,7 +79,7 @@ placing = Section(
         Case(
             when="A machine or deployment fact: host, path, address, local service or hardware",
             do="Write it as git-ignored Environment knowledge, asking when missing and never guessing",
-            see=documents.environment,
+            see=lambda: guides.environment.the_files,
         ),
         Case(
             when="Volatile or session-lived state: progress, task state, open risks, undecided findings",

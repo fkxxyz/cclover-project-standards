@@ -455,3 +455,16 @@ own_files = Criterion(
     of=others_work,
     manual="Compare a commit's files with the files the session edited.",
 )
+reversible_before_run = Story(
+    summary="Irreversible operations backed up and verified against an invariant",
+    of=operations,
+    user=users.user,
+    situation=users.irreversible,
+    want="An irreversible operation backed up, checked against a named invariant, and published only after the result is verified.",
+    so_that="A mistake cannot destroy work or production state without a verified way back.",
+)
+backup_and_invariant = Criterion(
+    summary="An irreversible operation records its verified backup, its before-and-after invariant comparison, and what stayed out of reach.",
+    of=reversible_before_run,
+    manual="Read the report of a history rewrite, data migration, or production change.",
+)

@@ -229,8 +229,8 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 | An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `guide recording` |
 | A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `guide recording` |
 | The user orders a project's knowledge built or migrated. | `guide objectifying` |
-| A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `references/environment.md` |
-| Before an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, changing a production system. | `references/irreversible.md` |
+| A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `guide environment` |
+| An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system. | `guide irreversible` |
 | An agent is about to report to the user, including when it believes the task is complete. | `guide reporting` |
 
 ## Done means documents and code are coherent

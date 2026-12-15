@@ -70,3 +70,6 @@ out_of_control = Situation(
 defect = Situation(summary="Behaviour differs from what is expected: a bug report, a failing test, or any error.")
 reporting = Situation(summary="An agent is about to report to the user, including when it believes the task is complete.")
 committing = Situation(summary="An agent is about to commit or push.")
+irreversible = Situation(
+    summary="An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system."
+)
