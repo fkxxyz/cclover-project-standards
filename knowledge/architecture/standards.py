@@ -39,6 +39,6 @@ merge_first = Standard(
 )
 verify = Standard(
     summary="Verification",
-    rule="Before a commit run `python -m knowledge check`, and `meta/test` after changing the meta-code; the diff is the product.",
-    because=(features.self_applied, decisions.fixtures_define),
+    rule="`.githooks/pre-commit` runs `python3 -m knowledge check` at every commit (via `core.hooksPath`), and after changing `meta/` run targeted `meta/test <fixture>[/<case>]`.",
+    because=(features.self_applied, features.fast_checks, decisions.fixtures_define),
 )

@@ -56,11 +56,14 @@ fixtures = Part(
     because=(decisions.fixtures_define,),
 )
 test_runner = Part(
-    summary="Runs every implementation on every fixture and compares its output byte for byte with the expected files.",
+    summary="Runs every implementation on all or selected fixtures and cases and compares output byte for byte with the expected files.",
     paths=("meta/test",),
     parent=meta,
     depends_on=(python, fixtures),
-    text=("`meta/test --write` records the current output, so read its diff: the expected files define the behaviour.",),
+    text=(
+        "Pass `<fixture>` or `<fixture>/<case>` to run only affected checks; an unmatched selector fails rather than passing zero cases.",
+        "`meta/test --write` records the current output, so read its diff: the expected files define the behaviour.",
+    ),
 )
 updater = Part(
     summary="Copies the current meta-code into the projects named, runs their check, and says what changed.",
@@ -103,8 +106,8 @@ front_page = Part(
 )
 
 knowledge = Part(
-    summary="This project's own knowledge objects, the AGENTS.md rendered from them, and the repository's ignore list.",
-    paths=("knowledge", "AGENTS.md", ".gitignore"),
+    summary="This project's own knowledge objects, the AGENTS.md rendered from them, the repository's ignore list, and its pre-commit hook.",
+    paths=("knowledge", "AGENTS.md", ".gitignore", ".githooks"),
     depends_on=(meta,),
     satisfies=(features.self_applied,),
 )

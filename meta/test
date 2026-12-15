@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Runs the Python implementation on every fixture and compares its output with the expected one, byte for byte.
+"""Runs the Python implementation on all or selected fixtures/cases and compares output byte for byte with expected files.
 
+Usage: meta/test [--write] [<fixture>[/<case>]...]
 A case is a line of `<fixture>/cases`: `<name> <exit status> <arguments...>`; its expected stdout is `expected/<name>.txt`.
 `meta/test --write` records the current output as expected: read the diff before committing it, because the expected
 files are the definition of the behavior.
@@ -12,17 +13,41 @@ import tempfile
 from pathlib import Path
 
 META = Path(__file__).resolve().parent
-write = "--write" in sys.argv
+raw_args = sys.argv[1:]
+write = "--write" in raw_args
+selectors = [a for a in raw_args if a != "--write"]
+bad_flags = [s for s in selectors if s.startswith("-")]
+if bad_flags:
+    sys.exit(f"unknown option: {' '.join(bad_flags)}\nusage: meta/test [--write] [<fixture>[/<case>]...]")
+
+matched: set[str] = set()
+ran = 0
 failed = 0
 
 for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
+    cases = [line.split() for line in (fixture / "cases").read_text().splitlines() if line.strip()]
+    if selectors:
+        selected = []
+        for name, status, *case_args in cases:
+            case_key = f"{fixture.name}/{name}"
+            if fixture.name in selectors or case_key in selectors:
+                if fixture.name in selectors:
+                    matched.add(fixture.name)
+                if case_key in selectors:
+                    matched.add(case_key)
+                selected.append((name, status, case_args))
+        if not selected:
+            continue
+    else:
+        selected = [(name, status, case_args) for name, status, *case_args in cases]
+
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "project"
         shutil.copytree(fixture / "python", root)
         shutil.copy(META / "python" / "_meta.py", root / "knowledge" / "_meta.py")
-        for line in (fixture / "cases").read_text().splitlines():
-            name, status, *args = line.split()
-            done = subprocess.run([sys.executable, "-m", "knowledge", *args], cwd=root, capture_output=True, text=True)
+        for name, status, case_args in selected:
+            ran += 1
+            done = subprocess.run([sys.executable, "-m", "knowledge", *case_args], cwd=root, capture_output=True, text=True)
             expected = fixture / "expected" / f"{name}.txt"
             if write:
                 expected.parent.mkdir(exist_ok=True)
@@ -32,4 +57,12 @@ for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
             print(("ok   " if ok else "FAIL ") + f"{fixture.name}/{name}" + ("" if ok else f" (exit {done.returncode}, expected {status})"))
             if not ok and not write:
                 print(done.stdout + done.stderr)
+
+unmatched = [s for s in selectors if s not in matched]
+if unmatched:
+    print(f"FAIL no fixture/case matched: {', '.join(unmatched)}", file=sys.stderr)
+    sys.exit(1)
+if ran == 0:
+    print("FAIL no test cases ran", file=sys.stderr)
+    sys.exit(1)
 sys.exit(1 if failed and not write else 0)

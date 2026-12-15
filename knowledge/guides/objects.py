@@ -459,7 +459,7 @@ updating = Section(
             how="Requirements and decisions state why the behaviour exists, and the fixtures' expected output defines what every language's copy must print.",
         ),
         Step(
-            "Run `meta/test`, or `meta/test --write` to record new output, and read the diff of the expected files.",
+            "Run targeted `meta/test <fixture>[/<case>]` (or with `--write` to record new output), and read the diff of the expected files.",
         ),
         Step(
             "Copy it into the projects by `meta/update <project>...`, which overwrites their copy, runs their check, and says what changed.",
