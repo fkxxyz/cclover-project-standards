@@ -24,10 +24,10 @@ A session then loads it whenever a task touches a project. Its trigger is delibe
 | When | Read |
 | --- | --- |
 | An agent is about to design or change code. | `references/coding.md` |
-| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `references/briefing.md` |
+| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `guide objects` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
-| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `references/briefing.md`, `guide objects`, `references/knowledge-system.md` |
+| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `references/knowledge-system.md` |
 | A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `references/knowledge-system.md` |
 | The user orders a project's knowledge built or migrated. | `references/knowledge-system.md`, `guide objectifying` |
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `references/environment.md` |

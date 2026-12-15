@@ -1,6 +1,6 @@
 # Knowledge System
 
-How a project's documents are classified, placed, routed, and kept clean. Read it to place new knowledge, tidy, or set up or migrate a structure. The briefing, which routes to all of it, is `references/briefing.md`.
+How a project's documents are classified, placed, routed, and kept clean. Read it to place new knowledge, tidy, or set up or migrate a structure. The briefing, which routes to all of it, is `guide objects`.
 
 ## What stays
 
@@ -19,11 +19,11 @@ Every document has one class. Classes rot differently, so each has its own rules
 | Class | Answers | Rules |
 |---|---|---|
 | **Source** - architecture, requirements, contracts, conventions | What is held true and required now | One owning document per topic. Rewritten in place; states the current state, never the change. |
-| **Record** - decisions, experiments, findings, incident analyses, history | Why, and how we know | Dated; keeps what was known and decided at its date, so it is never rewritten to current state. Errors, status, and links are corrected in place, with the correction marked. Names the source it supports and, for a negative finding, its boundary and when to revisit. Not read by default: reached from the source it supports. Growth goes here, and leaves (Git keeps it): a decision or evidence object that nothing references is collected (`references/briefing.md`, "Lifecycles"), and any other record leaves when no source cites it. `superseded` is a step to leaving, not a place to stay. A commit hash is unstable provenance, since a history rewrite changes it: record the date, and name the code by the entry's own commit. |
-| **Status** - progress, baselines, open risks, deferred technical debt, task state | How things stand now | Small and few. A fact a command can produce is replaced by that command. Each entry carries the condition under which to recheck it. Finished entries are deleted, a paid debt included, never marked paid. A debt is an object beside what it concerns, with what would make it worth paying (`references/briefing.md`, "Lifecycles"). |
+| **Record** - decisions, experiments, findings, incident analyses, history | Why, and how we know | Dated; keeps what was known and decided at its date, so it is never rewritten to current state. Errors, status, and links are corrected in place, with the correction marked. Names the source it supports and, for a negative finding, its boundary and when to revisit. Not read by default: reached from the source it supports. Growth goes here, and leaves (Git keeps it): a decision or evidence object that nothing references is collected (`guide objects`, "Lifecycles"), and any other record leaves when no source cites it. `superseded` is a step to leaving, not a place to stay. A commit hash is unstable provenance, since a history rewrite changes it: record the date, and name the code by the entry's own commit. |
+| **Status** - progress, baselines, open risks, deferred technical debt, task state | How things stand now | Small and few. A fact a command can produce is replaced by that command. Each entry carries the condition under which to recheck it. Finished entries are deleted, a paid debt included, never marked paid. A debt is an object beside what it concerns, with what would make it worth paying (`guide objects`, "Lifecycles"). |
 | **Guidance** - standards, procedures, runbooks | How to work | Split by task and audience. Rewritten in place; tested against what actually works. |
 | **Environment** - deployment targets, external data locations, local hardware and software and their limits | What this place provides, and where things are | Never in tracked files, kept out by a mechanism rather than memory (structure and guard: `references/environment.md`). The repository's source document states the requirement; this class states what is bound to it here, with a probe or a recheck condition per fact, and secrets only as where to obtain them. Write what the user states or you had to dig out in the same session. When it is missing, ask; never guess. |
-| **Route** - the briefing's dimensions and queries | Where to look | Derived from the knowledge objects, never listed by hand (`references/briefing.md`). Never holds content that belongs to another class. |
+| **Route** - the briefing's dimensions and queries | Where to look | Derived from the knowledge objects, never listed by hand (`guide objects`, "Two layers"). Never holds content that belongs to another class. |
 
 Knowledge about one module lives with that module and is reached through its area. Machine-owned facts (test counts, versions, ports) are derived, not copied into prose. Owners are documents, not people; who is accountable is the project's business.
 
@@ -31,7 +31,7 @@ Knowledge about one module lives with that module and is reached through its are
 
 Ask in order: Is it a current truth? Update its source document. Is it a reason, a result, or something that happened? Write a record and link it from the source it supports. Is it volatile state? Put it in the status document, or derive it. Is it a way of working? Update the guidance. Does the machine or deployment own it? Write it as Environment.
 
-A record or source is a knowledge object, or a document registered by one that says when to read it (`references/briefing.md`); either states its status, and a record the source it supports. Statuses: `current`, `candidate`, `superseded`, `temporary`, `external` (project knowledge held outside the repository; says how to obtain it). When no document says where a kind of knowledge belongs, do not ask and do not drop it: record it in the closest class with status `candidate`. Environment facts are not recorded this way: ask.
+A record or source is a knowledge object, or a document registered by one that says when to read it (`guide objects`); either states its status, and a record the source it supports. Statuses: `current`, `candidate`, `superseded`, `temporary`, `external` (project knowledge held outside the repository; says how to obtain it). When no document says where a kind of knowledge belongs, do not ask and do not drop it: record it in the closest class with status `candidate`. Environment facts are not recorded this way: ask.
 
 When recording:
 
@@ -46,7 +46,7 @@ Guidance that tells agents how to handle knowledge is itself guidance, and obeys
 
 ## Routing
 
-Routes are generated, not listed by hand: every knowledge object is reached through its area or its class (`references/briefing.md`).
+Routes are generated, not listed by hand: every knowledge object is reached through its area or its class (`guide objects`, "Two layers").
 
 - Every document is registered by an object, and a project rule fails on one that is not. An unregistered document gets its object, is merged, or is deleted.
 - Records are not routed; the source they support links them.
@@ -59,7 +59,7 @@ A suggestion for new projects. An existing project keeps its paths and registers
 
 ```
 AGENTS.md              one instruction: run the briefing before anything else
-knowledge/             the knowledge objects and the copied meta-code (references/briefing.md)
+knowledge/             the knowledge objects and the copied meta-code (guide objects)
   requirements/        functional and non-functional requirements
   architecture/        goals, constraints, modules, decisions, evidence, debts, standards, document registrations
 docs/
@@ -75,7 +75,7 @@ Name by subject, not by author or date alone; a name describes its content. When
 
 ## Build or migrate
 
-**New project:** build its briefing with the first files (`references/briefing.md`), and add documents as knowledge appears; create areas only when the flat layout stops working.
+**New project:** build its briefing with the first files (`guide objectifying`, "Building a briefing"), and add documents as knowledge appears; create areas only when the flat layout stops working.
 
 **Existing documents:** inventory them, assign each a class (splitting mixed ones), then move class by class, source first, so that routes stay valid at every step. Commit separately from feature work.
 

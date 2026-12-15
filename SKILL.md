@@ -161,7 +161,7 @@ So:
 
 ## The briefing is the defense
 
-**The briefing is the defense, and reading it is the first act of every session in a project.** (`references/briefing.md`)
+**The briefing is the defense, and reading it is the first act of every session in a project.** (`guide objects`)
 
 Because:
 1. An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.
@@ -176,7 +176,7 @@ So:
 - Its health line says where the objects and the code disagree, and an anomaly already there is the user's to weigh, not yours to repair.
 - Your first reply in a project opens with that health line, so a skipped briefing shows.
 
-**A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.** (`references/briefing.md`)
+**A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.** (`guide objectifying`, "Building a briefing"; `guide objects`, "When the briefing breaks")
 
 Because:
 1. Building a briefing is a migration, which is the user's to order.
@@ -223,10 +223,10 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 | When | Read |
 | --- | --- |
 | An agent is about to design or change code. | `references/coding.md` |
-| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `references/briefing.md` |
+| An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `references/refactoring.md`, `guide objects` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
-| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `references/briefing.md`, `guide objects`, `references/knowledge-system.md` |
+| An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them. | `guide objects`, `references/knowledge-system.md` |
 | A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off. | `references/knowledge-system.md` |
 | The user orders a project's knowledge built or migrated. | `references/knowledge-system.md`, `guide objectifying` |
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `references/environment.md` |

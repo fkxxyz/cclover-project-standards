@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
 from .. import skill
 from ..requirements import users
-from . import anchors, documents
+from . import anchors, documents, objects
 
 reporting = Guide(
     summary="The finishing checks, the reflection, and the report.",
@@ -154,7 +154,7 @@ knowledge_introduced = Section(
     items=(
         Question(
             "Which strings in my objects are a closed vocabulary, repeat across objects, or are checked by searching text, and what should they be instead?",
-            see=anchors.what_an_object_buys,
+            see=objects.what_an_object_buys,
         ),
         Question("Which claim did I leave as prose that a module, decision, or debt would name if it were an object?"),
         Question(

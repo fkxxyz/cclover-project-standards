@@ -25,7 +25,6 @@ routes = (
     documents.refactoring,
     documents.defects,
     documents.verification,
-    documents.briefing,
     lambda: objects.objects,
     documents.knowledge_system,
     lambda: objectifying.objectifying,
@@ -212,7 +211,7 @@ briefing = Section(
                 "Its health line says where the objects and the code disagree, and an anomaly already there is the user's to weigh, not yours to repair.",
                 "Your first reply in a project opens with that health line, so a skipped briefing shows.",
             ),
-            see=documents.briefing,
+            see=lambda: objects.objects,
         ),
         Principle(
             "A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.",
@@ -222,7 +221,7 @@ briefing = Section(
                 "State in the report what locating cost you, so the user can weigh building one.",
                 "A briefing that fails, misleads you, or exceeds its budget sends you to the briefing guidance before you go on.",
             ),
-            see=documents.briefing,
+            see=(lambda: objectifying.building, lambda: objects.breaks),
         ),
     ),
 )

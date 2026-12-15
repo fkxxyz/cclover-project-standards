@@ -1,15 +1,53 @@
 from .._meta import Case, Guide, Measure, Point, Section, Step
+from .. import skill
 from ..requirements import users
-from . import anchors, objects
+from . import anchors, objects, reporting
 
 objectifying = Guide(
-    summary="How a document becomes knowledge objects, one area at a time.",
+    summary="How a project's briefing is built and its documents become knowledge objects, one area at a time.",
     when=users.migration,
-    title="Turning documents into objects",
+    title="Building a briefing and turning documents into objects",
     why=(
         users.code_not_prose,
         "So prose maintained by agents grows without bound, and an object's fields with the one-sentence limit are what keep it bounded.",
         "A conversion done by one method gives every document the same shape, whoever converts it.",
+    ),
+)
+
+building = Section(
+    of=objectifying,
+    summary="Building a briefing",
+    items=(
+        Point("Building a briefing is a migration, done only on the user's instruction.", see=lambda: skill.briefing),
+        Step(
+            "Survey the project read-only.",
+            how="Map its languages, parts and boundaries, entry points, dependency direction, and documents with what each holds.",
+        ),
+        Step(
+            "Propose the shape to the user before writing anything.",
+            how="Name the architecture modules and how each kind is checked, the project rules, the budget, the class changes needed, and the first area to migrate.",
+            more=("These decide what every later session reads, so they are the user's to confirm.",),
+        ),
+        Step(
+            "Start minimal.",
+            how="Copy the meta-code, write the goals, constraints, modules with checks, rules and session-wide standards, and reduce `AGENTS.md` to the one briefing command.",
+            more=(
+                "Register unmigrated documents with `unmigrated` and one standard saying how to find them, so each warning leaves with its files and the standard with the last.",
+            ),
+        ),
+        Step(
+            "Migrate one area at a time.",
+            how="Before generating objects from a body of similar documents, show the user the objects, their attributes and types, and their references with direction that the four questions found.",
+            more=(
+                "Then turn the area's documents into objects, cutting what restates the code, and retire the old navigation for that area.",
+                "Each area is usable on its own, and the next is chosen on the user's instruction.",
+            ),
+            see=(objects.what_an_object_buys, anchors.write_design_first, anchors.regaining_control),
+        ),
+        Point(
+            "Whether the briefing works shows in the locating cost each later report states.",
+            see=lambda: reporting.reporting,
+        ),
     ),
 )
 
@@ -60,7 +98,7 @@ schema = Section(
         Step(
             "Use a standard class first, and the project's existing classes next.",
             how="Create a subclass only when at least two instances share its fields or a rule applies to all of them.",
-            see=anchors.every_fact,
+            see=objects.every_fact,
         ),
         Step(
             "Read one document of the family to its end before converting it.",

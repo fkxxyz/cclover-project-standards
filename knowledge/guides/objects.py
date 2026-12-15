@@ -1,14 +1,197 @@
-from .._meta import Command, Guide, Point, Section, Step
-from ..requirements import users
+from .._meta import Case, Command, Guide, Point, Question, Section, Step
+from ..requirements import facts, product, users
 from .. import skill
+from . import anchors, documents
 
 objects = Guide(
-    summary="How the meta-code names, checks and renders knowledge objects, and how the meta-code itself is changed.",
-    when=users.knowledge_change,
-    title="Writing knowledge objects",
+    summary="What knowledge objects and the briefing are, how they are written, checked and rendered, and what to do when a briefing breaks.",
+    when=(users.knowledge_change, users.out_of_control),
+    title="Knowledge objects and the briefing",
     why=(
+        users.search_reflex,
+        "So what every session needs arrives from one command, printed from checked objects and measured against its budget on every run.",
         "The meta-code checks what you write, so knowing what it checks saves a failed run.",
-        "What an object means and how it lives is `references/briefing.md`; this guide is how it is written.",
+    ),
+)
+
+every_fact = Section(
+    of=objects,
+    summary="Every fact belongs to an object",
+    items=(
+        Point(
+            "Nothing architectural lives outside an object: every module, actor, machine role, constraint, practice, decision, piece of evidence, debt and requirement is one.",
+            why="Prose that no mechanism reads drifts unnoticed, whereas an object is checked, queried and referenced.",
+            more=("A machine role states what it requires and runs, never what its host is doing.",),
+            see=(lambda: what_an_object_buys, documents.environment),
+        ),
+        Point(
+            "Objects are written in the project's own language, Python or TypeScript, as instances of classes this skill provides and the project extends.",
+            why="A reference is a variable and a required attribute is a constructor parameter, so a deleted premise fails import, a rename uses editor refactoring, and the language checks what a text format would need a parser for.",
+        ),
+        Point(
+            "A reason is a reference to its premises, and prose holds only what structure cannot say: the weighing, the mechanism, or the intent.",
+            why="A module names what shapes it, a decision its premises and options, and a rule or constraint what it serves; prose stays in `text` or in a `Document` the object points to.",
+            see=lambda: classes,
+        ),
+        Point(
+            "A class needs two instances; an object needs a reason.",
+            why="An abstraction with one instance is a layer to read and nothing to share, whereas one goal, constraint or piece of evidence earns an object as soon as something else refers to it.",
+            more=("Create a class only when at least two instances share its attributes or a rule applies to all of them, and let each instance set only what differs.",),
+        ),
+        Point(
+            "arc42 is a set of questions, not a set of files.",
+            why=users.stuffs_arc42,
+            more=(
+                "Each standard class answers a chapter and carries its question; run `types` before writing an object, and write only what answers it.",
+                "A chapter with nothing to say holds an ordinary object saying so, such as a node whose summary is `not deployed yet`.",
+            ),
+        ),
+    ),
+)
+
+what_an_object_buys = Section(
+    of=objects,
+    summary="What an object buys, and how to find them",
+    items=(
+        Point(
+            "An object buys four things, and each is a reason to make something an object or an attribute instead of text.",
+            why=product.drifting_prose,
+        ),
+        Point(
+            "A check: required attributes are constructor parameters, closed vocabularies are types, dangling references fail import, and `check()` compares code objects with the code.",
+            why="Without it, a wrong or missing statement fails nothing.",
+        ),
+        Point(
+            "A query: `area`, `list` and `dependents` return objects by what a reader chooses by.",
+            why="Without it, the reader assembles a picture from searches.",
+        ),
+        Point(
+            "One source: what several objects share is one object they reference, so a change is made once and its dependents are found.",
+            why="Without it, every copy drifts.",
+        ),
+        Point(
+            "A node others can reference: a module, decision, debt or scenario names it, so a changed premise finds its dependents and an unused rule is caught.",
+            why="Without it, the dependency is a mention in prose that nothing follows.",
+        ),
+        Point(
+            "Commonality is the means, not the aim: judge each claim, not the old document's shape.",
+            why="Bullets, headings and code-path counts say what the author did, not what depends on it; several things share a class because the same check, query or rule applies to all of them.",
+            more=("A document stays prose only when you can say which of its claims no object would ever name.",),
+        ),
+        "Ask four questions of every element, starting from the relations `types` prints for each arc42 chapter:",
+        Question(
+            "What refers to it, and what does it rest on?",
+            more=(
+                "Another object needing to name it makes it an object however few share its shape.",
+                "A reference points from the dependent to what it rests on, never back and never in a cycle: `dependents` already answers the reverse, and a premise listing its dependents is a second source.",
+            ),
+        ),
+        Question(
+            "What notices when it is wrong or missing?",
+            more=("If nothing does, or only a text search does, make it a required attribute, a type, or a `check()` over the code it describes.",),
+        ),
+        Question(
+            "Would a reader choose among the objects by it?",
+            more=("If so, surface it through `tag()` on query lines rather than burying it in prose.",),
+        ),
+        Question(
+            "Does it repeat across objects with a meaning of its own?",
+            more=("A recurring value that carries a rule or explanation, such as a category or a waiting occasion, is an object the others reference rather than a copied string.",),
+        ),
+    ),
+)
+
+layers = Section(
+    of=objects,
+    summary="Two layers",
+    items=(
+        Point(
+            "The first layer is the briefing, printed by the one command `AGENTS.md` names: goals and session-wide standards in full, the lookup dimensions, its size against budget, and its health.",
+            why="It never lists objects, because objects multiply and every session would pay for all of them.",
+            more=(
+                "Types lists each class with the question it answers and how many objects it has.",
+                "Areas lists each top-level module with its responsibility.",
+            ),
+            see=lambda: modules,
+        ),
+        Point(
+            "The second layer is a query along a dimension, `area <module>` or `list <type>`, printing one summary line per object, followed by the object's source and its references.",
+            why="Deeper material such as a decision's evidence is reached from the object that cites it rather than loaded up front.",
+        ),
+        Point(
+            "Only goals and standards print in full, because nearly every session acts differently for knowing them.",
+            why="A rule that only some areas need is a `Concept` reached through those areas, not a `Standard`.",
+        ),
+        Point(
+            "Write a summary as a line a reader chooses by: what the module is responsible for, what the rule requires.",
+        ),
+    ),
+)
+
+lifecycles = Section(
+    of=objects,
+    summary="Lifecycles",
+    items=(
+        Point(
+            "Collected classes leave when nothing references them, and Git keeps them.",
+            why="A decision, concept, constraint or strategy lives because something rests on it, so restructuring removes what no longer applies without anyone judging it stale.",
+            more=("`types` marks each collected class, and the check fails one that nothing references so it is deleted in the change that orphaned it.",),
+        ),
+        Point(
+            "Debts reference what they concern and carry the condition that makes them worth paying.",
+            more=("A paid debt is deleted, and `list debt` is the overview so nothing keeps a second list.",),
+        ),
+        Point(
+            "A changed premise is judged by whoever changes it.",
+            why="A deleted premise fails import, while a premise whose meaning changes breaks nothing, so run `dependents` on it and correct or delete what no longer holds.",
+            more=("No mechanism can judge a change of meaning, which is the accepted limit of the model.",),
+        ),
+    ),
+)
+
+connected = Section(
+    of=objects,
+    summary="Staying connected to the code",
+    items=(
+        "An agent may read the briefing, search, and edit the code without touching an object, and nothing in a document notices.",
+        Point(
+            "Every object that describes code checks itself against the code in the lightweight gate and in every briefing, and what the code states is derived rather than written.",
+            why="What is not written cannot drift.",
+            see=documents.verification,
+        ),
+        Point(
+            "A class that describes code inherits `CodeObject` and implements its abstract `check()` before it can be instantiated.",
+            why=facts.modules_differ,
+            more=("How to check is the project's choice: a Python package can check its directory and imports, a TypeScript application its entry and compiler, and a native library its build target.",),
+        ),
+        Point(
+            "A rule over the whole project is a `Rule` object whose `check()` scans what it governs.",
+            more=("Examples are that every package has a module, no import crosses a boundary, and every document is registered.",),
+        ),
+        Point(
+            "The briefing prints the check result as one health line: `clean`, or which checks fail and how many, leaving the details to `check`.",
+            why="A check that raises or exceeds its time is a failure in that line, never a failure of the briefing.",
+        ),
+        Point(
+            "A known gap is a warning, never silence.",
+            why="A silent gap lets a reader mistake an unfinished knowledge system for a complete one, while failing the gate teaches the project to hide it.",
+            more=(
+                "Prose still to become objects is registered by a `Document` with `unmigrated` naming the arc42 chapters it holds, so those chapters need no objects yet and the warning shrinks as files are deleted.",
+                "`clean` appears only when no warnings remain, and the declaration lives beside the prose it describes rather than in a separate list.",
+            ),
+        ),
+        Point(
+            "An anomaly already there when a session starts is a loss of control: report it and let the user weigh it rather than repairing it unasked.",
+            more=(
+                "An anomaly your change introduced is part of your change, and the gate stops the commit until it is fixed.",
+                "When an anomaly you did not cause blocks your commit, stop and put it to the user.",
+            ),
+            see=anchors.regaining_control,
+        ),
+        Point(
+            "What no check can see is whether a summary still says what the code does.",
+            why="The agent changing the code finds the module's object through the area it touched, and no mechanism forces it to read it.",
+        ),
     ),
 )
 
@@ -124,7 +307,7 @@ classes = Section(
             "A module follows a `Concept` by naming it in `because`, and a `Situation` is where a user comes to the product, not arc42's runtime `Scenario`."
         ),
         Point("`full` prints every object of the class in full in the briefing."),
-        Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it."),
+        Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it.", see=lifecycles),
         Point("`acyclic` fails a cycle of references through objects of such classes."),
         Point(
             "`anywhere` lets an object belong to no module: constraints, strategies, standards, rules, terms, guides, rendered files, documents and anchors.",
@@ -135,21 +318,14 @@ classes = Section(
             why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
         ),
         Point(
-            "A class that describes code inherits `CodeObject`, and the project implements its abstract `check()` before it can create one.",
-            why="An architecture module is not a language's module, so how it is checked is the project's choice.",
-        ),
-        Point(
             "A subclass that sets its own `question` gets its own line in the briefing's types; one that does not is counted under its parent.",
             more=(
                 "A project that splits decisions into trade-offs and findings, or debts by what they wait for, subclasses.",
             ),
         ),
         Point(
-            "A `Document` registers prose that is not one object, and with `unmigrated` names the arc42 chapters it still holds.",
-            why="Every briefing warns for it, counting its files, so the warning shrinks as the files are deleted.",
-        ),
-        Point(
-            "`EveryFileIsDocument(glob)` is a rule the project instantiates, so a new document cannot go unregistered."
+            "A `Document` registers prose that is not one object, and `EveryFileIsDocument(glob)` stops new documents from going unregistered.",
+            see=connected,
         ),
     ),
 )
@@ -189,6 +365,9 @@ requirements = Section(
             ),
         ),
         Point(
+            "A quality requirement answers arc42 chapters 1 and 10 and has no second home in the architecture.",
+        ),
+        Point(
             "A story needs a criterion, and a top-level feature serves a goal.",
             why="The check fails either one missing.",
         ),
@@ -204,9 +383,13 @@ modules = Section(
             why="The briefing lists only areas, so its size does not grow with depth, and `area` walks down one level at a time.",
         ),
         Point(
+            "An architecture module is the project's own division of the system, and a list of areas too long to read is a structure to repair rather than a list to group in prose.",
+            why=facts.modules_differ,
+        ),
+        Point(
             "Any other object belongs to the areas of the modules linked to it by a relation other than a trace, one step only.",
             more=(
-                "It also belongs to the area of the module owning the file it is defined in, unless that module owns the knowledge package itself.",
+                "It also belongs to the area of the module owning the file it is defined in, unless that module owns the knowledge package itself, because knowledge about the system is not part of it.",
                 "One that touches no module belongs to the whole system, except a requirement or a fact, which `requirements` and `dependents` reach.",
             ),
         ),
@@ -278,5 +461,34 @@ updating = Section(
             how="A project never patches its copy, because a patched copy drifts from every other project.",
         ),
         Point("`python -m knowledge help` describes every command, from the code that runs it."),
+    ),
+)
+
+breaks = Section(
+    of=objects,
+    summary="When the briefing breaks",
+    items=(
+        Case(
+            when="It fails to run",
+            do="Repair it as the first step of your task, fixing a meta-code fault in this skill and copying by update, or stop and put it to the user if that is not cheap",
+            see=updating,
+        ),
+        Case(
+            when="It is false: it says what the code does not",
+            do="Correct the object inside your change, and report it as a false claim",
+        ),
+        Case(
+            when="It is missing something: you found what you needed by searching",
+            do="Write the missing object or summary inside your change",
+        ),
+        Case(
+            when="It exceeds its budget",
+            do="Stop and put it to the user, because the knowledge or structure is losing control and raising the budget is the user's trade-off",
+            see=anchors.regaining_control,
+        ),
+        Case(
+            when="You can read it but cannot choose from it",
+            do="Put the model or class change to the user, making any meta-code change in this skill for an observed problem because every session pays for additions",
+        ),
     ),
 )

@@ -3,7 +3,6 @@
 from .._meta import Document
 from ..requirements import users
 
-briefing = Document(summary="Knowledge objects and the briefing", path="references/briefing.md", when=(users.knowledge_change, users.out_of_control))
 coding = Document(summary="Design-first coding", path="references/coding.md", when=users.code_change)
 defects = Document(summary="Defects", path="references/defects.md", when=users.defect)
 environment = Document(summary="Environment knowledge", path="references/environment.md", when=users.machine_fact)
