@@ -3,6 +3,9 @@
 ### Anchor (1)
 - guides.hand.the_rule: The rule holds everywhere
 
+### Decision (1)
+- guides.facts.manual_docs: Human-read guides and release notes stay Markdown
+
 ### Document (2)
 - guides.hand.hand: A hand-written rule
 - guides.reporting.notes: Release notes

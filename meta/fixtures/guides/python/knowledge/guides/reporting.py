@@ -17,7 +17,12 @@ form = Section(
     items=(Point("Lead with the outcome.", see=lambda: working.order), Point("Each item stands alone.", see=lambda: working.working)),
 )
 
-notes = Document(summary="Release notes", path="docs/notes.md", when=(facts.changing, facts.releasing, "When a user asks what changed."))
+notes = Document(
+    summary="Release notes",
+    path="docs/notes.md",
+    when=(facts.changing, facts.releasing, "When a user asks what changed."),
+    because=facts.manual_docs,
+)
 
 read = Section(
     of=reporting,

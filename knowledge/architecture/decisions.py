@@ -172,19 +172,20 @@ agent_as_intermediary = Decision(
     tests=(F + "clean/expected/requirements.txt", F + "broken/expected/check.txt"),
 )
 default_document_guard = Decision(
-    summary="Every tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared `EveryFileIsDocument` exclusions fails the check by default.",
+    summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
     because=(knowledge_system.unregistered_docs_fail, knowledge_system.all_objects, reasoned_whitelist),
     options=(
         "Requiring every project to instantiate EveryFileIsDocument manually",
         "Hardcoding filename exemptions such as AGENTS.md and README.md",
-        "Checking all text extensions such as .txt by default",
+        "Allowing unreasoned `Document` entries or bare `exclude` globs",
     ),
     text=(
-        "Leaving the guard opt-in lets unregistered prose accumulate silently, while hardcoding AGENTS.md or README.md lets unobjectified entry pages slip past instead of using Generated.",
-        "Scanning only **/*.md over tracked and unignored files avoids false positives on data files such as .txt fixtures and requirements.txt.",
+        "Leaving the guard opt-in or letting `Document` and `exclude` skip reasons lets unobjectified prose accumulate silently.",
+        "Every surviving hand-written Markdown file requires either a `Decision` proving why it stays a human/external manual or a `Debt` keeping it visible until retired.",
     ),
     tests=(
         F + "broken/expected/check.txt::no Document or Generated names them",
+        F + "broken/expected/check.txt::requires a Decision or Debt in `because`",
         F + "limits/expected/briefing.txt::Debt-whitelisted document",
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),

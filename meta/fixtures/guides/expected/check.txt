@@ -4,7 +4,6 @@ structure: arc42 chapter 4 has no object
 structure: arc42 chapter 6 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 8 has no object
-structure: arc42 chapter 9 has no object
 structure: arc42 chapter 10 has no object
 structure: arc42 chapter 11 has no object
 structure: arc42 chapter 12 has no object

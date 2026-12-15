@@ -38,6 +38,7 @@ faults.misplaced_scenario: serves faults.whole: a Scenario's `serves` names only
 faults.raising: check raised ValueError: boom
 guidance.absent: HAND.md has no heading "Absent"
 guidance.absent: nothing references it, so it leaves (Git keeps it)
+guidance.bare_doc: docs/stale.md: requires a Decision or Debt in `because` explaining why it stays hand-written prose
 guidance.long: items[0]: 319 characters, over 240; say less, or make it a tuple of sentences
 guidance.long: items[1]: holds more than one sentence; make it a tuple of sentences
 guidance.long: items[2]: holds a line break; make it a tuple of sentences

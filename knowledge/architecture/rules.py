@@ -102,7 +102,7 @@ directory_entries = DirectoryFileLimit(
     exclude=("meta/fixtures/**",),
 )
 every_doc = EveryFileIsDocument(
-    summary="Every tracked or unignored Markdown file outside meta/fixtures/ is a Generated, Document, or Evidence object.",
+    summary="Every tracked or unignored Markdown file outside `Generated` is covered by a `Decision`- or `Debt`-backed `Document` or whitelist entry.",
     because=(knowledge_system.unregistered_docs_fail, decisions.default_document_guard),
-    exclude=("meta/fixtures/**",),
+    whitelist={"meta/fixtures/**": decisions.fixtures_define},
 )

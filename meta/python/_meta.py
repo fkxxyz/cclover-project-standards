@@ -671,24 +671,45 @@ class Document(CodeObject):
     anywhere = (
         True  # a registered file, guarded by its check and by EveryFileIsDocument
     )
-    relations = {"when": APPLIES_TO}
+    relations = {"when": APPLIES_TO, "because": RESTS_ON}
     path: str  # under the project root
     when: object  # the situations it is read in, one or a tuple, each a Situation or, before requirements exist, a sentence
+    because: (
+        object
+    ) = ()  # Decision (human/external-tool entrypoint or manual) or Debt (unmigrated prose)
     unmigrated: tuple[
         int, ...
     ] = ()  # arc42 chapters whose prose this still holds and which are to become objects
 
     def check(self):
-        return _exists(self.path)
+        found = _exists(self.path)
+        reasons = [_resolve(b) for b in _many(self.because)]
+        if not any(isinstance(r, (Decision, Debt)) for r in reasons):
+            found.append(
+                f"{self.path}: requires a Decision or Debt in `because` explaining why it stays hand-written prose"
+            )
+        elif self.unmigrated and not any(isinstance(r, Debt) for r in reasons):
+            found.append(
+                f"{self.path}: unmigrated Document must reference a Debt in `because`"
+            )
+        return found
 
     def warn(self):
-        if not self.unmigrated:
+        reasons = [_resolve(b) for b in _many(self.because)]
+        is_debt = any(isinstance(r, Debt) for r in reasons)
+        if not self.unmigrated and not is_debt:
             return []
         path = ROOT / self.path
+        if not path.exists():
+            return []
         files = len(list(path.rglob("*.md"))) if path.is_dir() else 1
-        chapters = ", ".join(map(str, self.unmigrated))
+        if self.unmigrated:
+            chapters = ", ".join(map(str, self.unmigrated))
+            return [
+                f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects"
+            ]
         return [
-            f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects"
+            f"{files} Debt-backed document{'s' * (files != 1)} at {self.path}, to become objects or retire"
         ]
 
 
@@ -949,12 +970,11 @@ def _render_run(kind, run, whole) -> list[str]:
 
 
 class EveryFileIsDocument(Rule):
-    """Every tracked or unignored file matching `glob` (outside `exclude`) is a `Generated`, `Document`, or
-    `Evidence` object unless whitelisted with a `Decision` or `Debt`."""
+    """Every tracked or unignored file matching `glob` is a `Generated` or `Document` object unless whitelisted
+    with a `Decision` or `Debt`."""
 
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     glob: "str | tuple[str, ...]" = "**/*.md"
-    exclude: tuple = ()
     whitelist: dict = dataclasses.field(default_factory=dict)
 
     def _candidates(self) -> list[str]:
@@ -964,7 +984,6 @@ class EveryFileIsDocument(Rule):
             p
             for p in _project_files()
             if any(_glob_match(p, g) for g in globs)
-            and not any(_glob_match(p, pat) for pat in self.exclude)
             and p not in exact
             and not any(p.startswith(pre) for pre in prefixes)
         ]
@@ -985,7 +1004,10 @@ class EveryFileIsDocument(Rule):
         debt_items = [
             p
             for p in self._candidates()
-            if isinstance(_resolve(self.whitelist.get(p)), Debt)
+            if any(
+                _whitelist_hit(p, target) and isinstance(_resolve(reason), Debt)
+                for target, reason in self.whitelist.items()
+            )
         ]
         if not debt_items:
             return []
@@ -1138,14 +1160,18 @@ def _known_documents() -> tuple[set[str], list[str]]:
     for o in objects():
         if isinstance(o, Generated):
             exact.add(Path(o.path).as_posix())
-        elif isinstance(o, Evidence):
-            exact.add(Path(o.material).as_posix())
         elif isinstance(o, Document):
             norm = Path(o.path).as_posix().rstrip("/")
             exact.add(norm)
             if norm:
                 prefixes.append(norm + "/")
     return exact, prefixes
+
+
+def _whitelist_hit(path: str, target: str) -> bool:
+    if any(c in target for c in "*?["):
+        return _glob_match(path, target)
+    return path == target
 
 
 def _validate_whitelist(
@@ -1157,10 +1183,12 @@ def _validate_whitelist(
         resolved = _resolve(reason)
         if not isinstance(resolved, (Decision, Debt)):
             found.append(f"whitelist for {target} must reference a Decision or Debt")
-        elif target not in active:
+            continue
+        matched = {p for p in active if _whitelist_hit(p, target)}
+        if not matched:
             found.append(f"whitelist for {target} is stale")
         else:
-            valid_exempt.add(target)
+            valid_exempt |= matched
     return found, valid_exempt
 
 
@@ -1388,6 +1416,7 @@ JOINS: dict = {
                 Guide,
                 Page,
                 Section,
+                Document,
             ),
             _GROUNDS,
         ),
@@ -1907,9 +1936,7 @@ def _evaluate(
             and p not in exact
             and not any(p.startswith(pre) for pre in prefixes)
             and not any(
-                any(_glob_match(p, g) for g in _many(r.glob))
-                or any(_glob_match(p, pat) for pat in r.exclude)
-                for r in doc_rules
+                any(_glob_match(p, g) for g in _many(r.glob)) for r in doc_rules
             )
         ]
         if loose_docs:

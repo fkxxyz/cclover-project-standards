@@ -50,11 +50,11 @@ DirectoryFileLimit (reasoned by because, anywhere)
   relations: because (rests on), whitelist (rests on)
 Document (anywhere)
   What prose lives in a file, and when should it be read?
-  parameters: summary, text?, path, when, unmigrated?  (? = optional)
-  relations: when (applies to)
+  parameters: summary, text?, path, when, because?, unmigrated?  (? = optional)
+  relations: when (applies to), because (rests on)
 EveryFileIsDocument (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?, glob?, exclude?, whitelist?  (? = optional)
+  parameters: summary, text?, because, tests?, glob?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 EveryTestIsReferenced (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
@@ -193,6 +193,6 @@ applies to (relation)
 rests on (relation)
   Need -> Premise
   Fact -> Fact
-  Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Guide, Page, Section -> Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
+  Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Guide, Page, Section, Document -> Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
 trace (relation)
   KnowledgeObject -> KnowledgeObject

@@ -28,7 +28,10 @@ price = Directory(summary="Prices a cart", directory="src/web", parent=cart, dep
 pay = Scenario(summary="A shopper pays", involves=(shopper, web, store), serves=(lambda: requirements.checkout,))
 host = Node(summary="The machine that runs the application", runs=(web,))
 slow_start = Debt(summary="The catalogue loads on every start", concerns=(store,))
-guide = Document(summary="How to run the shop", path="docs/guide.md", when="before starting the application")
+guide = Document(summary="How to run the shop", path="docs/guide.md", when="before starting the application", because=server_side)
 every_doc = EveryFileIsDocument(
-    summary="Every file under docs is named by an object", glob="docs/*.md", because=(lambda: requirements.unnamed_unread,)
+    summary="Every file under docs is named by an object",
+    glob="docs/*.md",
+    because=(lambda: requirements.unnamed_unread,),
+    whitelist={"docs/measure.md": server_side},
 )

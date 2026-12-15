@@ -116,10 +116,11 @@ by_command = Criterion(
     tests=(F + "guides/cases::guide", F + "guides/cases::no-guide 1 guide nothing"),
 )
 unregistered_docs_fail = Criterion(
-    summary="Any tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared exclusions fails the check by default.",
+    summary="Any tracked or unignored Markdown file outside `Generated` fails unless backed by a `Decision` or `Debt` via `Document` or `EveryFileIsDocument.whitelist`.",
     of=all_objects,
     tests=(
         F + "broken/expected/check.txt::no Document or Generated names them",
+        F + "broken/expected/check.txt::requires a Decision or Debt in `because`",
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )

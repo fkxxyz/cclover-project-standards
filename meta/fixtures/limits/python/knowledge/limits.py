@@ -83,10 +83,10 @@ dir_entries = DirectoryFileLimit(
     },
 )
 docs_guarded = EveryFileIsDocument(
-    summary="Markdown files stay registered unless excluded or whitelisted",
+    summary="Markdown files stay registered unless whitelisted with a reason",
     because=(goal,),
-    exclude=("excluded/**",),
     whitelist={
+        "excluded/**": decided_flat,
         "docs/decided.md": decided_long,
         "docs/indebted.md": split_indebted,
         "docs/bad.md": "convenient",

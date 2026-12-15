@@ -1,4 +1,5 @@
 warning: architecture.modules.debts: 1 file still holds the prose of arc42 chapter 11, to become objects
+warning: architecture.modules.every_doc: 1 Debt-whitelisted document, first: docs/measure.md
 warning: architecture.modules.every_test: 1 test file under unmigrated still lacks a claim
 warning: architecture.modules.glossary: 1 file still holds the prose of arc42 chapter 12, to become objects
 warning: architecture.modules.runtime: 2 files still hold the prose of arc42 chapter 6, to become objects

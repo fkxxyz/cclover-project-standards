@@ -32,8 +32,8 @@ building = Section(
             "Start minimal.",
             how="Copy the meta-code, write the goals, constraints, modules with checks, rules and session-wide standards, and reduce `AGENTS.md` to the one briefing command.",
             more=(
-                "Register unmigrated documents with `unmigrated` and one standard saying how to find them, so each warning leaves with its files and the standard with the last.",
-                "Unregistered Markdown files fail the check by default, so add `EveryFileIsDocument` only when a pattern, exclusion, or `Decision`/`Debt` whitelist is needed.",
+                "Register legacy prose with `Document(..., because=debt, unmigrated=(...))` so every unmigrated file stays warned under a `Debt` until retired or replaced by objects.",
+                "Every tracked or unignored Markdown file outside `Generated` fails by default, so any hand-written `Document` or `EveryFileIsDocument.whitelist` pattern requires a `Decision` or `Debt`.",
                 "Add `FileLineLimit` and `DirectoryFileLimit` rules so files and directories cannot quietly bloat as sessions add code.",
             ),
         ),

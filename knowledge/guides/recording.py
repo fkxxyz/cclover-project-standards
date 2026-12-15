@@ -63,7 +63,7 @@ placing = Section(
         "Decide where a fact belongs by what it is, checking first whether it will still hold a month later.",
         Case(
             when="Current truth about the system: architecture, requirements, contracts, conventions, procedures",
-            do="Update its knowledge object, or a registered `Document` when prose cannot be an object, rewritten in place as current state",
+            do="Update its knowledge object, or a `Decision`-backed `Document` when a human/external entrypoint must stay Markdown, rewritten in place as current state",
             see=objects.every_fact,
         ),
         Case(
@@ -92,7 +92,7 @@ placing = Section(
         ),
         Point(
             "Recording takes one write: the object, whose references the language checks and whose queries reach it by area and class.",
-            why="An existing project keeps its paths and registers remaining prose with `Document` objects, named by subject rather than author or date alone.",
+            why="An existing project keeps its paths and justifies any surviving prose via `Document` or `EveryFileIsDocument.whitelist` referencing a `Decision` or `Debt`.",
             see=objects.what_an_object_buys,
         ),
         Point(
