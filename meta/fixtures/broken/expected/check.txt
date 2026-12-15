@@ -26,6 +26,7 @@ needs.placed: no module satisfies it, one of its stories, or a sub-feature
 faults.failing: the code disagrees
 faults.idle: gives no reason: `because` references no requirement, fact or other object
 faults.idle: nothing references it, so it leaves (Git keeps it)
+faults.lonely: test tests/missing.py: no file tests/missing.py
 faults.lonely: gives no reason: `because` references no requirement, fact or other object
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.raising: check raised ValueError: boom

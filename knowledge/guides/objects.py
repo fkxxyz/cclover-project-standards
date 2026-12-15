@@ -277,7 +277,10 @@ relations = Section(
             why="Once a project has features, every area satisfies one, and every feature is satisfied directly, through a story or through a sub-feature.",
             more=("Whether it is met is its criteria's tests, so a module satisfies what it is responsible for before it is built.",),
         ),
-        Point("`VERIFY` is what shows that something holds, as a fact's `evidence`.", why="A criterion's tests are the same relation, written as paths."),
+        Point(
+            "`VERIFY` is what shows that something holds, as a fact's `evidence`.",
+            why="An object's `tests` field is the same relation written as paths (`path::name` on a criterion, or a file path on a quality or architecture object).",
+        ),
         Point(
             "`APPLIES_TO` is the situation or the user an object is for, as `when`, a story's `user` and `situation`, and a circumstance's `user`.",
             why="UML and SysML have no such relation, and this skill needs it because what an agent reads is keyed by its situation.",

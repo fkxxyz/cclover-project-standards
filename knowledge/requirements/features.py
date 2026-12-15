@@ -69,7 +69,7 @@ measured = Criterion(
 never_fails = Criterion(
     summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",
     of=one_command,
-    tests=(F + "broken/cases::briefing 0",),
+    tests=(F + "broken/cases::briefing 0", F + "broken/expected/area-failing.txt::## Area faults.failing"),
 )
 mapped = Criterion(
     summary="An object written in a file a module owns is found in that module's area, so only session-wide knowledge is left to the whole system.",
@@ -139,7 +139,7 @@ one_sentence = Criterion(
 by_command = Criterion(
     summary="A guide that only agents read exists in one form, printed by a command, with no tracked copy beside it.",
     of=all_objects,
-    tests=(F + "guides/cases::guide",),
+    tests=(F + "guides/cases::guide", F + "guides/cases::no-guide 1 guide nothing"),
 )
 connected = Story(
     summary="Objects checked against the code",

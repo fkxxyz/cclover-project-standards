@@ -14,11 +14,11 @@ CodeObject (abstract)
   parameters: summary, text?  (? = optional)
 Concept [arc42 8] (collect, reasoned by because)
   Which practice do many modules follow, and what does it require?
-  parameters: summary, text?, rule, because  (? = optional)
+  parameters: summary, text?, rule, because, tests?  (? = optional)
   relations: because (rests on)
 Constraint [arc42 2] (collect, reasoned by because, anywhere)
   What may the design not choose freely, and why?
-  parameters: summary, text?, because  (? = optional)
+  parameters: summary, text?, because, tests?  (? = optional)
   relations: because (rests on)
 Criterion [arc42 1]
   How does one observe that a story is met?
@@ -34,11 +34,11 @@ Debt [arc42 11]
   relations: concerns (rests on)
 Decision [arc42 9] (collect, acyclic, reasoned by because)
   What was chosen, among which options, and because of which premises?
-  parameters: summary, text?, because, options  (? = optional)
+  parameters: summary, text?, because, options, tests?  (? = optional)
   relations: because (rests on), options (trace)
 Directory [arc42 5] (acyclic)
   What is this part of the system responsible for? (the summary)
-  parameters: summary, text?, parent?, depends_on?, because?, satisfies?, directory  (? = optional)
+  parameters: summary, text?, parent?, depends_on?, because?, satisfies?, tests?, directory  (? = optional)
   relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
 Document (anywhere)
   What prose lives in a file, and when should it be read?
@@ -46,7 +46,7 @@ Document (anywhere)
   relations: when (applies to)
 EveryFileIsDocument (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, glob  (? = optional)
+  parameters: summary, text?, because, tests?, glob  (? = optional)
   relations: because (rests on)
 Evidence (collect, acyclic)
   What measurement or finding supports a decision?
@@ -73,7 +73,7 @@ Guide (reasoned by when, anywhere)
   relations: when (applies to), why (rests on)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
-  parameters: summary, text?, parent?, depends_on?, because?, satisfies?  (? = optional)
+  parameters: summary, text?, parent?, depends_on?, because?, satisfies?, tests?  (? = optional)
   relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
 Need [arc42 1]
   
@@ -94,14 +94,14 @@ Problem [arc42 1]
   parameters: summary, text?, provisional?  (? = optional)
 Quality [arc42 1, 10]
   Which quality is required, and by what measurable target?
-  parameters: summary, text?, provisional?, kind?, target?  (? = optional)
+  parameters: summary, text?, provisional?, kind?, target?, tests?  (? = optional)
 Rule (reasoned by because, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because  (? = optional)
+  parameters: summary, text?, because, tests?  (? = optional)
   relations: because (rests on)
 Scenario [arc42 6]
   How do the parts interact at runtime in an important case?
-  parameters: summary, text?, involves  (? = optional)
+  parameters: summary, text?, involves, tests?  (? = optional)
   relations: involves (rests on)
 Section
   Which part of a guide is this, and what does it hold?

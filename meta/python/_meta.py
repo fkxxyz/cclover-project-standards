@@ -309,6 +309,7 @@ class Quality(Need):
     chapter = (1, 10)
     kind: "QualityKind | None" = None
     target: str = ""  # measurable; without one it is warned
+    tests: tuple = ()
 
     def tag(self):
         return self.kind.name if self.kind else ""
@@ -340,6 +341,25 @@ class Story(Need):
         return [f"wants: {self.want}", f"so that: {self.so_that}"]
 
 
+def _check_tests(tests: tuple, *, require_name: bool = False) -> list[Problem]:
+    found = []
+    for test in tests:
+        path, sep, name = test.partition("::")
+        file = ROOT / path
+        if sep:
+            if not name:
+                found.append(f"test {test} is not written path::name")
+            elif not file.is_file():
+                found.append(f"test {test}: no file {path}")
+            elif name not in file.read_text(encoding="utf-8"):
+                found.append(f"test {test}: {path} does not contain {name}")
+        elif require_name:
+            found.append(f"test {test} is not written path::name")
+        elif not file.is_file():
+            found.append(f"test {test}: no file {path}")
+    return found
+
+
 class Criterion(Need):
     """An observable condition that a story is met. Whether it is met is never stored: a test it names exists, or a
     person checks it as `manual` says, or it is a gap. A test is named `path::name`; by default the file must exist and
@@ -352,17 +372,7 @@ class Criterion(Need):
     manual: str = ""  # one sentence: how a person checks it, when no test can
 
     def check(self):
-        found = []
-        for test in self.tests:
-            path, sep, name = test.partition("::")
-            file = ROOT / path
-            if not sep or not name:
-                found.append(f"test {test} is not written path::name")
-            elif not file.is_file():
-                found.append(f"test {test}: no file {path}")
-            elif name not in file.read_text(encoding="utf-8"):
-                found.append(f"test {test}: {path} does not contain {name}")
-        return found
+        return _check_tests(self.tests, require_name=True)
 
     def tag(self):
         n = len(self.tests)
@@ -386,6 +396,7 @@ class Constraint(KnowledgeObject):
     anywhere = True
     relations = {"because": RESTS_ON}
     because: tuple
+    tests: tuple = ()
 
 
 class Actor(CodeObject):
@@ -414,6 +425,7 @@ class Module(CodeObject):
     depends_on: tuple = ()  # the modules this one needs, never its own whole or its own parts
     because: tuple = ()  # the decisions that shape it and the concepts it follows
     satisfies: tuple = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
+    tests: tuple = ()
 
     def owns(self, path: str) -> int:
         """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
@@ -426,6 +438,7 @@ class Scenario(KnowledgeObject):
     chapter = (6,)
     relations = {"involves": RESTS_ON}
     involves: tuple
+    tests: tuple = ()
 
 
 class Node(KnowledgeObject):
@@ -443,6 +456,7 @@ class Concept(KnowledgeObject):
     relations = {"because": RESTS_ON}
     rule: str
     because: tuple
+    tests: tuple = ()
 
     def prose(self):
         return [self.rule] + super().prose()
@@ -460,6 +474,7 @@ class Decision(KnowledgeObject):
     relations = {"because": RESTS_ON, "options": TRACE}
     because: tuple
     options: tuple
+    tests: tuple = ()
 
     def detail(self):
         rejected = [o if isinstance(o, str) else o.summary for o in self.options]
@@ -495,6 +510,7 @@ class Rule(CodeObject):
     anywhere = True
     relations = {"because": RESTS_ON}
     because: tuple
+    tests: tuple = ()
 
 
 class Standard(KnowledgeObject):
@@ -1144,6 +1160,8 @@ def problems(
     for obj in graph.objs:
         found += [(graph.name_of[obj], p) for p in _sentence_problems(obj)]
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
+        if not isinstance(obj, Criterion) and getattr(obj, "tests", ()):
+            found += [(graph.name_of[obj], p) for p in _check_tests(obj.tests)]
         if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in _many(getattr(obj, obj.reasoned))):
             found.append((graph.name_of[obj], f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object"))
         if obj.collect and not graph.inn[obj]:
