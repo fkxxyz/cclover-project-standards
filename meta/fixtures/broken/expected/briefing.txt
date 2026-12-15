@@ -2,8 +2,9 @@
 
 ## Types
 - Actor (0): Who or what outside the system exchanges information with it?
+- Agent (2): Which agent role operates the product on a user's behalf?
 - Anchor (2): Which place in a hand-written file is cited?
-- Circumstance (0): What holds of a user's situation that the product must work within?
+- Circumstance (0): What holds of a user's or agent's situation that the product must work within?
 - Concept (1): Which practice do many modules follow, and what does it require?
 - Constraint (0): What may the design not choose freely, and why?
 - Criterion (1): How does one observe that a story is met?
@@ -26,10 +27,10 @@
 - Section (1): Which part of a guide is this, and what does it hold?
 - Situation (1): In which situation does a user come to the product?
 - Standard (0): What must every session know or do, whatever its task?
-- Story (1): Which user, in which situation, wants to do what, and why?
+- Story (3): Which user or agent, in which situation, wants to do what, and why?
 - Strategy (0): Which fundamental approach shapes the system, and what does it rest on?
 - Term (3): What does a word mean in this project?
-- User (1): Who uses the product?
+- User (2): Who uses the product?
 
 ## Areas
 - faults.away (1): Another whole
@@ -52,7 +53,7 @@
 - `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 816 of 50 tokens
+first layer: 839 of 50 tokens
 
 ## Health
-57 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), +21 more. Run `check` for the details.
+63 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), +24 more. Run `check` for the details.

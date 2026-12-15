@@ -23,13 +23,15 @@ from pathlib import Path, PurePosixPath
 from typing import ClassVar, cast, dataclass_transform
 
 VERSION = 1
-Problem = str
+_Problem = str
 ROOT = (
     Path(__file__).resolve().parent.parent
 )  # the project's root: the directory holding the knowledge package
 _PACKAGE = __package__ or ""
 _NAMELESS = "(whole system)"
-_born = itertools.count()  # creation order, which is the order a guide's sections are rendered in
+_born = (
+    itertools.count()
+)  # creation order, which is the order a guide's sections are rendered in
 LIMIT = 240  # characters in one string: every string an object holds is one sentence
 _BREAK = re.compile(r"[.!?][\"')\]`*]*\s+[A-Z\"'(`*]")
 
@@ -40,13 +42,18 @@ _BREAK = re.compile(r"[.!?][\"')\]`*]*\s+[A-Z\"'(`*]")
 class Relation(enum.Enum):
     """How a field refers to the objects it holds. Every field that holds objects declares one, so a check treats a
     reference by its kind, never by its field's name. The kinds are UML's and SysML's, with three departures: SysML's
-    allocate is part of RESTS_ON, a category is a TRACE, and APPLIES_TO has no counterpart there."""
+    allocate is part of RESTS_ON, a category is a TRACE, and APPLIES_TO has no counterpart there.
+    """
 
-    COMPOSITION = "composition"  # a part of its whole: UML composition, SysML containment
+    COMPOSITION = (
+        "composition"  # a part of its whole: UML composition, SysML containment
+    )
     USE = "use"  # a module needs another module: UML usage, «use»
     SATISFY = "satisfy"  # the architecture element responsible for meeting a requirement: SysML «satisfy»
     VERIFY = "verify"  # what shows that it holds: SysML «verify»
-    APPLIES_TO = "applies to"  # the situation or the user it is for: no UML or SysML counterpart
+    APPLIES_TO = (
+        "applies to"  # the situation or the user it is for: no UML or SysML counterpart
+    )
     RESTS_ON = "rests on"  # when the target changes, this is judged again: UML dependency in its general sense
     TRACE = "trace"  # a citation or a category, which shows only that something uses the target: SysML «trace»
 
@@ -79,12 +86,20 @@ class KnowledgeObject(ABC):
     acyclic: ClassVar[bool] = (
         False  # a cycle of references through such objects is a failure
     )
-    reasoned: ClassVar[str] = ""  # the field holding a rule's or a choice's reason: one that references no object is a failure
-    anywhere: ClassVar[bool] = False  # may belong to no module: system-wide by nature, or a pointer its own check guards
-    relations: ClassVar[dict] = {}  # field name -> Relation, for every field that holds objects
+    reasoned: ClassVar[str] = (
+        ""  # the field holding a rule's or a choice's reason: one that references no object is a failure
+    )
+    anywhere: ClassVar[bool] = (
+        False  # may belong to no module: system-wide by nature, or a pointer its own check guards
+    )
+    relations: ClassVar[dict] = (
+        {}
+    )  # field name -> Relation, for every field that holds objects
 
     summary: str
-    text: tuple = ()  # further sentences, for what the summary and the fields cannot say
+    text: (
+        str | tuple[str, ...]
+    ) = ()  # further sentences, for what the summary and the fields cannot say
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -102,10 +117,10 @@ class KnowledgeObject(ABC):
         )  # the module that created it
         self._order = next(_born)
 
-    def check(self) -> list[Problem]:
+    def check(self) -> list[_Problem]:
         return []
 
-    def warn(self) -> list[Problem]:
+    def warn(self) -> list[_Problem]:
         return []
 
     def tag(self) -> str:
@@ -223,21 +238,29 @@ def _sentences(value, field: str):
     elif isinstance(value, (list, tuple)):
         for i, item in enumerate(value):
             yield from _sentences(item, f"{field}[{i}]")
-    elif dataclasses.is_dataclass(value) and not isinstance(value, (type, KnowledgeObject)):
+    elif dataclasses.is_dataclass(value) and not isinstance(
+        value, (type, KnowledgeObject)
+    ):
         for f in dataclasses.fields(value):
             yield from _sentences(getattr(value, f.name), f"{field}.{f.name}")
 
 
-def _sentence_problems(obj) -> list[Problem]:
+def _sentence_problems(obj) -> list[_Problem]:
     found = []
     for f in dataclasses.fields(obj):
         for field, text in _sentences(getattr(obj, f.name), f.name):
             if "\n" in text:
-                found.append(f"{field}: holds a line break; make it a tuple of sentences")
+                found.append(
+                    f"{field}: holds a line break; make it a tuple of sentences"
+                )
             elif len(text) > LIMIT:
-                found.append(f"{field}: {len(text)} characters, over {LIMIT}; say less, or make it a tuple of sentences")
+                found.append(
+                    f"{field}: {len(text)} characters, over {LIMIT}; say less, or make it a tuple of sentences"
+                )
             elif _BREAK.search(text):
-                found.append(f"{field}: holds more than one sentence; make it a tuple of sentences")
+                found.append(
+                    f"{field}: holds more than one sentence; make it a tuple of sentences"
+                )
     return found
 
 
@@ -246,7 +269,7 @@ class CodeObject(KnowledgeObject):
     """An object that describes code: it cannot be created until its class says how it is checked against the code."""
 
     @abstractmethod
-    def check(self) -> list[Problem]: ...
+    def check(self) -> list[_Problem]: ...
 
 
 # --- Requirements: what the product must do or be, and for whom, never how ---------------------------------------
@@ -258,10 +281,16 @@ class CodeObject(KnowledgeObject):
 class Premise(KnowledgeObject):
     """What the architecture and the guides rest on: a requirement or a fact."""
 
-    provisional: bool = False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
+    provisional: bool = (
+        False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
+    )
 
     def warn(self):
-        return ["provisional: inferred by an agent, not yet confirmed by the user"] if self.provisional else []
+        return (
+            ["provisional: inferred by an agent, not yet confirmed by the user"]
+            if self.provisional
+            else []
+        )
 
 
 class Need(Premise):
@@ -290,10 +319,50 @@ class User(Need):
     collect = True  # a user no story serves leaves
 
 
+class Agent(Need):
+    question = "Which agent role operates the product on a user's behalf?"
+    collect = True  # an agent no story or circumstance uses leaves
+    relations = {"acts_for": APPLIES_TO}
+    acts_for: "User | tuple"
+    excludes: tuple = ()  # sentences: what this agent role deliberately does not do
+
+    def check(self):
+        acts = [u for u in _many(self.acts_for) if u is not None]
+        return (
+            [] if acts else ["acts_for is empty: an agent acts for at least one user"]
+        )
+
+    def detail(self):
+        return [f"excludes: {e}" for e in self.excludes]
+
+
 class Circumstance(Need):
-    question = "What holds of a user's situation that the product must work within?"
-    relations = {"user": APPLIES_TO}
-    user: User
+    question = (
+        "What holds of a user's or agent's situation that the product must work within?"
+    )
+    relations = {"user": APPLIES_TO, "agent": APPLIES_TO}
+    user: "User | tuple | None" = None
+    agent: "Agent | tuple | None" = None
+
+    def check(self):
+        users = [u for u in _many(self.user) if u is not None]
+        agents = [a for a in _many(self.agent) if a is not None]
+        found = []
+        if not users and not agents:
+            found.append(
+                "user and agent are both empty: name who this circumstance applies to"
+            )
+        found += [
+            f"user holds {type(u).__name__}, not User"
+            for u in users
+            if isinstance(u, (Situation, Agent))
+        ]
+        found += [
+            f"agent holds {type(a).__name__}, not Agent"
+            for a in agents
+            if isinstance(a, (Situation, User))
+        ]
+        return found
 
 
 class Situation(Need):
@@ -319,20 +388,26 @@ class Quality(Need):
     target: str = ""  # measurable; without one it is warned
     tests: tuple = ()
 
-    def tag(self):
+    def tag(self) -> str:
         return self.kind.name if self.kind else ""
 
     def warn(self):
-        return super().warn() + (["has no measurable target"] if not self.target else [])
+        return super().warn() + (
+            ["has no measurable target"] if not self.target else []
+        )
 
 
 class Feature(Need):
     question = "Which capability does the product offer, and where does it stop?"
     acyclic = True
     relations = {"parent": COMPOSITION, "serves": RESTS_ON, "qualities": RESTS_ON}
-    parent: "Feature | None" = None  # a feature without one is top-level and serves a goal
+    parent: "Feature | None" = (
+        None  # a feature without one is top-level and serves a goal
+    )
     serves: tuple = ()  # goals
-    qualities: tuple = ()  # the qualities that cut across it, referenced rather than restated
+    qualities: (
+        tuple
+    ) = ()  # the qualities that cut across it, referenced rather than restated
     excludes: tuple = ()  # sentences: what it deliberately does not do
 
     def detail(self):
@@ -340,19 +415,51 @@ class Feature(Need):
 
 
 class Story(Need):
-    question = "Which user, in which situation, wants to do what, and why?"
-    relations = {"of": COMPOSITION, "user": APPLIES_TO, "situation": APPLIES_TO}
+    question = "Which user or agent, in which situation, wants to do what, and why?"
+    relations = {
+        "of": COMPOSITION,
+        "user": APPLIES_TO,
+        "agent": APPLIES_TO,
+        "situation": APPLIES_TO,
+    }
     of: Feature
-    user: User
     want: str
     so_that: str  # the reason: where the wording of what rests on it comes from
+    user: "User | tuple | None" = None
+    agent: "Agent | tuple | None" = None
     situation: "Situation | None" = None
+
+    def check(self):
+        users = [u for u in _many(self.user) if u is not None]
+        agents = [a for a in _many(self.agent) if a is not None]
+        found = []
+        if not users and not agents:
+            found.append("user and agent are both empty: name who operates this story")
+        found += [
+            f"user holds {type(u).__name__}, not User"
+            for u in users
+            if isinstance(u, (Situation, Agent))
+        ]
+        found += [
+            f"agent holds {type(a).__name__}, not Agent"
+            for a in agents
+            if isinstance(a, (Situation, User))
+        ]
+        if users and agents:
+            user_set = {u for u in users if isinstance(u, User)}
+            if user_set:
+                for a in agents:
+                    if isinstance(a, Agent) and not (set(_many(a.acts_for)) & user_set):
+                        found.append(
+                            f"agent {a.summary!r} acts for none of the story's users"
+                        )
+        return found
 
     def detail(self):
         return [f"wants: {self.want}", f"so that: {self.so_that}"]
 
 
-def _check_tests(tests: tuple, *, require_name: bool = False) -> list[Problem]:
+def _check_tests(tests: tuple, *, require_name: bool = False) -> list[_Problem]:
     found = []
     for test in tests:
         path, sep, name = test.partition("::")
@@ -439,15 +546,27 @@ class Module(CodeObject):
     question = "What is this part of the system responsible for? (the summary)"
     chapter = (5,)
     acyclic = True  # `depends_on` cannot loop
-    relations = {"parent": COMPOSITION, "depends_on": USE, "because": RESTS_ON, "satisfies": SATISFY}
-    parent: "Module | None" = None  # the part of which this one is a part; a module without one is an area
-    depends_on: tuple = ()  # the modules this one needs, never its own whole or its own parts
+    relations = {
+        "parent": COMPOSITION,
+        "depends_on": USE,
+        "because": RESTS_ON,
+        "satisfies": SATISFY,
+    }
+    parent: "Module | None" = (
+        None  # the part of which this one is a part; a module without one is an area
+    )
+    depends_on: (
+        tuple
+    ) = ()  # the modules this one needs, never its own whole or its own parts
     because: tuple = ()  # the decisions that shape it and the concepts it follows
-    satisfies: tuple = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
+    satisfies: (
+        tuple
+    ) = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
 
     def owns(self, path: str) -> int:
         """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
-        specific. A class that names paths overrides this; `where` answers with the module that claims a path most."""
+        specific. A class that names paths overrides this; `where` answers with the module that claims a path most.
+        """
         return 0
 
 
@@ -456,7 +575,9 @@ class Scenario(KnowledgeObject):
     chapter = (6,)
     relations = {"involves": RESTS_ON, "serves": RESTS_ON}
     involves: tuple
-    serves: tuple = ()  # goals, features, stories, or qualities this runtime interaction exists for
+    serves: (
+        tuple
+    ) = ()  # goals, features, stories, or qualities this runtime interaction exists for
     tests: tuple = ()
 
 
@@ -547,7 +668,9 @@ class Standard(KnowledgeObject):
 
 class Document(CodeObject):
     question = "What prose lives in a file, and when should it be read?"
-    anywhere = True  # a registered file, guarded by its check and by EveryFileIsDocument
+    anywhere = (
+        True  # a registered file, guarded by its check and by EveryFileIsDocument
+    )
     relations = {"when": APPLIES_TO}
     path: str  # under the project root
     when: object  # the situations it is read in, one or a tuple, each a Situation or, before requirements exist, a sentence
@@ -587,7 +710,9 @@ class Generated(CodeObject):
         if not file.exists():
             return [f"{self.path} is missing: run `python -m {_PACKAGE} render`"]
         if file.read_text(encoding="utf-8") != self.render():
-            return [f"{self.path} differs from its objects: edit the objects, then run `python -m {_PACKAGE} render`"]
+            return [
+                f"{self.path} differs from its objects: edit the objects, then run `python -m {_PACKAGE} render`"
+            ]
         return []
 
 
@@ -595,7 +720,11 @@ def _compose(whole) -> str:
     """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created."""
     front = [f"{key}: {value}" for key, value in getattr(whole, "front", ())]
     out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", ""]
-    out += ["Read when: " + " ".join(map(_say, _many(whole.when))), ""] if isinstance(whole, Guide) else []
+    out += (
+        ["Read when: " + " ".join(map(_say, _many(whole.when))), ""]
+        if isinstance(whole, Guide)
+        else []
+    )
     out += [" ".join(map(_say, (whole.summary,) + tuple(whole.why)))]
     for section in _parts(whole):
         out += section.lines(whole, 2)
@@ -623,11 +752,15 @@ class Page(Generated):
     """A tracked file composed of sections like a guide, for a reader that cannot run a command: a framework that loads
     it by its path, or a person."""
 
-    question = "Which file does a framework load or a person read, and what does it say?"
+    question = (
+        "Which file does a framework load or a person read, and what does it say?"
+    )
     title: str
     why: tuple = ()
     relations = {"why": RESTS_ON}
-    front: tuple = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
+    front: (
+        tuple
+    ) = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
 
     def render(self) -> str:
         return _compose(self)
@@ -637,9 +770,14 @@ class Section(KnowledgeObject):
     """A part of a guide, or of another section. The summary is its heading."""
 
     question = "Which part of a guide is this, and what does it hold?"
-    relations = {"of": COMPOSITION, "items": TRACE}  # an element among the items refers by its own fields' relations
+    relations = {
+        "of": COMPOSITION,
+        "items": TRACE,
+    }  # an element among the items refers by its own fields' relations
     of: "Guide | Page | Section"
-    items: tuple = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
+    items: (
+        tuple
+    ) = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
 
     def whole(self) -> "Guide | Page":
         return self.of if isinstance(self.of, (Guide, Page)) else self.of.whole()
@@ -668,15 +806,26 @@ class Anchor(CodeObject):
         if not file.exists():
             return [f"path does not exist: {self.file}"]
         start = re.compile(rf"^(#+ |\*\*)(\d+\. )?{re.escape(self.summary)}", re.M)
-        return [] if start.search(file.read_text(encoding="utf-8")) else [f'{self.file} has no heading "{self.summary}"']
+        return (
+            []
+            if start.search(file.read_text(encoding="utf-8"))
+            else [f'{self.file} has no heading "{self.summary}"']
+        )
 
 
 def _parts(whole) -> list:
-    return sorted((o for o in objects() if isinstance(o, Section) and o.of is whole), key=lambda o: o._order)
+    return sorted(
+        (o for o in objects() if isinstance(o, Section) and o.of is whole),
+        key=lambda o: o._order,
+    )
 
 
 def _resolve(value):
-    return value() if callable(value) and not isinstance(value, (type, KnowledgeObject)) else value
+    return (
+        value()
+        if callable(value) and not isinstance(value, (type, KnowledgeObject))
+        else value
+    )
 
 
 def _kind(item):
@@ -699,7 +848,11 @@ def _many(value) -> tuple:
 def _say(reason) -> str:
     """A reason as a sentence: a string as written, an object as its summary, which is how a guide's wording rests on a
     requirement or a fact instead of restating it."""
-    return reason if isinstance(reason, str) else _resolve(reason).summary
+    return (
+        reason
+        if isinstance(reason, str)
+        else cast(KnowledgeObject, _resolve(reason)).summary
+    )
 
 
 def _cite(see, whole) -> str:
@@ -709,8 +862,16 @@ def _cite(see, whole) -> str:
     for target in map(_resolve, _many(_resolve(see))):
         if isinstance(target, Section):
             home = target.whole()
-            where = f"`guide {_short(home)}`" if isinstance(home, Guide) else f"`{home.path}`"
-            cites.append(f'"{target.summary}"' if home is whole else f'{where}, "{target.summary}"')
+            where = (
+                f"`guide {_short(home)}`"
+                if isinstance(home, Guide)
+                else f"`{home.path}`"
+            )
+            cites.append(
+                f'"{target.summary}"'
+                if home is whole
+                else f'{where}, "{target.summary}"'
+            )
         elif isinstance(target, Guide):
             cites.append(f"`guide {_short(target)}`")
         elif isinstance(target, (Generated, Document)):
@@ -718,7 +879,11 @@ def _cite(see, whole) -> str:
         elif isinstance(target, Anchor):
             cites.append(f'`{target.file}`, "{target.summary}"')
         else:
-            cites.append(f"`{_current.name_of[target]}`" if _current else target.summary)
+            cites.append(
+                f"`{_current.name_of[target]}`"
+                if _current
+                else cast(KnowledgeObject, target).summary
+            )
     return f" ({'; '.join(cites)})"
 
 
@@ -735,15 +900,25 @@ def _render_run(kind, run, whole) -> list[str]:
         for n, p in enumerate(run):
             out += ([""] if n else []) + [f"**{p.claim}**{_cite(p.see, whole)}"]
             premises = [_say(b) for b in p.because]
-            out += (["", "Because:"] + [f"{i}. {b}" for i, b in enumerate(premises, 1)]) if premises else []
+            out += (
+                (["", "Because:"] + [f"{i}. {b}" for i, b in enumerate(premises, 1)])
+                if premises
+                else []
+            )
             out += (["", "So:"] + [f"- {c}" for c in p.so]) if p.so else []
         return out
     if kind is Route:
-        rows = {}  # one row per situation, in the order the run first reaches it, naming everything read in it
+        rows = (
+            {}
+        )  # one row per situation, in the order the run first reaches it, naming everything read in it
         for r in run:
             for w in map(_resolve, _many(r.when)):
-                rows.setdefault(w, []).append(f"`guide {_short(r)}`" if isinstance(r, Guide) else f"`{r.path}`")
-        out += ["| When | Read |", "| --- | --- |"] + [f"| {_say(w)} | {', '.join(reads)} |" for w, reads in rows.items()]
+                rows.setdefault(w, []).append(
+                    f"`guide {_short(r)}`" if isinstance(r, Guide) else f"`{r.path}`"
+                )
+        out += ["| When | Read |", "| --- | --- |"] + [
+            f"| {_say(w)} | {', '.join(reads)} |" for w, reads in rows.items()
+        ]
     if kind is Case:
         out += ["| When | Do |", "| --- | --- |"]
         out += [f"| {c.when} | {c.do}{_cite(c.see, whole)} |" for c in run]
@@ -752,13 +927,20 @@ def _render_run(kind, run, whole) -> list[str]:
         out += [f"| {r.option} | {r.why}{_cite(r.see, whole)} |" for r in run]
     elif kind is Measure:
         out += ["| Measured | Value | How |", "| --- | --- | --- |"]
-        out += [f"| {m.what} | {m.value}{' ' + m.unit if m.unit else ''} | {m.method}{_cite(m.see, whole)} |" for m in run]
+        out += [
+            f"| {m.what} | {m.value}{' ' + m.unit if m.unit else ''} | {m.method}{_cite(m.see, whole)} |"
+            for m in run
+        ]
     for n, item in enumerate(run, 1):
         if kind is Point:
-            out.append(f"- **{item.claim}**{' ' + _say(item.why) if item.why else ''}{_cite(item.see, whole)}")
+            out.append(
+                f"- **{item.claim}**{' ' + _say(item.why) if item.why else ''}{_cite(item.see, whole)}"
+            )
             out += more(item, "  ")
         elif kind is Step:
-            out.append(f"{n}. **{item.do}**{' ' + _say(item.how) if item.how else ''}{_cite(item.see, whole)}")
+            out.append(
+                f"{n}. **{item.do}**{' ' + _say(item.how) if item.how else ''}{_cite(item.see, whole)}"
+            )
             out += more(item, "   ")
         elif kind is Question:
             out.append(f"- {item.ask}{_cite(item.see, whole)}")
@@ -800,11 +982,17 @@ class EveryFileIsDocument(Rule):
         return found
 
     def warn(self):
-        debt_items = [p for p in self._candidates() if isinstance(_resolve(self.whitelist.get(p)), Debt)]
+        debt_items = [
+            p
+            for p in self._candidates()
+            if isinstance(_resolve(self.whitelist.get(p)), Debt)
+        ]
         if not debt_items:
             return []
         noun = "document" if len(debt_items) == 1 else "documents"
-        return [f"{len(debt_items)} Debt-whitelisted {noun}, first: {', '.join(debt_items[:3])}"]
+        return [
+            f"{len(debt_items)} Debt-whitelisted {noun}, first: {', '.join(debt_items[:3])}"
+        ]
 
 
 _TESTED = (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)
@@ -812,16 +1000,23 @@ _TESTED = (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)
 
 class EveryTestIsReferenced(Rule):
     """Every test file matching `glob` (relative to the root, outside `unmigrated` prefixes) is named in `tests` on a
-    verifiable claim object, and every `tests` path matches a declared test rule's `glob`."""
+    verifiable claim object, and every `tests` path matches a declared test rule's `glob`.
+    """
 
     glob: str
-    unmigrated: tuple = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
+    unmigrated: (
+        tuple
+    ) = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
 
     def _matches(self) -> set[str]:
-        return {p.relative_to(ROOT).as_posix() for p in ROOT.glob(self.glob) if p.is_file()}
+        return {
+            p.relative_to(ROOT).as_posix() for p in ROOT.glob(self.glob) if p.is_file()
+        }
 
     def _under_unmigrated(self, path: str) -> bool:
-        return any(path == p or path.startswith(p.rstrip("/") + "/") for p in self.unmigrated)
+        return any(
+            path == p or path.startswith(p.rstrip("/") + "/") for p in self.unmigrated
+        )
 
     def check(self):
         named = {
@@ -830,9 +1025,15 @@ class EveryTestIsReferenced(Rule):
             if isinstance(o, _TESTED)
             for t in getattr(o, "tests", ())
         }
-        loose = sorted(p for p in self._matches() if p not in named and not self._under_unmigrated(p))
+        loose = sorted(
+            p
+            for p in self._matches()
+            if p not in named and not self._under_unmigrated(p)
+        )
         found = (
-            [f"{len(loose)} test files match {self.glob} and no claim names them, first: {', '.join(loose[:3])}"]
+            [
+                f"{len(loose)} test files match {self.glob} and no claim names them, first: {', '.join(loose[:3])}"
+            ]
             if loose
             else []
         )
@@ -844,7 +1045,9 @@ class EveryTestIsReferenced(Rule):
                     for t in getattr(o, "tests", ()):
                         path = Path(t.partition("::")[0]).as_posix()
                         if (ROOT / path).is_file() and path not in allowed:
-                            found.append(f"test {t} does not match any EveryTestIsReferenced glob")
+                            found.append(
+                                f"test {t} does not match any EveryTestIsReferenced glob"
+                            )
         return found
 
     def warn(self):
@@ -856,11 +1059,15 @@ class EveryTestIsReferenced(Rule):
             if isinstance(o, _TESTED)
             for t in getattr(o, "tests", ())
         }
-        legacy = [p for p in self._matches() if p not in named and self._under_unmigrated(p)]
+        legacy = [
+            p for p in self._matches() if p not in named and self._under_unmigrated(p)
+        ]
         if not legacy:
             return []
         n = len(legacy)
-        return [f"{n} test file{'s' * (n != 1)} under unmigrated still {'lack' if n != 1 else 'lacks'} a claim"]
+        return [
+            f"{n} test file{'s' * (n != 1)} under unmigrated still {'lack' if n != 1 else 'lacks'} a claim"
+        ]
 
 
 def _glob_match(path: str, pattern: str) -> bool:
@@ -874,12 +1081,17 @@ def _glob_match(path: str, pattern: str) -> bool:
         if part == "**":
             rx.append(r".*" if i == len(parts) - 1 else r"(?:.+/)?")
         else:
-            seg = "".join("[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c) for c in part)
+            seg = "".join(
+                "[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c)
+                for c in part
+            )
             rx.append(seg + ("/" if i < len(parts) - 1 else ""))
     return re.fullmatch("".join(rx), path) is not None
 
 
-_run_cache: "dict | None" = None  # per-run scan cache, populated and cleared inside `_evaluate`
+_run_cache: "dict | None" = (
+    None  # per-run scan cache, populated and cleared inside `_evaluate`
+)
 
 
 def _project_files() -> list[str]:
@@ -889,7 +1101,10 @@ def _project_files() -> list[str]:
         return cache["files"]
     files = None
     if (ROOT / ".git").exists() or subprocess.run(
-        ["git", "rev-parse", "--is-inside-work-tree"], cwd=ROOT, capture_output=True, text=True
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     ).returncode == 0:
         done = subprocess.run(
             ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
@@ -902,7 +1117,9 @@ def _project_files() -> list[str]:
     if files is None:
         files = []
         for dirpath, dirnames, filenames in os.walk(ROOT):
-            dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d != "__pycache__")
+            dirnames[:] = sorted(
+                d for d in dirnames if not d.startswith(".") and d != "__pycache__"
+            )
             rel_dir = Path(dirpath).relative_to(ROOT)
             for name in sorted(filenames):
                 if name.startswith("."):
@@ -931,7 +1148,9 @@ def _known_documents() -> tuple[set[str], list[str]]:
     return exact, prefixes
 
 
-def _validate_whitelist(active: set[str], whitelist: dict) -> tuple[list[Problem], set[str]]:
+def _validate_whitelist(
+    active: set[str], whitelist: dict
+) -> tuple[list[_Problem], set[str]]:
     found = []
     valid_exempt: set[str] = set()
     for target, reason in sorted(whitelist.items()):
@@ -945,11 +1164,17 @@ def _validate_whitelist(active: set[str], whitelist: dict) -> tuple[list[Problem
     return found, valid_exempt
 
 
-def _check_limit(hits: list[tuple[str, int]], max_limit: "int | None", whitelist: dict, over_msg) -> list[Problem]:
+def _check_limit(
+    hits: list[tuple[str, int]], max_limit: "int | None", whitelist: dict, over_msg
+) -> list[_Problem]:
     found, valid_exempt = _validate_whitelist({target for target, _ in hits}, whitelist)
     if max_limit is not None:
         over = sorted(
-            ((target, n) for target, n in hits if n > max_limit and target not in valid_exempt),
+            (
+                (target, n)
+                for target, n in hits
+                if n > max_limit and target not in valid_exempt
+            ),
             key=lambda item: (-item[1], item[0]),
         )
         for target, count in over:
@@ -965,7 +1190,7 @@ def _warn_limit(
     singular: str,
     plural: str,
     unit: str,
-) -> list[Problem]:
+) -> list[_Problem]:
     soft = []
     debt_items = []
     for target, count in sorted(hits, key=lambda item: (-item[1], item[0])):
@@ -989,7 +1214,9 @@ def _warn_limit(
     if debt_items:
         noun = singular if len(debt_items) == 1 else plural
         worst = ", ".join(f"{t} ({n})" for t, n in debt_items[:3])
-        out.append(f"{len(debt_items)} Debt-whitelisted {noun} over {warn_limit} {unit}, worst: {worst}")
+        out.append(
+            f"{len(debt_items)} Debt-whitelisted {noun} over {warn_limit} {unit}, worst: {worst}"
+        )
     return out
 
 
@@ -1008,15 +1235,21 @@ class FileLineLimit(Rule):
         cache = _run_cache
         if cache is not None and self in cache:
             return cache[self]
-        generated = {Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)}
+        generated = {
+            Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)
+        }
         hits = []
         for path in _project_files():
             if path in generated or any(_glob_match(path, pat) for pat in self.exclude):
                 continue
             if not any(_glob_match(path, pat) for pat in self.globs):
                 continue
-            lines = len((ROOT / path).read_text(encoding="utf-8", errors="replace").splitlines())
-            if lines > self.warn_lines or (self.max_lines is not None and lines > self.max_lines):
+            lines = len(
+                (ROOT / path).read_text(encoding="utf-8", errors="replace").splitlines()
+            )
+            if lines > self.warn_lines or (
+                self.max_lines is not None and lines > self.max_lines
+            ):
                 hits.append((path, lines))
         if cache is not None:
             cache[self] = hits
@@ -1031,7 +1264,15 @@ class FileLineLimit(Rule):
         )
 
     def warn(self):
-        return _warn_limit(self._scan(), self.warn_lines, self.max_lines, self.whitelist, "file", "files", "lines")
+        return _warn_limit(
+            self._scan(),
+            self.warn_lines,
+            self.max_lines,
+            self.whitelist,
+            "file",
+            "files",
+            "lines",
+        )
 
 
 class DirectoryFileLimit(Rule):
@@ -1048,7 +1289,9 @@ class DirectoryFileLimit(Rule):
         cache = _run_cache
         if cache is not None and self in cache:
             return cache[self]
-        generated = {Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)}
+        generated = {
+            Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)
+        }
         entries: dict[str, set[str]] = {}
         for path in _project_files():
             if path in generated or any(_glob_match(path, pat) for pat in self.exclude):
@@ -1056,13 +1299,16 @@ class DirectoryFileLimit(Rule):
             parts = PurePosixPath(path).parts
             for i in range(len(parts)):
                 parent = "." if i == 0 else "/".join(parts[:i])
-                if parent != "." and any(_glob_match(parent, pat) for pat in self.exclude):
+                if parent != "." and any(
+                    _glob_match(parent, pat) for pat in self.exclude
+                ):
                     break
                 entries.setdefault(parent, set()).add(parts[i])
         hits = [
             (d, len(children))
             for d, children in entries.items()
-            if len(children) > self.warn_files or (self.max_files is not None and len(children) > self.max_files)
+            if len(children) > self.warn_files
+            or (self.max_files is not None and len(children) > self.max_files)
         ]
         if cache is not None:
             cache[self] = hits
@@ -1078,14 +1324,30 @@ class DirectoryFileLimit(Rule):
 
     def warn(self):
         return _warn_limit(
-            self._scan(), self.warn_files, self.max_files, self.whitelist, "directory", "directories", "entries"
+            self._scan(),
+            self.warn_files,
+            self.max_files,
+            self.whitelist,
+            "directory",
+            "directories",
+            "entries",
         )
 
 
 # --- What each relation joins -------------------------------------------------------------------------------------
 # Strict by design: a pairing no project has needed fails, and the skill adds it, with a fixture, when one does.
 
-_GROUNDS = (Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt)  # what can be rested on
+_GROUNDS = (
+    Premise,
+    Decision,
+    Concept,
+    Constraint,
+    Strategy,
+    Evidence,
+    Module,
+    Actor,
+    Debt,
+)  # what can be rested on
 JOINS: dict = {
     COMPOSITION: (
         (Module, Module),
@@ -1097,11 +1359,38 @@ JOINS: dict = {
     USE: ((Module, Module),),
     SATISFY: ((Module, (Feature, Story, Quality)),),
     VERIFY: ((Fact, Evidence),),
-    APPLIES_TO: (((Story, Circumstance, Actor, Guide, Generated, Document), (Situation, User)),),
+    APPLIES_TO: (
+        (
+            (Story, Circumstance, Actor, Guide, Generated, Document),
+            (Situation, User, Agent),
+        ),
+        (Agent, User),
+    ),
     RESTS_ON: (
-        (Need, Premise),  # requirements rest only on requirements and facts, never on the architecture above them
+        (
+            Need,
+            Premise,
+        ),  # requirements rest only on requirements and facts, never on the architecture above them
         (Fact, Fact),
-        ((Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Guide, Page, Section), _GROUNDS),
+        (
+            (
+                Constraint,
+                Strategy,
+                Concept,
+                Decision,
+                Module,
+                Actor,
+                Scenario,
+                Node,
+                Debt,
+                Rule,
+                Standard,
+                Guide,
+                Page,
+                Section,
+            ),
+            _GROUNDS,
+        ),
     ),
     TRACE: ((KnowledgeObject, KnowledgeObject),),
 }
@@ -1111,7 +1400,7 @@ def _names(classes) -> str:
     return ", ".join(c.__name__ for c in _many(classes))
 
 
-def _joins(graph: "Graph") -> list[tuple[str, Problem]]:
+def _joins(graph: "Graph") -> list[tuple[str, _Problem]]:
     found = []
     for obj in graph.objs:
         for field, relation, target in graph.edges[obj]:
@@ -1125,13 +1414,17 @@ def _joins(graph: "Graph") -> list[tuple[str, Problem]]:
                 (
                     graph.name_of[obj],
                     f"{field}: holds {graph.name_of[target]}, a {type(target).__name__}, which `{relation.value}` from a {type(obj).__name__} "
-                    + (f"cannot reach; it reaches only {'; '.join(allowed)}" if allowed else "cannot reach, since it starts from no such class"),
+                    + (
+                        f"cannot reach; it reaches only {'; '.join(allowed)}"
+                        if allowed
+                        else "cannot reach, since it starts from no such class"
+                    ),
                 )
             )
     return found
 
 
-def _exists(path: str) -> list[Problem]:
+def _exists(path: str) -> list[_Problem]:
     return [] if (ROOT / path).exists() else [f"path does not exist: {path}"]
 
 
@@ -1213,7 +1506,7 @@ class Graph:
                     bound.setdefault(val, []).append(
                         f"{modname[len(package) + 1:]}.{key}"
                     )
-        self.naming: list[tuple[str, Problem]] = []
+        self.naming: list[tuple[str, _Problem]] = []
         self.name_of: dict = {}
         for obj in (o for o in gc.get_objects() if isinstance(o, KnowledgeObject)):
             names = sorted(bound.get(obj, []))
@@ -1246,17 +1539,35 @@ class Graph:
                 if k.startswith("_"):
                     continue
                 try:
-                    found = [(k, r, t) for r, t in _links(v, declared.get(k)) if t in self.name_of]
+                    found = [
+                        (k, r, t)
+                        for r, t in _links(v, declared.get(k))
+                        if t in self.name_of
+                    ]
                 except Exception as exc:
-                    self.naming.append((self.name_of[o], f"{k}: a reference does not resolve: {type(exc).__name__}: {exc}"))
+                    self.naming.append(
+                        (
+                            self.name_of[o],
+                            f"{k}: a reference does not resolve: {type(exc).__name__}: {exc}",
+                        )
+                    )
                     continue
                 if any(r is None for _, r, _ in found):
-                    self.naming.append((self.name_of[o], f"{k}: holds objects, but {type(o).__name__} declares no relation for it in `relations`"))
+                    self.naming.append(
+                        (
+                            self.name_of[o],
+                            f"{k}: holds objects, but {type(o).__name__} declares no relation for it in `relations`",
+                        )
+                    )
                 links += found
             self.edges[o] = links
-        self.out = {o: list(dict.fromkeys(t for _, _, t in self.edges[o])) for o in self.objs}
+        self.out = {
+            o: list(dict.fromkeys(t for _, _, t in self.edges[o])) for o in self.objs
+        }
         self.inn = {o: [] for o in self.objs}
-        self.near = {o: set() for o in self.objs}  # linked by any relation but a trace, either way
+        self.near = {
+            o: set() for o in self.objs
+        }  # linked by any relation but a trace, either way
         for o in self.objs:
             for r in self.out[o]:
                 self.inn[r].append(o)
@@ -1268,13 +1579,18 @@ class Graph:
 
     def _homes(self, package: str) -> dict:
         """The module owning the file each object is defined in. The module owning the package itself is no object's
-        home: knowledge about the system is not part of the module that holds the knowledge."""
+        home: knowledge about the system is not part of the module that holds the knowledge.
+        """
         modules = [o for o in self.objs if isinstance(o, Module)]
 
         def owner(file):
             try:
                 path = Path(file).resolve().relative_to(ROOT).as_posix()
-                score, module = max(((m.owns(path), m) for m in modules), key=lambda c: c[0], default=(0, None))
+                score, module = max(
+                    ((m.owns(path), m) for m in modules),
+                    key=lambda c: c[0],
+                    default=(0, None),
+                )
             except Exception:
                 return None
             return module if score else None
@@ -1283,24 +1599,35 @@ class Graph:
         homes = {}
         for o in self.objs:
             if not isinstance(o, Module):
-                module = owner(getattr(sys.modules.get(o._home), "__file__", None) or "")
+                module = owner(
+                    getattr(sys.modules.get(o._home), "__file__", None) or ""
+                )
                 if module is not None and module is not root:
                     homes[o] = module
         return homes
 
     def touching(self, obj) -> list:
         """The modules an object belongs with: those linked to it by any relation but a trace, and the one owning its file."""
-        near = sorted((m for m in self.near[obj] if isinstance(m, Module)), key=self.name_of.__getitem__)
+        near = sorted(
+            (m for m in self.near[obj] if isinstance(m, Module)),
+            key=self.name_of.__getitem__,
+        )
         return near + ([self.home[obj]] if obj in self.home else [])
 
     def areas(self, obj) -> list[Module]:
         if isinstance(obj, Module):
             return [_root(obj)]
-        return sorted({_root(m) for m in self.touching(obj)}, key=self.name_of.__getitem__)
+        return sorted(
+            {_root(m) for m in self.touching(obj)}, key=self.name_of.__getitem__
+        )
 
     def within(self, area: Module) -> set:
         """The module and every part below it, at any depth."""
-        return {o for o in self.objs if isinstance(o, Module) and (o is area or area in _above(o))}
+        return {
+            o
+            for o in self.objs
+            if isinstance(o, Module) and (o is area or area in _above(o))
+        }
 
     def members(self, area: Module) -> list:
         """What belongs to the module: its parts, and the objects that reference or are referenced by any of them."""
@@ -1325,7 +1652,7 @@ class Graph:
         return hits[0]
 
 
-def _run_method(obj, method: str, limit) -> tuple[list[Problem], bool]:
+def _run_method(obj, method: str, limit) -> tuple[list[_Problem], bool]:
     def call():
         try:
             return list(getattr(obj, method)()), False
@@ -1345,7 +1672,7 @@ def _run_check(obj, limit):
     return _run_method(obj, "check", limit)[0]
 
 
-def _cycles(graph: Graph) -> list[tuple[str, Problem]]:
+def _cycles(graph: Graph) -> list[tuple[str, _Problem]]:
     state: dict = {}
     stack: list = []
     found: dict = {}
@@ -1374,9 +1701,10 @@ def _cycles(graph: Graph) -> list[tuple[str, Problem]]:
     ]
 
 
-def _structure(graph: Graph) -> list[tuple[str, Problem]]:
+def _structure(graph: Graph) -> list[tuple[str, _Problem]]:
     """What a module may depend on: a module that is not its whole or its part, and a dependency between parts
-    is also declared by the parts that contain them, one level below their nearest common whole."""
+    is also declared by the parts that contain them, one level below their nearest common whole.
+    """
     found = []
     for mod in (o for o in graph.objs if isinstance(o, Module)):
         name, up = graph.name_of[mod], _above(mod)
@@ -1385,7 +1713,12 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
                 continue  # what `use` may join is checked by JOINS
             theirs = [dep] + _above(dep)
             if dep is mod or dep in up or mod in theirs:
-                found.append((name, f"depends on {graph.name_of[dep]}, which contains it or is contained by it"))
+                found.append(
+                    (
+                        name,
+                        f"depends on {graph.name_of[dep]}, which contains it or is contained by it",
+                    )
+                )
                 continue
             common = next((x for x in up if x in theirs), None)
             if common is None:
@@ -1393,7 +1726,9 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
             mine = ([mod] + up)[: ([mod] + up).index(common)]
             wide = theirs[: theirs.index(common)]
             lifted, target = mine[-1], wide[-1]
-            if (lifted is not mod or target is not dep) and target not in lifted.depends_on:
+            if (
+                lifted is not mod or target is not dep
+            ) and target not in lifted.depends_on:
                 found.append(
                     (
                         name,
@@ -1404,24 +1739,32 @@ def _structure(graph: Graph) -> list[tuple[str, Problem]]:
     return found
 
 
-def _requirements(graph: Graph) -> list[tuple[str, Problem]]:
+def _requirements(graph: Graph) -> list[tuple[str, _Problem]]:
     """The requirement layer's tree is whole; that its references point down only is checked by JOINS."""
     found = []
     for obj in graph.objs:
         name = graph.name_of[obj]
-        if isinstance(obj, Story) and not any(isinstance(o, Criterion) and o.of is obj for o in graph.inn[obj]):
+        if isinstance(obj, Story) and not any(
+            isinstance(o, Criterion) and o.of is obj for o in graph.inn[obj]
+        ):
             found.append((name, "has no criterion: say how one observes it is met"))
         if isinstance(obj, Criterion) and obj.of is None and not obj.provisional:
-            found.append((name, "belongs to no story; only a provisional criterion may wait for one"))
+            found.append(
+                (
+                    name,
+                    "belongs to no story; only a provisional criterion may wait for one",
+                )
+            )
         if isinstance(obj, Feature) and obj.parent is None and not obj.serves:
             found.append((name, "is a top-level feature serving no goal"))
     return found
 
 
-def _unattached(graph: Graph) -> list[tuple[str, Problem]]:
+def _unattached(graph: Graph) -> list[tuple[str, _Problem]]:
     """An object that no chain of relations other than traces joins to a module, to the file a module owns, or to a
     system-wide object dangles: nothing in the architecture would notice it go stale. Requirements and facts have their
-    own rules, and a chain does not pass through them, or every object resting on a goal would be joined."""
+    own rules, and a chain does not pass through them, or every object resting on a goal would be joined.
+    """
 
     def placed(o) -> bool:
         return isinstance(o, Module) or o.anywhere or o in graph.home
@@ -1437,13 +1780,19 @@ def _unattached(graph: Graph) -> list[tuple[str, Problem]]:
                     seen.add(o)
                     queue.append(o)
         if not any(placed(o) for o in seen):
-            found.append((graph.name_of[obj], "belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object"))
+            found.append(
+                (
+                    graph.name_of[obj],
+                    "belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object",
+                )
+            )
     return found
 
 
-def _satisfied(graph: Graph) -> list[tuple[str, Problem]]:
+def _satisfied(graph: Graph) -> list[tuple[str, _Problem]]:
     """Once a project has features, every area is responsible for one, every feature has a module responsible for it,
-    its stories or its sub-features, and every scenario names the requirements it serves."""
+    its stories or its sub-features, and every scenario names the requirements it serves.
+    """
     if not any(isinstance(o, Feature) for o in graph.objs):
         return []
     met = {t for o in graph.objs for _, r, t in graph.edges[o] if r is SATISFY}
@@ -1451,43 +1800,62 @@ def _satisfied(graph: Graph) -> list[tuple[str, Problem]]:
 
     def feature_met(f) -> bool:
         return f in met or any(
-            (isinstance(o, Story) and o.of is f and o in met) or (isinstance(o, Feature) and o.parent is f and feature_met(o))
+            (isinstance(o, Story) and o.of is f and o in met)
+            or (isinstance(o, Feature) and o.parent is f and feature_met(o))
             for o in graph.inn[f]
         )
 
     found = [
-        (graph.name_of[a], "satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for")
+        (
+            graph.name_of[a],
+            "satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for",
+        )
         for a in modules
         if a.parent is None and not any(m.satisfies for m in graph.within(a))
     ]
     found += [
-        (graph.name_of[f], "no module satisfies it, one of its stories, or a sub-feature")
+        (
+            graph.name_of[f],
+            "no module satisfies it, one of its stories, or a sub-feature",
+        )
         for f in graph.objs
         if isinstance(f, Feature) and not feature_met(f)
     ]
     found += [
-        (graph.name_of[s], "serves nothing: name in `serves` the stories, qualities or features this scenario exists for")
+        (
+            graph.name_of[s],
+            "serves nothing: name in `serves` the stories, qualities or features this scenario exists for",
+        )
         for s in graph.objs
         if isinstance(s, Scenario) and not s.serves
     ]
     return found
 
 
-def _guide_names(graph: Graph) -> list[tuple[str, Problem]]:
+def _guide_names(graph: Graph) -> list[tuple[str, _Problem]]:
     """A guide is asked for, and cited, by the last part of its name, so no two may share it."""
     names: dict = {}
     for guide in (o for o in graph.objs if isinstance(o, Guide)):
         names.setdefault(_short(guide), []).append(graph.name_of[guide])
-    return [(full[0], f"shares the guide name {short} with {', '.join(full[1:])}") for short, full in names.items() if len(full) > 1]
+    return [
+        (full[0], f"shares the guide name {short} with {', '.join(full[1:])}")
+        for short, full in names.items()
+        if len(full) > 1
+    ]
 
 
 def _evaluate(
     graph: Graph, project: Project, limit, size: int
-) -> tuple[list[tuple[str, Problem]], list[tuple[str, Problem]]]:
+) -> tuple[list[tuple[str, _Problem]], list[tuple[str, _Problem]]]:
     global _run_cache
     prev, _run_cache = _run_cache, {}
     try:
-        found = list(graph.naming) + _structure(graph) + _requirements(graph) + _guide_names(graph)
+        found = (
+            list(graph.naming)
+            + _structure(graph)
+            + _requirements(graph)
+            + _guide_names(graph)
+        )
         found += _joins(graph) + _unattached(graph) + _satisfied(graph)
         warned = []
         for obj in graph.objs:
@@ -1503,15 +1871,25 @@ def _evaluate(
                 found += [(name, p) for p in _check_tests(obj.tests)]
             if isinstance(obj, Scenario):
                 for field, _, target in graph.edges[obj]:
-                    if field == "serves" and not isinstance(target, (Goal, Feature, Story, Quality)):
+                    if field == "serves" and not isinstance(
+                        target, (Goal, Feature, Story, Quality)
+                    ):
                         found.append(
                             (
                                 name,
                                 f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
                             )
                         )
-            if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in _many(getattr(obj, obj.reasoned))):
-                found.append((name, f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object"))
+            if obj.reasoned and not any(
+                isinstance(_resolve(b), KnowledgeObject)
+                for b in _many(getattr(obj, obj.reasoned))
+            ):
+                found.append(
+                    (
+                        name,
+                        f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object",
+                    )
+                )
             if obj.collect and not graph.inn[obj]:
                 found.append(
                     (
@@ -1543,7 +1921,9 @@ def _evaluate(
                 )
             )
         answered = {c for o in graph.objs for c in o.chapter}
-        covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
+        covered = {
+            c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated
+        }
         found += [
             ("structure", f"arc42 chapter {n} has no object")
             for n in range(1, 13)
@@ -1563,7 +1943,7 @@ def _evaluate(
 
 def problems(
     graph: Graph, project: Project, limit, size: int
-) -> list[tuple[str, Problem]]:
+) -> list[tuple[str, _Problem]]:
     return _evaluate(graph, project, limit, size)[0]
 
 
@@ -1625,13 +2005,19 @@ def first_layer(graph: Graph, project: Project) -> str:
         "- `help` describes every command; `check` runs every check; `types` lists the classes and their fields",
     ]
     if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
-        out.insert(-1, "- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified")
+        out.insert(
+            -1,
+            "- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified",
+        )
     if any(isinstance(o, Guide) for o in graph.objs):
-        out.insert(-1, "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds")
+        out.insert(
+            -1,
+            "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds",
+        )
     return "\n".join(out)
 
 
-def warnings(graph: Graph, limit=None) -> list[tuple[str, Problem]]:
+def warnings(graph: Graph, limit=None) -> list[tuple[str, _Problem]]:
     """What is known and declared but not done: shown in every briefing, never a failure."""
     out = []
     for obj in graph.objs:
@@ -1654,8 +2040,14 @@ def health(found, warned=()) -> str:
     """Failures are counted; every warning is listed, so what waits for the user is in front of them each session."""
     if not found and not warned:
         return "clean"
-    head = f"{_tally(found, 'failing')}. Run `check` for the details." if found else "no failures"
-    return "\n".join([head] + [f"warning: {subject}: {note}" for subject, note in warned])
+    head = (
+        f"{_tally(found, 'failing')}. Run `check` for the details."
+        if found
+        else "no failures"
+    )
+    return "\n".join(
+        [head] + [f"warning: {subject}: {note}" for subject, note in warned]
+    )
 
 
 def _requirement_tree(graph: Graph, situation=None) -> list[str]:
@@ -1663,21 +2055,57 @@ def _requirement_tree(graph: Graph, situation=None) -> list[str]:
     situation, only the stories that happen in it."""
     if situation is not None and not isinstance(situation, Situation):
         raise SystemExit(f"not a situation: {graph.name_of[situation]}")
+
     def kids(cls, attr, owner):
-        return [o for o in graph.objs if isinstance(o, cls) and getattr(o, attr) is owner]
+        return [
+            o for o in graph.objs if isinstance(o, cls) and getattr(o, attr) is owner
+        ]
+
     def story(s, indent):
+        users = [u for u in _many(s.user) if u is not None]
+        agents = [a for a in _many(s.agent) if a is not None]
+        if users and agents:
+            who = f"{', '.join(graph.name_of[u] for u in users)} or {', '.join(graph.name_of[a] for a in agents)}"
+        elif agents:
+            acts = list(
+                dict.fromkeys(
+                    u for a in agents for u in _many(a.acts_for) if u is not None
+                )
+            )
+            who = f"{', '.join(graph.name_of[a] for a in agents)} for {', '.join(graph.name_of[u] for u in acts)}"
+        else:
+            who = ", ".join(graph.name_of[u] for u in users)
         where = f"; in {graph.name_of[s.situation]}" if s.situation else ""
-        lines = [f"{indent}- {graph.name_of[s]}: {s.summary} (as {graph.name_of[s.user]}{where})"]
-        return lines + [f"{indent}  {_line(graph, c)}" for c in kids(Criterion, "of", s)]
+        lines = [f"{indent}- {graph.name_of[s]}: {s.summary} (as {who}{where})"]
+        return lines + [
+            f"{indent}  {_line(graph, c)}" for c in kids(Criterion, "of", s)
+        ]
+
     def feature(f, indent):
-        stories = [x for x in kids(Story, "of", f) if situation is None or x.situation is situation]
-        below = [line for sub in kids(Feature, "parent", f) for line in feature(sub, indent + "  ")]
+        stories = [
+            x
+            for x in kids(Story, "of", f)
+            if situation is None or x.situation is situation
+        ]
+        below = [
+            line
+            for sub in kids(Feature, "parent", f)
+            for line in feature(sub, indent + "  ")
+        ]
         if situation is not None and not stories and not below:
             return []
         lines = [f"{indent}{_line(graph, f)}"]
-        return lines + [line for x in stories for line in story(x, indent + "  ")] + below
+        return (
+            lines + [line for x in stories for line in story(x, indent + "  ")] + below
+        )
+
     out = [f"## Requirements{' in ' + graph.name_of[situation] if situation else ''}"]
-    out += [line for f in graph.objs if isinstance(f, Feature) and f.parent is None for line in feature(f, "")]
+    out += [
+        line
+        for f in graph.objs
+        if isinstance(f, Feature) and f.parent is None
+        for line in feature(f, "")
+    ]
     loose = [c for c in graph.objs if isinstance(c, Criterion) and c.of is None]
     if loose and situation is None:
         out += ["", "## Criteria in no story"] + [_line(graph, c) for c in loose]
@@ -1696,9 +2124,15 @@ def _chain(graph: Graph, start, depth: int) -> list[str]:
             if dep in seen:
                 continue
             seen.add(dep)
-            fields = ",".join(dict.fromkeys(k for k, _, t in graph.edges[dep] if t is obj))
-            summary = dep.summary if len(dep.summary) <= 90 else dep.summary[:87] + "..."
-            out.append(f"{'  ' * (level + 1)}{fields} <- {graph.name_of[dep]}: {summary}")
+            fields = ",".join(
+                dict.fromkeys(k for k, _, t in graph.edges[dep] if t is obj)
+            )
+            summary = (
+                dep.summary if len(dep.summary) <= 90 else dep.summary[:87] + "..."
+            )
+            out.append(
+                f"{'  ' * (level + 1)}{fields} <- {graph.name_of[dep]}: {summary}"
+            )
             walk(dep, level + 1)
 
     walk(start, 0)
@@ -1707,7 +2141,9 @@ def _chain(graph: Graph, start, depth: int) -> list[str]:
 
 def _area(graph: Graph, area: Module):
     """What belongs to a module, and the heading that says what it depends on, what uses it and its parts."""
-    uses = [m for m in graph.inn[area] if isinstance(m, Module) and area in m.depends_on]
+    uses = [
+        m for m in graph.inn[area] if isinstance(m, Module) and area in m.depends_on
+    ]
     parts = [m for m in graph.objs if isinstance(m, Module) and m.parent is area]
 
     def names(mods):
@@ -1718,7 +2154,11 @@ def _area(graph: Graph, area: Module):
         + area.detail()
         + [f"Depends on: {names(area.depends_on)}"] * bool(area.depends_on)
         + [f"Used by: {names(uses)}"] * bool(uses)
-        + (["", f"### Parts ({len(parts)})"] + [_line(graph, m) for m in parts] if parts else [])
+        + (
+            ["", f"### Parts ({len(parts)})"] + [_line(graph, m) for m in parts]
+            if parts
+            else []
+        )
     )
     return graph.members(area), heading
 
@@ -1739,14 +2179,24 @@ def _group(graph, objs, heading, detail=False):
 
 def _parameters(cls) -> str:
     return ", ".join(
-        f.name + ("" if f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING else "?")
+        f.name
+        + (
+            ""
+            if f.default is dataclasses.MISSING
+            and f.default_factory is dataclasses.MISSING
+            else "?"
+        )
         for f in dataclasses.fields(cls)
     )
 
 
 def _relation_line(cls) -> list[str]:
     declared = _relations(cls)
-    return [f"  relations: {', '.join(f'{k} ({r.value})' for k, r in declared.items())}"] if declared else []
+    return (
+        [f"  relations: {', '.join(f'{k} ({r.value})' for k, r in declared.items())}"]
+        if declared
+        else []
+    )
 
 
 def describe_types() -> str:
@@ -1767,14 +2217,20 @@ def describe_types() -> str:
             f"  {cls.question}",
             f"  parameters: {fields}  (? = optional)",
         ] + _relation_line(cls)
-    for cls in _ELEMENTS:  # values inside a field, not objects, so `_classes` does not reach them
+    for (
+        cls
+    ) in (
+        _ELEMENTS
+    ):  # values inside a field, not objects, so `_classes` does not reach them
         out += [
             f"{cls.__name__} (element)",
-            f"  {' '.join(cls.__doc__.split())}",
+            f"  {' '.join((cls.__doc__ or '').split())}",
             f"  parameters: {_parameters(cls)}  (? = optional)",
         ] + _relation_line(cls)
     for relation, pairs in JOINS.items():
-        out += [f"{relation.value} (relation)"] + [f"  {_names(s)} -> {_names(t)}" for s, t in pairs]
+        out += [f"{relation.value} (relation)"] + [
+            f"  {_names(s)} -> {_names(t)}" for s, t in pairs
+        ]
     return "\n".join(out)
 
 
@@ -1828,32 +2284,50 @@ def _command(usage: str, does: str, arity: tuple = (0, 0)):
 
 
 def _help() -> str:
-    return "\n".join(f"{usage or '(none)'}: {does}" for usage, does, _, _ in _COMMANDS.values())
+    return "\n".join(
+        f"{usage or '(none)'}: {does}" for usage, does, _, _ in _COMMANDS.values()
+    )
 
 
-@_command("", "Prints the first layer: goals and standards in full, the classes, the areas, how to ask further, the size against the budget, and the health line.")
+@_command(
+    "",
+    "Prints the first layer: goals and standards in full, the classes, the areas, how to ask further, the size against the budget, and the health line.",
+)
 def _briefing(graph, project, args):
     layer = first_layer(graph, project)
     size = _tokens(layer)
     found, warned = _evaluate(graph, project, project.check_timeout, size)
-    print(f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warned)}")
+    print(
+        f"{layer}\n\n## Size\nfirst layer: {size} of {project.budget} tokens\n\n## Health\n{health(found, warned)}"
+    )
 
 
-@_command("check", "Lists every failure and then every warning, and exits non-zero when anything fails.")
+@_command(
+    "check",
+    "Lists every failure and then every warning, and exits non-zero when anything fails.",
+)
 def _check(graph, project, args):
-    found, warned = _evaluate(graph, project, None, _tokens(first_layer(graph, project)))
+    found, warned = _evaluate(
+        graph, project, None, _tokens(first_layer(graph, project))
+    )
     lines = [f"{subject}: {problem}" for subject, problem in found]
     lines += [f"warning: {subject}: {note}" for subject, note in warned]
     print("\n".join(lines) if lines else "clean")
     raise SystemExit(1 if found else 0)
 
 
-@_command("types", "Lists every class in effect with its question, arc42 chapter, flags and parameters.")
+@_command(
+    "types",
+    "Lists every class in effect with its question, arc42 chapter, flags and parameters.",
+)
 def _types(graph, project, args):
     print(describe_types())
 
 
-@_command("render", "Writes every rendered file whose content differs from its objects, and names them.")
+@_command(
+    "render",
+    "Writes every rendered file whose content differs from its objects, and names them.",
+)
 def _render(graph, project, args):
     written = []
     for obj in (o for o in graph.objs if isinstance(o, Generated)):
@@ -1862,15 +2336,25 @@ def _render(graph, project, args):
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(text, encoding="utf-8")
             written.append(obj.path)
-    print("\n".join(f"wrote {p}" for p in written) if written else "every rendered file is current")
+    print(
+        "\n".join(f"wrote {p}" for p in written)
+        if written
+        else "every rendered file is current"
+    )
 
 
-@_command("guide <name>", "Prints a guide as Markdown, named by the last part of its object's name.", (1, 1))
+@_command(
+    "guide <name>",
+    "Prints a guide as Markdown, named by the last part of its object's name.",
+    (1, 1),
+)
 def _guide(graph, project, args):
     guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=_short)
     hits = [g for g in guides if _short(g) == args[0]]
     if len(hits) != 1:
-        raise SystemExit(f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}")
+        raise SystemExit(
+            f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}"
+        )
     print(hits[0].markdown(), end="")
 
 
@@ -1890,7 +2374,9 @@ def _requirements_command(graph, project, args):
 )
 def _area_command(graph, project, args):
     if args[0] == "system":
-        members = [o for o in graph.objs if not graph.areas(o) and not isinstance(o, Premise)]
+        members = [
+            o for o in graph.objs if not graph.areas(o) and not isinstance(o, Premise)
+        ]
         heading = f"## Area {_NAMELESS}"
     else:
         area = graph.find(args[0])
@@ -1914,12 +2400,18 @@ def _where(graph, project, args):
     members, heading = _area(graph, part)
     up = _above(part)
     members += [  # what the wholes it is part of follow binds it too
-        o for m in up for o in graph.out[m] + graph.inn[m] if not isinstance(o, Module) and o not in members
+        o
+        for m in up
+        for o in graph.out[m] + graph.inn[m]
+        if not isinstance(o, Module) and o not in members
     ]
     within = " < ".join(graph.name_of[m] for m in up)
     print(
         "\n".join(
-            [f"{path} belongs to {graph.name_of[part]}" + (f", part of {within}" if within else "")]
+            [
+                f"{path} belongs to {graph.name_of[part]}"
+                + (f", part of {within}" if within else "")
+            ]
             + _group(graph, list(dict.fromkeys(members)), heading, detail=True)
         )
     )
@@ -1929,8 +2421,15 @@ def _where(graph, project, args):
 def _list(graph, project, args):
     cls = next((c for c in _classes() if c.__name__ == args[0]), None)
     if cls is None:
-        raise SystemExit(f"no class {args[0]}; classes: {', '.join(sorted(c.__name__ for c in _classes()))}")
-    print("\n".join([f"## {cls.__name__}"] + [_line(graph, o) for o in graph.objs if isinstance(o, cls)]))
+        raise SystemExit(
+            f"no class {args[0]}; classes: {', '.join(sorted(c.__name__ for c in _classes()))}"
+        )
+    print(
+        "\n".join(
+            [f"## {cls.__name__}"]
+            + [_line(graph, o) for o in graph.objs if isinstance(o, cls)]
+        )
+    )
 
 
 @_command(
@@ -1940,7 +2439,11 @@ def _list(graph, project, args):
 )
 def _dependents(graph, project, args):
     start = graph.find(args[0])
-    seen, queue, out = {start}, deque([(start, 0)]), [f"## Dependents of {graph.name_of[start]}"]
+    seen, queue, out = (
+        {start},
+        deque([(start, 0)]),
+        [f"## Dependents of {graph.name_of[start]}"],
+    )
     while queue:
         obj, distance = queue.popleft()
         for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
@@ -1957,7 +2460,11 @@ def _dependents(graph, project, args):
     (1, 2),
 )
 def _chain_command(graph, project, args):
-    print("\n".join(_chain(graph, graph.find(args[0]), int(args[1]) if len(args) == 2 else 3)))
+    print(
+        "\n".join(
+            _chain(graph, graph.find(args[0]), int(args[1]) if len(args) == 2 else 3)
+        )
+    )
 
 
 @_command("help", "Describes every command.")

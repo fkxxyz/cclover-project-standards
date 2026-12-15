@@ -14,8 +14,9 @@ A commit message is one line in English.
 
 ## Types
 - Actor (1): Who or what outside the system exchanges information with it?
+- Agent (0): Which agent role operates the product on a user's behalf?
 - Anchor (0): Which place in a hand-written file is cited?
-- Circumstance (0): What holds of a user's situation that the product must work within?
+- Circumstance (0): What holds of a user's or agent's situation that the product must work within?
 - Concept (1): Which practice do many modules follow, and what does it require?
 - Constraint (1): What may the design not choose freely, and why?
 - Criterion (1): How does one observe that a story is met?
@@ -38,7 +39,7 @@ A commit message is one line in English.
 - Section (0): Which part of a guide is this, and what does it hold?
 - Situation (0): In which situation does a user come to the product?
 - Standard (1): What must every session know or do, whatever its task?
-- Story (0): Which user, in which situation, wants to do what, and why?
+- Story (0): Which user or agent, in which situation, wants to do what, and why?
 - Strategy (1): Which fundamental approach shapes the system, and what does it rest on?
 - Term (0): What does a word mean in this project?
 - User (0): Who uses the product?
@@ -57,7 +58,7 @@ A commit message is one line in English.
 - `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 788 of 2000 tokens
+first layer: 810 of 2000 tokens
 
 ## Health
 no failures

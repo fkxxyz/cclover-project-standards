@@ -216,6 +216,23 @@ scenarios_serve = Criterion(
         F + "broken/expected/check.txt::a Scenario's `serves` names only",
     ),
 )
+intermediary_agents = Story(
+    summary="Agent intermediaries distinct from end users",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Agent roles acting on a user's behalf to be modeled separately from end users while allowing stories to serve users, agents, or both.",
+    so_that="Capabilities shared by people and agents avoid duplication while preserving who owns the outcome and where agent authority stops.",
+)
+agent_roles_checked = Criterion(
+    summary="An Agent requires `acts_for` pointing to a User, and Story/Circumstance enforce matching user-agent pairs and reject missing callers.",
+    of=intermediary_agents,
+    tests=(
+        F + "clean/expected/requirements.txt::for requirements.shopper",
+        F + "broken/expected/check.txt::acts for none of the story's users",
+        F + "broken/expected/check.txt::user and agent are both empty",
+    ),
+)
 own_language = Story(
     summary="The meta-code in the project's language",
     of=objects,

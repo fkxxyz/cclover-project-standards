@@ -13,8 +13,9 @@ Run checks before commit.
 
 ## Types
 - Actor (1): Who or what outside the system exchanges information with it?
+- Agent (0): Which agent role operates the product on a user's behalf?
 - Anchor (0): Which place in a hand-written file is cited?
-- Circumstance (0): What holds of a user's situation that the product must work within?
+- Circumstance (0): What holds of a user's or agent's situation that the product must work within?
 - Concept (1): Which practice do many modules follow, and what does it require?
 - Constraint (1): What may the design not choose freely, and why?
 - Criterion (0): How does one observe that a story is met?
@@ -37,7 +38,7 @@ Run checks before commit.
 - Section (0): Which part of a guide is this, and what does it hold?
 - Situation (1): In which situation does a user come to the product?
 - Standard (1): What must every session know or do, whatever its task?
-- Story (0): Which user, in which situation, wants to do what, and why?
+- Story (0): Which user or agent, in which situation, wants to do what, and why?
 - Strategy (1): Which fundamental approach shapes the system, and what does it rest on?
 - Term (1): What does a word mean in this project?
 - User (0): Who uses the product?
@@ -55,7 +56,7 @@ Run checks before commit.
 - `help` describes every command; `check` runs every check; `types` lists the classes and their fields
 
 ## Size
-first layer: 723 of 2000 tokens
+first layer: 746 of 2000 tokens
 
 ## Health
 9 failing: limits.dir_entries (1), limits.docs_guarded (3), limits.file_lines (4), limits.raising_warn (1). Run `check` for the details.

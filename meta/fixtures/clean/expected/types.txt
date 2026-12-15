@@ -2,13 +2,17 @@ Actor [arc42 3] (abstract)
   Who or what outside the system exchanges information with it?
   parameters: summary, text?, uses?  (? = optional)
   relations: uses (rests on)
+Agent [arc42 1] (collect)
+  Which agent role operates the product on a user's behalf?
+  parameters: summary, text?, provisional?, acts_for, excludes?  (? = optional)
+  relations: acts_for (applies to)
 Anchor (collect, anywhere)
   Which place in a hand-written file is cited?
   parameters: summary, text?, file  (? = optional)
 Circumstance [arc42 1]
-  What holds of a user's situation that the product must work within?
-  parameters: summary, text?, provisional?, user  (? = optional)
-  relations: user (applies to)
+  What holds of a user's or agent's situation that the product must work within?
+  parameters: summary, text?, provisional?, user?, agent?  (? = optional)
+  relations: user (applies to), agent (applies to)
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
@@ -127,9 +131,9 @@ Standard (full, reasoned by because, anywhere)
   parameters: summary, text?, rule, because  (? = optional)
   relations: because (rests on)
 Story [arc42 1]
-  Which user, in which situation, wants to do what, and why?
-  parameters: summary, text?, provisional?, of, user, want, so_that, situation?  (? = optional)
-  relations: of (composition), user (applies to), situation (applies to)
+  Which user or agent, in which situation, wants to do what, and why?
+  parameters: summary, text?, provisional?, of, want, so_that, user?, agent?, situation?  (? = optional)
+  relations: of (composition), user (applies to), agent (applies to), situation (applies to)
 Strategy [arc42 4] (collect, reasoned by because, anywhere)
   Which fundamental approach shapes the system, and what does it rest on?
   parameters: summary, text?, because  (? = optional)
@@ -184,7 +188,8 @@ satisfy (relation)
 verify (relation)
   Fact -> Evidence
 applies to (relation)
-  Story, Circumstance, Actor, Guide, Generated, Document -> Situation, User
+  Story, Circumstance, Actor, Guide, Generated, Document -> Situation, User, Agent
+  Agent -> User
 rests on (relation)
   Need -> Premise
   Fact -> Fact

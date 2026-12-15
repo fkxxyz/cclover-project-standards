@@ -51,6 +51,7 @@ python = Part(
         decisions.object_warnings,
         decisions.reasoned_whitelist,
         decisions.default_document_guard,
+        decisions.agent_as_intermediary,
     ),
 )
 fixtures = Part(

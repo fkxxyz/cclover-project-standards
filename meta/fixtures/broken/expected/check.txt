@@ -6,6 +6,8 @@ faults.inside: depends on faults.whole, which contains it or is contained by it
 needs.adrift: is a top-level feature serving no goal
 needs.bare: has no criterion: say how one observes it is met
 needs.loose: belongs to no story; only a provisional criterion may wait for one
+needs.mismatch: has no criterion: say how one observes it is met
+needs.nobody: has no criterion: say how one observes it is met
 faults.debt: concerns: holds <unnamed Term: Reachable only through the deb>, a Term, which `rests on` from a Debt cannot reach; it reaches only Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
 needs.placed: qualities: holds faults.whole, a Probe, which `rests on` from a Feature cannot reach; it reaches only Premise
 faults.first: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
@@ -43,8 +45,12 @@ guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
 guidance.present: nothing references it, so it leaves (Git keeps it)
 guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
 guidance.unplaced: gives no reason: `when` references no requirement, fact or other object
+needs.empty_agent: acts_for is empty: an agent acts for at least one user
+needs.empty_agent: nothing references it, so it leaves (Git keeps it)
 needs.loose: test tests/none.py::missing: no file tests/none.py
 needs.loose: test no-separator is not written path::name
+needs.mismatch: agent 'Acts for another user' acts for none of the story's users
+needs.nobody: user and agent are both empty: name who operates this story
 faults.first: cycle: faults.first -> faults.second -> faults.first
 faults.left: cycle: faults.left -> faults.right -> faults.left
 structure: 1 file matches **/*.md and no Document or Generated names them, first: HAND.md
@@ -53,4 +59,4 @@ structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
-structure: first layer is 816 tokens, over the budget of 50
+structure: first layer is 839 tokens, over the budget of 50

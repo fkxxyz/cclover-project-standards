@@ -285,7 +285,7 @@ relations = Section(
             why="The `tests` field on verifiable claims (criterion, quality, constraint, scenario, concept, decision or rule) is the same relation written as paths (`path::name` on a criterion, or a file path on the rest).",
         ),
         Point(
-            "`APPLIES_TO` is the situation or the user an object is for, as `when`, a story's `user` and `situation`, and a circumstance's `user`.",
+            "`APPLIES_TO` is the situation, user, or agent an object is for, as `when`, `acts_for`, and a story's or circumstance's `user` and `agent`.",
             why="UML and SysML have no such relation, and this skill needs it because what an agent reads is keyed by its situation.",
         ),
         Point(

@@ -158,6 +158,19 @@ single_file_meta = Decision(
     options=("Splitting `meta/python/_meta.py` into a multi-file package",),
     text=("A single file copied by `meta/update` leaves no orphaned submodules behind when internal helpers are renamed or removed.",),
 )
+agent_as_intermediary = Decision(
+    summary="Model AI agent roles as `Agent(Need)` with `acts_for` and non-exclusive `user`/`agent` fields on `Story` and `Circumstance`, rather than flattening agents into `User`.",
+    because=(knowledge_system.intermediary_agents, users.agents_operate),
+    options=(
+        "Treating agent roles as flat `User` objects without delegation links",
+        "Keeping only `Story.user` with an optional `via` tag",
+    ),
+    text=(
+        "Flattening agents into `User` loses who owns the goal and where agent authority stops, while a passive `via` tag hides that agents directly call CLIs, APIs, and probes.",
+        "Non-exclusive `user` and `agent` fields let one `Story` serve a user directly, an agent intermediary, or both across shared interfaces.",
+    ),
+    tests=(F + "clean/expected/requirements.txt", F + "broken/expected/check.txt"),
+)
 default_document_guard = Decision(
     summary="Every tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared `EveryFileIsDocument` exclusions fails the check by default.",
     because=(knowledge_system.unregistered_docs_fail, knowledge_system.all_objects, reasoned_whitelist),
