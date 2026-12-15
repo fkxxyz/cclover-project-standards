@@ -54,7 +54,7 @@ Support each finding with anchors: path, lines, symbol or section, and the small
 
 ## 5. Fix
 
-Fix the highest-layer improvement your change is authorized to make, which is the one inside the code and documents it affects, not the first line that turns the test green. Follow `references/coding.md`: replace the faulty mechanism instead of wrapping it, and put the constraint in the strongest form from section 4. A finding beyond your authorization is not made unasked; it goes to the user in the same report with the mechanism, the cost of repairing it, the cost of leaving it, your recommendation, and the instruction that authorizes it (`guide reporting`). Size is a reason to plan the repair, not to leave it.
+Fix the highest-layer improvement your change is authorized to make, which is the one inside the code and documents it affects, not the first line that turns the test green. Follow `guide coding`: replace the faulty mechanism instead of wrapping it, and put the constraint in the strongest form from section 4. A finding beyond your authorization is not made unasked; it goes to the user in the same report with the mechanism, the cost of repairing it, the cost of leaving it, your recommendation, and the instruction that authorizes it (`guide reporting`). Size is a reason to plan the repair, not to leave it.
 
 Verify the fix with the proof that failed, plus the minimal checks of `references/verification.md`. Add a regression test only when no existing proof covers the risk, as one cheap deterministic test, and only when contract code cannot carry the constraint. A test added to freeze one symptom is a patch.
 

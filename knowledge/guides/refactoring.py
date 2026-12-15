@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Section, Step
 from .. import guides, skill
 from ..requirements import product, users
-from . import documents, objects, recording
+from . import objects, recording
 
 refactoring = Guide(
     summary="How to diagnose a flaw, decide whether to repair or defer it, regain control of a project or its briefing, and close a repair.",
@@ -19,7 +19,7 @@ diagnosing = Section(
     items=(
         Point(
             "Find: search for violations of the design rules, assets nobody can retire or delete because their reason is unrecorded, coordination growing faster than linearly at 3x scale, and areas where a small change needs wide exploration.",
-            see=documents.coding,
+            see=lambda: guides.coding.design_rules,
         ),
         Point(
             "Qualify: keep a candidate only when you can state its concrete cost, the mechanism that repeatedly creates it, what part is avoidable, the better state reachable inside this system, and whether lifetime savings justify the repair.",

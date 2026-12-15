@@ -2,7 +2,7 @@
 
 from ._meta import Case, Page, Point, Principle, Section
 from .requirements import facts, product, users
-from .guides import anchors, documents, objectifying, objects, recording, refactoring, reporting  # the guides cite this page back, so they are cited lazily
+from .guides import coding, documents, objectifying, objects, recording, refactoring, reporting  # the guides cite this page back, so they are cited lazily
 
 skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
@@ -21,7 +21,7 @@ skill = Page(
 # The guidance a task loads; the table has a row per situation, in the order a task usually reaches it, so the order here
 # is the order their situations first appear. README.md lists the same.
 routes = (
-    documents.coding,
+    lambda: coding.coding,
     lambda: refactoring.refactoring,
     documents.defects,
     documents.verification,
@@ -301,7 +301,7 @@ done = Section(
                 "The authorization stops at that area: what the change does not reach is not yours to restructure.",
                 "A flaw you saw outside it is put to the user, not left unsaid.",
             ),
-            see=documents.coding,
+            see=lambda: coding.coding,
         ),
     ),
 )

@@ -23,7 +23,7 @@ A session then loads it whenever a task touches a project. Its trigger is delibe
 
 | When | Read |
 | --- | --- |
-| An agent is about to design or change code. | `references/coding.md` |
+| An agent is about to design or change code. | `guide coding` |
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |

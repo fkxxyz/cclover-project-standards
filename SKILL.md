@@ -222,7 +222,7 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 
 | When | Read |
 | --- | --- |
-| An agent is about to design or change code. | `references/coding.md` |
+| An agent is about to design or change code. | `guide coding` |
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `references/defects.md` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `references/verification.md` |
@@ -244,7 +244,7 @@ So:
 - A change leaves the project's total complexity no higher than it found it, unless the capability it adds is worth what it costs, and the report says which.
 - Documents travel with the change: edit them in the same commit as the code.
 
-**You may rewrite or delete any statement, code, asset, or proof your change made false, redundant, or obsolete, and anything inside the area your change's design covers that the design finds unreasonable.** (`references/coding.md`)
+**You may rewrite or delete any statement, code, asset, or proof your change made false, redundant, or obsolete, and anything inside the area your change's design covers that the design finds unreasonable.** (`guide coding`)
 
 Because:
 1. Your change affected them, so leaving them leaves the change unfinished.

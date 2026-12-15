@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
 from .. import guides, skill
 from ..requirements import users
-from . import anchors, documents, objects, recording
+from . import documents, objects, recording
 
 reporting = Guide(
     summary="The finishing checks, the reflection, and the report.",
@@ -51,7 +51,7 @@ finish = Section(
         Step(
             "Do not layer.",
             how="A fix that adds a wrapper, adapter, fallback, or flag without lowering the total burden is layered on the symptom.",
-            see=documents.coding,
+            see=lambda: guides.coding.replace_not_add,
         ),
         Step(
             "Check the net.",
@@ -69,7 +69,7 @@ finish = Section(
         Case(
             when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",
             do="Do not fix it on sight; restraint says when to fix it and when to put it to the user",
-            see=anchors.restraint,
+            see=lambda: guides.coding.restraint,
         ),
         Case(
             when="A document is too rotten for a section rewrite, or a burden outgrows your change: a duplicated source, growth with no retirement, repairs on repairs, a gate over budget",
@@ -78,7 +78,7 @@ finish = Section(
         Case(
             when="It makes the task itself cost far beyond its size",
             do="Stop and put to the user whether to finish the task on it",
-            see=anchors.reassess,
+            see=lambda: guides.coding.design_before_code,
         ),
     ),
 )
