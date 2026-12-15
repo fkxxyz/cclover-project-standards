@@ -435,8 +435,9 @@ class Module(CodeObject):
 class Scenario(KnowledgeObject):
     question = "How do the parts interact at runtime in an important case?"
     chapter = (6,)
-    relations = {"involves": RESTS_ON}
+    relations = {"involves": RESTS_ON, "serves": RESTS_ON}
     involves: tuple
+    serves: tuple = ()  # goals, features, stories, or qualities this runtime interaction exists for
     tests: tuple = ()
 
 
@@ -1158,8 +1159,8 @@ def _unattached(graph: Graph) -> list[tuple[str, Problem]]:
 
 
 def _satisfied(graph: Graph) -> list[tuple[str, Problem]]:
-    """Once a project has features, every area is responsible for one, and every feature has a module responsible for it,
-    its stories or its sub-features."""
+    """Once a project has features, every area is responsible for one, every feature has a module responsible for it,
+    its stories or its sub-features, and every scenario names the requirements it serves."""
     if not any(isinstance(o, Feature) for o in graph.objs):
         return []
     met = {t for o in graph.objs for _, r, t in graph.edges[o] if r is SATISFY}
@@ -1180,6 +1181,11 @@ def _satisfied(graph: Graph) -> list[tuple[str, Problem]]:
         (graph.name_of[f], "no module satisfies it, one of its stories, or a sub-feature")
         for f in graph.objs
         if isinstance(f, Feature) and not feature_met(f)
+    ]
+    found += [
+        (graph.name_of[s], "serves nothing: name in `serves` the stories, qualities or features this scenario exists for")
+        for s in graph.objs
+        if isinstance(s, Scenario) and not s.serves
     ]
     return found
 
@@ -1202,6 +1208,15 @@ def problems(
         found += [(graph.name_of[obj], p) for p in _run_check(obj, limit)]
         if not isinstance(obj, Criterion) and getattr(obj, "tests", ()):
             found += [(graph.name_of[obj], p) for p in _check_tests(obj.tests)]
+        if isinstance(obj, Scenario):
+            for field, _, target in graph.edges[obj]:
+                if field == "serves" and not isinstance(target, (Goal, Feature, Story, Quality)):
+                    found.append(
+                        (
+                            graph.name_of[obj],
+                            f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
+                        )
+                    )
         if obj.reasoned and not any(isinstance(_resolve(b), KnowledgeObject) for b in _many(getattr(obj, obj.reasoned))):
             found.append((graph.name_of[obj], f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object"))
         if obj.collect and not graph.inn[obj]:

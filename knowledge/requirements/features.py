@@ -217,6 +217,14 @@ inferred_warned = Criterion(
     of=needs_below,
     tests=(F + "migrating/expected/briefing.txt::provisional",),
 )
+scenarios_serve = Criterion(
+    summary="Once a project has features, a runtime scenario that names no requirement in `serves`, or names a non-requirement there, fails the check.",
+    of=needs_below,
+    tests=(
+        F + "broken/expected/check.txt::serves nothing",
+        F + "broken/expected/check.txt::a Scenario's `serves` names only",
+    ),
+)
 own_language = Story(
     summary="The meta-code in the project's language",
     of=objects,

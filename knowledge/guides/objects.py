@@ -306,7 +306,10 @@ classes = Section(
             why="A chapter with no object fails the check unless a `Document` with `unmigrated` covers it.",
         ),
         Point(
-            "A module follows a `Concept` by naming it in `because`, and a `Situation` is where a user comes to the product, not arc42's runtime `Scenario`."
+            "A module follows a `Concept` by naming it in `because`, and a `Situation` is where a user comes to the product, not arc42's runtime `Scenario`.",
+            more=(
+                "A `Scenario` names the modules or actors in `involves` and, once the project has features, the stories, qualities, features, or goals it exists for in `serves`.",
+            ),
         ),
         Point("`full` prints every object of the class in full in the briefing."),
         Point("`collect` fails an object of the class that nothing references, so it leaves and Git keeps it.", see=lifecycles),

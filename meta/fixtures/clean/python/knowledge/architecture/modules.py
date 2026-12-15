@@ -25,7 +25,7 @@ web = Directory(
 )
 cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web)
 price = Directory(summary="Prices a cart", directory="src/web", parent=cart, depends_on=(stock,))
-pay = Scenario(summary="A shopper pays", involves=(shopper, web, store))
+pay = Scenario(summary="A shopper pays", involves=(shopper, web, store), serves=(lambda: requirements.checkout,))
 host = Node(summary="The machine that runs the application", runs=(web,))
 slow_start = Debt(summary="The catalogue loads on every start", concerns=(store,))
 guide = Document(summary="How to run the shop", path="docs/guide.md", when="before starting the application")

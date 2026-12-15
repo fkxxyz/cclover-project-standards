@@ -105,8 +105,8 @@ Rule (reasoned by because, anywhere, abstract)
   relations: because (rests on)
 Scenario [arc42 6]
   How do the parts interact at runtime in an important case?
-  parameters: summary, text?, involves, tests?  (? = optional)
-  relations: involves (rests on)
+  parameters: summary, text?, involves, serves?, tests?  (? = optional)
+  relations: involves (rests on), serves (rests on)
 Section
   Which part of a guide is this, and what does it hold?
   parameters: summary, text?, of, items?  (? = optional)

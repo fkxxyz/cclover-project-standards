@@ -1,5 +1,5 @@
 from .._meta import ROOT, APPLIES_TO, Actor, Node, Scenario
-from ..requirements import users
+from ..requirements import features, users
 from . import modules
 
 
@@ -24,11 +24,13 @@ reader = Party(summary="Reads README.md, the entry of the repository's GitHub pa
 session = Scenario(
     summary="An agent loads SKILL.md, runs the project's briefing, then prints each guide the routing table names as its task reaches that moment.",
     involves=(modules.router, modules.guides),
+    serves=(features.always_loaded, features.one_command),
 )
 
 meta_update = Scenario(
     summary="A change to the meta-code is made here with a fixture, then copied into projects by meta/update, which runs their check.",
     involves=(modules.meta,),
+    serves=(features.own_language,),
 )
 
 linked_directory = Node(
