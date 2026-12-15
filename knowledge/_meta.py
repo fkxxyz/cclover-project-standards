@@ -617,7 +617,14 @@ class Decision(KnowledgeObject):
     tests: tuple = ()
 
     def detail(self):
-        rejected = [o if isinstance(o, str) else o.summary for o in self.options]
+        rejected = [
+            o
+            if isinstance(o, str)
+            else f"{o.option} ({o.why})"
+            if isinstance(o, Rejected)
+            else o.summary
+            for o in self.options
+        ]
         return [f"rejected: {'; '.join(rejected)}"] if rejected else []
 
 

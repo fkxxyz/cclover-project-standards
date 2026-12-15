@@ -1,4 +1,4 @@
-from .._meta import Concept, Debt, Decision, Document, Evidence, EveryFileIsDocument, Node, Scenario
+from .._meta import Concept, Debt, Decision, Document, Evidence, EveryFileIsDocument, Node, Rejected, Scenario
 from ..types import Directory
 from .. import requirements
 from .goals import monolith, sell, shopper
@@ -7,7 +7,14 @@ latency = Evidence(summary="A page renders in 120 ms on one core", material="doc
 server_side = Decision(
     summary="Pages are rendered on the server",
     because=(sell, latency, monolith, lambda: requirements.slow_kills),
-    options=("render in the browser",),
+    options=(
+        "render in the browser",
+        Rejected(
+            "static HTML files",
+            why="Cart totals must reflect live stock on each load.",
+            see=latency,
+        ),
+    ),
 )
 cache = Concept(
     summary="Reads go through a cache",

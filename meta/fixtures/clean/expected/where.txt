@@ -10,7 +10,7 @@ src/web/cart.py belongs to architecture.modules.cart, part of architecture.modul
 
 ### Decision (1)
 - architecture.modules.server_side: Pages are rendered on the server
-  rejected: render in the browser
+  rejected: render in the browser; static HTML files (Cart totals must reflect live stock on each load.)
 
 ### Directory (2)
 - architecture.modules.cart [src/web]: Keeps a shopper's cart
