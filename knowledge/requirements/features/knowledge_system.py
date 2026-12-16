@@ -31,6 +31,11 @@ measured = Criterion(
     of=one_command,
     tests=(F + "broken/expected/check.txt::over the budget",),
 )
+where_measured = Criterion(
+    summary="A `where` output over the project's `where_budget` ends with a warning naming its largest classes and objects, and a smaller one prints none.",
+    of=one_command,
+    tests=(F + "clean/expected/where.txt::warning:", F + "clean/expected/where-roomy.txt::belongs to"),
+)
 never_fails = Criterion(
     summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",
     of=one_command,

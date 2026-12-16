@@ -105,13 +105,20 @@ layers = Section(
     summary="Two layers",
     items=(
         Point(
-            "The first layer is the briefing, printed by the one command `AGENTS.md` names: goals and session-wide standards in full, the lookup dimensions, its size against budget, and its health.",
+            "The first layer is the briefing, printed by the one command `AGENTS.md` names: goals and session-wide standards in full, the areas to go down into, how to ask further, its size against budget, and its health.",
             why="It never lists objects, because objects multiply and every session would pay for all of them.",
             more=(
-                "Types lists each class with the question it answers and how many objects it has.",
                 "Areas lists each top-level module with its responsibility.",
+                "The classes are not listed: one line says how many there are, and `types` prints each with its question when a session needs a dimension.",
             ),
             see=lambda: modules,
+        ),
+        Point(
+            "A line belongs in the first layer only if it changes the next choice of nearly every session and the session could not guess it.",
+            why="Every session pays for every line, so what one query or a guess from a name reaches belongs to the query.",
+            more=(
+                "A name a session cannot guess, such as a module, a command or a goal, passes; a list of kinds it already knows by name does not.",
+            ),
         ),
         Point(
             "The second layer is a query along a dimension, `area <module>` or `list <type>`, printing one summary line per object, followed by the object's source and its references.",
@@ -209,8 +216,8 @@ package = Section(
         Command("  requirements/      requirements and facts, importing nothing from architecture"),
         Command("  architecture/      one file per kind, and a package when a file grows too large"),
         Point(
-            "`Project` holds the title's name, the first layer's budget in estimated tokens, and the seconds the briefing gives each check.",
-            why="The default is three seconds, and `check` gives no limit.",
+            "`Project` holds the title's name, the first layer's budget in estimated tokens, the budget of one `where` output, and the seconds the briefing gives each check.",
+            why="The default is three seconds for a check and 8000 tokens for `where`, `where_budget=None` turns its warning off, and `check` gives no limit.",
         ),
         Point(
             "Import direction is the layering.",
@@ -260,6 +267,9 @@ writing = Section(
         Point(
             "`detail()` returns what a reader about to change the governed code needs beyond the summary.",
             why="Only `where` prints it, because the reader holding a path is the one about to change it.",
+            more=(
+                "When a `where` output is over the project's `where_budget`, it ends with a warning naming the largest classes and objects, so the reader shortens them in the change that touches them.",
+            ),
         ),
     ),
 )

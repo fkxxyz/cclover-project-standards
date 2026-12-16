@@ -26,3 +26,8 @@ src/web/cart.py belongs to architecture.modules.cart, part of architecture.modul
 - requirements.checkout: Pay for the cart in one page
   wants: Pay without creating an account
   so that: Leaving costs nothing more than the goods
+
+warning: this output is 1.0 KB (about 243 tokens), over the project's where budget of 200.
+  largest classes: Decision 0.2 KB (1), Story 0.1 KB (1), Directory 0.1 KB (2)
+  longest objects: architecture.modules.server_side 0.2 KB, requirements.checkout 0.1 KB, architecture.modules.cache 0.1 KB
+  A reader who cannot take all of this in should not edit here blind: shorten the longest objects your change touches, tell the user which remain, and do not raise the budget to silence this.

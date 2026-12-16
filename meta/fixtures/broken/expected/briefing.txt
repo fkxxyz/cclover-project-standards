@@ -1,37 +1,5 @@
 # Broken: briefing
 
-## Types
-- Actor (0): Who or what outside the system exchanges information with it?
-- Agent (2): Which agent role operates the product on a user's behalf?
-- Anchor (2): Which place in a hand-written file is cited?
-- Circumstance (0): What holds of a user's or agent's situation that the product must work within?
-- Concept (1): Which practice do many modules follow, and what does it require?
-- Constraint (0): What may the design not choose freely, and why?
-- Criterion (1): How does one observe that a story is met?
-- Debt (1): What known cost is carried, and when is it worth paying?
-- Decision (3): What was chosen, among which options, and because of which premises?
-- Document (1): What prose lives in a file, and when should it be read?
-- Evidence (0): What measurement or finding supports a decision?
-- Fact (0): What holds of the world that the method rests on?
-- Feature (2): Which capability does the product offer, and where does it stop?
-- Generated (2): Which tracked file is rendered from objects?
-- Goal (0): What must the product achieve, and for whom?
-- Guide (1): What must an agent do at one moment of a task, and why?
-- Module (11): What is this part of the system responsible for? (the summary)
-- Node (0): What role does a machine play when the system is deployed? (bound values stay in Environment)
-- Page (2): Which file does a framework load or a person read, and what does it say?
-- Problem (0): What goes wrong without the product?
-- Quality (0): Which quality is required, and by what measurable target?
-- Rule (1): Which property of the whole project holds, and how is it checked?
-- Scenario (2): How do the parts interact at runtime in an important case?
-- Section (1): Which part of a guide is this, and what does it hold?
-- Situation (1): In which situation does a user come to the product?
-- Standard (0): What must every session know or do, whatever its task?
-- Story (3): Which user or agent, in which situation, wants to do what, and why?
-- Strategy (0): Which fundamental approach shapes the system, and what does it rest on?
-- Term (3): What does a word mean in this project?
-- User (2): Who uses the product?
-
 ## Areas
 - faults.away (1): Another whole
 - faults.failing (2): Disagrees with the code
@@ -50,10 +18,10 @@
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
 - what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds
-- `help` describes every command; `check` runs every check; `types` lists the classes and their fields
+- `help` describes every command; `check` runs every check; `types` lists the 30 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 839 of 50 tokens
+first layer: 314 of 50 tokens
 
 ## Health
 64 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), faults.left (2), +25 more. Run `check` for the details.

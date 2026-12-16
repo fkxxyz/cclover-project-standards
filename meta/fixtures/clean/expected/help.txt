@@ -1,4 +1,4 @@
-(none): Prints the first layer: goals and standards in full, the classes, the areas, how to ask further, the size against the budget, and the health line.
+(none): Prints the first layer: goals and standards in full, the areas, how to ask further, the size against the budget, and the health line.
 check: Lists every failure and then every warning, and exits non-zero when anything fails.
 types: Lists every class in effect with its question, arc42 chapter, flags and parameters.
 render: Writes every rendered file whose content differs from its objects, and names them.

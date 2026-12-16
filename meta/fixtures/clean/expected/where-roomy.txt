@@ -1,0 +1,19 @@
+src/store/catalogue.py belongs to architecture.modules.stock, part of architecture.modules.store
+## Area architecture.modules.stock: Counts what is on the shelves
+Used by: architecture.modules.price
+
+### Concept (1)
+- architecture.modules.cache: Reads go through a cache
+  A module reads the catalogue only through the cache.
+
+### Debt (1)
+- architecture.modules.slow_start: The catalogue loads on every start
+
+### Directory (1)
+- architecture.modules.stock [src/store]: Counts what is on the shelves
+
+### Quality (1)
+- requirements.fast [PERF]: A page answers quickly
+
+### Scenario (1)
+- architecture.modules.pay: A shopper pays

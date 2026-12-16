@@ -1477,6 +1477,9 @@ class Project:
     check_timeout: float = (
         3  # seconds the briefing gives each check(); `check` gives them no limit
     )
+    where_budget: int | None = (
+        8000  # estimated tokens one `where` may print before it warns; None: never
+    )
 
 
 # --- The graph ---------------------------------------------------------------------------------------------------
@@ -2011,12 +2014,7 @@ def first_layer(graph: Graph, project: Project) -> str:
         out += ["", f"### {graph.name_of[obj]}", obj.summary] + [
             p for p in obj.prose() if p.strip()
         ]
-    out += ["", "## Types"]
-    out += [
-        f"- {c.__name__} ({sum(isinstance(o, c) for o in graph.objs)}): {c.question}"
-        for c in sorted(_classes(), key=lambda c: c.__name__)
-        if "question" in vars(c)
-    ]
+    kinds = sum("question" in vars(c) for c in _classes())
     members: dict = {}
     for obj in graph.objs:
         for area in graph.areas(obj) or [None] * (not isinstance(obj, Premise)):
@@ -2040,7 +2038,7 @@ def first_layer(graph: Graph, project: Project) -> str:
         "- a module name: `python -m knowledge area <module>`",
         "- every object of a class: `python -m knowledge list <Class>`",
         "- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
-        "- `help` describes every command; `check` runs every check; `types` lists the classes and their fields",
+        f"- `help` describes every command; `check` runs every check; `types` lists the {kinds} classes of object, each with its question, its object count and its fields",
     ]
     if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
         out.insert(
@@ -2201,7 +2199,8 @@ def _area(graph: Graph, area: Module):
     return graph.members(area), heading
 
 
-def _group(graph, objs, heading, detail=False):
+def _group(graph, objs, heading, detail=False, weigh=None):
+    """One heading and each class's objects; `weigh`, when given, receives the bytes each class and object printed."""
     by_class: dict = {}
     for obj in objs:
         by_class.setdefault(type(obj).__name__, []).append(obj)
@@ -2209,10 +2208,40 @@ def _group(graph, objs, heading, detail=False):
     for name, group in sorted(by_class.items()):
         out += ["", f"### {name} ({len(group)})"]
         for obj in group:
+            first = len(out)
             out.append(_line(graph, obj))
             if detail and not isinstance(obj, Module):
                 out += ["  " + line for d in obj.detail() for line in d.splitlines()]
+            if weigh is not None:
+                size = sum(len(line.encode()) + 1 for line in out[first:])
+                weigh[graph.name_of[obj]] = (name, size)
     return out
+
+
+def _over_budget(printed: str, weighed: dict, budget: int | None) -> list[str]:
+    """The warning that ends a `where` over its budget: what it weighs, where the weight is, and what to do."""
+    tokens = _tokens(printed)
+    if budget is None or tokens <= budget:
+        return []
+    by_class: dict = {}
+    counts: dict = {}
+    for name, (cls, size) in weighed.items():
+        by_class[cls] = by_class.get(cls, 0) + size
+        counts[cls] = counts.get(cls, 0) + 1
+
+    def kb(n: int) -> str:
+        return f"{n / 1000:.1f} KB"
+
+    classes = sorted(by_class, key=lambda c: -by_class[c])[:3]
+    objects = sorted(weighed, key=lambda n: -weighed[n][1])[:3]
+    return [
+        "",
+        f"warning: this output is {kb(len(printed.encode()))} (about {tokens:,} tokens), over the project's where budget of {budget:,}.",
+        "  largest classes: "
+        + ", ".join(f"{c} {kb(by_class[c])} ({counts[c]})" for c in classes),
+        "  longest objects: " + ", ".join(f"{n} {kb(weighed[n][1])}" for n in objects),
+        "  A reader who cannot take all of this in should not edit here blind: shorten the longest objects your change touches, tell the user which remain, and do not raise the budget to silence this.",
+    ]
 
 
 def _parameters(cls) -> str:
@@ -2329,7 +2358,7 @@ def _help() -> str:
 
 @_command(
     "",
-    "Prints the first layer: goals and standards in full, the classes, the areas, how to ask further, the size against the budget, and the health line.",
+    "Prints the first layer: goals and standards in full, the areas, how to ask further, the size against the budget, and the health line.",
 )
 def _briefing(graph, project, args):
     layer = first_layer(graph, project)
@@ -2444,15 +2473,17 @@ def _where(graph, project, args):
         if not isinstance(o, Module) and o not in members
     ]
     within = " < ".join(graph.name_of[m] for m in up)
-    print(
-        "\n".join(
-            [
-                f"{path} belongs to {graph.name_of[part]}"
-                + (f", part of {within}" if within else "")
-            ]
-            + _group(graph, list(dict.fromkeys(members)), heading, detail=True)
+    weighed: dict = {}
+    printed = "\n".join(
+        [
+            f"{path} belongs to {graph.name_of[part]}"
+            + (f", part of {within}" if within else "")
+        ]
+        + _group(
+            graph, list(dict.fromkeys(members)), heading, detail=True, weigh=weighed
         )
     )
+    print("\n".join([printed] + _over_budget(printed, weighed, project.where_budget)))
 
 
 @_command("list <class>", "Prints every object of a class, one line each.", (1, 1))

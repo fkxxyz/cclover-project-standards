@@ -16,3 +16,4 @@ requirements-leaving 0 requirements leaving
 requirements-not 1 requirements sell
 help 0 help
 unknown 1 nonsense
+where-roomy 0 where src/store/catalogue.py
