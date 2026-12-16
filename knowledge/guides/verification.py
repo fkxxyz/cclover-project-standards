@@ -9,6 +9,8 @@ verification = Guide(
     why=(
         product.full_suites,
         users.no_time_sense,
+        users.over_checks,
+        users.blocking_costs_more_than_bugs,
         "Verification lets an owner know the project still holds without rereading it, where each proof answers for one invariant so control survives growth.",
         "Its real cost is repetition across parallel sessions and worktrees: rechecking unchanged content, rerunning everything after one fix, chasing another's failure, or keeping a one-off check forever.",
     ),
@@ -51,6 +53,10 @@ when_to_stop = Section(
             "Before running anything, name the layer and the smallest check that proves the deliverable, and stop when it passes with no second check to be sure.",
         ),
         Point(
+            "Run only the checks you judge your change must run, because no tool decides that reliably and a check run for safety's sake is a cost without evidence.",
+            why=users.over_checks,
+        ),
+        Point(
             "A verdict on given content is final: do not check the same content again, in any worktree.",
             more=(
                 "Content is everything the check reads, so a check reading an input outside the versioned tree, such as an ignored list or environment file, names it or its verdict is not final.",
@@ -58,8 +64,11 @@ when_to_stop = Section(
         ),
         Point(
             "Never run the full suite, and never reach it by naming every check one by one: not after a change, not before a commit, and not to confirm health.",
-            why="The user accepts the risk of a missed failure in exchange for the time an over-cautious rerun costs across parallel sessions.",
-            more=("Only a task whose subject is the test suite itself, or an explicit user order, is an exception.",),
+            why=users.blocking_costs_more_than_bugs,
+            more=(
+                "The user accepts the risk of a missed failure in exchange for the time an over-cautious rerun costs across parallel sessions.",
+                "Only a task whose subject is the test suite itself, or an explicit user order, is an exception.",
+            ),
         ),
         Point(
             "Run a project's required checks at a commit, not after every edit; between edits the smallest check that proves the work is enough.",
@@ -110,6 +119,10 @@ layers = Section(
         Point(
             "An explicit test needs the user's authorization before running.",
             why="It occupies cores the user and other sessions are working on, so name which one you would run and why, and wait.",
+            more=(
+                "A growing suite outruns grouping, so the few tests that cost most and answer one specific scenario are set apart in this layer.",
+                "The user's authorization is the barrier that stops an agent running one only because the module it just changed looks related.",
+            ),
         ),
         Point(
             "A throwaway test never enters the repository.",

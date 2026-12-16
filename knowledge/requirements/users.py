@@ -35,6 +35,14 @@ search_reflex = Circumstance(
 no_time_sense = Circumstance(
     summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.", user=agent
 )
+over_checks = Circumstance(
+    summary="An agent leans toward running more checks than its change needs, because a run looks diligent and shifts blame, while the waiting and the machine it takes are not its own.",
+    user=agent,
+)
+blocking_costs_more_than_bugs = Circumstance(
+    summary="A bug that slips through is small to the user, found and fixed whenever it shows, while a blocked machine or session costs power, time and patience at once.",
+    user=user,
+)
 salience = Circumstance(
     summary="Whatever has just entered an agent's context looks important to it, so it cannot tell what will last from what will not.",
     user=agent,
