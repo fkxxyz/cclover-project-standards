@@ -28,11 +28,12 @@ needs.placed: no module satisfies it, one of its stories, or a sub-feature
 faults.stray: serves nothing: name in `serves` the stories, qualities or features this scenario exists for
 faults.all_tests: 1 test files match tests/**/test_*.py and no claim names them, first: tests/test_orphan.py
 faults.all_tests: test HAND.md does not match any EveryTestIsReferenced glob
+faults.bare: gives no reason: `because` references no requirement, fact or other object, and its class gives none
 faults.failing: the code disagrees
-faults.idle: gives no reason: `because` references no requirement, fact or other object
+faults.idle: gives no reason: `because` references no requirement, fact or other object, and its class gives none
 faults.idle: nothing references it, so it leaves (Git keeps it)
 faults.lonely: test tests/missing.py: no file tests/missing.py
-faults.lonely: gives no reason: `because` references no requirement, fact or other object
+faults.lonely: gives no reason: `because` references no requirement, fact or other object, and its class gives none
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.misplaced_scenario: serves faults.whole: a Scenario's `serves` names only a Goal, Feature, Story or Quality
 faults.raising: check raised ValueError: boom
@@ -45,7 +46,7 @@ guidance.long: items[2]: holds a line break; make it a tuple of sentences
 guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
 guidance.present: nothing references it, so it leaves (Git keeps it)
 guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
-guidance.unplaced: gives no reason: `when` references no requirement, fact or other object
+guidance.unplaced: gives no reason: `when` references no requirement, fact or other object, and its class gives none
 needs.empty_agent: acts_for is empty: an agent acts for at least one user
 needs.empty_agent: nothing references it, so it leaves (Git keeps it)
 needs.loose: test tests/none.py::missing: no file tests/none.py

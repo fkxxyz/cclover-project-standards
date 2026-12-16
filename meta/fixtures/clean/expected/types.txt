@@ -46,7 +46,7 @@ Directory [arc42 5] (acyclic)
   relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
 DirectoryFileLimit (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?, warn_files?, max_files?, exclude?, whitelist?  (? = optional)
+  parameters: summary, text?, because?, tests?, warn_files?, max_files?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 Document (anywhere)
   What prose lives in a file, and when should it be read?
@@ -54,11 +54,11 @@ Document (anywhere)
   relations: when (applies to), because (rests on)
 EveryFileIsDocument (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?, glob?, whitelist?  (? = optional)
+  parameters: summary, text?, because?, tests?, glob?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 EveryTestIsReferenced (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?, glob, unmigrated?  (? = optional)
+  parameters: summary, text?, because?, tests?, glob, unmigrated?  (? = optional)
   relations: because (rests on)
 Evidence (collect, acyclic)
   What measurement or finding supports a decision?
@@ -73,7 +73,7 @@ Feature [arc42 1] (acyclic)
   relations: parent (composition), serves (rests on), qualities (rests on)
 FileLineLimit (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?, globs, warn_lines?, max_lines?, exclude?, whitelist?  (? = optional)
+  parameters: summary, text?, because?, tests?, globs, warn_lines?, max_lines?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 Generated (reasoned by when, anywhere, abstract)
   Which tracked file is rendered from objects?
@@ -113,7 +113,7 @@ Quality [arc42 1, 10]
   parameters: summary, text?, provisional?, kind?, target?, tests?  (? = optional)
 Rule (reasoned by because, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because, tests?  (? = optional)
+  parameters: summary, text?, because?, tests?  (? = optional)
   relations: because (rests on)
 Scenario [arc42 6]
   How do the parts interact at runtime in an important case?

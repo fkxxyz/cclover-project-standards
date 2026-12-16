@@ -52,6 +52,8 @@ python = Part(
         decisions.reasoned_whitelist,
         decisions.default_document_guard,
         decisions.document_warns_until_its_reason_is_its_own,
+        decisions.a_reason_carried_by_too_many_warns,
+        decisions.a_class_may_give_its_instances_reason,
         decisions.builders_are_qualities_not_roles,
         decisions.agent_as_intermediary,
     ),

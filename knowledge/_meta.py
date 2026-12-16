@@ -92,6 +92,9 @@ class KnowledgeObject(ABC):
     anywhere: ClassVar[bool] = (
         False  # may belong to no module: system-wide by nature, or a pointer its own check guards
     )
+    class_reason: ClassVar[str] = (
+        ""  # one sentence: why every object of the class exists, so an instance need not name a reason of its own
+    )
     relations: ClassVar[dict] = (
         {}
     )  # field name -> Relation, for every field that holds objects
@@ -247,8 +250,10 @@ def _sentences(value, field: str):
 
 def _sentence_problems(obj) -> list[_Problem]:
     found = []
-    for f in dataclasses.fields(obj):
-        for field, text in _sentences(getattr(obj, f.name), f.name):
+    values = [(f.name, getattr(obj, f.name)) for f in dataclasses.fields(obj)]
+    values.append(("class_reason", type(obj).class_reason))
+    for name, value in values:
+        for field, text in _sentences(value, name):
             if "\n" in text:
                 found.append(
                     f"{field}: holds a line break; make it a tuple of sentences"
@@ -656,8 +661,11 @@ class Rule(CodeObject):
     reasoned = "because"
     anywhere = True
     relations = {"because": RESTS_ON}
-    because: tuple
+    because: tuple = ()  # empty when the class gives the reason
     tests: tuple = ()
+
+    def detail(self):
+        return [f"Why: {self.class_reason}"] if self.class_reason else []
 
 
 class Standard(KnowledgeObject):
@@ -997,6 +1005,8 @@ class EveryFileIsDocument(Rule):
     """Every tracked or unignored file matching `glob` is a `Generated` or `Document` object unless whitelisted
     with a `Decision` or `Debt`."""
 
+    class_reason = "A Markdown file no object names is prose nothing checks, so it drifts from the code while later sessions trust it."
+
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     glob: "str | tuple[str, ...]" = "**/*.md"
     whitelist: dict = dataclasses.field(default_factory=dict)
@@ -1049,6 +1059,7 @@ class EveryTestIsReferenced(Rule):
     verifiable claim object, and every `tests` path matches a declared test rule's `glob`.
     """
 
+    class_reason = "A test that proves no stated claim cannot leave with a claim, so tests only accumulate and nothing says what each one guards."
     glob: str
     unmigrated: (
         tuple
@@ -1276,6 +1287,7 @@ class FileLineLimit(Rule):
     """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted with
     a `Decision` or `Debt`."""
 
+    class_reason = "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason."
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     globs: tuple
     warn_lines: int = 500
@@ -1333,6 +1345,7 @@ class DirectoryFileLimit(Rule):
     """Tracked directories stay within `warn_files` direct entries warned and `max_files` maximum unless whitelisted
     with a `Decision` or `Debt`."""
 
+    class_reason = "A flat directory hides module boundaries and forces broad scans, so its entries are capped and an exception names its own reason."
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     warn_files: int = 12
     max_files: "int | None" = 20
@@ -1496,6 +1509,9 @@ class Project:
     )
     where_budget: int | None = (
         8000  # estimated tokens one `where` may print before it warns; None: never
+    )
+    reason_limit: int | None = (
+        20  # objects that may rest on one Constraint, Concept or Decision before it warns; None: never
     )
 
 
@@ -1904,6 +1920,24 @@ def _guide_names(graph: Graph) -> list[tuple[str, _Problem]]:
     ]
 
 
+def _catch_all_reasons(graph: Graph, project: Project) -> list[tuple[str, _Problem]]:
+    """A reason that many objects rest on explains none of them: it is warned, never failed."""
+    if project.reason_limit is None:
+        return []
+    carried: dict = {}
+    for obj in graph.objs:
+        for target in {t for _, r, t in graph.edges[obj] if r is RESTS_ON}:
+            carried[target] = carried.get(target, 0) + 1
+    return [
+        (
+            graph.name_of[obj],
+            f"{n} objects rest on it, more than the {project.reason_limit} a reason may carry, so it is probably a catch-all: give each the reason it really rests on",
+        )
+        for obj, n in carried.items()
+        if isinstance(obj, (Constraint, Concept, Decision)) and n > project.reason_limit
+    ]
+
+
 def _evaluate(
     graph: Graph, project: Project, limit, size: int
 ) -> tuple[list[tuple[str, _Problem]], list[tuple[str, _Problem]]]:
@@ -1917,7 +1951,7 @@ def _evaluate(
             + _guide_names(graph)
         )
         found += _joins(graph) + _unattached(graph) + _satisfied(graph)
-        warned = []
+        warned = _catch_all_reasons(graph, project)
         for obj in graph.objs:
             name = graph.name_of[obj]
             found += [(name, p) for p in _sentence_problems(obj)]
@@ -1940,14 +1974,18 @@ def _evaluate(
                                 f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
                             )
                         )
-            if obj.reasoned and not any(
-                isinstance(_resolve(b), KnowledgeObject)
-                for b in _many(getattr(obj, obj.reasoned))
+            if (
+                obj.reasoned
+                and not type(obj).class_reason
+                and not any(
+                    isinstance(_resolve(b), KnowledgeObject)
+                    for b in _many(getattr(obj, obj.reasoned))
+                )
             ):
                 found.append(
                     (
                         name,
-                        f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object",
+                        f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object, and its class gives none",
                     )
                 )
             if obj.collect and not graph.inn[obj]:

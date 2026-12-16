@@ -1,6 +1,6 @@
 import time
 
-from ._meta import Concept, Debt, Decision, EveryTestIsReferenced, Module, Scenario, Term
+from ._meta import Concept, Debt, Decision, EveryTestIsReferenced, Module, Rule, Scenario, Term
 
 
 class Probe(Module):
@@ -14,6 +14,11 @@ class Probe(Module):
         return ["the code disagrees"] if self.how == "fail" else []
 
 
+class Bare(Rule):
+    def check(self):
+        return []
+
+
 class Noted(Term):
     about: object
 
@@ -21,6 +26,7 @@ class Noted(Term):
 one = Term(summary="Bound to two names")
 two = one
 debt = Debt(summary="Names an object nothing binds", concerns=(Term(summary="Reachable only through the debt"),))
+bare = Bare(summary="A rule whose class gives no reason and which names none")
 idle = Concept(summary="No module follows it and it gives no reason", rule="Nothing obeys this.", because=())
 lonely = Decision(summary="Nothing rests on it", because=(), options=(), tests=("tests/missing.py", "HAND.md"))
 first = Decision(summary="Rests on the second", because=[], options=())

@@ -199,6 +199,35 @@ document_warns_until_its_reason_is_its_own = Decision(
     ),
     tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
 )
+a_reason_carried_by_too_many_warns = Decision(
+    summary="A `Constraint`, `Concept` or `Decision` that more than `Project.reason_limit` objects rest on warns that it is probably a catch-all, and the default limit is 20.",
+    because=(knowledge_system.catch_all_reason_warns, knowledge_system.all_objects),
+    options=(
+        "Failing the check, which would break every project that already has such a reason at once",
+        "Counting transitive dependents, since a chain of reasons is deep by design",
+        "Warning for goals, requirements and facts too, which many objects are expected to cite",
+        "Checking the reason's wording, such as a banned word, which a catch-all avoids by choosing another",
+    ),
+    text=(
+        "A reason many objects cite is easy to write and satisfies every `because`, yet it excuses none of them.",
+        "The count is of direct dependents through the relations that mean rests on, and a project turns the warning off with `reason_limit=None`.",
+    ),
+    tests=(F + "limits/expected/briefing.txt::probably a catch-all",),
+)
+a_class_may_give_its_instances_reason = Decision(
+    summary="A class sets `class_reason`, one sentence saying why every instance exists, and an instance of it needs no `because`.",
+    because=(knowledge_system.class_gives_the_reason, knowledge_system.catch_all_reason_warns),
+    options=(
+        "Every project writing one reason object for each rule the skill ships, which becomes a catch-all that fails to say anything",
+        "A reason object inside the skill that projects reference, which the copied meta-code cannot carry",
+        "Dropping the reason requirement for the skill's rules, which would let a project's own rule go unexplained as well",
+    ),
+    text=(
+        "The skill owns what its rule classes check, so it also owns why, and a project writes a reason only for what is its own.",
+        "A project's own rule class sets `class_reason` the same way, and an instance can still add a `because` for a reason of its own.",
+    ),
+    tests=(F + "limits/expected/check.txt::dir_entries", F + "broken/expected/check.txt::faults.bare"),
+)
 default_document_guard = Decision(
     summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
     because=(knowledge_system.unregistered_docs_fail, knowledge_system.all_objects, reasoned_whitelist),

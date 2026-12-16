@@ -125,6 +125,16 @@ document_reason_is_its_own = Criterion(
     of=all_objects,
     tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
 )
+class_gives_the_reason = Criterion(
+    summary="A `Rule` whose class states why every instance exists needs no `because`, and one whose class and `because` both give none fails.",
+    of=all_objects,
+    tests=(F + "limits/expected/check.txt::dir_entries", F + "broken/expected/check.txt::faults.bare"),
+)
+catch_all_reason_warns = Criterion(
+    summary="A `Constraint`, `Concept` or `Decision` that more objects rest on than the project's `reason_limit` warns that it is probably a catch-all.",
+    of=all_objects,
+    tests=(F + "limits/expected/briefing.txt::probably a catch-all",),
+)
 unregistered_docs_fail = Criterion(
     summary="Any tracked or unignored Markdown file outside `Generated` fails unless backed by a `Decision` or `Debt` via `Document` or `EveryFileIsDocument.whitelist`.",
     of=all_objects,

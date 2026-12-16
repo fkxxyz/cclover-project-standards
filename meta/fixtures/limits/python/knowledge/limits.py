@@ -50,6 +50,10 @@ rule = Standard(summary="Bounded", rule="Run checks before commit.", because=(bl
 user = UserActor(summary="Developer")
 strategy = Strategy(summary="Enforce limits in the gate", because=(goal, no_deps))
 practice = Concept(summary="Keep modules small", rule="Split large modules.", because=(bloat,))
+catch_all = Concept(summary="Everything is kept in one place", rule="Keep one place.", because=(bloat,))
+first_rule = Standard(summary="First", rule="Keep one place.", because=(catch_all,))
+second_rule = Standard(summary="Second", rule="Keep one place.", because=(catch_all,))
+third_rule = Standard(summary="Third", rule="Keep one place.", because=(catch_all,))
 area = CodeDir(summary="Application code", because=(practice, strategy))
 raising_warn = BrokenWarn(summary="Broken warn hook")
 flow = Scenario(summary="Check runs", involves=(user, area))
@@ -75,7 +79,6 @@ file_lines = FileLineLimit(
 )
 dir_entries = DirectoryFileLimit(
     summary="Directories stay bounded",
-    because=(goal,),
     exclude=("knowledge/**",),
     whitelist={
         "flat_decided": decided_flat,

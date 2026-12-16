@@ -216,8 +216,8 @@ package = Section(
         Command("  requirements/      requirements and facts, importing nothing from architecture"),
         Command("  architecture/      one file per kind, and a package when a file grows too large"),
         Point(
-            "`Project` holds the title's name, the first layer's budget in estimated tokens, the budget of one `where` output, and the seconds the briefing gives each check.",
-            why="The default is three seconds for a check and 8000 tokens for `where`, `where_budget=None` turns its warning off, and `check` gives no limit.",
+            "`Project` holds the title's name, the first layer's budget in estimated tokens, the budget of one `where` output, how many objects may rest on one reason, and the seconds the briefing gives each check.",
+            why="The default is three seconds for a check, 8000 tokens for `where` and 20 objects for a reason, `where_budget=None` and `reason_limit=None` turn their warnings off, and `check` gives no limit.",
         ),
         Point(
             "Import direction is the layering.",
@@ -335,6 +335,21 @@ classes = Section(
         Point(
             "`reasoned` names the field holding the reason, and fails an object whose field references no object: `because` on constraints, strategies, concepts, decisions, rules and standards, `when` on guides and rendered files.",
             why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
+        ),
+        Point(
+            "A class sets `class_reason`, one sentence, when every one of its instances exists for the same reason, and its instances then need no `because`.",
+            why="Without it a project writes one reason to satisfy every rule it instantiates, and that reason says nothing about any of them.",
+            more=(
+                "The skill's own rule classes set it, and a project's rule class sets its own, while an instance may still add a `because` of its own.",
+            ),
+        ),
+        Point(
+            "A reason that more objects rest on than the project's `reason_limit` warns that it is probably a catch-all.",
+            why="A project writes one reason to satisfy every `because`, and the check passes while no dependent has the reason it really rests on.",
+            more=(
+                "Give each dependent the reason it really rests on, and let a shared reason stand only for what all of them share.",
+                "A `Constraint` limits what the design may choose, so how the project is worked is a premise and not a constraint.",
+            ),
         ),
         Point(
             "A subclass that sets its own `question` gets its own line in the briefing's types; one that does not is counted under its parent.",

@@ -7,14 +7,26 @@ Keep structure bounded
 
 ## Standard
 
+### limits.first_rule
+First
+Keep one place.
+
 ### limits.rule
 Bounded
 Run checks before commit.
 
+### limits.second_rule
+Second
+Keep one place.
+
+### limits.third_rule
+Third
+Keep one place.
+
 ## Areas
 - limits.area (7): Application code
 - limits.raising_warn (1): Broken warn hook
-- (whole system) (11): objects that touch no module, requirements and facts aside
+- (whole system) (15): objects that touch no module, requirements and facts aside
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
@@ -24,10 +36,11 @@ Run checks before commit.
 - `help` describes every command; `check` runs every check; `types` lists the 30 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 222 of 2000 tokens
+first layer: 256 of 2000 tokens
 
 ## Health
 9 failing: limits.dir_entries (1), limits.docs_guarded (3), limits.file_lines (4), limits.raising_warn (1). Run `check` for the details.
+warning: limits.catch_all: 3 objects rest on it, more than the 2 a reason may carry, so it is probably a catch-all: give each the reason it really rests on
 warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
 warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
 warning: limits.docs_guarded: 1 Debt-whitelisted document, first: docs/indebted.md

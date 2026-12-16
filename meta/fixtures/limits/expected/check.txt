@@ -7,6 +7,7 @@ limits.file_lines: whitelist for src/small.py is stale
 limits.file_lines: src/bad_exempt.py has 820 lines, over 800: split it or whitelist with a Decision or Debt
 limits.file_lines: src/hard.py has 810 lines, over 800: split it or whitelist with a Decision or Debt
 limits.raising_warn: warn raised ValueError: boom
+warning: limits.catch_all: 3 objects rest on it, more than the 2 a reason may carry, so it is probably a catch-all: give each the reason it really rests on
 warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
 warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
 warning: limits.docs_guarded: 1 Debt-whitelisted document, first: docs/indebted.md
