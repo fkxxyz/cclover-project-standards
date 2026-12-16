@@ -25,7 +25,6 @@ every_doc = EveryFileIsDocument(
     summary="Every file under docs is named by an object",
     glob="docs/*.md",
     because=(lambda: requirements.searches_miss,),
-    whitelist={"docs/measure.md": migration_debt},
 )
 every_test = EveryTestIsReferenced(
     summary="Every test file is named by a claim",

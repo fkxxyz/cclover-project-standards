@@ -1,6 +1,5 @@
 ## Dependents of architecture.modules.latency
 1 - architecture.modules.server_side: Pages are rendered on the server
-2 - architecture.modules.every_doc: Every file under docs is named by an object
 2 - architecture.modules.guide: How to run the shop
 2 - architecture.modules.web [src/web]: Serves pages to shoppers
 3 - architecture.modules.cart [src/web]: Keeps a shopper's cart

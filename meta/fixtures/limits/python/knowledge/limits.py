@@ -6,6 +6,7 @@ from ._meta import (
     Decision,
     DirectoryFileLimit,
     EveryFileIsDocument,
+    Evidence,
     Fact,
     FileLineLimit,
     Goal,
@@ -43,6 +44,7 @@ class UserActor(Actor):
 bloat = Problem(summary="Files and folders grow without bound")
 fast = Quality(summary="Checks stay fast", target="Under 1 second")
 used = Situation(summary="An agent checks the repository")
+measured = Evidence(summary="A measurement and the notes beside it", material="docs/measured.md")
 one_file = Fact(summary="One file keeps distribution simple")
 no_deps = Constraint(summary="Standard library only", because=(bloat,))
 goal = Goal(summary="Keep structure bounded", solves=(bloat,))
@@ -54,7 +56,7 @@ catch_all = Concept(summary="Everything is kept in one place", rule="Keep one pl
 first_rule = Standard(summary="First", rule="Keep one place.", because=(catch_all,))
 second_rule = Standard(summary="Second", rule="Keep one place.", because=(catch_all,))
 third_rule = Standard(summary="Third", rule="Keep one place.", because=(catch_all,))
-area = CodeDir(summary="Application code", because=(practice, strategy))
+area = CodeDir(summary="Application code", because=(practice, strategy, measured))
 raising_warn = BrokenWarn(summary="Broken warn hook")
 flow = Scenario(summary="Check runs", involves=(user, area))
 node = Node(summary="Workstation", runs=(area,))

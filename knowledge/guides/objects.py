@@ -358,7 +358,7 @@ classes = Section(
             ),
         ),
         Point(
-            "Any tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence`, and declared exclusions fails the check by default.",
+            "Any tracked or unignored Markdown file outside `Generated`, `Document`, `Evidence` (its file and the directory named like it), and declared exclusions fails the check by default.",
             more=(
                 "Use `EveryFileIsDocument(glob=..., exclude=..., whitelist=...)` to extend the pattern, exclude fixture directories, or whitelist exceptions with a `Decision` or `Debt`.",
                 "`EveryTestIsReferenced(glob, unmigrated)` does the same for test files, failing unreferenced tests and test paths outside the declared globs while warning unmigrated prefixes.",

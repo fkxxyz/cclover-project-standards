@@ -40,5 +40,4 @@ every_doc = EveryFileIsDocument(
     summary="Every file under docs is named by an object",
     glob="docs/*.md",
     because=(lambda: requirements.unnamed_unread,),
-    whitelist={"docs/measure.md": server_side},
 )

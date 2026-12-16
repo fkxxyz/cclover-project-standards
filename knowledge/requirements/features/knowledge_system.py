@@ -135,6 +135,11 @@ catch_all_reason_warns = Criterion(
     of=all_objects,
     tests=(F + "limits/expected/briefing.txt::probably a catch-all",),
 )
+evidence_covers_its_files = Criterion(
+    summary="A file an `Evidence` names, and the directory named like it, need no `Document`: a Markdown file there is not counted as unregistered.",
+    of=all_objects,
+    tests=(F + "limits/expected/check.txt::1 file matches **/*.md and no Document or Generated names them",),
+)
 unregistered_docs_fail = Criterion(
     summary="Any tracked or unignored Markdown file outside `Generated` fails unless backed by a `Decision` or `Debt` via `Document` or `EveryFileIsDocument.whitelist`.",
     of=all_objects,

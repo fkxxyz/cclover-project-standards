@@ -650,7 +650,7 @@ class Evidence(KnowledgeObject):
     question = "What measurement or finding supports a decision?"
     collect = True
     acyclic = True
-    material: str  # a path under the project root
+    material: str  # a path under the project root; the entry's own directory, named like the file, is covered with it
 
     def check(self):
         return _exists(self.material)
@@ -1200,6 +1200,16 @@ def _known_documents() -> tuple[set[str], list[str]]:
             exact.add(norm)
             if norm:
                 prefixes.append(norm + "/")
+        elif isinstance(o, Evidence):
+            material = Path(o.material)
+            exact.add(material.as_posix())
+            # the entry's own directory: beside `topic.md` the directory `topic/`, around `topic/README.md` that directory
+            home = (
+                material.parent
+                if material.name == "README.md"
+                else material.with_suffix("")
+            )
+            prefixes.append(home.as_posix() + "/")
     return exact, prefixes
 
 

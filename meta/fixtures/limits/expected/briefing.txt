@@ -24,7 +24,7 @@ Third
 Keep one place.
 
 ## Areas
-- limits.area (7): Application code
+- limits.area (8): Application code
 - limits.raising_warn (1): Broken warn hook
 - (whole system) (15): objects that touch no module, requirements and facts aside
 

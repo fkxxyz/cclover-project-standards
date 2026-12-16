@@ -230,7 +230,7 @@ a_class_may_give_its_instances_reason = Decision(
 )
 default_document_guard = Decision(
     summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
-    because=(knowledge_system.unregistered_docs_fail, knowledge_system.all_objects, reasoned_whitelist),
+    because=(knowledge_system.unregistered_docs_fail, knowledge_system.evidence_covers_its_files, knowledge_system.all_objects, reasoned_whitelist),
     options=(
         "Requiring every project to instantiate EveryFileIsDocument manually",
         "Hardcoding filename exemptions such as AGENTS.md and README.md",
