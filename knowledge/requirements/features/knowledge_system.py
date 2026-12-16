@@ -196,6 +196,11 @@ questions_shown = Criterion(
     of=arc42,
     tests=(F + "clean/expected/types.txt::What must the product achieve",),
 )
+builders_are_no_user = Criterion(
+    summary="The questions of `User`, `Agent` and `Actor` say that whoever builds or maintains the product is none of them.",
+    of=arc42,
+    tests=(F + "clean/expected/types.txt::never someone who builds or maintains it",),
+)
 chapters_held = Criterion(
     summary="An arc42 chapter with no object fails the check.",
     of=arc42,

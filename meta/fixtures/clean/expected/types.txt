@@ -1,9 +1,9 @@
 Actor [arc42 3] (abstract)
-  Who or what outside the system exchanges information with it?
+  Who or what outside the system exchanges information with it, never those who build or maintain it?
   parameters: summary, text?, uses?  (? = optional)
   relations: uses (rests on)
 Agent [arc42 1] (collect)
-  Which agent role operates the product on a user's behalf?
+  Which agent role operates the product on a user's behalf, never one that builds or maintains it?
   parameters: summary, text?, provisional?, acts_for, excludes?  (? = optional)
   relations: acts_for (applies to)
 Anchor (collect, anywhere)
@@ -29,7 +29,7 @@ Criterion [arc42 1]
   parameters: summary, text?, provisional?, of?, tests?, manual?  (? = optional)
   relations: of (composition)
 Customer [arc42 3]
-  Who or what outside the system exchanges information with it?
+  Who or what outside the system exchanges information with it, never those who build or maintain it?
   parameters: summary, text?, uses?  (? = optional)
   relations: uses (rests on)
 Debt [arc42 11]
@@ -142,7 +142,7 @@ Term [arc42 12] (anywhere)
   What does a word mean in this project?
   parameters: summary, text?  (? = optional)
 User [arc42 1] (collect)
-  Who uses the product?
+  Who uses the product from outside it, never someone who builds or maintains it?
   parameters: summary, text?, provisional?  (? = optional)
 Point (element)
   A claim a reader acts on, with the reason that lets them check it.

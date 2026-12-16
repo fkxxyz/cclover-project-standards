@@ -371,6 +371,14 @@ requirements = Section(
             why="That person may build the product as well as use it, so their words are one user's case, and copied as said they read as a wish rather than a need.",
         ),
         Point(
+            "Never model a developer, maintainer or contributor as a user, agent or actor: building and maintaining the product is how it is made, not how it is used.",
+            why="Their role sits inside the product's own development, and a requirement written for it describes the project's workings as if they were an outside need.",
+            more=(
+                "Their need enters as a `Quality` with a measurable target, such as maintainability, and the way the work is done as a `Constraint`.",
+                "A guide for work on the project itself hangs on a `Situation` that names the moment, with no role behind it.",
+            ),
+        ),
+        Point(
             "A requirement holds by its reason, never by who stated it.",
             why="Support recorded as who said it is authority, which nobody in a project is.",
             more=(

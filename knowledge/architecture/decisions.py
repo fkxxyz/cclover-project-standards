@@ -171,6 +171,20 @@ agent_as_intermediary = Decision(
     ),
     tests=(F + "clean/expected/requirements.txt", F + "broken/expected/check.txt"),
 )
+builders_are_qualities_not_roles = Decision(
+    summary="Whoever builds or maintains the product is never a `User`, `Agent` or `Actor`; their needs are qualities and constraints, and their moments are `Situation`s.",
+    because=(knowledge_system.builders_are_no_user, users.stuffs_arc42),
+    options=(
+        "A maintainer or developer role among the users, which the briefing would then print as a user of the product",
+        "A warning on words such as maintainer in a user's summary, which a synonym avoids and which fires on honest uses",
+    ),
+    text=(
+        "Building and maintaining the product is how it is made, so the people and agents who do it sit inside its development and not across its boundary.",
+        "Their need enters as a `Quality` with a measurable target such as maintainability, and the way the work is done as a `Constraint`.",
+        "A guide for work on the project itself hangs on a `Situation` that names the moment, with no role behind it, as this skill's own guides do.",
+    ),
+    tests=(F + "clean/expected/types.txt::never someone who builds or maintains it",),
+)
 document_warns_until_its_reason_is_its_own = Decision(
     summary="A `Document` warns until a `Decision` that only it rests on says why it stays hand-written, and an entry file is a `Page`, not a `Document`.",
     because=(knowledge_system.document_reason_is_its_own, knowledge_system.unregistered_docs_fail),

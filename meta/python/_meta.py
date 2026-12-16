@@ -315,12 +315,12 @@ class Goal(Need):
 
 
 class User(Need):
-    question = "Who uses the product?"
+    question = "Who uses the product from outside it, never someone who builds or maintains it?"
     collect = True  # a user no story serves leaves
 
 
 class Agent(Need):
-    question = "Which agent role operates the product on a user's behalf?"
+    question = "Which agent role operates the product on a user's behalf, never one that builds or maintains it?"
     collect = True  # an agent no story or circumstance uses leaves
     relations = {"acts_for": APPLIES_TO}
     acts_for: "User | tuple"
@@ -526,7 +526,7 @@ class Constraint(KnowledgeObject):
 
 
 class Actor(CodeObject):
-    question = "Who or what outside the system exchanges information with it?"
+    question = "Who or what outside the system exchanges information with it, never those who build or maintain it?"
     chapter = (3,)
     relations = {"uses": RESTS_ON}
     uses: tuple = ()
