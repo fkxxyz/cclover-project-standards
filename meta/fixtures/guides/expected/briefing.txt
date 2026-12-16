@@ -24,3 +24,5 @@ first layer: 249 of 2000 tokens
 
 ## Health
 9 failing: structure (9). Run `check` for the details.
+warning: guides.hand.hand: HAND.md: hand-written prose whose reason (guides.facts.manual_docs) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects
+warning: guides.reporting.notes: docs/notes.md: hand-written prose whose reason (guides.facts.manual_docs) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects

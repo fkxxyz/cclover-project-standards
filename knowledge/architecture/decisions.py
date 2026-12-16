@@ -171,6 +171,20 @@ agent_as_intermediary = Decision(
     ),
     tests=(F + "clean/expected/requirements.txt", F + "broken/expected/check.txt"),
 )
+document_warns_until_its_reason_is_its_own = Decision(
+    summary="A `Document` warns until a `Decision` that only it rests on says why it stays hand-written, and an entry file is a `Page`, not a `Document`.",
+    because=(knowledge_system.document_reason_is_its_own, knowledge_system.unregistered_docs_fail),
+    options=(
+        "Accepting one shared `Decision` such as 'readers and tools open Markdown' for every document",
+        "A new class for entry files, since `Page` already renders `AGENTS.md`, `SKILL.md` and `README.md` from objects",
+        "Failing the check instead of warning, which would break every existing project at once",
+    ),
+    text=(
+        "A reason that holds for any Markdown file excuses none, so a registered file is a standing exception until its own reason is written.",
+        "The warning counts a `Decision` shared with another `Document` as no reason, and a project then writes one per document or turns the prose into objects.",
+    ),
+    tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
+)
 default_document_guard = Decision(
     summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
     because=(knowledge_system.unregistered_docs_fail, knowledge_system.all_objects, reasoned_whitelist),

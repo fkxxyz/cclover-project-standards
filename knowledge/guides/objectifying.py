@@ -33,7 +33,7 @@ building = Section(
             how="Copy the meta-code, write the goals, constraints, modules with checks, rules and session-wide standards, and reduce `AGENTS.md` to the one briefing command.",
             more=(
                 "Register legacy prose with `Document(..., because=debt, unmigrated=(...))` so every unmigrated file stays warned under a `Debt` until retired or replaced by objects.",
-                "Every tracked or unignored Markdown file outside `Generated` fails by default, so any hand-written `Document` or `EveryFileIsDocument.whitelist` pattern requires a `Decision` or `Debt`.",
+                "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` warns until its `Decision` is its own.",
                 "Add `FileLineLimit` and `DirectoryFileLimit` rules so files and directories cannot quietly bloat as sessions add code.",
             ),
         ),
@@ -83,7 +83,7 @@ files = Section(
             why="An agent runs `python -m knowledge guide <name>`, and a file beside the objects is a second copy that someone edits by hand.",
         ),
         Point(
-            "A file a framework loads is an entry, and it names the command an agent runs next.",
+            "An entry file such as `AGENTS.md`, `SKILL.md` or `README.md` is a `Page`, never a `Document`, and one a framework loads names the command an agent runs next.",
             why="Knowledge written into an entry is outside every query of the briefing.",
         ),
     ),

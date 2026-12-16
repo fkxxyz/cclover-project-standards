@@ -702,10 +702,11 @@ class Document(CodeObject):
         return found
 
     def warn(self):
+        """Hand-written prose is a standing exception: it warns until a Decision that only this document rests on says why."""
         reasons = [_resolve(b) for b in _many(self.because)]
         is_debt = any(isinstance(r, Debt) for r in reasons)
         if not self.unmigrated and not is_debt:
-            return []
+            return self._shared_reason(reasons)
         path = ROOT / self.path
         if not path.exists():
             return []
@@ -717,6 +718,22 @@ class Document(CodeObject):
             ]
         return [
             f"{files} Debt-backed document{'s' * (files != 1)} at {self.path}, to become objects or retire"
+        ]
+
+    def _shared_reason(self, reasons) -> list[_Problem]:
+        """The warning for a document whose every Decision also excuses another document, which excuses neither."""
+        decisions = [r for r in reasons if isinstance(r, Decision)]
+        others = [
+            [_resolve(b) for b in _many(o.because)]
+            for o in objects()
+            if isinstance(o, Document) and o is not self
+        ]
+        shared = [d for d in decisions if any(d in rs for rs in others)]
+        if len(shared) < len(decisions) or not decisions:
+            return []
+        names = _current.name_of if _current else {}
+        return [
+            f"{self.path}: hand-written prose whose reason ({', '.join(names.get(d, '?') for d in shared)}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects"
         ]
 
 

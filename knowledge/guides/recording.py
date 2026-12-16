@@ -63,7 +63,7 @@ placing = Section(
         "Decide where a fact belongs by what it is, checking first whether it will still hold a month later.",
         Case(
             when="Current truth about the system: architecture, requirements, contracts, conventions, procedures",
-            do="Update its knowledge object, or a `Decision`-backed `Document` when a human/external entrypoint must stay Markdown, rewritten in place as current state",
+            do="Update its knowledge object; an entry file is a `Page`, and prose that must stay Markdown is a `Document` with a `Decision` only it rests on, rewritten in place as current state",
             see=objects.every_fact,
         ),
         Case(

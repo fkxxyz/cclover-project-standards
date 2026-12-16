@@ -120,6 +120,11 @@ by_command = Criterion(
     of=all_objects,
     tests=(F + "guides/cases::guide", F + "guides/cases::no-guide 1 guide nothing"),
 )
+document_reason_is_its_own = Criterion(
+    summary="A `Document` whose every reason also excuses another `Document` warns that it excuses neither.",
+    of=all_objects,
+    tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
+)
 unregistered_docs_fail = Criterion(
     summary="Any tracked or unignored Markdown file outside `Generated` fails unless backed by a `Decision` or `Debt` via `Document` or `EveryFileIsDocument.whitelist`.",
     of=all_objects,
