@@ -130,10 +130,15 @@ class_gives_the_reason = Criterion(
     of=all_objects,
     tests=(F + "limits/expected/check.txt::dir_entries", F + "broken/expected/check.txt::faults.bare"),
 )
-catch_all_reason_warns = Criterion(
-    summary="A `Constraint`, `Concept` or `Decision` that more objects rest on than the project's `reason_limit` warns that it is probably a catch-all.",
+reason_carried_by_many_warns = Criterion(
+    summary="Any object that more objects name as their reason than the project's `reason_limit` warns that it is probably several dimensions.",
     of=all_objects,
-    tests=(F + "limits/expected/briefing.txt::probably a catch-all",),
+    tests=(F + "reasons/expected/check.txt::probably several dimensions", F + "reasons/expected/briefing.txt::probably several dimensions"),
+)
+refined_need_is_named_by_part = Criterion(
+    summary="An object that names a need refined into parts fails until it names only the part it rests on.",
+    of=all_objects,
+    tests=(F + "reasons/expected/check.txt::name the part it rests on", F + "reasons/expected/check.txt::and its part"),
 )
 evidence_covers_its_files = Criterion(
     summary="A file an `Evidence` names, and the directory named like it, need no `Document`: a Markdown file there is not counted as unregistered.",

@@ -344,10 +344,12 @@ classes = Section(
             ),
         ),
         Point(
-            "A reason that more objects rest on than the project's `reason_limit` warns that it is probably a catch-all.",
+            "A reason that more objects name than the project's `reason_limit` warns that it is probably several dimensions.",
             why="A project writes one reason to satisfy every `because`, and the check passes while no dependent has the reason it really rests on.",
             more=(
                 "Give each dependent the reason it really rests on, and let a shared reason stand only for what all of them share.",
+                "A goal or quality that is several dimensions is refined: each part is a `Quality` with `refines` and a target of its own, and a dependent names the part, since naming the whole fails.",
+                "An object may name a reason and a decision that rests on it, since one says what it serves and the other what it builds on.",
                 "A `Constraint` limits what the design may choose, so how the project is worked is a premise and not a constraint.",
             ),
         ),

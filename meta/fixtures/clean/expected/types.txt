@@ -108,9 +108,10 @@ Premise
 Problem [arc42 1]
   What goes wrong without the product?
   parameters: summary, text?, provisional?  (? = optional)
-Quality [arc42 1, 10]
+Quality [arc42 1, 10] (acyclic)
   Which quality is required, and by what measurable target?
-  parameters: summary, text?, provisional?, kind?, target?, tests?  (? = optional)
+  parameters: summary, text?, provisional?, kind?, target?, tests?, refines?  (? = optional)
+  relations: refines (rests on)
 Rule (reasoned by because, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because?, tests?  (? = optional)

@@ -389,9 +389,14 @@ class QualityKind(enum.Enum):
 class Quality(Need):
     question = "Which quality is required, and by what measurable target?"
     chapter = (1, 10)
+    acyclic = True
+    relations = {"refines": RESTS_ON}
     kind: "QualityKind | None" = None
     target: str = ""  # measurable; without one it is warned
     tests: tuple = ()
+    refines: "Goal | Quality | None" = (
+        None  # the broader need this one is one dimension of, so each dimension carries its own target
+    )
 
     def tag(self) -> str:
         return self.kind.name if self.kind else ""
@@ -1521,7 +1526,7 @@ class Project:
         8000  # estimated tokens one `where` may print before it warns; None: never
     )
     reason_limit: int | None = (
-        20  # objects that may rest on one Constraint, Concept or Decision before it warns; None: never
+        20  # objects that may name one object as their reason before it warns; None: never
     )
 
 
@@ -1930,22 +1935,74 @@ def _guide_names(graph: Graph) -> list[tuple[str, _Problem]]:
     ]
 
 
-def _catch_all_reasons(graph: Graph, project: Project) -> list[tuple[str, _Problem]]:
-    """A reason that many objects rest on explains none of them: it is warned, never failed."""
-    if project.reason_limit is None:
-        return []
-    carried: dict = {}
+def _reason_structure(
+    graph: Graph, project: Project
+) -> tuple[list[tuple[str, _Problem]], list[tuple[str, _Problem]]]:
+    """What the reasons of the objects say about each other: (failures, warnings).
+
+    An object that names a need refined into parts has not said which part it rests on, and fails. A reason named by more
+    objects than the project allows is warned, because it is probably several dimensions that no dependent has told apart.
+    Two reasons of one object, one resting on the other, are not redundant: they may say what it serves and what it builds on.
+    """
+    cited = {
+        obj: {
+            t
+            for f, r, t in graph.edges[obj]
+            if r is RESTS_ON and obj.reasoned and f == obj.reasoned
+        }
+        for obj in graph.objs
+    }
+    parts: dict = {}
     for obj in graph.objs:
-        for target in {t for _, r, t in graph.edges[obj] if r is RESTS_ON}:
-            carried[target] = carried.get(target, 0) + 1
-    return [
-        (
-            graph.name_of[obj],
-            f"{n} objects rest on it, more than the {project.reason_limit} a reason may carry, so it is probably a catch-all: give each the reason it really rests on",
-        )
-        for obj, n in carried.items()
-        if isinstance(obj, (Constraint, Concept, Decision)) and n > project.reason_limit
-    ]
+        for f, _, t in graph.edges[obj]:
+            if f == "refines":
+                parts.setdefault(t, []).append(obj)
+
+    def within(need) -> set:
+        return {p for part in parts.get(need, []) for p in {part} | within(part)}
+
+    def label(obj) -> str:
+        return graph.name_of[obj]
+
+    carried: dict = {}
+    for obj, targets in cited.items():
+        for t in targets:
+            carried.setdefault(t, []).append(obj)
+    failed: list[tuple[str, _Problem]] = []
+    warned: list[tuple[str, _Problem]] = []
+    for target, dependents in carried.items():
+        for dep in dependents:
+            if target in parts:
+                named = cited[dep] & within(target)
+                failed.append(
+                    (
+                        label(dep),
+                        (
+                            f"names {label(target)} and its part {label(sorted(named, key=label)[0])}: drop {label(target)}"
+                            if named
+                            else f"names {label(target)}, which is refined into {', '.join(label(p) for p in parts[target])}: name the part it rests on"
+                        ),
+                    )
+                )
+        if project.reason_limit is not None and len(dependents) > project.reason_limit:
+            kinds: dict = {}
+            for dep in dependents:
+                kinds[type(dep).__name__] = kinds.get(type(dep).__name__, 0) + 1
+            mix = ", ".join(
+                f"{n} {k}" for k, n in sorted(kinds.items(), key=lambda kv: -kv[1])[:4]
+            )
+            warned.append(
+                (
+                    label(target),
+                    f"{len(dependents)} objects name it as their reason ({mix}), more than the {project.reason_limit} a reason may carry, so it is probably several dimensions: "
+                    + (
+                        "refine it into one quality for each, and move each dependent to the one it rests on"
+                        if isinstance(target, (Goal, Quality))
+                        else "give each dependent the reason it really rests on"
+                    ),
+                )
+            )
+    return failed, warned
 
 
 def _evaluate(
@@ -1961,7 +2018,8 @@ def _evaluate(
             + _guide_names(graph)
         )
         found += _joins(graph) + _unattached(graph) + _satisfied(graph)
-        warned = _catch_all_reasons(graph, project)
+        reason_failed, warned = _reason_structure(graph, project)
+        found += reason_failed
         for obj in graph.objs:
             name = graph.name_of[obj]
             found += [(name, p) for p in _sentence_problems(obj)]

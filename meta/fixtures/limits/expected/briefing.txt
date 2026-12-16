@@ -40,9 +40,12 @@ first layer: 256 of 2000 tokens
 
 ## Health
 9 failing: limits.dir_entries (1), limits.docs_guarded (3), limits.file_lines (4), limits.raising_warn (1). Run `check` for the details.
-warning: limits.catch_all: 3 objects rest on it, more than the 2 a reason may carry, so it is probably a catch-all: give each the reason it really rests on
+warning: limits.bloat: 4 objects name it as their reason (2 Concept, 1 Constraint, 1 Standard), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
+warning: limits.catch_all: 3 objects name it as their reason (3 Standard), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
 warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
 warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
 warning: limits.docs_guarded: 1 Debt-whitelisted document, first: docs/indebted.md
 warning: limits.file_lines: 1 Debt-whitelisted file over 500 lines, worst: src/indebted.py (850)
 warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)
+warning: limits.goal: 3 objects name it as their reason (1 EveryFileIsDocument, 1 FileLineLimit, 1 Strategy), more than the 2 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
+warning: limits.one_file: 3 objects name it as their reason (3 Decision), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on

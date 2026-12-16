@@ -199,24 +199,32 @@ document_warns_until_its_reason_is_its_own = Decision(
     ),
     tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
 )
-a_reason_carried_by_too_many_warns = Decision(
-    summary="A `Constraint`, `Concept` or `Decision` that more than `Project.reason_limit` objects rest on warns that it is probably a catch-all, and the default limit is 20.",
-    because=(knowledge_system.catch_all_reason_warns, knowledge_system.all_objects),
+a_reason_is_one_dimension = Decision(
+    summary="A reason is one dimension: naming a need that is refined into parts fails, and a reason named by more than `Project.reason_limit` objects warns, whatever its class.",
+    because=(
+        knowledge_system.reason_carried_by_many_warns,
+        knowledge_system.refined_need_is_named_by_part,
+        knowledge_system.all_objects,
+    ),
     options=(
-        "Failing the check, which would break every project that already has such a reason at once",
-        "Counting transitive dependents, since a chain of reasons is deep by design",
-        "Warning for goals, requirements and facts too, which many objects are expected to cite",
+        "Failing the count, which whether a reason is several dimensions is a judgment and a project can answer by moving dependents around",
+        "Warning only for a Constraint, Concept or Decision, which left out the goals and qualities, the most cited reasons of the first project measured",
+        "Counting every relation that rests on, which made a module with many known gaps look like a catch-all",
+        "Grouping the dependents by the other reasons they name, which cannot tell a narrower reason from a peer need",
         "Checking the reason's wording, such as a banned word, which a catch-all avoids by choosing another",
+        "Failing an object that names a reason and another reason that rests on it, which reads `because` as inherited when it also says what the object builds on: a rule serves the hook's speed and builds on the cache that serves it too",
     ),
     text=(
         "A reason many objects cite is easy to write and satisfies every `because`, yet it excuses none of them.",
-        "The count is of direct dependents through the relations that mean rests on, and a project turns the warning off with `reason_limit=None`.",
+        "The count is of the objects that name it in their reason field, and a project turns the warning off with `reason_limit=None`.",
+        "Only a refinement is certain to be redundant, because a part says all of what the whole would say of it; a decision or constraint between two reasons says something more.",
+        "A quality refines a goal or another quality, each part with a measurable target of its own, and an object then names the part: the split is what the check holds in place.",
     ),
-    tests=(F + "limits/expected/briefing.txt::probably a catch-all",),
+    tests=(F + "reasons/expected/check.txt::probably several dimensions", F + "reasons/expected/check.txt::name the part it rests on"),
 )
 a_class_may_give_its_instances_reason = Decision(
     summary="A class sets `class_reason`, one sentence saying why every instance exists, and an instance of it needs no `because`.",
-    because=(knowledge_system.class_gives_the_reason, knowledge_system.catch_all_reason_warns),
+    because=(knowledge_system.class_gives_the_reason, knowledge_system.reason_carried_by_many_warns),
     options=(
         "Every project writing one reason object for each rule the skill ships, which becomes a catch-all that fails to say anything",
         "A reason object inside the skill that projects reference, which the copied meta-code cannot carry",
