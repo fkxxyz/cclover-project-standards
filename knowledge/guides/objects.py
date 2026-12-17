@@ -1,4 +1,4 @@
-from .._meta import Command, Guide, Point, Question, Section, Step
+from .._meta import Code, Guide, Point, Question, Section, Step
 from ..requirements import facts, product, users
 from .. import guides, skill
 
@@ -234,19 +234,16 @@ package = Section(
     of=objects,
     summary="The package",
     items=(
-        Command("knowledge/"),
-        Command("  _meta.py           copied from this skill, never edited"),
-        Command(
-            "  __init__.py        project = Project(name=..., budget=..., check_timeout=...)"
-        ),
-        Command(
-            "  __main__.py        runs the runner, so `python -m knowledge` is what AGENTS.md names"
-        ),
-        Command(
-            "  requirements/      requirements and facts, importing nothing from architecture"
-        ),
-        Command(
-            "  architecture/      one file per kind, and a package when a file grows too large"
+        Code(
+            "text",
+            (
+                "knowledge/",
+                "  _meta.py           copied from this skill, never edited",
+                "  __init__.py        project = Project(name=..., budget=..., check_timeout=...)",
+                "  __main__.py        runs the runner, so `python -m knowledge` is what AGENTS.md names",
+                "  requirements/      requirements and facts, importing nothing from architecture",
+                "  architecture/      one file per kind, and a package when a file grows too large",
+            ),
         ),
         Point(
             "`Project` holds the title's name, the first layer's budget in estimated tokens, the budget of one `where` output, how many objects may rest on one reason, and the seconds the briefing gives each check.",
