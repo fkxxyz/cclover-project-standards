@@ -18,7 +18,10 @@ building = Section(
     of=objectifying,
     summary="Building a briefing",
     items=(
-        Point("Building a briefing is a migration, done only on the user's instruction.", see=lambda: skill.briefing),
+        Point(
+            "Building a briefing is a migration, done only on the user's instruction.",
+            see=lambda: skill.briefing,
+        ),
         Step(
             "Survey the project read-only.",
             how="Map its languages, parts and boundaries, entry points, dependency direction, and documents with what each holds.",
@@ -26,7 +29,9 @@ building = Section(
         Step(
             "Propose the shape to the user before writing anything.",
             how="Name the architecture modules and how each kind is checked, the project rules, the budget, the class changes needed, and the first area to migrate.",
-            more=("These decide what every later session reads, so they are the user's to confirm.",),
+            more=(
+                "These decide what every later session reads, so they are the user's to confirm.",
+            ),
         ),
         Step(
             "Start minimal.",
@@ -44,7 +49,11 @@ building = Section(
                 "Then turn the area's documents into objects, cutting what restates the code, and retire the old navigation for that area.",
                 "Each area is usable on its own, and the next is chosen on the user's instruction.",
             ),
-            see=(objects.what_an_object_buys, lambda: guides.coding.design_before_code, lambda: guides.refactoring.regaining_control),
+            see=(
+                objects.what_an_object_buys,
+                lambda: guides.coding.design_before_code,
+                lambda: guides.refactoring.regaining_control,
+            ),
         ),
         Point(
             "Whether the briefing works shows in the locating cost each later report states.",
@@ -117,16 +126,33 @@ elements = Section(
         Case(when="A claim and the reason a reader can check it by", do="A `Point`"),
         Case(when="An action whose order matters", do="A `Step`"),
         Case(when="What to do in one situation", do="A `Case`"),
-        Case(when="A question the reader answers about their own work", do="A `Question`"),
+        Case(
+            when="A question the reader answers about their own work", do="A `Question`"
+        ),
         Case(when="An option that was weighed and not taken", do="A `Rejected`"),
         Case(when="A measured value", do="A `Measure`, with its unit and method"),
         Case(when="A command the reader runs as written", do="A `Command`"),
-        Case(when="A list of what to read when", do="The guides and documents themselves, placed among the items"),
+        Case(
+            when="A block of code in its own language, which the reader runs or reads",
+            do="A `Code`, with its language and its lines",
+        ),
+        Case(
+            when="A list of what to read when",
+            do="The guides and documents themselves, placed among the items",
+        ),
         Case(when="Context a reader needs before the rest", do="A plain sentence"),
-        Case(when="A known gap, a limitation, or work left for later", do="A debt object"),
+        Case(
+            when="A known gap, a limitation, or work left for later", do="A debt object"
+        ),
         Case(when="The meaning of a word", do="A term object"),
-        Case(when="A pointer to another fact", do="A reference to the object that holds it"),
-        Case(when="What the code, a schema, or a command already states", do="Nothing: delete it"),
+        Case(
+            when="A pointer to another fact",
+            do="A reference to the object that holds it",
+        ),
+        Case(
+            when="What the code, a schema, or a command already states",
+            do="Nothing: delete it",
+        ),
         Point(
             "A sentence that does not fit 240 characters holds two claims.",
             why="Split it into two items, and never shorten it by dropping its reason.",
@@ -162,7 +188,10 @@ delete = Section(
     of=objectifying,
     summary="Delete what an object does not need",
     items=(
-        Point("Delete what restates the code.", why="It drifts from the code and buries what only knowledge can say."),
+        Point(
+            "Delete what restates the code.",
+            why="It drifts from the code and buries what only knowledge can say.",
+        ),
         Point(
             "Delete an introduction that lists what the document covers.",
             why="The rendered headings already say it.",
@@ -178,7 +207,10 @@ account = Section(
     of=objectifying,
     summary="Render, and account for every claim",
     items=(
-        Step("Print the guide, or render the page, and run the check.", how="The check must be clean before anything is compared."),
+        Step(
+            "Print the guide, or render the page, and run the check.",
+            how="The check must be clean before anything is compared.",
+        ),
         Step(
             "Compare the old file with the printed guide or the rendered page, claim by claim.",
             how="Each old claim is kept, merged into another object, or dropped with a reason.",
@@ -191,7 +223,12 @@ account = Section(
             "How much a document shrinks depends on how bloated it was.",
             why="The limit first changes the structure, so a dense document that barely shrinks is not a failed conversion.",
         ),
-        Measure("Size of the guide `reporting`, converted", "8.8 to 8.1", unit="KB", method="Bytes of the old file and of the printed guide, a document already dense"),
+        Measure(
+            "Size of the guide `reporting`, converted",
+            "8.8 to 8.1",
+            unit="KB",
+            method="Bytes of the old file and of the printed guide, a document already dense",
+        ),
     ),
 )
 
@@ -199,8 +236,13 @@ finish = Section(
     of=objectifying,
     summary="Finish one document before the next",
     items=(
-        Step("Convert one document per change.", how="Each change can be stopped after, and a reviewer sees one conversion at a time."),
-        Step("Delete the old file, unless a page now renders it, and the document object that registered it."),
+        Step(
+            "Convert one document per change.",
+            how="Each change can be stopped after, and a reviewer sees one conversion at a time.",
+        ),
+        Step(
+            "Delete the old file, unless a page now renders it, and the document object that registered it."
+        ),
         Step(
             "Replace every anchor into the file with a reference to the section that now holds it.",
             how="A hand-written file that named it names the guide instead, as `guide <name>`.",

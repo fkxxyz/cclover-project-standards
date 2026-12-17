@@ -231,7 +231,15 @@ class Command:
     line: str
 
 
-_ELEMENTS = (Point, Step, Case, Question, Rejected, Measure, Principle, Command)
+@dataclasses.dataclass(frozen=True)
+class Code:
+    """A block of code in its own language, written as the reader would write it: each element is one fenced block."""
+
+    language: str
+    lines: tuple
+
+
+_ELEMENTS = (Point, Step, Case, Question, Rejected, Measure, Principle, Command, Code)
 
 
 def _sentences(value, field: str):
@@ -954,6 +962,10 @@ def _render_run(kind, run, whole) -> list[str]:
     out = []
     if kind is Command:
         return ["```bash", *(c.line for c in run), "```"]
+    if kind is Code:
+        for n, code in enumerate(run):
+            out += ([""] if n else []) + [f"```{code.language}", *code.lines, "```"]
+        return out
     if kind is Principle:
         for n, p in enumerate(run):
             out += ([""] if n else []) + [f"**{p.claim}**{_cite(p.see, whole)}"]

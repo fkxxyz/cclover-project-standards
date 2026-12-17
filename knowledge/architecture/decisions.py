@@ -7,22 +7,41 @@ F = "meta/fixtures/"
 
 language_objects = Decision(
     summary="Knowledge is objects in the project's own language, so the language checks references and required fields.",
-    because=(knowledge_system.all_objects, knowledge_system.connected, users.code_not_prose, facts.modules_differ, constraints.standard_library_only),
-    options=("Declarations in front matter and comments, parsed by the tool", "One mechanism linking objects to code for every project"),
-    tests=(F + "import-error/expected/briefing.txt", F + "import-error/expected/check.txt"),
+    because=(
+        knowledge_system.all_objects,
+        knowledge_system.connected,
+        users.code_not_prose,
+        facts.modules_differ,
+        constraints.standard_library_only,
+    ),
+    options=(
+        "Declarations in front matter and comments, parsed by the tool",
+        "One mechanism linking objects to code for every project",
+    ),
+    tests=(
+        F + "import-error/expected/briefing.txt",
+        F + "import-error/expected/check.txt",
+    ),
 )
 
 one_sentence = Decision(
     summary="Each string an object holds is one sentence of at most 240 characters, and a list of points is a tuple of such strings.",
     because=(knowledge_system.one_sentence, users.code_not_prose, facts.postponed),
-    options=("A warning while a project migrates", "Prose attributes for what structure cannot say"),
+    options=(
+        "A warning while a project migrates",
+        "Prose attributes for what structure cannot say",
+    ),
 )
 
 files_for_readers_without_commands = Decision(
     summary="Only a file that a framework loads by its path or a person reads is rendered, and agents read every guide through `guide <name>`.",
     because=(knowledge_system.by_command, governance.public),
-    options=("Render every guide to tracked Markdown, so agents in other projects read it as a file",),
-    text=("A rendered file beside the objects is a second copy that someone edits, and an agent anywhere can run a command in the skill's directory.",),
+    options=(
+        "Render every guide to tracked Markdown, so agents in other projects read it as a file",
+    ),
+    text=(
+        "A rendered file beside the objects is a second copy that someone edits, and an agent anywhere can run a command in the skill's directory.",
+    ),
     tests=(F + "guides/expected/briefing.txt", F + "guides/expected/render.txt"),
 )
 
@@ -32,13 +51,17 @@ fixtures_define = Decision(
     summary="The fixtures' expected output defines the meta-code's behaviour, so a change starts with a fixture and every language's copy must print it byte for byte.",
     because=(knowledge_system.own_language,),
     options=("A specification in prose that each copy follows",),
-    text=("Output is deterministic for it: objects in name order, with no timestamps and no absolute paths.",),
+    text=(
+        "Output is deterministic for it: objects in name order, with no timestamps and no absolute paths.",
+    ),
 )
 identity_is_binding = Decision(
     summary="An object's name is the module-level name it is bound to in the package, and one bound to no name or to two fails the check.",
     because=(knowledge_system.all_objects,),
     options=("An id field written in each object",),
-    text=("An id beside the variable is a second identity that drifts from it, and the editor's rename does not reach it.",),
+    text=(
+        "An id beside the variable is a second identity that drifts from it, and the editor's rename does not reach it.",
+    ),
     tests=(F + "clean/expected/no-object.txt",),
 )
 walked_references = Decision(
@@ -50,40 +73,70 @@ walked_references = Decision(
 lazy_references = Decision(
     summary="A reference to an object defined later is a lambda resolved after every module loads, and one that does not resolve fails the check.",
     because=(knowledge_system.all_objects,),
-    options=("Moving every object two guides share into one module, to break the import cycle",),
+    options=(
+        "Moving every object two guides share into one module, to break the import cycle",
+    ),
     tests=(F + "guides/expected/check.txt",),
+)
+code_in_its_language = Decision(
+    summary="A guide or rendered page states a block of code in its own language as a `Code` element holding the language and the lines, rendered as one fenced block.",
+    because=(knowledge_system.all_objects, facts.context_cost),
+    options=(
+        "Writing code samples as `Command` lines, whose fence is always bash",
+        "Keeping code samples only in hand-written documents",
+    ),
+    text=(
+        "A page a person reads holds examples in the language they will write, such as Python nodes or YAML specs, and a block fenced as bash is not what the reader copies.",
+    ),
+    tests=(F + "guides/expected/guide.txt", F + "guides/expected/check.txt"),
 )
 elements_are_values = Decision(
     summary="Elements are values inside an object's field, with no name, reached through the object that holds them.",
     because=(knowledge_system.all_objects, facts.context_cost),
     options=("Every point of a guide as a named object",),
-    text=("Naming every point would multiply names nobody references and every query would list them.",),
+    text=(
+        "Naming every point would multiply names nobody references and every query would list them.",
+    ),
     tests=(F + "guides/expected/list-section.txt",),
 )
 token_estimate = Decision(
     summary="Tokens are estimated as UTF-8 bytes divided by 4, rounded up, so every language's copy reports the same size.",
     because=(knowledge_system.measured, fixtures_define),
     options=("A real tokenizer",),
-    text=("A tokenizer is not in either standard library and differs from model to model.",),
+    text=(
+        "A tokenizer is not in either standard library and differs from model to model.",
+    ),
 )
 rollup = Decision(
     summary="A dependency between parts of different wholes must be repeated by the parts just below their nearest common whole, so each level's picture is the roll-up of the level below.",
     because=(knowledge_system.one_command,),
     options=("Dependencies declared only at the level a writer happens to know",),
-    tests=(F + "clean/expected/area-web.txt", F + "clean/expected/area-cart.txt", F + "clean/expected/area-store.txt"),
+    tests=(
+        F + "clean/expected/area-web.txt",
+        F + "clean/expected/area-cart.txt",
+        F + "clean/expected/area-store.txt",
+    ),
 )
 home_area = Decision(
     summary="An object belongs to the area of the module owning the file it is defined in, unless that module owns the knowledge package itself.",
     because=(knowledge_system.mapped,),
-    options=("Areas by references alone, which left a guide's sections in the whole system",),
+    options=(
+        "Areas by references alone, which left a guide's sections in the whole system",
+    ),
     tests=(F + "clean/expected/area-system.txt", F + "guides/expected/area-system.txt"),
 )
 derived_status = Decision(
     summary="Whether a criterion is met is derived from the tests it names and never stored.",
     because=(knowledge_system.needs_below,),
     options=("A passed status recorded on each criterion or test case",),
-    text=("A stored status is runtime state that is false a month later, while a derived one is recomputed on every run.",),
-    tests=(F + "clean/expected/requirements.txt", F + "clean/expected/requirements-leaving.txt", F + "clean/expected/requirements-not.txt"),
+    text=(
+        "A stored status is runtime state that is false a month later, while a derived one is recomputed on every run.",
+    ),
+    tests=(
+        F + "clean/expected/requirements.txt",
+        F + "clean/expected/requirements-leaving.txt",
+        F + "clean/expected/requirements-not.txt",
+    ),
 )
 warnings_listed = Decision(
     summary="Every warning is listed on its own line in every briefing, while failures are only counted.",
@@ -119,7 +172,11 @@ tests_on_claims_only = Decision(
 )
 lightweight_test_guard = Decision(
     summary="Orphan and fake test paths are checked by a lightweight rule over declared globs with optional `unmigrated` prefixes, rather than parsing runner configs or scanning the whole tree.",
-    because=(engineering.orphan_tests_fail, engineering.legacy_tests_warned, product.fast_gate),
+    because=(
+        engineering.orphan_tests_fail,
+        engineering.legacy_tests_warned,
+        product.fast_gate,
+    ),
     options=(
         "Scanning the whole repository or parsing test-runner configuration to catch hidden tests outside the test directory",
     ),
@@ -142,7 +199,11 @@ object_warnings = Decision(
 )
 reasoned_whitelist = Decision(
     summary="File and directory limit whitelists accept only `Decision` (silent) or `Debt` (warned) objects over `git ls-files` paths, and fail when stale.",
-    because=(engineering.reasoned_whitelist, governance.reasons, lightweight_test_guard),
+    because=(
+        engineering.reasoned_whitelist,
+        governance.reasons,
+        lightweight_test_guard,
+    ),
     options=(
         "Free-text reason strings in the whitelist",
         "Hard-coded directory ignore lists instead of `.gitignore` via `git ls-files`",
@@ -156,7 +217,9 @@ single_file_meta = Decision(
     summary="The Python meta-code stays in one file `meta/python/_meta.py` so projects copy and overwrite it without a package layout or build step.",
     because=(plain_overwrite, constraints.standard_library_only),
     options=("Splitting `meta/python/_meta.py` into a multi-file package",),
-    text=("A single file copied by `meta/update` leaves no orphaned submodules behind when internal helpers are renamed or removed.",),
+    text=(
+        "A single file copied by `meta/update` leaves no orphaned submodules behind when internal helpers are renamed or removed.",
+    ),
 )
 agent_as_intermediary = Decision(
     summary="Model AI agent roles as `Agent(Need)` with `acts_for` and non-exclusive `user`/`agent` fields on `Story` and `Circumstance`, rather than flattening agents into `User`.",
@@ -187,7 +250,10 @@ builders_are_qualities_not_roles = Decision(
 )
 document_warns_until_its_reason_is_its_own = Decision(
     summary="A `Document` warns until a `Decision` that only it rests on says why it stays hand-written, and an entry file is a `Page`, not a `Document`.",
-    because=(knowledge_system.document_reason_is_its_own, knowledge_system.unregistered_docs_fail),
+    because=(
+        knowledge_system.document_reason_is_its_own,
+        knowledge_system.unregistered_docs_fail,
+    ),
     options=(
         "Accepting one shared `Decision` such as 'readers and tools open Markdown' for every document",
         "A new class for entry files, since `Page` already renders `AGENTS.md`, `SKILL.md` and `README.md` from objects",
@@ -220,11 +286,17 @@ a_reason_is_one_dimension = Decision(
         "Only a refinement is certain to be redundant, because a part says all of what the whole would say of it; a decision or constraint between two reasons says something more.",
         "A quality refines a goal or another quality, each part with a measurable target of its own, and an object then names the part: the split is what the check holds in place.",
     ),
-    tests=(F + "reasons/expected/check.txt::probably several dimensions", F + "reasons/expected/check.txt::name the part it rests on"),
+    tests=(
+        F + "reasons/expected/check.txt::probably several dimensions",
+        F + "reasons/expected/check.txt::name the part it rests on",
+    ),
 )
 a_class_may_give_its_instances_reason = Decision(
     summary="A class sets `class_reason`, one sentence saying why every instance exists, and an instance of it needs no `because`.",
-    because=(knowledge_system.class_gives_the_reason, knowledge_system.reason_carried_by_many_warns),
+    because=(
+        knowledge_system.class_gives_the_reason,
+        knowledge_system.reason_carried_by_many_warns,
+    ),
     options=(
         "Every project writing one reason object for each rule the skill ships, which becomes a catch-all that fails to say anything",
         "A reason object inside the skill that projects reference, which the copied meta-code cannot carry",
@@ -234,11 +306,19 @@ a_class_may_give_its_instances_reason = Decision(
         "The skill owns what its rule classes check, so it also owns why, and a project writes a reason only for what is its own.",
         "A project's own rule class sets `class_reason` the same way, and an instance can still add a `because` for a reason of its own.",
     ),
-    tests=(F + "limits/expected/check.txt::dir_entries", F + "broken/expected/check.txt::faults.bare"),
+    tests=(
+        F + "limits/expected/check.txt::dir_entries",
+        F + "broken/expected/check.txt::faults.bare",
+    ),
 )
 default_document_guard = Decision(
     summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
-    because=(knowledge_system.unregistered_docs_fail, knowledge_system.evidence_covers_its_files, knowledge_system.all_objects, reasoned_whitelist),
+    because=(
+        knowledge_system.unregistered_docs_fail,
+        knowledge_system.evidence_covers_its_files,
+        knowledge_system.all_objects,
+        reasoned_whitelist,
+    ),
     options=(
         "Requiring every project to instantiate EveryFileIsDocument manually",
         "Hardcoding filename exemptions such as AGENTS.md and README.md",

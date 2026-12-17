@@ -176,6 +176,9 @@ Principle (element)
 Command (element)
   A shell command, written as it is run: a run of them is one code block.
   parameters: line  (? = optional)
+Code (element)
+  A block of code in its own language, written as the reader would write it: each element is one fenced block.
+  parameters: language, lines  (? = optional)
 composition (relation)
   Module -> Module
   Feature -> Feature

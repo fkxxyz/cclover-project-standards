@@ -25,6 +25,11 @@ git clone https://example.com/project
 python -m knowledge guide working
 ```
 
+```python
+import knowledge
+knowledge.render()
+```
+
 ## Why
 
 **Later is nobody.** (`guide working`, "Restraint")

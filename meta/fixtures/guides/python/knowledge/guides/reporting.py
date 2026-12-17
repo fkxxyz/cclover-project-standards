@@ -1,6 +1,6 @@
 """A page: a file for a reader that cannot run a command. It cites the guide `working`, and is cited by it."""
 
-from .._meta import Command, Document, Page, Point, Principle, Section
+from .._meta import Code, Command, Document, Page, Point, Principle, Section
 from . import facts, working
 
 reporting = Page(
@@ -14,7 +14,10 @@ reporting = Page(
 form = Section(
     of=reporting,
     summary="Form",
-    items=(Point("Lead with the outcome.", see=lambda: working.order), Point("Each item stands alone.", see=lambda: working.working)),
+    items=(
+        Point("Lead with the outcome.", see=lambda: working.order),
+        Point("Each item stands alone.", see=lambda: working.working),
+    ),
 )
 
 notes = Document(
@@ -27,7 +30,13 @@ notes = Document(
 read = Section(
     of=reporting,
     summary="Read",
-    items=(lambda: working.working, notes, Command("git clone https://example.com/project"), Command("python -m knowledge guide working")),
+    items=(
+        lambda: working.working,
+        notes,
+        Command("git clone https://example.com/project"),
+        Command("python -m knowledge guide working"),
+        Code("python", ("import knowledge", "knowledge.render()")),
+    ),
 )
 
 why = Section(
@@ -36,10 +45,16 @@ why = Section(
     items=(
         Principle(
             "Later is nobody.",
-            because=("The session holding the context is the cheapest moment to repair.", facts.memory),
+            because=(
+                "The session holding the context is the cheapest moment to repair.",
+                facts.memory,
+            ),
             so=("Put the repair to the user in the same message.",),
             see=lambda: working.restraint,
         ),
-        Principle("A structure is sound when you can say why it cannot fail again.", so=("Absence of failure measures luck.",)),
+        Principle(
+            "A structure is sound when you can say why it cannot fail again.",
+            so=("Absence of failure measures luck.",),
+        ),
     ),
 )

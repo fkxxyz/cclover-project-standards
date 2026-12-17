@@ -12,10 +12,15 @@ class Part(Module):
     paths: tuple
 
     def check(self):
-        return [f"path does not exist: {p}" for p in self.paths if not (ROOT / p).exists()]
+        return [
+            f"path does not exist: {p}" for p in self.paths if not (ROOT / p).exists()
+        ]
 
     def owns(self, path: str) -> int:
-        return max((len(p) for p in self.paths if path == p or path.startswith(p + "/")), default=0)
+        return max(
+            (len(p) for p in self.paths if path == p or path.startswith(p + "/")),
+            default=0,
+        )
 
 
 one_moment_per_guide = Concept(
@@ -27,7 +32,11 @@ one_moment_per_guide = Concept(
 meta = Part(
     summary="The meta-code every project copies: the base classes, the elements, the runner, and the fixtures that define its behaviour.",
     paths=("meta",),
-    because=(decisions.language_objects, decisions.one_sentence, strategies.checked_knowledge),
+    because=(
+        decisions.language_objects,
+        decisions.one_sentence,
+        strategies.checked_knowledge,
+    ),
     satisfies=(knowledge_system.briefing, knowledge_system.objects),
 )
 
@@ -54,6 +63,7 @@ python = Part(
         decisions.document_warns_until_its_reason_is_its_own,
         decisions.a_reason_is_one_dimension,
         decisions.a_class_may_give_its_instances_reason,
+        decisions.code_in_its_language,
         decisions.builders_are_qualities_not_roles,
         decisions.agent_as_intermediary,
     ),
@@ -86,7 +96,11 @@ guides = Part(
     summary="The guidance for each moment of a task, kept as guide objects printed by command.",
     paths=("knowledge/guides",),
     depends_on=(meta,),
-    because=(decisions.files_for_readers_without_commands, one_moment_per_guide, strategies.routed_guidance),
+    because=(
+        decisions.files_for_readers_without_commands,
+        one_moment_per_guide,
+        strategies.routed_guidance,
+    ),
     satisfies=(
         engineering.coding,
         engineering.verification,
