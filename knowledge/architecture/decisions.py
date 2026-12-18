@@ -53,6 +53,7 @@ fixtures_define = Decision(
     options=("A specification in prose that each copy follows",),
     text=(
         "Output is deterministic for it: objects in name order, with no timestamps and no absolute paths.",
+        "Each project prints its own `Project.command` (`python -m knowledge` or `node knowledge/main.ts`), while `meta/test` compares against one shared `expected/` baseline and uses `expected.<lang>/` only for native import errors.",
     ),
 )
 identity_is_binding = Decision(
@@ -214,12 +215,27 @@ reasoned_whitelist = Decision(
     tests=(F + "limits/expected/briefing.txt", F + "limits/expected/check.txt"),
 )
 single_file_meta = Decision(
-    summary="The Python meta-code stays in one file `meta/python/_meta.py` so projects copy and overwrite it without a package layout or build step.",
+    summary="Each language's meta-code stays in one file (`meta/python/_meta.py` and `meta/typescript/_meta.ts`) so projects copy and overwrite it without a package layout or build step.",
     because=(plain_overwrite, constraints.standard_library_only),
-    options=("Splitting `meta/python/_meta.py` into a multi-file package",),
+    options=("Splitting `_meta` into a multi-file package",),
     text=(
         "A single file copied by `meta/update` leaves no orphaned submodules behind when internal helpers are renamed or removed.",
     ),
+)
+erasable_typescript_schema = Decision(
+    summary="The TypeScript meta-code runs directly on Node type stripping via explicit `field()` schemas on `.with()`, V8 call-site binding capture, and `process.getBuiltinModule` without `@types/node`.",
+    because=(
+        knowledge_system.typescript,
+        constraints.standard_library_only,
+        language_objects,
+        identity_is_binding,
+    ),
+    options=(
+        "A Python-to-TypeScript transpiler or shared code generator, which costs more than maintaining two copies tested against the same fixtures",
+        "Plain TypeScript subclass fields without `.with()`, which disappear under type stripping and leave `types` and runtime checks blind",
+        "Top-level `node:*` imports, which fail `tsc` in frontend projects or repositories without `@types/node`",
+    ),
+    tests=(F + "clean/expected/types.txt", F + "broken/expected/check.txt"),
 )
 agent_as_intermediary = Decision(
     summary="Model AI agent roles as `Agent(Need)` with `acts_for` and non-exclusive `user`/`agent` fields on `Story` and `Circumstance`, rather than flattening agents into `User`.",

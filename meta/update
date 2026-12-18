@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Copies the current Python meta-code into the projects named, then runs their `check`.
+"""Copies the current meta-code in each project's language into the projects named, then runs their `check`.
 
 usage: meta/update <project-root>...
-A project is updated when `<root>/knowledge/_meta.py` exists, and a first copy is made by hand.
+A project is updated when `<root>/knowledge/_meta.py` or `<root>/knowledge/_meta.ts` exists, and a first copy is made by hand.
 """
 import filecmp
 import shutil
@@ -10,14 +10,23 @@ import subprocess
 import sys
 from pathlib import Path
 
-source = Path(__file__).resolve().parent / "python" / "_meta.py"
+META = Path(__file__).resolve().parent
+TARGETS = (
+    (META / "python" / "_meta.py", Path("knowledge/_meta.py"), [sys.executable, "-m", "knowledge", "check"]),
+    (META / "typescript" / "_meta.ts", Path("knowledge/_meta.ts"), ["node", "knowledge/main.ts", "check"]),
+)
+
 for root in map(Path, sys.argv[1:] or sys.exit(__doc__)):
-    target = root / "knowledge" / "_meta.py"
-    if not target.exists():
-        print(f"{root}: no knowledge/_meta.py, skipped")
-        continue
-    changed = not filecmp.cmp(source, target, shallow=False)
-    shutil.copy(source, target)
-    done = subprocess.run([sys.executable, "-m", "knowledge", "check"], cwd=root, capture_output=True, text=True)
-    print(f"{root}: {'updated' if changed else 'already current'}; check exit {done.returncode}")
-    print(done.stdout + done.stderr, end="")
+    matched = False
+    for source, rel_target, cmd in TARGETS:
+        target = root / rel_target
+        if not target.exists():
+            continue
+        matched = True
+        changed = not filecmp.cmp(source, target, shallow=False)
+        shutil.copy(source, target)
+        done = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+        print(f"{root} ({rel_target.name}): {'updated' if changed else 'already current'}; check exit {done.returncode}")
+        print(done.stdout + done.stderr, end="")
+    if not matched:
+        print(f"{root}: no knowledge/_meta.py or knowledge/_meta.ts, skipped")

@@ -53,11 +53,11 @@ class EveryFixtureCaseIsReferenced(Rule):
                     case = line.split()[0]
                     cases.add(case)
                     defined.add((fixture, case))
-            expected_dir = cases_file.parent / "expected"
-            if expected_dir.is_dir():
-                for exp in sorted(expected_dir.glob("*.txt")):
-                    if exp.stem not in cases:
-                        found.append(f"meta/fixtures/{fixture}/expected/{exp.name} has no case in cases")
+            for expected_dir in sorted(cases_file.parent.glob("expected*")):
+                if expected_dir.is_dir():
+                    for exp in sorted(expected_dir.glob("*.txt")):
+                        if exp.stem not in cases:
+                            found.append(f"meta/fixtures/{fixture}/{expected_dir.name}/{exp.name} has no case in cases")
         referenced = set()
         for obj in objects():
             if isinstance(obj, (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)):
@@ -90,11 +90,14 @@ every_test_is_referenced = EveryFixtureCaseIsReferenced(
     because=(engineering.admitted, decisions.fixtures_define),
 )
 file_lines = FileLineLimit(
-    summary="Hand-maintained Python files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
+    summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
     because=(engineering.file_lines_guarded, decisions.reasoned_whitelist),
-    globs=("**/*.py", "meta/test", "meta/update"),
+    globs=("**/*.py", "**/*.ts", "meta/test", "meta/update"),
     exclude=("knowledge/_meta.py", "meta/fixtures/**"),
-    whitelist={"meta/python/_meta.py": decisions.single_file_meta},
+    whitelist={
+        "meta/python/_meta.py": decisions.single_file_meta,
+        "meta/typescript/_meta.ts": decisions.single_file_meta,
+    },
 )
 directory_entries = DirectoryFileLimit(
     summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless whitelisted with a reason.",

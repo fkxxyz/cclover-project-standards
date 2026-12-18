@@ -287,11 +287,20 @@ own_language = Story(
     so_that="A TypeScript project need not bring in Python.",
 )
 updated = Criterion(
-    summary="One command copies the current Python meta-code into the projects named and runs their check.",
+    summary="One command copies the current meta-code in the project's language into the projects named and runs their check.",
     of=own_language,
-    manual="Run `meta/update` on a project and confirm it overwrites `knowledge/_meta.py` and runs `check`.",
+    manual="Run `meta/update` on a Python or TypeScript project and confirm it overwrites `knowledge/_meta.py` or `knowledge/_meta.ts` and runs `check`.",
 )
 typescript = Criterion(
     summary="A TypeScript project gets a TypeScript copy whose output matches the Python one on every fixture.",
     of=own_language,
+    tests=(
+        F + "clean/expected/briefing.txt::# Shop: briefing",
+        F + "clean/expected/types.txt::Directory [arc42 5]",
+        F + "broken/expected/check.txt::bound to several names",
+        F + "guides/expected/guide.txt::# Working",
+        F + "limits/expected/check.txt::whitelist for",
+        F + "reasons/expected/check.txt::probably several dimensions",
+        F + "import-error/expected/briefing.txt::IMPORT ERROR, fix this first",
+    ),
 )

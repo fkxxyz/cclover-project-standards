@@ -1,0 +1,29 @@
+import { Module, Standard, field, pathExists } from "./_meta.ts";
+import * as facts from "./guides/facts.ts";
+
+export class Part extends Module.with({
+  paths: field<readonly string[]>(),
+}) {
+  override check() {
+    return this.paths.filter((p) => !pathExists(p)).map((p) => `path does not exist: ${p}`);
+  }
+
+  override owns(path: string) {
+    let best = 0;
+    for (const p of this.paths) {
+      if ((path === p || path.startsWith(p + "/")) && p.length > best) {
+        best = p.length;
+      }
+    }
+    return best;
+  }
+}
+
+const pkg = new Part({ summary: "Holds the knowledge package", paths: ["knowledge"] });
+export { pkg as package };
+export const guidance = new Part({ summary: "Writes the guides", paths: ["knowledge/guides", "docs"] });
+export const first = new Standard({
+  summary: "Briefing first",
+  rule: "Read the briefing before anything else.",
+  because: [facts.memory],
+});

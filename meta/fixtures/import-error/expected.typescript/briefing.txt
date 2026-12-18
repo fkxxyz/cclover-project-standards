@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/goals.ts:4: TypeError: Goal missing 1 required property: 'summary'

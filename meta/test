@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Runs the Python implementation on all or selected fixtures/cases and compares output byte for byte with expected files.
+"""Runs every implementation on all or selected fixtures/cases and compares output byte for byte with expected files.
 
-Usage: meta/test [--write] [<fixture>[/<case>]...]
-A case is a line of `<fixture>/cases`: `<name> <exit status> <arguments...>`; its expected stdout is `expected/<name>.txt`.
-`meta/test --write` records the current output as expected: read the diff before committing it, because the expected
+Usage: meta/test [--write] [--lang python|typescript] [<fixture>[/<case>]...]
+A case is a line of `<fixture>/cases`: `<name> <exit status> <arguments...>`; its expected stdout is `expected/<name>.txt`
+(or `expected.<lang>/<name>.txt` when native import errors differ).
+`meta/test --write` records the current Python output as expected: read the diff before committing it, because the expected
 files are the definition of the behavior.
 """
 import shutil
@@ -13,19 +14,77 @@ import tempfile
 from pathlib import Path
 
 META = Path(__file__).resolve().parent
+LANGS = ("python", "typescript")
+
 raw_args = sys.argv[1:]
-write = "--write" in raw_args
-selectors = [a for a in raw_args if a != "--write"]
-bad_flags = [s for s in selectors if s.startswith("-")]
-if bad_flags:
-    sys.exit(f"unknown option: {' '.join(bad_flags)}\nusage: meta/test [--write] [<fixture>[/<case>]...]")
+write = False
+chosen_langs: list[str] = []
+selectors: list[str] = []
+
+i = 0
+while i < len(raw_args):
+    arg = raw_args[i]
+    if arg == "--write":
+        write = True
+    elif arg == "--lang" and i + 1 < len(raw_args):
+        chosen_langs.append(raw_args[i + 1])
+        i += 1
+    elif arg.startswith("--lang="):
+        chosen_langs.append(arg.split("=", 1)[1])
+    elif arg.startswith("-"):
+        sys.exit(f"unknown option: {arg}\nusage: meta/test [--write] [--lang python|typescript] [<fixture>[/<case>]...]")
+    else:
+        selectors.append(arg)
+    i += 1
+
+bad_langs = [l for l in chosen_langs if l not in LANGS]
+if bad_langs:
+    sys.exit(f"unknown language: {', '.join(bad_langs)}; expected python or typescript")
+langs = tuple(dict.fromkeys(chosen_langs)) if chosen_langs else (("python",) if write else LANGS)
+
+
+def _tokens(text: str) -> int:
+    return -(-len(text.encode("utf-8")) // 4)
+
+
+def _expected_text(fixture: Path, case_name: str, lang: str) -> str | None:
+    lang_specific = fixture / f"expected.{lang}" / f"{case_name}.txt"
+    if lang_specific.exists():
+        return lang_specific.read_text(encoding="utf-8")
+    shared = fixture / "expected" / f"{case_name}.txt"
+    if not shared.exists():
+        return None
+    text = shared.read_text(encoding="utf-8")
+    if lang == "python":
+        return text
+    py_cmd, ts_cmd = "`python -m knowledge", "`node knowledge/main.ts"
+    if "\n\n## Size\nfirst layer: " in text:
+        layer, rest = text.split("\n\n## Size\nfirst layer: ", 1)
+        old_n = _tokens(layer)
+        new_layer = layer.replace(py_cmd, ts_cmd)
+        new_n = _tokens(new_layer)
+        return f"{new_layer}\n\n## Size\nfirst layer: {rest.replace(f'{old_n} of ', f'{new_n} of ', 1)}"
+    out = text.replace(py_cmd, ts_cmd)
+    briefing = fixture / "expected" / "briefing.txt"
+    if "first layer is " in out and briefing.exists():
+        b_text = briefing.read_text(encoding="utf-8")
+        if "\n\n## Size\nfirst layer: " in b_text:
+            b_layer = b_text.split("\n\n## Size\nfirst layer: ", 1)[0]
+            old_n = _tokens(b_layer)
+            new_n = _tokens(b_layer.replace(py_cmd, ts_cmd))
+            out = out.replace(
+                f"first layer is {old_n} tokens, over the budget of ",
+                f"first layer is {new_n} tokens, over the budget of ",
+            )
+    return out
+
 
 matched: set[str] = set()
 ran = 0
 failed = 0
 
 for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
-    cases = [line.split() for line in (fixture / "cases").read_text().splitlines() if line.strip()]
+    cases = [line.split() for line in (fixture / "cases").read_text(encoding="utf-8").splitlines() if line.strip()]
     if selectors:
         selected = []
         for name, status, *case_args in cases:
@@ -41,22 +100,37 @@ for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
     else:
         selected = [(name, status, case_args) for name, status, *case_args in cases]
 
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp) / "project"
-        shutil.copytree(fixture / "python", root)
-        shutil.copy(META / "python" / "_meta.py", root / "knowledge" / "_meta.py")
-        for name, status, case_args in selected:
-            ran += 1
-            done = subprocess.run([sys.executable, "-m", "knowledge", *case_args], cwd=root, capture_output=True, text=True)
-            expected = fixture / "expected" / f"{name}.txt"
-            if write:
-                expected.parent.mkdir(exist_ok=True)
-                expected.write_text(done.stdout)
-            ok = expected.exists() and done.stdout == expected.read_text() and done.returncode == int(status)
-            failed += not ok
-            print(("ok   " if ok else "FAIL ") + f"{fixture.name}/{name}" + ("" if ok else f" (exit {done.returncode}, expected {status})"))
-            if not ok and not write:
-                print(done.stdout + done.stderr)
+    for lang in langs:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "project"
+            if lang == "python":
+                shutil.copytree(fixture / "python", root)
+                shutil.copy(META / "python" / "_meta.py", root / "knowledge" / "_meta.py")
+                runner = [sys.executable, "-m", "knowledge"]
+            else:
+                shutil.copytree(
+                    fixture / "python",
+                    root,
+                    ignore=shutil.ignore_patterns("knowledge", "__pycache__"),
+                )
+                shutil.copytree(fixture / "typescript" / "knowledge", root / "knowledge")
+                shutil.copy(META / "typescript" / "_meta.ts", root / "knowledge" / "_meta.ts")
+                runner = ["node", "knowledge/main.ts"]
+
+            for name, status, case_args in selected:
+                ran += 1
+                done = subprocess.run([*runner, *case_args], cwd=root, capture_output=True, text=True)
+                if write and lang == "python":
+                    expected_path = fixture / "expected" / f"{name}.txt"
+                    expected_path.parent.mkdir(exist_ok=True)
+                    expected_path.write_text(done.stdout, encoding="utf-8")
+                exp_text = _expected_text(fixture, name, lang)
+                ok = exp_text is not None and done.stdout == exp_text and done.returncode == int(status)
+                failed += not ok
+                label = f"{fixture.name}/{name} [{lang}]"
+                print(("ok   " if ok else "FAIL ") + label + ("" if ok else f" (exit {done.returncode}, expected {status})"))
+                if not ok and not write:
+                    print(done.stdout + done.stderr)
 
 unmatched = [s for s in selectors if s not in matched]
 if unmatched:

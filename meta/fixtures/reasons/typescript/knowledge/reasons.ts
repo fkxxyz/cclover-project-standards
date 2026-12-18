@@ -1,0 +1,167 @@
+import {
+  Concept,
+  Fact,
+  Goal,
+  Guide,
+  Module,
+  Page,
+  Problem,
+  Quality,
+  QualityKind,
+  Situation,
+  Unknown,
+} from "./_meta.ts";
+
+export class Area extends Module {
+  override check() {
+    return [];
+  }
+}
+
+export const slow = new Problem({ summary: "Changing the shop takes too long" });
+export const used = new Situation({ summary: "An agent reads the repository" });
+export const change = new Goal({ summary: "Changing the shop stays cheap", solves: [slow] });
+export const fast = new Quality({
+  summary: "A change reaches a shopper quickly",
+  kind: QualityKind.MAINT,
+  target: "Within a day",
+  refines: change,
+});
+export const safe = new Quality({
+  summary: "A mistake fails where it is cheapest to see",
+  kind: QualityKind.MAINT,
+  target: "A misspelt name fails to compile",
+  refines: fast,
+});
+export const rerun = new Quality({
+  summary: "Running again computes only what changed",
+  kind: QualityKind.PERF,
+  target: "A rerun costs under a tenth of the first run",
+  refines: fast,
+});
+export const cheap = new Quality({
+  summary: "Checks are cheap to run",
+  kind: QualityKind.PERF,
+  target: "Under a second",
+});
+export const broad = new Quality({
+  summary: "The shop is pleasant to work on",
+  kind: QualityKind.MAINT,
+  target: "Unmeasured",
+});
+export const mechanism = new Fact({ summary: "A typed name cannot be misspelt" });
+
+export const typed = new Concept({
+  summary: "Names are typed",
+  rule: "Type every name.",
+  because: [safe, mechanism],
+});
+export const named = new Concept({ summary: "Outputs are named", rule: "Name every output.", because: [safe] });
+export const shared = new Concept({
+  summary: "A second run borrows the first",
+  rule: "Borrow results.",
+  because: [rerun],
+});
+export const vague = new Concept({
+  summary: "Cite the whole need",
+  rule: "Cite what is split.",
+  because: [fast],
+});
+export const doubled = new Concept({
+  summary: "Cite a need and its part",
+  rule: "Cite both.",
+  because: [rerun, change],
+});
+export const loose = new Concept({
+  summary: "Cite a need and a part of a part",
+  rule: "Cite both.",
+  because: [fast, safe],
+});
+export const cache = new Concept({
+  summary: "Results are keyed by content",
+  rule: "Key by content.",
+  because: [cheap],
+});
+export const builds_on_cache = new Concept({
+  summary: "Only what changed is run",
+  rule: "Run what changed.",
+  because: [cheap, cache],
+});
+export const pleasant_one = new Concept({
+  summary: "One pleasant thing",
+  rule: "Be pleasant.",
+  because: [broad],
+});
+export const pleasant_two = new Concept({
+  summary: "Another pleasant thing",
+  rule: "Be pleasant.",
+  because: [broad],
+});
+export const pleasant_three = new Concept({
+  summary: "A third pleasant thing",
+  rule: "Be pleasant.",
+  because: [broad],
+});
+export const pleasant_four = new Concept({
+  summary: "A fourth pleasant thing",
+  rule: "Be pleasant.",
+  because: [broad],
+});
+export const shared_fact = new Concept({
+  summary: "One mechanism, second user",
+  rule: "Use it.",
+  because: [mechanism],
+});
+export const third_user = new Concept({
+  summary: "One mechanism, third user",
+  rule: "Use it.",
+  because: [mechanism],
+});
+export const fourth_user = new Concept({
+  summary: "One mechanism, fourth user",
+  rule: "Use it.",
+  because: [mechanism],
+});
+export const mystery = new Concept({
+  summary: "An unexplained practice",
+  rule: "Follow it.",
+  because: [new Unknown("Asked user; no reason given yet")],
+});
+export const bare_mystery = new Concept({
+  summary: "An unexplained practice without a note",
+  rule: "Follow it too.",
+  because: [new Unknown()],
+});
+export const bad_when = new Guide({
+  title: "Bad when",
+  summary: "Unknown does not satisfy when",
+  when: [new Unknown("No situation")] as any,
+});
+export const area = new Area({
+  summary: "Application code",
+  because: [
+    typed,
+    named,
+    shared,
+    vague,
+    doubled,
+    loose,
+    pleasant_one,
+    pleasant_two,
+    pleasant_three,
+    pleasant_four,
+    cache,
+    builds_on_cache,
+    shared_fact,
+    third_user,
+    fourth_user,
+    mystery,
+    bare_mystery,
+  ],
+});
+export const readme = new Page({
+  path: "README.md",
+  when: used,
+  title: "Reasons",
+  summary: "Fixture readme",
+});

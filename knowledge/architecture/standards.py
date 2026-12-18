@@ -40,6 +40,6 @@ merge_first = Standard(
 )
 verify = Standard(
     summary="Verification",
-    rule="`.githooks/pre-commit` runs `python3 -m knowledge check` and `basedpyright` at every commit (via `core.hooksPath`), and after changing `meta/` run targeted `meta/test <fixture>[/<case>]`.",
+    rule="`.githooks/pre-commit` runs `python3 -m knowledge check`, `basedpyright` and `tsc` on `meta/typescript/_meta.ts` at every commit (via `core.hooksPath`), and after changing `meta/` run targeted `meta/test <fixture>[/<case>]`.",
     because=(governance.self_applied, engineering.fast_checks, decisions.fixtures_define),
 )

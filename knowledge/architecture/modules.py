@@ -40,34 +40,42 @@ meta = Part(
     satisfies=(knowledge_system.briefing, knowledge_system.objects),
 )
 
+_META_DECISIONS = (
+    decisions.identity_is_binding,
+    decisions.walked_references,
+    decisions.lazy_references,
+    decisions.elements_are_values,
+    decisions.token_estimate,
+    decisions.rollup,
+    decisions.home_area,
+    decisions.derived_status,
+    decisions.warnings_listed,
+    decisions.commands_beside_code,
+    decisions.tests_on_claims_only,
+    decisions.lightweight_test_guard,
+    decisions.object_warnings,
+    decisions.reasoned_whitelist,
+    decisions.default_document_guard,
+    decisions.document_warns_until_its_reason_is_its_own,
+    decisions.a_reason_is_one_dimension,
+    decisions.a_class_may_give_its_instances_reason,
+    decisions.code_in_its_language,
+    decisions.builders_are_qualities_not_roles,
+    decisions.agent_as_intermediary,
+    decisions.unknown_reason_element,
+)
+
 python = Part(
     summary="The Python meta-code: the base classes, the elements, the checks, and the runner and its commands.",
     paths=("meta/python",),
     parent=meta,
-    because=(
-        decisions.identity_is_binding,
-        decisions.walked_references,
-        decisions.lazy_references,
-        decisions.elements_are_values,
-        decisions.token_estimate,
-        decisions.rollup,
-        decisions.home_area,
-        decisions.derived_status,
-        decisions.warnings_listed,
-        decisions.commands_beside_code,
-        decisions.tests_on_claims_only,
-        decisions.lightweight_test_guard,
-        decisions.object_warnings,
-        decisions.reasoned_whitelist,
-        decisions.default_document_guard,
-        decisions.document_warns_until_its_reason_is_its_own,
-        decisions.a_reason_is_one_dimension,
-        decisions.a_class_may_give_its_instances_reason,
-        decisions.code_in_its_language,
-        decisions.builders_are_qualities_not_roles,
-        decisions.agent_as_intermediary,
-        decisions.unknown_reason_element,
-    ),
+    because=_META_DECISIONS,
+)
+typescript = Part(
+    summary="The TypeScript meta-code: the base classes, the elements, the checks, and the runner and its commands, run by Node with type stripping.",
+    paths=("meta/typescript",),
+    parent=meta,
+    because=(*_META_DECISIONS, decisions.erasable_typescript_schema),
 )
 fixtures = Part(
     summary="Small knowledge packages, each with the output every language's copy must print.",
@@ -79,17 +87,17 @@ test_runner = Part(
     summary="Runs every implementation on all or selected fixtures and cases and compares output byte for byte with the expected files.",
     paths=("meta/test",),
     parent=meta,
-    depends_on=(python, fixtures),
+    depends_on=(python, typescript, fixtures),
     text=(
-        "Pass `<fixture>` or `<fixture>/<case>` to run only affected checks; an unmatched selector fails rather than passing zero cases.",
-        "`meta/test --write` records the current output, so read its diff: the expected files define the behaviour.",
+        "Pass `[--lang python|typescript]` and `<fixture>` or `<fixture>/<case>` to run only affected checks; an unmatched selector fails rather than passing zero cases.",
+        "`meta/test --write` records the current Python output, so read its diff: the expected files define the behaviour.",
     ),
 )
 updater = Part(
-    summary="Copies the current meta-code into the projects named, runs their check, and says what changed.",
+    summary="Copies the current meta-code in each project's language into the projects named, runs their check, and says what changed.",
     paths=("meta/update",),
     parent=meta,
-    depends_on=(python,),
+    depends_on=(python, typescript),
     because=(decisions.plain_overwrite,),
 )
 

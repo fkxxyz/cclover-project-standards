@@ -237,21 +237,21 @@ package = Section(
         Code(
             "text",
             (
-                "knowledge/",
-                "  _meta.py           copied from this skill, never edited",
-                "  __init__.py        project = Project(name=..., budget=..., check_timeout=...)",
-                "  __main__.py        runs the runner, so `python -m knowledge` is what AGENTS.md names",
-                "  requirements/      requirements and facts, importing nothing from architecture",
-                "  architecture/      one file per kind, and a package when a file grows too large",
+                "knowledge/             Python (`python -m knowledge`)   TypeScript (`node knowledge/main.ts`)",
+                "  _meta.py | _meta.ts  copied from this skill, never edited",
+                "  __init__.py          project = Project(name=...)      in main.ts: new Project({ name })",
+                "  __main__.py          main()                           in main.ts: await main(project)",
+                "  requirements/        requirements and facts, importing nothing from architecture",
+                "  architecture/        one file per kind, and a package or folder when a file grows too large",
             ),
         ),
         Point(
-            "`Project` holds the title's name, the first layer's budget in estimated tokens, the budget of one `where` output, how many objects may rest on one reason, and the seconds the briefing gives each check.",
+            "`Project` holds the title's name, the first layer's budget in estimated tokens, the `where` budget, how many objects may rest on one reason, the seconds the briefing gives each check, and optionally `command`.",
             why="The default is three seconds for a check, 8000 tokens for `where` and 20 objects for a reason, `where_budget=None` and `reason_limit=None` turn their warnings off, and `check` gives no limit.",
         ),
         Point(
             "Import direction is the layering.",
-            why="A file imports only what it references and Python refuses a circular import, so requirements and facts sit below decisions, decisions below modules, and modules below what names them.",
+            why="A file imports only what it references and circular eager reads fail at import, so requirements and facts sit below decisions, decisions below modules, and modules below what names them.",
         ),
     ),
 )
@@ -270,18 +270,18 @@ writing = Section(
         ),
         Point(
             "An object's name is the module-level name it is bound to, such as `architecture.decisions.broker_in_cpp`.",
-            why="Objects live in submodules, never in `__init__.py`, and one bound to no name or to two fails the check.",
+            why="Objects live in submodules, never in `__init__.py` or `main.ts`, and one bound to no name or to two fails the check.",
         ),
         Point(
             "Attributes are constructor parameters.",
-            why="A subclass declares its own as annotated fields with no decorator, and a required one has no default, so leaving it out is a `TypeError` at import.",
+            why="Python subclasses declare annotated fields with no decorator, while TypeScript instantiates with `new Class({...})` and extends `Base.with({ name: field<T>(default?) })` when adding fields.",
         ),
         Point(
             "A reference is an attribute holding an object, directly, in a tuple, list or dict, or inside an element, and its class names the field's relation in `relations`.",
             why="The runner finds references by walking attributes and each check reads one by its relation, so a field holding objects with no relation fails the check.",
         ),
         Point(
-            "A reference to an object defined later is `lambda: module.name`.",
+            "A reference to an object defined later is `lambda: module.name` in Python or `() => module.name` in TypeScript.",
             why="It resolves after every module loads, which is how two guides cite each other, and one that does not resolve fails the check.",
         ),
         Point(

@@ -790,12 +790,13 @@ class Generated(CodeObject):
     def render(self) -> str: ...
 
     def check(self):
+        cmd = _runner()
         file = ROOT / self.path
         if not file.exists():
-            return [f"{self.path} is missing: run `python -m {_PACKAGE} render`"]
+            return [f"{self.path} is missing: run `{cmd} render`"]
         if file.read_text(encoding="utf-8") != self.render():
             return [
-                f"{self.path} differs from its objects: edit the objects, then run `python -m {_PACKAGE} render`"
+                f"{self.path} differs from its objects: edit the objects, then run `{cmd} render`"
             ]
         return []
 
@@ -1558,11 +1559,19 @@ class Project:
     reason_limit: int | None = (
         20  # objects that may name one object as their reason before it warns; None: never
     )
+    command: str = (
+        f"python -m {_PACKAGE}"  # command printed in the briefing and render diagnostics
+    )
 
 
 # --- The graph ---------------------------------------------------------------------------------------------------
 
 _current: "Graph | None" = None
+_project: "Project | None" = None
+
+
+def _runner() -> str:
+    return _project.command if _project else f"python -m {_PACKAGE}"
 
 
 def objects() -> list[KnowledgeObject]:
@@ -2038,8 +2047,8 @@ def _reason_structure(
 def _evaluate(
     graph: Graph, project: Project, limit, size: int
 ) -> tuple[list[tuple[str, _Problem]], list[tuple[str, _Problem]]]:
-    global _run_cache
-    prev, _run_cache = _run_cache, {}
+    global _run_cache, _project
+    prev, prev_proj, _run_cache, _project = _run_cache, _project, {}, project
     try:
         found = (
             list(graph.naming)
@@ -2146,7 +2155,7 @@ def _evaluate(
             )
         return found, sorted(warned)
     finally:
-        _run_cache = prev
+        _run_cache, _project = prev, prev_proj
 
 
 def problems(
@@ -2198,24 +2207,25 @@ def first_layer(graph: Graph, project: Project) -> str:
         out.append(
             f"- {_NAMELESS} ({len(members[None])}): objects that touch no module, requirements and facts aside"
         )
+    cmd = project.command
     out += [
         "",
         "## Ask further",
-        "- a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full",
-        "- a module name: `python -m knowledge area <module>`",
-        "- every object of a class: `python -m knowledge list <Class>`",
-        "- what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
+        f"- a file or a symptom in hand: `{cmd} where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full",
+        f"- a module name: `{cmd} area <module>`",
+        f"- every object of a class: `{cmd} list <Class>`",
+        f"- what rests on a premise: `{cmd} chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
         f"- `help` describes every command; `check` runs every check; `types` lists the {kinds} classes of object, each with its question, its object count and its fields",
     ]
     if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
         out.insert(
             -1,
-            "- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified",
+            f"- what the product must do: `{cmd} requirements [situation]` prints features, stories and criteria, each with how it is verified",
         )
     if any(isinstance(o, Guide) for o in graph.objs):
         out.insert(
             -1,
-            "- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds",
+            f"- what to do at one moment of a task: `{cmd} guide <name>`; `list Guide` names each guide and what it holds",
         )
     return "\n".join(out)
 
@@ -2709,7 +2719,7 @@ def _help_command(graph, project, args):
 
 
 def main(argv=None):
-    global _current
+    global _current, _project
     cast(io.TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8")
     argv = sys.argv[1:] if argv is None else argv
     command, args = (argv[0] if argv else ""), argv[1:]
@@ -2721,5 +2731,5 @@ def main(argv=None):
     except Exception as exc:
         print(_import_error(exc))
         raise SystemExit(1)
-    _current = graph
+    _current, _project = graph, project
     run(graph, project, args)

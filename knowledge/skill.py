@@ -206,7 +206,7 @@ briefing = Section(
                 "That a search would also find the file is beside the point, since a search finds only what you thought to look for.",
             ),
             so=(
-                "Run the command the project's `AGENTS.md` names, by convention `python -m knowledge`, and read all of it before any other action, the user's first instruction included.",
+                "Run the command the project's `AGENTS.md` names, by convention `python -m knowledge` or `node knowledge/main.ts`, and read all of it before any other action, the user's first instruction included.",
                 "Search after the briefing and its queries, for what they do not hold.",
                 "Its health line says where the objects and the code disagree, and an anomaly already there is the user's to weigh, not yours to repair.",
                 "Your first reply in a project opens with that health line, so a skipped briefing shows.",

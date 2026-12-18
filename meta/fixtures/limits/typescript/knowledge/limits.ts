@@ -1,0 +1,136 @@
+import {
+  Actor,
+  Concept,
+  Constraint,
+  Debt,
+  Decision,
+  DirectoryFileLimit,
+  EveryFileIsDocument,
+  Evidence,
+  Fact,
+  FileLineLimit,
+  Goal,
+  Module,
+  Node,
+  Page,
+  Problem,
+  Quality,
+  Scenario,
+  Situation,
+  Standard,
+  Strategy,
+  Term,
+} from "./_meta.ts";
+
+class ValueError extends Error {}
+
+export class CodeDir extends Module {
+  override check() {
+    return [];
+  }
+}
+
+export class BrokenWarn extends Module {
+  override check() {
+    return [];
+  }
+
+  override warn(): never {
+    throw new ValueError("boom");
+  }
+}
+
+export class UserActor extends Actor {
+  override check() {
+    return [];
+  }
+}
+
+export const bloat = new Problem({ summary: "Files and folders grow without bound" });
+export const fast = new Quality({ summary: "Checks stay fast", target: "Under 1 second" });
+export const used = new Situation({ summary: "An agent checks the repository" });
+export const measured = new Evidence({
+  summary: "A measurement and the notes beside it",
+  material: "docs/measured.md",
+});
+export const one_file = new Fact({ summary: "One file keeps distribution simple" });
+export const no_deps = new Constraint({ summary: "Standard library only", because: [bloat] });
+export const goal = new Goal({ summary: "Keep structure bounded", solves: [bloat] });
+export const rule = new Standard({ summary: "Bounded", rule: "Run checks before commit.", because: [bloat] });
+export const user = new UserActor({ summary: "Developer" });
+export const strategy = new Strategy({ summary: "Enforce limits in the gate", because: [goal, no_deps] });
+export const practice = new Concept({
+  summary: "Keep modules small",
+  rule: "Split large modules.",
+  because: [bloat],
+});
+export const catch_all = new Concept({
+  summary: "Everything is kept in one place",
+  rule: "Keep one place.",
+  because: [bloat],
+});
+export const first_rule = new Standard({ summary: "First", rule: "Keep one place.", because: [catch_all] });
+export const second_rule = new Standard({ summary: "Second", rule: "Keep one place.", because: [catch_all] });
+export const third_rule = new Standard({ summary: "Third", rule: "Keep one place.", because: [catch_all] });
+export const area = new CodeDir({
+  summary: "Application code",
+  because: [practice, strategy, measured],
+});
+export const raising_warn = new BrokenWarn({ summary: "Broken warn hook" });
+export const flow = new Scenario({ summary: "Check runs", involves: [user, area] });
+export const node = new Node({ summary: "Workstation", runs: [area] });
+export const decided_long = new Decision({
+  summary: "Single file kept for packaging",
+  because: [one_file],
+  options: ["Split"],
+});
+export const stale_decision = new Decision({
+  summary: "Old exemption",
+  because: [one_file],
+  options: ["None"],
+});
+export const decided_flat = new Decision({
+  summary: "Flat plugin folder by convention",
+  because: [one_file],
+  options: ["Nested"],
+});
+export const split_indebted = new Debt({ summary: "Split src/indebted.py", concerns: [area] });
+export const split_flat = new Debt({ summary: "Group flat_indebted by domain", concerns: [area] });
+export const term = new Term({ summary: "Entry: a direct child file or directory" });
+export const readme = new Page({
+  path: "README.md",
+  when: used,
+  title: "Limits",
+  summary: "Fixture readme",
+});
+
+export const file_lines = new FileLineLimit({
+  summary: "Python files stay bounded",
+  because: [goal],
+  globs: ["src/**/*.py"],
+  whitelist: {
+    "src/decided.py": decided_long,
+    "src/indebted.py": split_indebted,
+    "src/bad_exempt.py": "convenient" as any,
+    "src/small.py": stale_decision,
+  },
+});
+export const dir_entries = new DirectoryFileLimit({
+  summary: "Directories stay bounded",
+  exclude: ["knowledge/**"],
+  whitelist: {
+    flat_decided: decided_flat,
+    flat_indebted: split_flat,
+  },
+});
+export const docs_guarded = new EveryFileIsDocument({
+  summary: "Markdown files stay registered unless whitelisted with a reason",
+  because: [goal],
+  whitelist: {
+    "excluded/**": decided_flat,
+    "docs/decided.md": decided_long,
+    "docs/indebted.md": split_indebted,
+    "docs/bad.md": "convenient" as any,
+    "docs/missing.md": stale_decision,
+  },
+});

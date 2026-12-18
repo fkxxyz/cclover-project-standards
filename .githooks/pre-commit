@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
-[ -d knowledge ] || exit 0
+set -e
 python3 -m knowledge check
-exec basedpyright
+basedpyright
+tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module esnext --moduleResolution bundler --target esnext meta/typescript/_meta.ts
