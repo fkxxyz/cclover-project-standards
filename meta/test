@@ -4,9 +4,12 @@
 Usage: meta/test [--write] [--lang python|typescript] [<fixture>[/<case>]...]
 A case is a line of `<fixture>/cases`: `<name> <exit status> <arguments...>`; its expected stdout is `expected/<name>.txt`
 (or `expected.<lang>/<name>.txt` when native import errors differ).
+Every case runs with `CCLOVER_STANDARDS` naming a stand-in standards skill, a copy of the `guides` fixture, so the answer of
+`guide <name>` for a guide the project lacks never depends on what the machine has installed.
 `meta/test --write` records the current Python output as expected: read the diff before committing it, because the expected
 files are the definition of the behavior.
 """
+import os
 import shutil
 import subprocess
 import sys
@@ -117,9 +120,14 @@ for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
                 shutil.copy(META / "typescript" / "_meta.ts", root / "knowledge" / "_meta.ts")
                 runner = ["node", "knowledge/main.ts"]
 
+            standards = Path(tmp) / "standards"
+            shutil.copytree(META / "fixtures" / "guides" / "python", standards)
+            shutil.copy(META / "python" / "_meta.py", standards / "knowledge" / "_meta.py")
+            env = {**os.environ, "CCLOVER_STANDARDS": str(standards)}
+
             for name, status, case_args in selected:
                 ran += 1
-                done = subprocess.run([*runner, *case_args], cwd=root, capture_output=True, text=True)
+                done = subprocess.run([*runner, *case_args], cwd=root, capture_output=True, text=True, env=env)
                 if write and lang == "python":
                     expected_path = fixture / "expected" / f"{name}.txt"
                     expected_path.parent.mkdir(exist_ok=True)

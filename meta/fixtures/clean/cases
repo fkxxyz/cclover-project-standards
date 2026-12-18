@@ -21,3 +21,5 @@ show 0 show server_side
 governance 0 governance
 governance-layout 0 governance layout
 governance-bad 1 governance bogus
+guide-standards 0 guide working
+guide-missing 1 guide nothing

@@ -111,6 +111,7 @@ always = Section(
                 "A negative claim states its boundary: not found in `src/`, never does not exist.",
             ),
         ),
+        Point("Guides read:", why="each guide you read and the moment you read it, so a moment whose guide was skipped shows."),
         Point("Open risks and unfinished work:", why="anything you could not confirm, left undone, or are unsure of."),
         Point(
             "Decisions you made for the user:",
@@ -203,7 +204,16 @@ form = Section(
     summary="Form",
     items=(
         Point("Lead with the outcome and the two structure lines, then what needs the user's decision, then the rest."),
-        Point("Write for a reader who has not seen the session.", why="No process narration, and no restating the diff."),
+        Point(
+            "Write for a reader who has not seen the session.",
+            why="No process narration, and no restating the diff.",
+            more=(
+                "State the scene the report is about, who does what in which situation, in terms the reader can observe before any file, function or field name appears.",
+                "Give each project-internal name, such as a file, a function, a field or a coined concept, a plain restatement where it first appears, because the reader has read none of it.",
+                "Before sending, ask whether the reader could say from this message alone which scenario it concerns and what they are asked to decide, and if not, rewrite it from the scene.",
+                "When the reader says they did not follow, answer shorter and from the scene, never with more detail.",
+            ),
+        ),
         Point("Keep a category only if it has content.", why="Omit empty ones without announcing them."),
         Point("Order findings by the cost they impose, and give at most the few that matter.", why="A long list buries the one that does."),
         Point("Each item stands alone: what, cost, and what to do."),

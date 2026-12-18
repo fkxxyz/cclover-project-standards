@@ -173,6 +173,7 @@ Because:
 So:
 - Run the command the project's `AGENTS.md` names, by convention `python -m knowledge` or `node knowledge/main.ts`, and read all of it before any other action, the user's first instruction included.
 - Search after the briefing and its queries, for what they do not hold.
+- Read each query's output in full as well, because `head`, `tail` and `grep` drop what sorts last and raise nothing, and the part cut may be who the file serves.
 - Its health line says where the objects and the code disagree, and an anomaly already there is the user's to weigh, not yours to repair.
 - Your first reply in a project opens with that health line, so a skipped briefing shows.
 
@@ -221,7 +222,7 @@ So:
 
 - **MUST: read everything a row names before you act in its situation, and treat the action as incomplete until you have.** The timing is part of the rule: guidance read before its moment is read without the task it answers.
 
-A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory. One task usually passes through several, in this order of progress.
+A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this skill's directory, or in any project with a briefing, where it falls through to these guides. One task usually passes through several, in this order of progress.
 
 | When | Read |
 | --- | --- |

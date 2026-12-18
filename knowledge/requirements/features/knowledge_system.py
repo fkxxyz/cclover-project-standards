@@ -69,6 +69,16 @@ second_layer = Criterion(
         F + "clean/cases::where-none 1 where docs/readme.md",
     ),
 )
+actors_first = Criterion(
+    summary="A module's `where` and `area` listing opens with the actors it serves, so a reader who stops early has still seen who uses it.",
+    of=one_command,
+    tests=(F + "clean/expected/area-system.txt::### Customer",),
+)
+standards_reachable = Criterion(
+    summary="`guide <name>` in a project also reads the standards skill's guide the project lacks, and when neither has it the failure names both sets.",
+    of=one_command,
+    tests=(F + "clean/cases::guide-standards", F + "clean/cases::guide-missing 1 guide nothing"),
+)
 health_first = Criterion(
     summary="An agent's first reply in a project opens with the briefing's health line.",
     of=one_command,

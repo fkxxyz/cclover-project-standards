@@ -30,10 +30,11 @@ Update knowledge objects before editing code.
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
 - how this repository and its knowledge are governed: `python -m knowledge governance [kind]` prints standards, placements, rules and managed files
+- what to do at one moment of a task: `python -m knowledge guide <name>` reads the standards skill's guides (`coding` before you design or change code, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names
 - `help` describes every command; `check` runs every check; `types` lists the 31 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 388 of 2000 tokens
+first layer: 460 of 2000 tokens
 
 ## Health
 clean

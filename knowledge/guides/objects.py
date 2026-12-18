@@ -205,6 +205,7 @@ requirements = Section(
             why="Builders and maintainers sit inside development rather than across the product boundary, and copying one session's words records a wish rather than a user need.",
             more=(
                 "Developer and maintainer needs enter as a `Quality` with a measurable target, how work is done as a `Constraint`, and work moments as a `Situation` with no role behind it.",
+                "When a user is an agent, record in a `Circumstance` how it consumes the product (what it reads, what it remembers, how it takes a flag or an error), because a missing record leaves the guess about its reader to each designer.",
             ),
         ),
         Point(

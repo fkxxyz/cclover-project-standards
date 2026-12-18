@@ -1,0 +1,51 @@
+# Working
+
+Read when: An agent is about to change anything.
+
+The order of a change, and the restraint it keeps. A change made in the wrong order is redone. A later session lacks the memory that made the repair worth noticing.
+
+## Order
+
+Keep it proportionate.
+
+1. **Name the delta.** Say what became true or false.
+2. **Rewrite the smallest section.** (`docs/reporting.md`, "Form")
+   - Delete what is false.
+   - Write the state, not the change.
+
+| When | Do |
+| --- | --- |
+| A document is too rotten to rewrite | Report it as a finding (`HAND.md`, "The rule holds everywhere") |
+| The change is cheap | Make it |
+
+## Restraint
+
+- **Later is nobody.** A later session lacks the memory that made the repair worth noticing.
+
+### Doubts
+
+- Where did I take the cheap path?
+  - A copy.
+  - A flag.
+
+## Weighed
+
+| Rejected | Why not |
+| --- | --- |
+| Move the bars | It tests the alpha's boundaries as well as its timing. |
+| A random draw | It needs a seed to reproduce. |
+
+| Measured | Value | How |
+| --- | --- | --- |
+| Recomputing history after a deploy | 23 s | Six years of minute bars |
+| Agreement with the plain run | floating precision |  |
+
+```yaml
+run: fast
+steps: 3
+```
+
+```python
+for i in range(3):
+    print(i)
+```

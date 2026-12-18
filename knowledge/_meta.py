@@ -975,6 +975,31 @@ class Route:
     """The kind of a guide or a document placed among a section's items: a run of them is a table of what to read when."""
 
 
+def _standards_dir() -> Path | None:
+    """The installed standards skill, whose guides every project reads at the moments of a task, or None.
+
+    `CCLOVER_STANDARDS`, when set, names it and nothing else is tried, so a test can pin the answer.
+    """
+    named = os.environ.get("CCLOVER_STANDARDS")
+    homes = (
+        [Path(named)]
+        if named is not None
+        else [
+            Path.home() / agent / "skills" / "cclover-project-standards"
+            for agent in (".agents", ".claude")
+        ]
+    )
+    return next(
+        (
+            home
+            for home in homes
+            if (home / "knowledge" / "_meta.py").is_file()
+            and home.resolve() != ROOT.resolve()
+        ),
+        None,
+    )
+
+
 def _short(guide: Guide) -> str:
     return _current.name_of[guide].rsplit(".", 1)[-1] if _current else guide.title
 
@@ -2392,11 +2417,10 @@ def first_layer(graph: Graph, project: Project) -> str:
             -1,
             f"- how this repository and its knowledge are governed: `{cmd} governance [kind]` prints standards, placements, rules and managed files",
         )
-    if any(isinstance(o, Guide) for o in graph.objs):
-        out.insert(
-            -1,
-            f"- what to do at one moment of a task: `{cmd} guide <name>`; `list Guide` names each guide and what it holds",
-        )
+    out.insert(
+        -1,
+        f"- what to do at one moment of a task: `{cmd} guide <name>` reads the standards skill's guides (`coding` before you design or change code, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names",
+    )
     return "\n".join(out)
 
 
@@ -2602,7 +2626,10 @@ def _group(graph, objs, heading, binding=False, weigh=None):
     for obj in objs:
         by_class.setdefault(type(obj).__name__, []).append(obj)
     out = [heading]
-    for name, group in sorted(by_class.items()):
+    # Who the module serves comes first, so a reader who stops early has still seen it.
+    for name, group in sorted(
+        by_class.items(), key=lambda kv: (not isinstance(kv[1][0], Actor), kv[0])
+    ):
         out += ["", f"### {name} ({len(group)})"]
         for obj in group:
             first = len(out)
@@ -2919,11 +2946,28 @@ def _render(graph, project, args):
 def _guide(graph, project, args):
     guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=_short)
     hits = [g for g in guides if _short(g) == args[0]]
-    if len(hits) != 1:
+    if len(hits) == 1:
+        print(hits[0].markdown(), end="")
+        return
+    own = ', '.join(map(_short, guides)) or 'none'
+    standards = _standards_dir()
+    if standards is None:
         raise SystemExit(
-            f"no guide {args[0]}; guides: {', '.join(map(_short, guides)) or 'none'}"
+            f"no guide {args[0]}; guides: {own}; the standards skill's guides were not found: install it under "
+            f"~/.agents/skills or ~/.claude/skills, or set CCLOVER_STANDARDS to its directory"
         )
-    print(hits[0].markdown(), end="")
+    found = subprocess.run(
+        [sys.executable, "-m", "knowledge", "guide", args[0]],
+        cwd=standards,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if found.returncode == 0:
+        print(found.stdout, end="")
+        return
+    theirs = found.stderr.strip().rpartition("guides: ")[2] or "none"
+    raise SystemExit(f"no guide {args[0]}; guides: {own}; standards skill guides: {theirs}")
 
 
 @_command(

@@ -17,11 +17,11 @@ Read the briefing before anything else.
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - how this repository and its knowledge are governed: `python -m knowledge governance [kind]` prints standards, placements, rules and managed files
-- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds
+- what to do at one moment of a task: `python -m knowledge guide <name>` reads the standards skill's guides (`coding` before you design or change code, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names
 - `help` describes every command; `check` runs every check; `types` lists the 31 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 292 of 2000 tokens
+first layer: 334 of 2000 tokens
 
 ## Health
 12 failing: structure (12). Run `check` for the details.

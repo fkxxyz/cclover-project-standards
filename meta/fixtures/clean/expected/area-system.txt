@@ -1,10 +1,10 @@
 ## Area (whole system)
 
-### Constraint (1)
-- architecture.goals.one_currency: Prices are in one currency
-
 ### Customer (1)
 - architecture.goals.shopper: A person who buys
+
+### Constraint (1)
+- architecture.goals.one_currency: Prices are in one currency
 
 ### Evidence (1)
 - architecture.modules.latency: A page renders in 120 ms on one core

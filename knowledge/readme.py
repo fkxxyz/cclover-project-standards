@@ -31,6 +31,7 @@ install = Section(
         "Any agent that discovers skills as `<skills-dir>/<name>/SKILL.md` can use it, and reading its guides needs Python 3.11 or later:",
         Command("git clone https://github.com/fkxxyz/cclover-project-standards"),
         Command('ln -s "$PWD/cclover-project-standards" ~/.agents/skills/cclover-project-standards'),
+        "A project's own `guide <name>` command finds these guides under `~/.agents/skills` or `~/.claude/skills`, or where `CCLOVER_STANDARDS` points.",
         "A session then loads it whenever a task touches a project.",
         "Its trigger is deliberately broad: reading, searching, and answering a question about a project count, because a false understanding formed early is what the skill exists to prevent.",
     ),

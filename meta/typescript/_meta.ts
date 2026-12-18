@@ -45,6 +45,7 @@ interface MiniUrl {
 interface MiniSpawnResult {
   readonly status: number | null;
   readonly stdout: string;
+  readonly stderr: string;
 }
 interface MiniChildProcess {
   spawnSync(
@@ -52,6 +53,9 @@ interface MiniChildProcess {
     args: readonly string[],
     opts: { cwd: string; encoding: "utf-8" },
   ): MiniSpawnResult;
+}
+interface MiniOs {
+  homedir(): string;
 }
 interface MiniUtil {
   TextEncoder: new () => { encode(s: string): { readonly length: number } };
@@ -62,6 +66,7 @@ interface MiniCallSite {
 }
 interface MiniProcess {
   readonly argv: readonly string[];
+  readonly env: Readonly<Record<string, string | undefined>>;
   readonly stdout: { write(s: string): boolean };
   readonly stderr: { write(s: string): boolean };
   exit(code?: number): never;
@@ -70,6 +75,7 @@ interface MiniProcess {
   getBuiltinModule(id: "node:url"): MiniUrl;
   getBuiltinModule(id: "node:child_process"): MiniChildProcess;
   getBuiltinModule(id: "node:util"): MiniUtil;
+  getBuiltinModule(id: "node:os"): MiniOs;
 }
 
 const proc = (globalThis as unknown as { process: MiniProcess }).process;
@@ -78,6 +84,7 @@ const pathMod = proc.getBuiltinModule("node:path");
 const urlMod = proc.getBuiltinModule("node:url");
 const cpMod = proc.getBuiltinModule("node:child_process");
 const utilMod = proc.getBuiltinModule("node:util");
+const osMod = proc.getBuiltinModule("node:os");
 const utf8Encoder = new utilMod.TextEncoder();
 
 const META_FILE = fs.realpathSync(urlMod.fileURLToPath(import.meta.url));
@@ -1636,6 +1643,26 @@ function itemKind(item: unknown): unknown {
   if (typeof item === "string") return "str";
   if (item instanceof Guide || item instanceof Document) return ROUTE_KIND;
   return item && typeof item === "object" ? (item as object).constructor : typeof item;
+}
+
+/** The installed standards skill, whose guides every project reads at the moments of a task, or null.
+ *
+ * `CCLOVER_STANDARDS`, when set, names it and nothing else is tried, so a test can pin the answer.
+ */
+function standardsDir(): string | null {
+  const named = proc.env["CCLOVER_STANDARDS"];
+  const homes =
+    named !== undefined
+      ? [named]
+      : [".agents", ".claude"].map((agent) =>
+          pathMod.join(osMod.homedir(), agent, "skills", "cclover-project-standards"),
+        );
+  for (const home of homes) {
+    if (fs.existsSync(pathMod.join(home, "knowledge", "_meta.py")) && fs.realpathSync(home) !== fs.realpathSync(ROOT)) {
+      return home;
+    }
+  }
+  return null;
 }
 
 function shortGuideName(guide: Guide): string {
@@ -3237,13 +3264,11 @@ export function first_layer(graph: Graph, project: Project): string {
       `- how this repository and its knowledge are governed: \`${cmd} governance [kind]\` prints standards, placements, rules and managed files`,
     );
   }
-  if (graph.objs.some((o) => o instanceof Guide)) {
-    out.splice(
-      out.length - 1,
-      0,
-      `- what to do at one moment of a task: \`${cmd} guide <name>\`; \`list Guide\` names each guide and what it holds`,
-    );
-  }
+  out.splice(
+    out.length - 1,
+    0,
+    `- what to do at one moment of a task: \`${cmd} guide <name>\` reads the standards skill's guides (\`coding\` before you design or change code, \`defects\` when behaviour differs from what is expected, \`reporting\` before you report) and this project's own, which \`list Guide\` names`,
+  );
   return out.join("\n");
 }
 
@@ -3466,7 +3491,11 @@ function renderGroup(
     byClass.set(k, list);
   }
   const out: string[] = [heading];
-  for (const [name, group] of [...byClass.entries()].sort((a, b) => cmpStr(a[0], b[0]))) {
+  // Who the module serves comes first, so a reader who stops early has still seen it.
+  const actorFirst = (group: readonly KnowledgeObject[]): number => (group[0] instanceof Actor ? 0 : 1);
+  for (const [name, group] of [...byClass.entries()].sort(
+    (a, b) => actorFirst(a[1]) - actorFirst(b[1]) || cmpStr(a[0], b[0]),
+  )) {
     out.push("", `### ${name} (${group.length})`);
     for (const obj of group) {
       const first = out.length;
@@ -3864,10 +3893,29 @@ registerCommand(
       .filter((o): o is Guide => o instanceof Guide)
       .sort((a, b) => cmpStr(shortGuideName(a), shortGuideName(b)));
     const hits = guides.filter((g) => shortGuideName(g) === args[0]);
-    if (hits.length !== 1) {
-      failCli(`no guide ${args[0]}; guides: ${guides.map(shortGuideName).join(", ") || "none"}`);
+    if (hits.length === 1) {
+      proc.stdout.write(hits[0]!.markdown());
+      return;
     }
-    proc.stdout.write(hits[0]!.markdown());
+    const own = guides.map(shortGuideName).join(", ") || "none";
+    const standards = standardsDir();
+    if (standards === null) {
+      failCli(
+        `no guide ${args[0]}; guides: ${own}; the standards skill's guides were not found: install it under ` +
+          "~/.agents/skills or ~/.claude/skills, or set CCLOVER_STANDARDS to its directory",
+      );
+    }
+    const found = cpMod.spawnSync("python3", ["-m", "knowledge", "guide", args[0]!], {
+      cwd: standards,
+      encoding: "utf-8",
+    });
+    if (found.status === 0) {
+      proc.stdout.write(found.stdout);
+      return;
+    }
+    const message = found.stderr.trim();
+    const cut = message.lastIndexOf("guides: ");
+    failCli(`no guide ${args[0]}; guides: ${own}; standards skill guides: ${(cut < 0 ? "" : message.slice(cut + 8)) || "none"}`);
   },
 );
 
