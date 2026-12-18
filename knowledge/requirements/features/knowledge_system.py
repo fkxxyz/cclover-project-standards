@@ -176,7 +176,7 @@ extensible_warnings = Story(
     summary="Custom checks that warn without blocking",
     of=objects,
     user=users.user,
-    situation=users.knowledge_change,
+    situation=users.knowledge_schema,
     want="Rules and code objects to emit non-blocking warnings in every briefing alongside built-in knowledge gaps.",
     so_that="Structural and migration pressures stay visible every session without halting unrelated commits.",
 )

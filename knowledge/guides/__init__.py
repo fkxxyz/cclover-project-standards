@@ -11,5 +11,6 @@ if TYPE_CHECKING:
         recording,
         refactoring,
         reporting,
+        schema,
         verification,
     )

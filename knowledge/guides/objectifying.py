@@ -41,6 +41,7 @@ building = Section(
                 "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` warns until its `Decision` is its own.",
                 "Add `FileLineLimit` and `DirectoryFileLimit` rules so files and directories cannot quietly bloat as sessions add code.",
             ),
+            see=lambda: guides.schema.package,
         ),
         Step(
             "Migrate one area at a time.",

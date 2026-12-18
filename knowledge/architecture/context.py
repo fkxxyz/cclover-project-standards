@@ -29,7 +29,7 @@ session = Scenario(
 )
 
 meta_update = Scenario(
-    summary="A change to the meta-code is made here with a fixture, then copied into projects by meta/update, which runs their check.",
+    summary="A meta-code change updates requirements, decisions, and a `meta/fixtures/` case here, verifies with `meta/test <fixture>[/<case>]`, and copies to projects via `meta/update <project>...`.",
     involves=(modules.meta,),
     serves=(knowledge_system.own_language,),
 )

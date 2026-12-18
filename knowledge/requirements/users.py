@@ -62,7 +62,10 @@ on_github = Situation(summary="A user meets the skill's repository on GitHub bef
 session_start = Situation(summary="An agent begins a session in a project.")
 migration = Situation(summary="The user orders a project's knowledge built or migrated.")
 knowledge_change = Situation(
-    summary="An agent writes or changes knowledge: an object, a class, a document, a guide, a rendered file, or the meta-code that checks them."
+    summary="An agent writes or changes knowledge objects or documents."
+)
+knowledge_schema = Situation(
+    summary="An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page."
 )
 code_change = Situation(summary="An agent is about to design or change code.")
 checking = Situation(summary="An agent is about to run a check, add or remove a test, or tidy the tests.")

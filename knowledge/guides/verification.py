@@ -1,5 +1,5 @@
 from .._meta import Case, Guide, Point, Section, Step
-from .. import guides
+from .. import guides, skill
 from ..requirements import product, users
 
 verification = Guide(
@@ -24,7 +24,7 @@ coverage = Section(
         Point(
             "The knowledge layer runs in the lightweight gate, checking that objects match the code, rendered files match their objects, and no collected object is orphaned.",
             why="Without it, knowledge drifts silently and bends every later session's decisions.",
-            see=lambda: guides.objects.connected,
+            see=lambda: guides.schema.connected,
         ),
         Point(
             "The product layer proves criteria, contracts, and invariants rather than chasing line coverage.",
@@ -40,7 +40,7 @@ coverage = Section(
                 "Declare `EveryTestIsReferenced(glob, unmigrated=...)` so unreferenced test files fail the gate, legacy files warn until migrated, and fake paths outside declared globs fail.",
                 "When a claim is retired, its anchored tests become orphans in the same check so they leave with it.",
             ),
-            see=lambda: guides.objects.classes,
+            see=lambda: guides.schema.connected,
         ),
     ),
 )
@@ -83,7 +83,7 @@ when_to_stop = Section(
                 "If it does not block the commit, state in the commit message or report which checks did not pass or run and why.",
                 "If a commit hook or gate blocks on an anomaly you did not cause, stop and put it to the user rather than bypassing the hook.",
             ),
-            see=(lambda: guides.reporting.found, lambda: guides.refactoring.deciding, lambda: guides.objects.connected),
+            see=(lambda: guides.reporting.found, lambda: guides.refactoring.deciding, lambda: skill.briefing),
         ),
     ),
 )

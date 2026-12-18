@@ -98,8 +98,7 @@ briefing_breaks = Section(
     items=(
         Case(
             when="It fails to run",
-            do="Repair it as the first step of your task, fixing a meta-code fault in this skill and copying by update, or stop and put it to the user if that is not cheap",
-            see=objects.updating,
+            do="Repair it as the first step of your task, fixing any meta-code fault in this skill and running its `meta/update` rather than patching the project's copy, or stop and put it to the user if that is not cheap",
         ),
         Case(
             when="It is false: it says what the code does not",
