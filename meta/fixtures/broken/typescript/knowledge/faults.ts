@@ -30,6 +30,10 @@ export class Bare extends Rule {
   override check() {
     return [];
   }
+
+  detail() {
+    return ["old"];
+  }
 }
 
 export class Noted extends Term.with({

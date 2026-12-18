@@ -32,9 +32,23 @@ measured = Criterion(
     tests=(F + "broken/expected/check.txt::over the budget",),
 )
 where_measured = Criterion(
-    summary="A `where` output over the project's `where_budget` ends with a warning naming its largest classes and objects, and a smaller one prints none.",
+    summary="A `where` output over the project's `where_budget` ends with a warning naming its largest classes and objects, and `check` and the briefing warn when any leaf module exceeds it.",
     of=one_command,
-    tests=(F + "clean/expected/where.txt::warning:", F + "clean/expected/where-roomy.txt::belongs to"),
+    tests=(
+        F + "limits/expected/where.txt::warning:",
+        F + "clean/expected/where-roomy.txt::belongs to",
+        F + "limits/expected/check.txt::over the where budget",
+        F + "limits/expected/briefing.txt::over the where budget",
+    ),
+)
+object_inspection = Criterion(
+    summary="`show <name>` prints an object's full fields and relations on demand, while `where` prints only `binding()` and skips non-cascading ancestor classes, and defining `detail()` fails `check`.",
+    of=one_command,
+    tests=(
+        F + "clean/expected/show.txt::## architecture.modules.server_side",
+        F + "clean/expected/types.txt::does not cascade",
+        F + "broken/expected/check.txt::defines `detail()`",
+    ),
 )
 never_fails = Criterion(
     summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",

@@ -32,7 +32,7 @@ Customer [arc42 3]
   Who or what outside the system exchanges information with it, never those who build or maintain it?
   parameters: summary, text?, uses?  (? = optional)
   relations: uses (rests on)
-Debt [arc42 11]
+Debt [arc42 11] (does not cascade)
   What known cost is carried, and when is it worth paying?
   parameters: summary, text?, concerns  (? = optional)
   relations: concerns (rests on)
@@ -60,7 +60,7 @@ EveryTestIsReferenced (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, because?, tests?, glob, unmigrated?  (? = optional)
   relations: because (rests on)
-Evidence (collect, acyclic)
+Evidence (collect, acyclic, does not cascade)
   What measurement or finding supports a decision?
   parameters: summary, text?, material  (? = optional)
 Fact (collect)

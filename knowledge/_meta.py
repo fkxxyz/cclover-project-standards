@@ -92,6 +92,9 @@ class KnowledgeObject(ABC):
     anywhere: ClassVar[bool] = (
         False  # may belong to no module: system-wide by nature, or a pointer its own check guards
     )
+    cascades: ClassVar[bool] = (
+        True  # whether attaching this object to a whole also binds its parts in `where`
+    )
     class_reason: ClassVar[str] = (
         ""  # one sentence: why every object of the class exists, so an instance need not name a reason of its own
     )
@@ -130,9 +133,9 @@ class KnowledgeObject(ABC):
         """A few words shown after the name on a query line, for what a reader chooses by besides the summary."""
         return ""
 
-    def detail(self) -> list[str]:
-        """What a reader about to change the code it governs needs beyond the summary, without opening another file:
-        `where` prints it under the object's line."""
+    def binding(self) -> list[str]:
+        """What a reader about to change the code this object governs must know beyond the summary, printed under its
+        line in `where`."""
         return []
 
     def prose(self) -> list[str]:
@@ -363,7 +366,7 @@ class Agent(Need):
             [] if acts else ["acts_for is empty: an agent acts for at least one user"]
         )
 
-    def detail(self):
+    def binding(self):
         return [f"excludes: {e}" for e in self.excludes]
 
 
@@ -446,7 +449,7 @@ class Feature(Need):
     ) = ()  # the qualities that cut across it, referenced rather than restated
     excludes: tuple = ()  # sentences: what it deliberately does not do
 
-    def detail(self):
+    def binding(self):
         return [f"excludes: {e}" for e in self.excludes]
 
 
@@ -491,7 +494,7 @@ class Story(Need):
                         )
         return found
 
-    def detail(self):
+    def binding(self):
         return [f"wants: {self.want}", f"so that: {self.so_that}"]
 
 
@@ -637,7 +640,7 @@ class Concept(KnowledgeObject):
     def prose(self):
         return [self.rule] + super().prose()
 
-    def detail(self):
+    def binding(self):
         return [self.rule]
 
 
@@ -652,7 +655,7 @@ class Decision(KnowledgeObject):
     options: tuple
     tests: tuple = ()
 
-    def detail(self):
+    def binding(self):
         rejected = [
             (
                 o
@@ -667,6 +670,7 @@ class Decision(KnowledgeObject):
 class Debt(KnowledgeObject):
     question = "What known cost is carried, and when is it worth paying?"
     chapter = (11,)
+    cascades = False
     relations = {"concerns": RESTS_ON}
     concerns: tuple
 
@@ -681,6 +685,7 @@ class Evidence(KnowledgeObject):
     question = "What measurement or finding supports a decision?"
     collect = True
     acyclic = True
+    cascades = False
     material: str  # a path under the project root; the entry's own directory, named like the file, is covered with it
 
     def check(self):
@@ -695,7 +700,7 @@ class Rule(CodeObject):
     because: tuple = ()  # empty when the class gives the reason
     tests: tuple = ()
 
-    def detail(self):
+    def binding(self):
         return [f"Why: {self.class_reason}"] if self.class_reason else []
 
 
@@ -2153,6 +2158,47 @@ def _evaluate(
                     f"first layer is {size} tokens, over the budget of {project.budget}",
                 )
             )
+        legacy_detail = sorted(
+            {
+                c.__name__
+                for obj in graph.objs
+                for c in type(obj).__mro__
+                if c is not KnowledgeObject
+                and issubclass(c, KnowledgeObject)
+                and "detail" in vars(c)
+                and callable(vars(c)["detail"])
+            }
+        )
+        for cls_name in legacy_detail:
+            found.append(
+                (
+                    "structure",
+                    f"{cls_name} defines `detail()`, which is replaced by `binding()` for `where` and `show <name>` for full fields",
+                )
+            )
+        if project.where_budget is not None:
+            parents = {
+                _resolve(m.parent)
+                for m in graph.objs
+                if isinstance(m, Module) and m.parent is not None
+            }
+            over = []
+            for m in graph.objs:
+                if isinstance(m, Module) and m not in parents:
+                    printed, _, _ = _where_for(graph, m)
+                    tokens = _tokens(printed)
+                    if tokens > project.where_budget:
+                        over.append((tokens, graph.name_of[m]))
+            if over:
+                over.sort(key=lambda item: (-item[0], item[1]))
+                worst_tokens, worst_name = over[0]
+                noun = "module" if len(over) == 1 else "modules"
+                warned.append(
+                    (
+                        "structure",
+                        f"{len(over)} {noun} over the where budget of {project.where_budget:,}, worst: {worst_name} ({worst_tokens:,})",
+                    )
+                )
         return found, sorted(warned)
     finally:
         _run_cache, _project = prev, prev_proj
@@ -2213,6 +2259,7 @@ def first_layer(graph: Graph, project: Project) -> str:
         "## Ask further",
         f"- a file or a symptom in hand: `{cmd} where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full",
         f"- a module name: `{cmd} area <module>`",
+        f"- an object name: `{cmd} show <name>` prints every field and relation of one object in full",
         f"- every object of a class: `{cmd} list <Class>`",
         f"- what rests on a premise: `{cmd} chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
         f"- `help` describes every command; `check` runs every check; `types` lists the {kinds} classes of object, each with its question, its object count and its fields",
@@ -2364,7 +2411,7 @@ def _area(graph: Graph, area: Module):
 
     heading = "\n".join(
         [f"## Area {graph.name_of[area]}: {area.summary}"]
-        + area.detail()
+        + area.binding()
         + [f"Depends on: {names(area.depends_on)}"] * bool(area.depends_on)
         + [f"Used by: {names(uses)}"] * bool(uses)
         + (
@@ -2376,7 +2423,7 @@ def _area(graph: Graph, area: Module):
     return graph.members(area), heading
 
 
-def _group(graph, objs, heading, detail=False, weigh=None):
+def _group(graph, objs, heading, binding=False, weigh=None):
     """One heading and each class's objects; `weigh`, when given, receives the bytes each class and object printed."""
     by_class: dict = {}
     for obj in objs:
@@ -2387,11 +2434,114 @@ def _group(graph, objs, heading, detail=False, weigh=None):
         for obj in group:
             first = len(out)
             out.append(_line(graph, obj))
-            if detail and not isinstance(obj, Module):
-                out += ["  " + line for d in obj.detail() for line in d.splitlines()]
+            if binding and not isinstance(obj, Module):
+                out += ["  " + line for d in obj.binding() for line in d.splitlines()]
             if weigh is not None:
                 size = sum(len(line.encode()) + 1 for line in out[first:])
                 weigh[graph.name_of[obj]] = (name, size)
+    return out
+
+
+def _where_for(graph: Graph, part: Module) -> tuple[str, dict, str]:
+    members, heading = _area(graph, part)
+    up = _above(part)
+    members = list(members) + [  # what the wholes it is part of follow binds it too
+        o
+        for m in up
+        for o in graph.out[m] + graph.inn[m]
+        if not isinstance(o, Module) and type(o).cascades and o not in members
+    ]
+    within = " < ".join(graph.name_of[m] for m in up)
+    weighed: dict = {}
+    printed = "\n".join(
+        _group(graph, list(dict.fromkeys(members)), heading, binding=True, weigh=weighed)
+    )
+    return printed, weighed, within
+
+
+def _show_item(graph: Graph, raw) -> str:
+    v = _resolve(raw)
+    if isinstance(v, KnowledgeObject):
+        return f"{graph.name_of[v]}: {v.summary}" if v in graph.name_of else v.summary
+    if isinstance(v, Rejected):
+        return f"{v.option} ({v.why})"
+    if isinstance(v, Unknown):
+        return f"unknown: {v.note}" if v.note else "unknown"
+    if isinstance(v, Measure):
+        unit = f" {v.unit}" if v.unit else ""
+        method = f" ({v.method})" if v.method else ""
+        return f"{v.what}: {v.value}{unit}{method}"
+    if isinstance(v, Point):
+        if v.why is not None:
+            w = _resolve(v.why)
+            why = (
+                graph.name_of[w]
+                if isinstance(w, KnowledgeObject) and w in graph.name_of
+                else str(w)
+            )
+            return f"{v.claim} — {why}"
+        return v.claim
+    if isinstance(v, Step):
+        if v.how is not None:
+            h = _resolve(v.how)
+            how = (
+                graph.name_of[h]
+                if isinstance(h, KnowledgeObject) and h in graph.name_of
+                else str(h)
+            )
+            return f"{v.do} — {how}"
+        return v.do
+    if isinstance(v, Case):
+        return f"when {v.when}: {v.do}"
+    if isinstance(v, Question):
+        return v.ask
+    if isinstance(v, Principle):
+        return v.claim
+    if isinstance(v, Command):
+        return f"`{v.line}`"
+    if isinstance(v, Code):
+        lines = [v.lines] if isinstance(v.lines, str) else list(v.lines)
+        return f"[{v.language}] {len(lines)} lines"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, QualityKind):
+        return v.name
+    return str(v)
+
+
+def _show(graph: Graph, obj: KnowledgeObject) -> list[str]:
+    cls = type(obj)
+    chapter = f", arc42 {', '.join(map(str, cls.chapter))}" if cls.chapter else ""
+    out = [f"## {graph.name_of[obj]} ({cls.__name__}{chapter})", obj.summary]
+    if obj.tag():
+        out.append(f"tag: {obj.tag()}")
+    for f in dataclasses.fields(obj):
+        if f.name == "summary":
+            continue
+        val = getattr(obj, f.name)
+        if isinstance(val, (tuple, list)):
+            if not val:
+                continue
+            out.append(f"{f.name}:")
+            for item in val:
+                out.append(f"  - {_show_item(graph, item)}")
+        elif isinstance(val, dict):
+            if not val:
+                continue
+            out.append(f"{f.name}:")
+            for k in sorted(val):
+                out.append(f"  - {k}: {_show_item(graph, val[k])}")
+        else:
+            v = _resolve(val)
+            if v is None or v == "" or v is False:
+                continue
+            out.append(f"{f.name}: {_show_item(graph, v)}")
+    deps = sorted(graph.inn[obj], key=graph.name_of.__getitem__)
+    if deps:
+        more = f", +{len(deps) - 10} more" if len(deps) > 10 else ""
+        out.append(
+            f"referenced by ({len(deps)}): {', '.join(graph.name_of[d] for d in deps[:10])}{more}"
+        )
     return out
 
 
@@ -2452,6 +2602,7 @@ def describe_types() -> str:
             + ["acyclic"] * cls.acyclic
             + [f"reasoned by {cls.reasoned}"] * bool(cls.reasoned)
             + ["anywhere"] * cls.anywhere
+            + ["does not cascade"] * (not cls.cascades)
             + ["abstract"] * bool(cls.__abstractmethods__)
         )
         fields = _parameters(cls)
@@ -2632,7 +2783,7 @@ def _area_command(graph, project, args):
 
 @_command(
     "where <path>",
-    "Names the module that owns a file and prints its area with each object's detail, which is what binds a change to the file.",
+    "Names the module that owns a file and prints its area with each object's binding lines, which is what binds a change to the file.",
     (1, 1),
 )
 def _where(graph, project, args):
@@ -2641,26 +2792,22 @@ def _where(graph, project, args):
     score, part = max(claims, key=lambda c: c[0], default=(0, None))
     if not score or part is None:
         raise SystemExit(f"no module owns {path}")
-    members, heading = _area(graph, part)
-    up = _above(part)
-    members += [  # what the wholes it is part of follow binds it too
-        o
-        for m in up
-        for o in graph.out[m] + graph.inn[m]
-        if not isinstance(o, Module) and o not in members
-    ]
-    within = " < ".join(graph.name_of[m] for m in up)
-    weighed: dict = {}
-    printed = "\n".join(
-        [
-            f"{path} belongs to {graph.name_of[part]}"
-            + (f", part of {within}" if within else "")
-        ]
-        + _group(
-            graph, list(dict.fromkeys(members)), heading, detail=True, weigh=weighed
-        )
+    body, weighed, within = _where_for(graph, part)
+    printed = (
+        f"{path} belongs to {graph.name_of[part]}"
+        + (f", part of {within}" if within else "")
+        + f"\n{body}"
     )
     print("\n".join([printed] + _over_budget(printed, weighed, project.where_budget)))
+
+
+@_command(
+    "show <name>",
+    "Prints every field, relation and dependent count of one object in full.",
+    (1, 1),
+)
+def _show_command(graph, project, args):
+    print("\n".join(_show(graph, graph.find(args[0]))))
 
 
 @_command("list <class>", "Prints every object of a class, one line each.", (1, 1))

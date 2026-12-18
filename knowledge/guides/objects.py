@@ -136,8 +136,8 @@ layers = Section(
             ),
         ),
         Point(
-            "The second layer is a query along a dimension, `area <module>` or `list <type>`, printing one summary line per object, followed by the object's source and its references.",
-            why="Deeper material such as a decision's evidence is reached from the object that cites it rather than loaded up front.",
+            "The second layer is a query along a dimension: `area <module>` or `list <type>` for one-line indexes, `where <path>` for what binds an edit, and `show <name>` for one object's full fields and relations.",
+            why="Deeper material such as a debt's mechanism or a decision's evidence is fetched on demand with `show <name>` rather than loaded into every `where` call.",
         ),
         Point(
             "Only goals and standards print in full, because nearly every session acts differently for knowing them.",
@@ -297,10 +297,10 @@ writing = Section(
             why="A reader then chooses among many objects by more than the summary.",
         ),
         Point(
-            "`detail()` returns what a reader about to change the governed code needs beyond the summary.",
-            why="Only `where` prints it, because the reader holding a path is the one about to change it.",
+            "`binding()` returns only what a reader about to change the governed code must know beyond the summary, while `show <name>` prints every field and relation by reflection.",
+            why="Only `where` calls `binding()`, so full records such as a debt's mechanism or exit criteria stay out of `binding()` and classes set `cascades = False` when ancestor entries should not repeat in child modules.",
             more=(
-                "When a `where` output is over the project's `where_budget`, it ends with a warning naming the largest classes and objects, so the reader shortens them in the change that touches them.",
+                "When a `where` output exceeds `where_budget`, both `where` and `check`/briefing warn with the largest culprits so oversized modules are caught as soon as they grow.",
             ),
         ),
     ),

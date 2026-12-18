@@ -27,6 +27,9 @@ class CodeDir(Module):
     def check(self):
         return []
 
+    def owns(self, path: str) -> int:
+        return 3 if path.startswith("src/") else 0
+
 
 class BrokenWarn(Module):
     def check(self):

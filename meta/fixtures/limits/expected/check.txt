@@ -16,3 +16,4 @@ warning: limits.file_lines: 1 Debt-whitelisted file over 500 lines, worst: src/i
 warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)
 warning: limits.goal: 3 objects name it as their reason (1 EveryFileIsDocument, 1 FileLineLimit, 1 Strategy), more than the 2 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: limits.one_file: 3 objects name it as their reason (3 Decision), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
+warning: structure: 1 module over the where budget of 100, worst: limits.area (125)

@@ -18,6 +18,9 @@ class Bare(Rule):
     def check(self):
         return []
 
+    def detail(self):
+        return ["old"]
+
 
 class Noted(Term):
     about: object

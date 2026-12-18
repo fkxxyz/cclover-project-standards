@@ -28,6 +28,10 @@ export class CodeDir extends Module {
   override check() {
     return [];
   }
+
+  override owns(path: string): number {
+    return path.startsWith("src/") ? 3 : 0;
+  }
 }
 
 export class BrokenWarn extends Module {

@@ -1,0 +1,30 @@
+src/soft.py belongs to limits.area
+## Area limits.area: Application code
+
+### CodeDir (1)
+- limits.area: Application code
+
+### Concept (1)
+- limits.practice: Keep modules small
+  Split large modules.
+
+### Debt (2)
+- limits.split_flat: Group flat_indebted by domain
+- limits.split_indebted: Split src/indebted.py
+
+### Evidence (1)
+- limits.measured: A measurement and the notes beside it
+
+### Node (1)
+- limits.node: Workstation
+
+### Scenario (1)
+- limits.flow: Check runs
+
+### Strategy (1)
+- limits.strategy: Enforce limits in the gate
+
+warning: this output is 0.5 KB (about 134 tokens), over the project's where budget of 100.
+  largest classes: Debt 0.1 KB (2), Concept 0.1 KB (1), Evidence 0.1 KB (1)
+  longest objects: limits.practice 0.1 KB, limits.measured 0.1 KB, limits.split_flat 0.1 KB
+  A reader who cannot take all of this in should not edit here blind: shorten the longest objects your change touches, tell the user which remain, and do not raise the budget to silence this.

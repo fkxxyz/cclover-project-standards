@@ -63,6 +63,7 @@ _META_DECISIONS = (
     decisions.builders_are_qualities_not_roles,
     decisions.agent_as_intermediary,
     decisions.unknown_reason_element,
+    decisions.binding_and_show,
 )
 
 python = Part(

@@ -339,6 +339,7 @@ export abstract class KnowledgeObject {
   static acyclic = false;
   static reasoned = "";
   static anywhere = false;
+  static cascades = true;
   static class_reason = "";
   static relations: Record<string, Relation> = {};
   static ownSchema: SchemaRecord = {
@@ -394,7 +395,7 @@ export abstract class KnowledgeObject {
     return "";
   }
 
-  detail(): readonly string[] {
+  binding(): readonly string[] {
     return [];
   }
 
@@ -900,7 +901,7 @@ export class Agent extends Need.with(
     return acts.length ? [] : ["acts_for is empty: an agent acts for at least one user"];
   }
 
-  override detail(): string[] {
+  override binding(): string[] {
     return this.excludes.map((e) => `excludes: ${e}`);
   }
 }
@@ -994,7 +995,7 @@ export class Feature extends Need.with(
   static override question = "Which capability does the product offer, and where does it stop?";
   static override acyclic = true;
 
-  override detail(): string[] {
+  override binding(): string[] {
     return this.excludes.map((e) => `excludes: ${e}`);
   }
 }
@@ -1057,7 +1058,7 @@ export class Story extends Need.with(
     return found;
   }
 
-  override detail(): string[] {
+  override binding(): string[] {
     return [`wants: ${this.want}`, `so that: ${this.so_that}`];
   }
 }
@@ -1239,7 +1240,7 @@ export class Concept extends KnowledgeObject.with(
     return [this.rule, ...super.prose()];
   }
 
-  override detail(): string[] {
+  override binding(): string[] {
     return [this.rule];
   }
 }
@@ -1259,7 +1260,7 @@ export class Decision extends KnowledgeObject.with(
   static override acyclic = true;
   static override reasoned = "because";
 
-  override detail(): string[] {
+  override binding(): string[] {
     const rejected = this.options.map((raw) => {
       const o = resolveVal(raw);
       if (typeof o === "string") return o;
@@ -1279,6 +1280,7 @@ export class Debt extends KnowledgeObject.with(
 ) {
   static override question = "What known cost is carried, and when is it worth paying?";
   static override chapter = [11];
+  static override cascades = false;
 }
 KNOWN_CLASSES.add(Debt);
 
@@ -1299,6 +1301,7 @@ export class Evidence extends KnowledgeObject.with({
   static override question = "What measurement or finding supports a decision?";
   static override collect = true;
   static override acyclic = true;
+  static override cascades = false;
 
   override check(): ProblemMessage[] {
     return checkExists(this.material);
@@ -1317,7 +1320,7 @@ export abstract class Rule extends CodeObject.with(
   static override reasoned = "because";
   static override anywhere = true;
 
-  override detail(): string[] {
+  override binding(): string[] {
     const cr = (this.constructor as typeof KnowledgeObject).class_reason;
     return cr ? [`Why: ${cr}`] : [];
   }
@@ -2940,6 +2943,53 @@ async function evaluate(
     if (size > project.budget) {
       found.push(["structure", `first layer is ${size} tokens, over the budget of ${project.budget}`]);
     }
+    const legacyDetail = new Set<string>();
+    for (const obj of graph.objs) {
+      let ctor: any = obj.constructor;
+      while (ctor && ctor !== KnowledgeObject && ctor !== Object) {
+        if (
+          Object.prototype.hasOwnProperty.call(ctor.prototype, "detail") &&
+          typeof ctor.prototype.detail === "function"
+        ) {
+          legacyDetail.add(ctor.name);
+        }
+        ctor = Object.getPrototypeOf(ctor);
+      }
+    }
+    for (const clsName of [...legacyDetail].sort(cmpStr)) {
+      found.push([
+        "structure",
+        `${clsName} defines \`detail()\`, which is replaced by \`binding()\` for \`where\` and \`show <name>\` for full fields`,
+      ]);
+    }
+    if (project.where_budget !== null) {
+      const parents = new Set<KnowledgeObject>();
+      for (const m of graph.objs) {
+        if (m instanceof Module && m.parent !== null) {
+          const p = resolveVal(m.parent);
+          if (p instanceof KnowledgeObject) parents.add(p);
+        }
+      }
+      const over: Array<[number, string]> = [];
+      for (const m of graph.objs) {
+        if (m instanceof Module && !parents.has(m)) {
+          const [printed] = renderWhereFor(graph, m);
+          const tokens = estimateTokens(printed);
+          if (tokens > project.where_budget) {
+            over.push([tokens, graph.nameOf.get(m)!]);
+          }
+        }
+      }
+      if (over.length) {
+        over.sort((a, b) => b[0] - a[0] || cmpStr(a[1], b[1]));
+        const [worstTokens, worstName] = over[0]!;
+        const noun = over.length === 1 ? "module" : "modules";
+        warned.push([
+          "structure",
+          `${over.length} ${noun} over the where budget of ${project.where_budget.toLocaleString("en-US")}, worst: ${worstName} (${worstTokens.toLocaleString("en-US")})`,
+        ]);
+      }
+    }
 
     warned.sort((a, b) => cmpStr(a[0], b[0]) || cmpStr(a[1], b[1]));
     return [found, warned];
@@ -3022,6 +3072,7 @@ export function first_layer(graph: Graph, project: Project): string {
     "## Ask further",
     `- a file or a symptom in hand: \`${cmd} where <path>\` names the module that owns the file and what binds a change to it, each rule and rejected option in full`,
     `- a module name: \`${cmd} area <module>\``,
+    `- an object name: \`${cmd} show <name>\` prints every field and relation of one object in full`,
     `- every object of a class: \`${cmd} list <Class>\``,
     `- what rests on a premise: \`${cmd} chain <name> [depth]\` (a tree), or \`dependents <name>\` (flat, with distance)`,
     `- \`help\` describes every command; \`check\` runs every check; \`types\` lists the ${kinds} classes of object, each with its question, its object count and its fields`,
@@ -3191,7 +3242,7 @@ function renderArea(graph: Graph, area: Module): [KnowledgeObject[], string] {
   const names = (mods: readonly KnowledgeObject[]): string => mods.map((m) => graph.nameOf.get(m)).join(", ");
   const deps = area.depends_on.map(resolveVal).filter((m): m is KnowledgeObject => m instanceof KnowledgeObject);
 
-  const lines: string[] = [`## Area ${graph.nameOf.get(area)}: ${area.summary}`, ...area.detail()];
+  const lines: string[] = [`## Area ${graph.nameOf.get(area)}: ${area.summary}`, ...area.binding()];
   if (deps.length) lines.push(`Depends on: ${names(deps)}`);
   if (uses.length) lines.push(`Used by: ${names(uses)}`);
   if (parts.length) {
@@ -3204,7 +3255,7 @@ function renderGroup(
   graph: Graph,
   objs: readonly KnowledgeObject[],
   heading: string,
-  detail = false,
+  binding = false,
   weigh: Map<string, [string, number]> | null = null,
 ): string[] {
   const byClass = new Map<string, KnowledgeObject[]>();
@@ -3220,8 +3271,8 @@ function renderGroup(
     for (const obj of group) {
       const first = out.length;
       out.push(objectLine(graph, obj));
-      if (detail && !(obj instanceof Module)) {
-        for (const d of obj.detail()) {
+      if (binding && !(obj instanceof Module)) {
+        for (const d of obj.binding()) {
           for (const line of d.split(/\r?\n/)) {
             out.push("  " + line);
           }
@@ -3235,6 +3286,127 @@ function renderGroup(
         weigh.set(graph.nameOf.get(obj)!, [name, size]);
       }
     }
+  }
+  return out;
+}
+
+function renderWhereFor(graph: Graph, part: Module): [string, Map<string, [string, number]>, string] {
+  const [baseMembers, heading] = renderArea(graph, part);
+  const up = aboveModules(part);
+  const members = [...baseMembers];
+  const memberSet = new Set<KnowledgeObject>(members);
+  for (const m of up) {
+    for (const o of [...(graph.out.get(m) ?? []), ...(graph.inn.get(m) ?? [])]) {
+      if (!(o instanceof Module) && (o.constructor as typeof KnowledgeObject).cascades && !memberSet.has(o)) {
+        memberSet.add(o);
+        members.push(o);
+      }
+    }
+  }
+  const within = up.map((m) => graph.nameOf.get(m)).join(" < ");
+  const weighed = new Map<string, [string, number]>();
+  const printed = renderGroup(graph, members, heading, true, weighed).join("\n");
+  return [printed, weighed, within];
+}
+
+const QUALITY_KIND_VALUES = new Set<unknown>(Object.values(QualityKind));
+
+function isElementValue(v: unknown): boolean {
+  return (
+    v instanceof Point ||
+    v instanceof Step ||
+    v instanceof Case ||
+    v instanceof Question ||
+    v instanceof Rejected ||
+    v instanceof Measure ||
+    v instanceof Principle ||
+    v instanceof Command ||
+    v instanceof Code ||
+    v instanceof Unknown
+  );
+}
+
+function showItem(graph: Graph, raw: unknown): string {
+  const v = resolveVal(raw);
+  if (v instanceof KnowledgeObject) {
+    const name = graph.nameOf.get(v);
+    return name ? `${name}: ${v.summary}` : v.summary;
+  }
+  if (v instanceof Rejected) return `${v.option} (${v.why})`;
+  if (v instanceof Unknown) return v.note ? `unknown: ${v.note}` : "unknown";
+  if (v instanceof Measure) {
+    const unit = v.unit ? ` ${v.unit}` : "";
+    const method = v.method ? ` (${v.method})` : "";
+    return `${v.what}: ${v.value}${unit}${method}`;
+  }
+  if (v instanceof Point) {
+    if (v.why !== null && v.why !== undefined) {
+      const w = resolveVal(v.why);
+      const why = w instanceof KnowledgeObject && graph.nameOf.has(w) ? graph.nameOf.get(w)! : String(w);
+      return `${v.claim} — ${why}`;
+    }
+    return v.claim;
+  }
+  if (v instanceof Step) {
+    if (v.how !== null && v.how !== undefined) {
+      const h = resolveVal(v.how);
+      const how = h instanceof KnowledgeObject && graph.nameOf.has(h) ? graph.nameOf.get(h)! : String(h);
+      return `${v.do} — ${how}`;
+    }
+    return v.do;
+  }
+  if (v instanceof Case) return `when ${v.when}: ${v.do}`;
+  if (v instanceof Question) return v.ask;
+  if (v instanceof Principle) return v.claim;
+  if (v instanceof Command) return `\`${v.line}\``;
+  if (v instanceof Code) {
+    const lines = typeof v.lines === "string" ? [v.lines] : [...v.lines];
+    return `[${v.language}] ${lines.length} lines`;
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (QUALITY_KIND_VALUES.has(v)) return (v as QualityKind).name;
+  return String(v);
+}
+
+function renderShow(graph: Graph, obj: KnowledgeObject): string[] {
+  const cls = obj.constructor as typeof KnowledgeObject;
+  const chapter = cls.chapter.length ? `, arc42 ${cls.chapter.join(", ")}` : "";
+  const out: string[] = [`## ${graph.nameOf.get(obj)} (${cls.name}${chapter})`, obj.summary];
+  if (obj.tag()) out.push(`tag: ${obj.tag()}`);
+  const schema = collectSchema(cls);
+  const rec = obj as unknown as Record<string, unknown>;
+  for (const fieldName of Object.keys(schema)) {
+    if (fieldName === "summary") continue;
+    const val = rec[fieldName];
+    if (Array.isArray(val)) {
+      if (!val.length) continue;
+      out.push(`${fieldName}:`);
+      for (const item of val) out.push(`  - ${showItem(graph, item)}`);
+    } else if (
+      typeof val === "object" &&
+      val !== null &&
+      !(val instanceof KnowledgeObject) &&
+      !isElementValue(val) &&
+      !QUALITY_KIND_VALUES.has(val)
+    ) {
+      const keys = Object.keys(val as Record<string, unknown>).sort(cmpStr);
+      if (!keys.length) continue;
+      out.push(`${fieldName}:`);
+      for (const k of keys) {
+        out.push(`  - ${k}: ${showItem(graph, (val as Record<string, unknown>)[k])}`);
+      }
+    } else {
+      const v = resolveVal(val);
+      if (v === null || v === undefined || v === "" || v === false) continue;
+      out.push(`${fieldName}: ${showItem(graph, v)}`);
+    }
+  }
+  const deps = [...(graph.inn.get(obj) ?? [])].sort((a, b) =>
+    cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!),
+  );
+  if (deps.length) {
+    const more = deps.length > 10 ? `, +${deps.length - 10} more` : "";
+    out.push(`referenced by (${deps.length}): ${deps.slice(0, 10).map((d) => graph.nameOf.get(d)).join(", ")}${more}`);
   }
   return out;
 }
@@ -3291,6 +3463,7 @@ export function describe_types(): string {
     if (cls.acyclic) flags.push("acyclic");
     if (cls.reasoned) flags.push(`reasoned by ${cls.reasoned}`);
     if (cls.anywhere) flags.push("anywhere");
+    if (!cls.cascades) flags.push("does not cascade");
     if (getAbstractMethods(cls).length > 0) flags.push("abstract");
     const fields = formatParameters(collectSchema(cls));
     const chapter = cls.chapter.length ? ` [arc42 ${cls.chapter.join(", ")}]` : "";
@@ -3528,7 +3701,7 @@ registerCommand(
 
 registerCommand(
   "where <path>",
-  "Names the module that owns a file and prints its area with each object's detail, which is what binds a change to the file.",
+  "Names the module that owns a file and prints its area with each object's binding lines, which is what binds a change to the file.",
   [1, 1],
   (graph, project, args) => {
     const cleanPath = relativeToRoot(args[0]!).replace(/^\.\//, "").replace(/\/+$/, "");
@@ -3546,25 +3719,18 @@ registerCommand(
     if (!bestScore || part === null) {
       failCli(`no module owns ${cleanPath}`);
     }
-    const [baseMembers, heading] = renderArea(graph, part);
-    const up = aboveModules(part);
-    const members = [...baseMembers];
-    const memberSet = new Set<KnowledgeObject>(members);
-    for (const m of up) {
-      for (const o of [...(graph.out.get(m) ?? []), ...(graph.inn.get(m) ?? [])]) {
-        if (!(o instanceof Module) && !memberSet.has(o)) {
-          memberSet.add(o);
-          members.push(o);
-        }
-      }
-    }
-    const within = up.map((m) => graph.nameOf.get(m)).join(" < ");
-    const weighed = new Map<string, [string, number]>();
-    const printed = [
-      `${cleanPath} belongs to ${graph.nameOf.get(part)}${within ? `, part of ${within}` : ""}`,
-      ...renderGroup(graph, members, heading, true, weighed),
-    ].join("\n");
+    const [body, weighed, within] = renderWhereFor(graph, part);
+    const printed = `${cleanPath} belongs to ${graph.nameOf.get(part)}${within ? `, part of ${within}` : ""}\n${body}`;
     printLine([printed, ...overBudgetWarning(printed, weighed, project.where_budget)].join("\n"));
+  },
+);
+
+registerCommand(
+  "show <name>",
+  "Prints every field, relation and dependent count of one object in full.",
+  [1, 1],
+  (graph, _project, args) => {
+    printLine(renderShow(graph, graph.find(args[0]!)).join("\n"));
   },
 );
 

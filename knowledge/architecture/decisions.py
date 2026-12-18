@@ -388,3 +388,26 @@ record_before_acting_only = Decision(
         "Unacted discussion stays out of the repository because decisions not yet put to work are cheap to drop and expensive to tidy.",
     ),
 )
+binding_and_show = Decision(
+    summary="Separate edit-time constraints (`binding()`, `where`) from full inspection (`show <name>`), gate ancestor inheritance with `cascades`, and warn on `where_budget` in `check` and the briefing.",
+    because=(
+        knowledge_system.object_inspection,
+        knowledge_system.where_measured,
+        facts.context_cost,
+    ),
+    options=(
+        "Keeping `detail()` for `where` and skipping `Debt` as a special case, which leaves a misleading name that invites other subclasses to dump full records into `where`",
+        "Keeping `detail()` for `show` alongside a second hook for `where`, which duplicates field declarations that `show` already reflects automatically and silently hides migrated overrides from `where`",
+        "Checking `where_budget` only on demand during `where` calls, which left oversized modules invisible in `check` and the briefing",
+    ),
+    text=(
+        "`show <name>` prints every non-empty field and relation by reflection so subclasses write no display boilerplate.",
+        "`Debt` and `Evidence` set `cascades = False` so ancestor costs and measurements stay on their own module instead of repeating across every child's `where` output.",
+    ),
+    tests=(
+        F + "clean/expected/show.txt",
+        F + "clean/expected/where-roomy.txt",
+        F + "limits/expected/check.txt",
+        F + "broken/expected/check.txt",
+    ),
+)

@@ -14,6 +14,7 @@
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
 - a module name: `python -m knowledge area <module>`
+- an object name: `python -m knowledge show <name>` prints every field and relation of one object in full
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
@@ -21,7 +22,7 @@
 - `help` describes every command; `check` runs every check; `types` lists the 30 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 314 of 50 tokens
+first layer: 341 of 50 tokens
 
 ## Health
-65 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.bare (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), +26 more. Run `check` for the details.
+66 failing: <unnamed Term: Reachable only through the deb> (1), faults.all_tests (2), faults.away (1), faults.bare (1), faults.debt (1), faults.failing (2), faults.first (2), faults.home (1), faults.idle (3), faults.inside (1), +26 more. Run `check` for the details.

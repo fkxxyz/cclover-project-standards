@@ -1,0 +1,11 @@
+## architecture.modules.server_side (Decision, arc42 9)
+Pages are rendered on the server
+because:
+  - architecture.goals.sell: Sell goods to shoppers
+  - architecture.modules.latency: A page renders in 120 ms on one core
+  - architecture.goals.monolith: One deployable web application
+  - requirements.slow_kills: Every extra second of waiting loses buyers
+options:
+  - render in the browser
+  - static HTML files (Cart totals must reflect live stock on each load.)
+referenced by (2): architecture.modules.guide, architecture.modules.web

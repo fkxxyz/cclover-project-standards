@@ -14,13 +14,14 @@ Read the briefing before anything else.
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
 - a module name: `python -m knowledge area <module>`
+- an object name: `python -m knowledge show <name>` prints every field and relation of one object in full
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds
 - `help` describes every command; `check` runs every check; `types` lists the 30 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 249 of 2000 tokens
+first layer: 276 of 2000 tokens
 
 ## Health
 9 failing: structure (9). Run `check` for the details.

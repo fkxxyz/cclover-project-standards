@@ -6,9 +6,6 @@ Used by: architecture.modules.price
 - architecture.modules.cache: Reads go through a cache
   A module reads the catalogue only through the cache.
 
-### Debt (1)
-- architecture.modules.slow_start: The catalogue loads on every start
-
 ### Directory (1)
 - architecture.modules.stock [src/store]: Counts what is on the shelves
 
