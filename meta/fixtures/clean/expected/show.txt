@@ -8,4 +8,4 @@ because:
 options:
   - render in the browser
   - static HTML files (Cart totals must reflect live stock on each load.)
-referenced by (2): architecture.modules.guide, architecture.modules.web
+referenced by (2): architecture.modules.web, governance.rules.guide

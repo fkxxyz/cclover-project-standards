@@ -260,11 +260,15 @@ knowledge_born = Section(
             do="Note it with its reason, or mark what is inferred or unknown, to write before code changes",
         ),
         Case(
+            when="A change establishes or changes where files or artifacts belong, a repository engineering or verification rule, or how the knowledge system is maintained",
+            do="Record it immediately in governance objects (`Placement`, `Standard`, or `Rule`), preferring automated checks over prose",
+        ),
+        Case(
             when="You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries",
-            do="Note the object or summary that was missing: a defect of the project, not a detour of yours",
+            do="Note the missing object, placement rule or summary: a defect of the project, not a detour of yours",
         ),
         Point(
-            "When an authorized change begins, write each durable need, decision, preference, and convention from the conversation into requirements and architecture objects before editing code.",
+            "When an authorized change begins, write each durable need, architectural decision, preference, placement rule, and repository or knowledge convention into requirements, architecture, and governance objects before editing code.",
             why="Writing them first checks understanding against existing constraints before work starts.",
             see=lambda: recording.placing,
         ),

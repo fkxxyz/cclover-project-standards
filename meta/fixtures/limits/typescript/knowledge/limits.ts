@@ -6,10 +6,12 @@ import {
   Decision,
   DirectoryFileLimit,
   EveryFileIsDocument,
+  EveryPathHasPart,
   Evidence,
   Fact,
   FileLineLimit,
   Goal,
+  GovernanceKind,
   Module,
   Node,
   Page,
@@ -60,7 +62,12 @@ export const measured = new Evidence({
 export const one_file = new Fact({ summary: "One file keeps distribution simple" });
 export const no_deps = new Constraint({ summary: "Standard library only", because: [bloat] });
 export const goal = new Goal({ summary: "Keep structure bounded", solves: [bloat] });
-export const rule = new Standard({ summary: "Bounded", rule: "Run checks before commit.", because: [bloat] });
+export const rule = new Standard({
+  summary: "Bounded",
+  rule: "Run checks before commit.",
+  because: [bloat],
+  kind: GovernanceKind.KNOWLEDGE,
+});
 export const user = new UserActor({ summary: "Developer" });
 export const strategy = new Strategy({ summary: "Enforce limits in the gate", because: [goal, no_deps] });
 export const practice = new Concept({
@@ -136,5 +143,13 @@ export const docs_guarded = new EveryFileIsDocument({
     "docs/indebted.md": split_indebted,
     "docs/bad.md": "convenient" as any,
     "docs/missing.md": stale_decision,
+  },
+});
+export const paths_guarded = new EveryPathHasPart({
+  summary: "Tracked top-level paths belong to a module",
+  exclude: ["knowledge/**", "README.md", "docs/**", "excluded/**", "flat_soft/**"],
+  whitelist: {
+    flat_decided: decided_flat,
+    flat_indebted: split_flat,
   },
 });

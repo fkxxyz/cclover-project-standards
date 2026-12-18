@@ -6,10 +6,12 @@ from ._meta import (
     Decision,
     DirectoryFileLimit,
     EveryFileIsDocument,
+    EveryPathHasPart,
     Evidence,
     Fact,
     FileLineLimit,
     Goal,
+    GovernanceKind,
     Module,
     Node,
     Page,
@@ -51,7 +53,7 @@ measured = Evidence(summary="A measurement and the notes beside it", material="d
 one_file = Fact(summary="One file keeps distribution simple")
 no_deps = Constraint(summary="Standard library only", because=(bloat,))
 goal = Goal(summary="Keep structure bounded", solves=(bloat,))
-rule = Standard(summary="Bounded", rule="Run checks before commit.", because=(bloat,))
+rule = Standard(summary="Bounded", rule="Run checks before commit.", because=(bloat,), kind=GovernanceKind.KNOWLEDGE)
 user = UserActor(summary="Developer")
 strategy = Strategy(summary="Enforce limits in the gate", because=(goal, no_deps))
 practice = Concept(summary="Keep modules small", rule="Split large modules.", because=(bloat,))
@@ -99,5 +101,13 @@ docs_guarded = EveryFileIsDocument(
         "docs/indebted.md": split_indebted,
         "docs/bad.md": "convenient",
         "docs/missing.md": stale_decision,
+    },
+)
+paths_guarded = EveryPathHasPart(
+    summary="Tracked top-level paths belong to a module",
+    exclude=("knowledge/**", "README.md", "docs/**", "excluded/**", "flat_soft/**"),
+    whitelist={
+        "flat_decided": decided_flat,
+        "flat_indebted": split_flat,
     },
 )

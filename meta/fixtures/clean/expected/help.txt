@@ -4,7 +4,8 @@ types: Lists every class in effect with its question, arc42 chapter, flags and p
 render: Writes every rendered file whose content differs from its objects, and names them.
 guide <name>: Prints a guide as Markdown, named by the last part of its object's name.
 requirements [situation]: Prints the features, their stories and the stories' criteria, each tagged with how it is verified; given a situation, only the stories in it.
-area <module|system>: Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints what touches no module.
+governance [kind]: Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.
+area <module|system>: Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints architectural objects that touch no module.
 where <path>: Names the module that owns a file and prints its area with each object's binding lines, which is what binds a change to the file.
 show <name>: Prints every field, relation and dependent count of one object in full.
 list <class>: Prints every object of a class, one line each.

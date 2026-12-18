@@ -373,7 +373,7 @@ unknown_reason_element = Decision(
     ),
 )
 record_before_acting_only = Decision(
-    summary="Durable needs, decisions, and preferences from a conversation are written into requirements and architecture objects when an authorized change begins, never during unacted discussion.",
+    summary="Durable needs, decisions, preferences and governance rules from a conversation are written into requirements, architecture and governance objects when an authorized change begins, never during unacted discussion.",
     because=(
         governance.written,
         engineering.objects_first,
@@ -409,5 +409,29 @@ binding_and_show = Decision(
         F + "clean/expected/where-roomy.txt",
         F + "limits/expected/check.txt",
         F + "broken/expected/check.txt",
+    ),
+)
+three_pillar_governance = Decision(
+    summary="Separate repository governance into a third pillar with `Placement`, built-in `EveryPathHasPart`, a `governance` command, and `GovernanceKind` completeness checks instead of mixing it into architecture.",
+    because=(
+        knowledge_system.placement_checked,
+        knowledge_system.governance_complete,
+        knowledge_system.every_path_guarded,
+        facts.context_cost,
+    ),
+    options=(
+        "Keeping standards, rules and layout conventions under `architecture/` with guidance edits only, which leaves repo norms invisible to completeness checks and buried in `(whole system)`",
+        "Putting every file placement rule into `Standard`, which prints all layout details in every briefing and exhausts the first-layer token budget",
+        "Checking governance completeness only with a warning, which lets projects skip layout or knowledge-maintenance rules indefinitely",
+    ),
+    text=(
+        "Governance sits above architecture in the dependency graph: it may reference requirements and architecture modules, while neither requirements nor architecture rest on governance.",
+        "`Placement` states where kinds of files belong and checks its base path without inflating the briefing, while `governance [kind]` prints standards, placements, rules and managed files on demand.",
+        "Requiring `GovernanceKind` coverage (`layout`, `workflow`, `knowledge`) mirrors arc42 chapters for architecture so no project omits how its repository and knowledge system are maintained.",
+    ),
+    tests=(
+        F + "clean/expected/governance.txt",
+        F + "broken/expected/check.txt",
+        F + "limits/expected/check.txt",
     ),
 )

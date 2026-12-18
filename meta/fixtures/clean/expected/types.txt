@@ -46,7 +46,7 @@ Directory [arc42 5] (acyclic)
   relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
 DirectoryFileLimit (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because?, tests?, warn_files?, max_files?, exclude?, whitelist?  (? = optional)
+  parameters: summary, text?, kind?, because?, tests?, warn_files?, max_files?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 Document (anywhere)
   What prose lives in a file, and when should it be read?
@@ -54,11 +54,15 @@ Document (anywhere)
   relations: when (applies to), because (rests on)
 EveryFileIsDocument (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because?, tests?, glob?, whitelist?  (? = optional)
+  parameters: summary, text?, kind?, because?, tests?, glob?, whitelist?  (? = optional)
+  relations: because (rests on), whitelist (rests on)
+EveryPathHasPart (reasoned by because, anywhere)
+  Which property of the whole project holds, and how is it checked?
+  parameters: summary, text?, kind?, because?, tests?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 EveryTestIsReferenced (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because?, tests?, glob, unmigrated?  (? = optional)
+  parameters: summary, text?, kind?, because?, tests?, glob, unmigrated?  (? = optional)
   relations: because (rests on)
 Evidence (collect, acyclic, does not cascade)
   What measurement or finding supports a decision?
@@ -73,7 +77,7 @@ Feature [arc42 1] (acyclic)
   relations: parent (composition), serves (rests on), qualities (rests on)
 FileLineLimit (reasoned by because, anywhere)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because?, tests?, globs, warn_lines?, max_lines?, exclude?, whitelist?  (? = optional)
+  parameters: summary, text?, kind?, because?, tests?, globs, warn_lines?, max_lines?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
 Generated (reasoned by when, anywhere, abstract)
   Which tracked file is rendered from objects?
@@ -102,6 +106,10 @@ Page (reasoned by when, anywhere)
   Which file does a framework load or a person read, and what does it say?
   parameters: summary, text?, path, when, title, why?, front?  (? = optional)
   relations: when (applies to), why (rests on)
+Placement (reasoned by because, anywhere)
+  Where does a kind of file or artifact belong in this repository, and why?
+  parameters: summary, text?, path, because, rule?, optional?  (? = optional)
+  relations: because (rests on)
 Premise
   
   parameters: summary, text?, provisional?  (? = optional)
@@ -114,7 +122,7 @@ Quality [arc42 1, 10] (acyclic)
   relations: refines (rests on)
 Rule (reasoned by because, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
-  parameters: summary, text?, because?, tests?  (? = optional)
+  parameters: summary, text?, kind?, because?, tests?  (? = optional)
   relations: because (rests on)
 Scenario [arc42 6]
   How do the parts interact at runtime in an important case?
@@ -129,7 +137,7 @@ Situation [arc42 1] (collect)
   parameters: summary, text?, provisional?  (? = optional)
 Standard (full, reasoned by because, anywhere)
   What must every session know or do, whatever its task?
-  parameters: summary, text?, rule, because  (? = optional)
+  parameters: summary, text?, rule, because, kind?  (? = optional)
   relations: because (rests on)
 Story [arc42 1]
   Which user or agent, in which situation, wants to do what, and why?
@@ -200,6 +208,6 @@ applies to (relation)
 rests on (relation)
   Need -> Premise
   Fact -> Fact
-  Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Guide, Page, Section, Document -> Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
+  Constraint, Strategy, Concept, Decision, Module, Actor, Scenario, Node, Debt, Rule, Standard, Placement, Guide, Page, Section, Document -> Premise, Decision, Concept, Constraint, Strategy, Evidence, Module, Actor, Debt
 trace (relation)
   KnowledgeObject -> KnowledgeObject

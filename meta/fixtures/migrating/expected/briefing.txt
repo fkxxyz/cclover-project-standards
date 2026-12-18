@@ -8,14 +8,18 @@ Revenue comes from completed checkouts.
 
 ## Standard
 
-### architecture.goals.commit_rule
+### governance.standards.commit_rule
 Commits
 A commit message is one line in English.
+
+### governance.standards.knowledge_rule
+Knowledge objects
+Update knowledge objects before editing code.
 
 ## Areas
 - architecture.modules.store (2): Keeps the catalogue
 - architecture.modules.web (7): Serves pages to shoppers
-- (whole system) (10): objects that touch no module, requirements and facts aside
+- (whole system) (3): architectural objects that touch no module
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
@@ -24,17 +28,18 @@ A commit message is one line in English.
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
 - what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
-- `help` describes every command; `check` runs every check; `types` lists the 30 classes of object, each with its question, its object count and its fields
+- how this repository and its knowledge are governed: `python -m knowledge governance [kind]` prints standards, placements, rules and managed files
+- `help` describes every command; `check` runs every check; `types` lists the 31 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 313 of 2000 tokens
+first layer: 372 of 2000 tokens
 
 ## Health
 no failures
-warning: architecture.modules.debts: 1 file still holds the prose of arc42 chapter 11, to become objects
-warning: architecture.modules.every_test: 1 test file under unmigrated still lacks a claim
-warning: architecture.modules.glossary: 1 file still holds the prose of arc42 chapter 12, to become objects
-warning: architecture.modules.runtime: 2 files still hold the prose of arc42 chapter 6, to become objects
+warning: governance.rules.debts: 1 file still holds the prose of arc42 chapter 11, to become objects
+warning: governance.rules.every_test: 1 test file under unmigrated still lacks a claim
+warning: governance.rules.glossary: 1 file still holds the prose of arc42 chapter 12, to become objects
+warning: governance.rules.runtime: 2 files still hold the prose of arc42 chapter 6, to become objects
 warning: requirements.fast: has no measurable target
 warning: requirements.one_line: provisional: inferred by an agent, not yet confirmed by the user
 warning: requirements.one_minute: a gap: no test or manual check verifies it

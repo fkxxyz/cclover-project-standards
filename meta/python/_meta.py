@@ -692,13 +692,25 @@ class Evidence(KnowledgeObject):
         return _exists(self.material)
 
 
+class GovernanceKind(enum.Enum):
+    LAYOUT = "layout"
+    WORKFLOW = "workflow"
+    KNOWLEDGE = "knowledge"
+
+
 class Rule(CodeObject):
     question = "Which property of the whole project holds, and how is it checked?"
     reasoned = "because"
     anywhere = True
+    class_kind: ClassVar["GovernanceKind | None"] = None
     relations = {"because": RESTS_ON}
+    kind: "GovernanceKind | None" = None
     because: tuple = ()  # empty when the class gives the reason
     tests: tuple = ()
+
+    def tag(self) -> str:
+        k = self.kind or type(self).class_kind
+        return k.name if k else ""
 
     def binding(self):
         return [f"Why: {self.class_reason}"] if self.class_reason else []
@@ -712,9 +724,46 @@ class Standard(KnowledgeObject):
     relations = {"because": RESTS_ON}
     rule: str
     because: tuple
+    kind: "GovernanceKind | None" = None
+
+    def tag(self) -> str:
+        return self.kind.name if self.kind else ""
 
     def prose(self):
         return [self.rule] + super().prose()
+
+
+class Placement(CodeObject):
+    question = "Where does a kind of file or artifact belong in this repository, and why?"
+    reasoned = "because"
+    anywhere = True
+    relations = {"because": RESTS_ON}
+    path: str
+    because: tuple
+    rule: str = ""
+    optional: bool = False
+
+    def tag(self) -> str:
+        return self.path
+
+    def prose(self):
+        return ([self.rule] if self.rule else []) + super().prose()
+
+    def check(self):
+        p = self.path.strip()
+        if not p or p.startswith("/") or ".." in PurePosixPath(p).parts:
+            return [f"invalid placement path: {self.path}"]
+        if self.optional:
+            return []
+        base_parts = []
+        for part in PurePosixPath(p).parts:
+            if any(c in part for c in "*?["):
+                break
+            base_parts.append(part)
+        base = "/".join(base_parts)
+        if base and not (ROOT / base).exists():
+            return [f"path does not exist: {self.path}"]
+        return []
 
 
 class Document(CodeObject):
@@ -1101,6 +1150,7 @@ class EveryTestIsReferenced(Rule):
     """
 
     class_reason = "A test that proves no stated claim cannot leave with a claim, so tests only accumulate and nothing says what each one guards."
+    class_kind = GovernanceKind.WORKFLOW
     glob: str
     unmigrated: (
         tuple
@@ -1339,6 +1389,7 @@ class FileLineLimit(Rule):
     a `Decision` or `Debt`."""
 
     class_reason = "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason."
+    class_kind = GovernanceKind.WORKFLOW
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     globs: tuple
     warn_lines: int = 500
@@ -1397,6 +1448,7 @@ class DirectoryFileLimit(Rule):
     with a `Decision` or `Debt`."""
 
     class_reason = "A flat directory hides module boundaries and forces broad scans, so its entries are capped and an exception names its own reason."
+    class_kind = GovernanceKind.LAYOUT
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     warn_files: int = 12
     max_files: "int | None" = 20
@@ -1454,6 +1506,63 @@ class DirectoryFileLimit(Rule):
         )
 
 
+class EveryPathHasPart(Rule):
+    """Every tracked top-level path belongs to a declared module unless excluded or whitelisted with a `Decision` or `Debt`."""
+
+    class_reason = "Every tracked top-level path belongs to a declared module or whitelisted exception so files cannot drift outside the map."
+    class_kind = GovernanceKind.LAYOUT
+    relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
+    exclude: tuple = ()
+    whitelist: dict = dataclasses.field(default_factory=dict)
+
+    def _unowned(self) -> list[str]:
+        modules = [o for o in objects() if isinstance(o, Module)]
+        loose = set()
+        for path in _project_files():
+            if any(_glob_match(path, pat) for pat in self.exclude):
+                continue
+            if not any(m.owns(path) > 0 for m in modules):
+                loose.add(PurePosixPath(path).parts[0])
+        return sorted(loose)
+
+    def check(self):
+        candidates = self._unowned()
+        found, exempt = _validate_whitelist(set(candidates), self.whitelist)
+        for top in candidates:
+            if top not in exempt:
+                found.append(f"no module owns {top}")
+        return found
+
+    def warn(self):
+        debt_items = [
+            top
+            for top in self._unowned()
+            if any(
+                _whitelist_hit(top, target) and isinstance(_resolve(reason), Debt)
+                for target, reason in self.whitelist.items()
+            )
+        ]
+        if not debt_items:
+            return []
+        noun = "path" if len(debt_items) == 1 else "paths"
+        return [
+            f"{len(debt_items)} Debt-whitelisted unowned {noun}, first: {', '.join(debt_items[:3])}"
+        ]
+
+
+_GOVERNANCE = (Standard, Placement, Rule, Generated, Document)
+
+
+def _governance_kind(obj: KnowledgeObject) -> "GovernanceKind | None":
+    if isinstance(obj, Placement):
+        return GovernanceKind.LAYOUT
+    if isinstance(obj, Standard):
+        return obj.kind
+    if isinstance(obj, Rule):
+        return obj.kind or type(obj).class_kind
+    return None
+
+
 # --- What each relation joins -------------------------------------------------------------------------------------
 # Strict by design: a pairing no project has needed fails, and the skill adds it, with a fixture, when one does.
 
@@ -1505,6 +1614,7 @@ JOINS: dict = {
                 Debt,
                 Rule,
                 Standard,
+                Placement,
                 Guide,
                 Page,
                 Section,
@@ -2151,6 +2261,12 @@ def _evaluate(
             for n in range(1, 13)
             if n not in answered and n not in covered
         ]
+        gov_covered = {k for o in graph.objs if (k := _governance_kind(o)) is not None}
+        found += [
+            ("structure", f"governance kind {k.value} has no object")
+            for k in GovernanceKind
+            if k not in gov_covered
+        ]
         if size > project.budget:
             found.append(
                 (
@@ -2239,7 +2355,9 @@ def first_layer(graph: Graph, project: Project) -> str:
     kinds = sum("question" in vars(c) for c in _classes())
     members: dict = {}
     for obj in graph.objs:
-        for area in graph.areas(obj) or [None] * (not isinstance(obj, Premise)):
+        for area in graph.areas(obj) or [None] * (
+            not isinstance(obj, (Premise, *_GOVERNANCE))
+        ):
             members.setdefault(area, []).append(obj)
     out += ["", "## Areas"]
     out += [
@@ -2251,7 +2369,7 @@ def first_layer(graph: Graph, project: Project) -> str:
     ]
     if None in members:
         out.append(
-            f"- {_NAMELESS} ({len(members[None])}): objects that touch no module, requirements and facts aside"
+            f"- {_NAMELESS} ({len(members[None])}): architectural objects that touch no module"
         )
     cmd = project.command
     out += [
@@ -2268,6 +2386,11 @@ def first_layer(graph: Graph, project: Project) -> str:
         out.insert(
             -1,
             f"- what the product must do: `{cmd} requirements [situation]` prints features, stories and criteria, each with how it is verified",
+        )
+    if any(isinstance(o, _GOVERNANCE) for o in graph.objs):
+        out.insert(
+            -1,
+            f"- how this repository and its knowledge are governed: `{cmd} governance [kind]` prints standards, placements, rules and managed files",
         )
     if any(isinstance(o, Guide) for o in graph.objs):
         out.insert(
@@ -2369,6 +2492,56 @@ def _requirement_tree(graph: Graph, situation=None) -> list[str]:
     loose = [c for c in graph.objs if isinstance(c, Criterion) and c.of is None]
     if loose and situation is None:
         out += ["", "## Criteria in no story"] + [_line(graph, c) for c in loose]
+    return out
+
+
+def _governance_view(
+    graph: Graph, project: Project, kind: "GovernanceKind | None" = None
+) -> list[str]:
+    title = f"# {project.name}: governance" + (f" ({kind.value})" if kind else "")
+    out = [title]
+    standards = [
+        o
+        for o in graph.objs
+        if isinstance(o, Standard) and (kind is None or o.kind is kind)
+    ]
+    placements = [
+        o
+        for o in graph.objs
+        if isinstance(o, Placement) and (kind is None or kind is GovernanceKind.LAYOUT)
+    ]
+    rules = [
+        o
+        for o in graph.objs
+        if isinstance(o, Rule)
+        and (kind is None or (o.kind or type(o).class_kind) is kind)
+    ]
+    managed = [
+        o
+        for o in graph.objs
+        if isinstance(o, (Generated, Document)) and kind is None
+    ]
+    if standards:
+        out += ["", "## Standard"]
+        for o in standards:
+            out.append(_line(graph, o))
+            out.append(f"  {o.rule}")
+    if placements:
+        out += ["", "## Placement"]
+        for o in placements:
+            out.append(_line(graph, o))
+            if o.rule:
+                out.append(f"  {o.rule}")
+    if rules:
+        out += ["", "## Rule"]
+        for o in rules:
+            out.append(_line(graph, o))
+    if managed:
+        out += ["", "## Managed files"]
+        for o in managed:
+            out.append(f"- {graph.name_of[o]} [{o.path}]: {o.summary}")
+    if len(out) == 1:
+        out.append("(none)")
     return out
 
 
@@ -2504,7 +2677,7 @@ def _show_item(graph: Graph, raw) -> str:
         return f"[{v.language}] {len(lines)} lines"
     if isinstance(v, bool):
         return "true" if v else "false"
-    if isinstance(v, QualityKind):
+    if isinstance(v, (QualityKind, GovernanceKind)):
         return v.name
     return str(v)
 
@@ -2763,14 +2936,33 @@ def _requirements_command(graph, project, args):
 
 
 @_command(
+    "governance [kind]",
+    "Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.",
+    (0, 1),
+)
+def _governance_command(graph, project, args):
+    kind = None
+    if args:
+        by_val = {k.value: k for k in GovernanceKind}
+        if args[0] not in by_val:
+            raise SystemExit(
+                f"unknown governance kind {args[0]}; kinds: {', '.join(by_val)}"
+            )
+        kind = by_val[args[0]]
+    print("\n".join(_governance_view(graph, project, kind)))
+
+
+@_command(
     "area <module|system>",
-    "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints what touches no module.",
+    "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints architectural objects that touch no module.",
     (1, 1),
 )
 def _area_command(graph, project, args):
     if args[0] == "system":
         members = [
-            o for o in graph.objs if not graph.areas(o) and not isinstance(o, Premise)
+            o
+            for o in graph.objs
+            if not graph.areas(o) and not isinstance(o, (Premise, *_GOVERNANCE))
         ]
         heading = f"## Area {_NAMELESS}"
     else:

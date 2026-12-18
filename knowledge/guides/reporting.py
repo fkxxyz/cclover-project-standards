@@ -161,6 +161,7 @@ knowledge_introduced = Section(
             "What did I learn that a later session would redo or get wrong, and where did I put it?",
             more=("Only what still holds a month later went into the repository, and the rest is in this report.",),
         ),
+        Question("Did this change establish or alter a file placement, repository norm, or knowledge-maintenance rule that I have not yet recorded in `governance/`?"),
         Question("Which statement did I leave unverified, which document could I not update, and which coupling did I learn and not record?"),
     ),
 )

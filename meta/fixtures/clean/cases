@@ -18,3 +18,6 @@ help 0 help
 unknown 1 nonsense
 where-roomy 0 where src/store/catalogue.py
 show 0 show server_side
+governance 0 governance
+governance-layout 0 governance layout
+governance-bad 1 governance bogus

@@ -23,8 +23,9 @@ package = Section(
                 "  _meta.py | _meta.ts  copied from this skill, never edited",
                 "  __init__.py          project = Project(name=...)      in main.ts: new Project({ name })",
                 "  __main__.py          main()                           in main.ts: await main(project)",
-                "  requirements/        requirements and facts, importing nothing from architecture",
-                "  architecture/        one file per kind, and a package or folder when a file grows too large",
+                "  requirements/        requirements and facts, importing nothing from architecture or governance",
+                "  architecture/        software architecture objects, importing only requirements and architecture",
+                "  governance/          standards, placements, rules, and managed file definitions",
             ),
         ),
         Point(
@@ -32,8 +33,11 @@ package = Section(
             why="Setting `where_budget=None` or `reason_limit=None` disables those warnings, and `check` runs with no per-check timeout.",
         ),
         Point(
-            "Import direction is the layering.",
-            why="A file imports only what it references and Python refuses circular imports, so requirements and facts sit below decisions, decisions below modules, and modules below what names them.",
+            "Import direction is the layering: requirements at the bottom, software architecture above them, and repository governance on top.",
+            why="Requirements rest only on requirements and facts, architecture rests on requirements and architecture, and governance may reference both without either resting back on governance.",
+            more=(
+                "If a rule still holds when the product changes repository layout or knowledge tooling, it belongs in `architecture/`; otherwise it belongs in `governance/`.",
+            ),
         ),
     ),
 )
@@ -66,9 +70,14 @@ connected = Section(
         Point(
             "Any tracked or unignored Markdown file outside `Generated`, `Document`, and `Evidence` (its file and matching directory) fails the check by default.",
             more=(
-                "Use `EveryFileIsDocument(glob=..., exclude=..., whitelist=...)` to extend or whitelist docs with a `Decision` or `Debt`, `EveryTestIsReferenced(glob, unmigrated)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
+                "Use `EveryFileIsDocument` for docs, `EveryPathHasPart` for top-level path ownership, `EveryTestIsReferenced(glob, unmigrated)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
+                "Every project must cover all three `GovernanceKind` pillars (`layout`, `workflow`, `knowledge`) via `Placement`, `Standard`, or `Rule`, or `check` fails just like an unanswered arc42 chapter.",
             ),
             see=lambda: guides.verification.coverage,
+        ),
+        Point(
+            "Whenever you add a project-specific knowledge class, rule, placement convention or rendered page, record how to edit, extend and render it in `governance/` in the same change.",
+            why="Knowledge-system conventions left undocumented make later sessions edit rendered files by hand or misplace new objects.",
         ),
         Point(
             "A known gap is a warning, never silence.",

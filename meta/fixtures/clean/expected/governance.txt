@@ -1,0 +1,17 @@
+# Shop: governance
+
+## Standard
+- governance.standards.commit_rule [WORKFLOW]: Commits
+  A commit message is one line in English.
+- governance.standards.knowledge_rule [KNOWLEDGE]: Knowledge objects
+  Update knowledge objects before editing code.
+
+## Placement
+- governance.standards.src_layout [src]: Application source modules
+  Place each module under its area folder in src/.
+
+## Rule
+- governance.rules.every_doc: Every file under docs is named by an object
+
+## Managed files
+- governance.rules.guide [docs/guide.md]: How to run the shop

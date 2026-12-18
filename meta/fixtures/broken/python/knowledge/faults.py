@@ -1,6 +1,6 @@
 import time
 
-from ._meta import Concept, Debt, Decision, EveryTestIsReferenced, Module, Rule, Scenario, Term
+from ._meta import Concept, Debt, Decision, EveryTestIsReferenced, Module, Placement, Rule, Scenario, Term
 
 
 class Probe(Module):
@@ -51,3 +51,4 @@ noted = Noted(summary="Holds an object in a field its class gives no relation", 
 stray = Scenario(summary="Involves no module", involves=())
 misplaced_scenario = Scenario(summary="Serves a module instead of a requirement", involves=(whole,), serves=(whole,))
 all_tests = EveryTestIsReferenced(summary="Every test file is referenced", because=(whole,), glob="tests/**/test_*.py")
+missing_place = Placement(summary="Points to a missing folder", path="missing_dir", because=(whole,))

@@ -53,13 +53,14 @@ design_before_code = Section(
             how="To the depth the change needs, decide responsibilities and boundaries, interfaces and state models making illegal states unrepresentable, error and recovery behaviour, layout and names, and affected build, deployment or startup.",
             more=(
                 "Choose among alternatives rather than taking the first that works, noting why rejected options lost, and list what is deleted or replaced.",
+                "Before creating any new file, directory or artifact type, query `governance` for existing `Placement` rules instead of guessing where it belongs.",
                 "If live data or consumers exist, specify how they migrate, and name the cheapest sufficient proof for each invariant.",
             ),
             see=lambda: guides.verification.admitting,
         ),
         Step(
-            "Write the design in the knowledge objects first: requirements, then architecture.",
-            how="Update requirements before architecture so each layer rests on the one below, folding in durable needs, decisions, preferences, and rejected options from the conversation.",
+            "Write the design in the knowledge objects first: requirements, architecture, then governance.",
+            how="Update requirements, then architecture, then governance (`Placement`, `Standard`, `Rule`) so each layer rests on the one below, folding in durable needs, decisions, preferences, layout rules and repo norms from the conversation.",
             more=(
                 "Put every enforceable constraint in the strongest home that holds it (enforced types, schemas, dependency rules, checked objects), leaving prose only for contracts, weighings and user purpose.",
                 "Before writing prose, ask its kind (boundary, reason, measurement, procedure or implementation), what question its section answers (for arc42, the chapter's stated intent), and whether it still holds if internals change.",
@@ -67,15 +68,15 @@ design_before_code = Section(
                 "Record a measurement as an evidence object and a reason as a reference to premises with at most one line of weighing, making a long or repeatedly questioned weighing a decision object.",
                 "Replace what no longer holds and delete what is gone; commit the target design together with the code, and change no implementation or test until this step is done.",
             ),
-            see=lambda: guides.objects.every_fact,
+            see=(lambda: guides.objects.every_fact, lambda: guides.recording.placing),
         ),
         Step(
             "Implement to the design, and anchor new tests to the claims they verify.",
-            how="The code and its tests realize the requirements and architecture; if implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the objects, then continue.",
+            how="The code and its tests realize the requirements, architecture and governance rules; if implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the objects, then continue.",
         ),
         Point(
-            "Depth: steps 1 and 2 never skip, step 3 runs for an unknown, and step 5 runs when changing a boundary, contract, invariant, briefing, behaviour, runtime or reason, or after a durable need, decision or preference.",
-            why="A change behind an unchanged boundary with no new conversation knowledge edits no architecture objects and needs only steps 1 and 2 answered in a few lines.",
+            "Depth: steps 1 and 2 never skip, step 3 runs for an unknown, and step 5 runs when changing a boundary, contract, layout, repo norm, briefing, behaviour, runtime or reason, or after a durable need, decision or preference.",
+            why="A change behind an unchanged boundary with no new conversation knowledge or repo rule edits no knowledge objects and needs only steps 1 and 2 answered in a few lines.",
         ),
     ),
 )

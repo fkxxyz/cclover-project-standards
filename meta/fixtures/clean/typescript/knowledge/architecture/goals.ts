@@ -1,4 +1,4 @@
-import { Constraint, Goal, Standard, Strategy, Term } from "../_meta.ts";
+import { Constraint, Goal, Strategy, Term } from "../_meta.ts";
 import * as requirements from "../requirements.ts";
 import { Customer } from "../types.ts";
 
@@ -15,8 +15,3 @@ export const monolith = new Strategy({
   because: [sell, one_currency],
 });
 export const terms = new Term({ summary: "Cart: the goods a shopper has chosen and not yet paid for" });
-export const commit_rule = new Standard({
-  summary: "Commits",
-  rule: "A commit message is one line in English.",
-  because: [() => requirements.one_line],
-});

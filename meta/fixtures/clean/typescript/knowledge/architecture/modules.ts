@@ -1,14 +1,4 @@
-import {
-  Concept,
-  Debt,
-  Decision,
-  Document,
-  Evidence,
-  EveryFileIsDocument,
-  Node,
-  Rejected,
-  Scenario,
-} from "../_meta.ts";
+import { Concept, Debt, Decision, Evidence, Node, Rejected, Scenario } from "../_meta.ts";
 import * as requirements from "../requirements.ts";
 import { Directory } from "../types.ts";
 import { monolith, sell, shopper } from "./goals.ts";
@@ -69,14 +59,3 @@ export const pay = new Scenario({
 });
 export const host = new Node({ summary: "The machine that runs the application", runs: [web] });
 export const slow_start = new Debt({ summary: "The catalogue loads on every start", concerns: [store] });
-export const guide = new Document({
-  summary: "How to run the shop",
-  path: "docs/guide.md",
-  when: "before starting the application",
-  because: server_side,
-});
-export const every_doc = new EveryFileIsDocument({
-  summary: "Every file under docs is named by an object",
-  glob: "docs/*.md",
-  because: [() => requirements.unnamed_unread],
-});

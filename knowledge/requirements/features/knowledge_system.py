@@ -92,11 +92,11 @@ build = Story(
     of=briefing,
     user=users.user,
     situation=users.migration,
-    want="Building a briefing to start from a design I confirm: the modules and how each is checked, the rules, the budget, and the first area.",
+    want="Building a briefing to start from a design I confirm: the architecture modules, repository placement and governance rules, knowledge-maintenance standards, budget, and first area.",
     so_that="What every later session reads is decided with me, before objects are generated.",
 )
 shape_shown = Criterion(
-    summary="Before writing any object, the agent shows the user the modules, their checks, the rules, the budget and the first area to migrate.",
+    summary="Before writing any object, the agent shows the user the architecture modules, placement and repository rules, knowledge-maintenance standards, budget and first area to migrate.",
     of=build,
     manual="Order a briefing built and read the agent's proposal before its first write.",
 )
@@ -291,6 +291,37 @@ agent_roles_checked = Criterion(
         F + "broken/expected/check.txt::acts for none of the story's users",
         F + "broken/expected/check.txt::user and agent are both empty",
     ),
+)
+repository_governance = Story(
+    summary="Repository layout, norms and knowledge maintenance checked as first-class governance",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Repository placement, engineering and verification norms, and how the knowledge system itself is maintained kept as checked governance objects with a dedicated query and completeness check.",
+    so_that="Agents know where files belong and how to work in and maintain the repository without relying on memory or cluttering the architecture view.",
+)
+placement_checked = Criterion(
+    summary="A `Placement` object states where a kind of file belongs, checks that its base path exists unless marked optional, and appears in the `governance` query.",
+    of=repository_governance,
+    tests=(
+        F + "clean/expected/governance.txt::## Placement",
+        F + "broken/expected/check.txt::path does not exist",
+    ),
+)
+governance_complete = Criterion(
+    summary="Missing any of the three governance kinds (`layout`, `workflow`, `knowledge`) fails `check`, and `governance` prints standards, placements, rules and managed files outside `(whole system)`.",
+    of=repository_governance,
+    tests=(
+        F + "clean/expected/governance.txt::# Shop: governance",
+        F + "clean/expected/governance-layout.txt::# Shop: governance (layout)",
+        F + "clean/cases::governance-bad 1 governance bogus",
+        F + "broken/expected/check.txt::governance kind",
+    ),
+)
+every_path_guarded = Criterion(
+    summary="The built-in `EveryPathHasPart` rule fails when a tracked top-level path belongs to no module or whitelisted exception.",
+    of=repository_governance,
+    tests=(F + "limits/expected/check.txt::no module owns",),
 )
 own_language = Story(
     summary="The meta-code in the project's language",

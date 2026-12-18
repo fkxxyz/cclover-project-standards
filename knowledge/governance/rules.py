@@ -1,32 +1,42 @@
 from pathlib import Path
 import re
-import subprocess
 
-from .._meta import ROOT, Concept, Constraint, Criterion, Decision, DirectoryFileLimit, EveryFileIsDocument, FileLineLimit, Guide, Quality, Rule, Scenario, _short, objects
+from .._meta import (
+    ROOT,
+    Concept,
+    Constraint,
+    Criterion,
+    Decision,
+    DirectoryFileLimit,
+    EveryFileIsDocument,
+    EveryPathHasPart,
+    FileLineLimit,
+    GovernanceKind,
+    Guide,
+    Quality,
+    Rule,
+    Scenario,
+    _short,
+    objects,
+)
+from ..architecture import decisions, strategies
 from ..requirements.features import engineering, governance, knowledge_system
-from . import decisions, strategies, modules
 
 
 class CopyIsCurrent(Rule):
     """This project's copy of the meta-code is the meta-code."""
+
+    class_kind = GovernanceKind.KNOWLEDGE
 
     def check(self):
         same = (ROOT / "knowledge/_meta.py").read_bytes() == (ROOT / "meta/python/_meta.py").read_bytes()
         return [] if same else ["knowledge/_meta.py differs from meta/python/_meta.py: copy it"]
 
 
-class EveryPathHasPart(Rule):
-    """Every tracked top-level path belongs to a part."""
-
-    def check(self):
-        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-        parts = [o for o in objects() if isinstance(o, modules.Part)]
-        loose = sorted({t.split("/")[0] for t in tracked if (ROOT / t).exists() and not any(p.owns(t) for p in parts)})
-        return [f"no part owns {p}" for p in loose]
-
-
 class RoutesNameEveryGuide(Rule):
     """SKILL.md's routing table and README.md's table name every guide, and nothing else."""
+
+    class_kind = GovernanceKind.KNOWLEDGE
 
     def check(self):
         expected = {f"guide {_short(o)}" for o in objects() if isinstance(o, Guide)}
@@ -41,6 +51,8 @@ class RoutesNameEveryGuide(Rule):
 
 class EveryFixtureCaseIsReferenced(Rule):
     """Every fixture case under meta/fixtures/ is named in `tests` on a verifiable claim object, every `tests` entry points to a fixture case, and no expected file is orphaned."""
+
+    class_kind = GovernanceKind.WORKFLOW
 
     def check(self):
         defined = set()
@@ -79,7 +91,7 @@ copy_is_current = CopyIsCurrent(
     summary="knowledge/_meta.py is a byte-for-byte copy of meta/python/_meta.py.", because=(decisions.plain_overwrite,)
 )
 every_path_has_part = EveryPathHasPart(
-    summary="Every tracked top-level path belongs to exactly one part.", because=(knowledge_system.one_command,)
+    summary="Every tracked top-level path belongs to a declared module.", because=(knowledge_system.one_command,)
 )
 routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",

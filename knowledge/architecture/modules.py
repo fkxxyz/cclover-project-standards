@@ -64,6 +64,7 @@ _META_DECISIONS = (
     decisions.agent_as_intermediary,
     decisions.unknown_reason_element,
     decisions.binding_and_show,
+    decisions.three_pillar_governance,
 )
 
 python = Part(

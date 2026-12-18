@@ -4,6 +4,7 @@ import {
   Decision,
   EveryTestIsReferenced,
   Module,
+  Placement,
   Rule,
   Scenario,
   Term,
@@ -103,4 +104,9 @@ export const all_tests = new EveryTestIsReferenced({
   summary: "Every test file is referenced",
   because: [whole],
   glob: "tests/**/test_*.py",
+});
+export const missing_place = new Placement({
+  summary: "Points to a missing folder",
+  path: "missing_dir",
+  because: [whole],
 });

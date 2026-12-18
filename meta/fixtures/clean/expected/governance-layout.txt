@@ -1,0 +1,5 @@
+# Shop: governance (layout)
+
+## Placement
+- governance.standards.src_layout [src]: Application source modules
+  Place each module under its area folder in src/.

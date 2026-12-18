@@ -10,6 +10,9 @@ structure: arc42 chapter 7 has no object
 structure: arc42 chapter 9 has no object
 structure: arc42 chapter 11 has no object
 structure: arc42 chapter 12 has no object
+structure: governance kind layout has no object
+structure: governance kind workflow has no object
+structure: governance kind knowledge has no object
 warning: reasons.bare_mystery: reason unknown
 warning: reasons.broad: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: reasons.mechanism: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on

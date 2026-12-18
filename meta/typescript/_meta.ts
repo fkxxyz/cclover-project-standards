@@ -1309,8 +1309,17 @@ export class Evidence extends KnowledgeObject.with({
 }
 KNOWN_CLASSES.add(Evidence);
 
+export const GovernanceKind = Object.freeze({
+  LAYOUT: Object.freeze({ name: "LAYOUT", value: "layout" }),
+  WORKFLOW: Object.freeze({ name: "WORKFLOW", value: "workflow" }),
+  KNOWLEDGE: Object.freeze({ name: "KNOWLEDGE", value: "knowledge" }),
+} as const);
+export type GovernanceKind = (typeof GovernanceKind)[keyof typeof GovernanceKind];
+const GOVERNANCE_KIND_LIST: readonly GovernanceKind[] = Object.values(GovernanceKind);
+
 export abstract class Rule extends CodeObject.with(
   {
+    kind: field<GovernanceKind | null>(null),
     because: field<readonly ReasonItem[]>([]),
     tests: field<readonly string[]>([]),
   },
@@ -1319,6 +1328,12 @@ export abstract class Rule extends CodeObject.with(
   static override question = "Which property of the whole project holds, and how is it checked?";
   static override reasoned = "because";
   static override anywhere = true;
+  static class_kind: GovernanceKind | null = null;
+
+  override tag(): string {
+    const k = this.kind ?? (this.constructor as typeof Rule).class_kind;
+    return k ? k.name : "";
+  }
 
   override binding(): string[] {
     const cr = (this.constructor as typeof KnowledgeObject).class_reason;
@@ -1331,6 +1346,7 @@ export class Standard extends KnowledgeObject.with(
   {
     rule: field<string>(),
     because: field<readonly ReasonItem[]>(),
+    kind: field<GovernanceKind | null>(null),
   },
   { relations: { because: RESTS_ON } },
 ) {
@@ -1339,11 +1355,57 @@ export class Standard extends KnowledgeObject.with(
   static override reasoned = "because";
   static override anywhere = true;
 
+  override tag(): string {
+    return this.kind ? this.kind.name : "";
+  }
+
   override prose(): string[] {
     return [this.rule, ...super.prose()];
   }
 }
 KNOWN_CLASSES.add(Standard);
+
+export class Placement extends CodeObject.with(
+  {
+    path: field<string>(),
+    because: field<readonly ReasonItem[]>(),
+    rule: field<string>(""),
+    optional: field<boolean>(false),
+  },
+  { relations: { because: RESTS_ON } },
+) {
+  static override question = "Where does a kind of file or artifact belong in this repository, and why?";
+  static override reasoned = "because";
+  static override anywhere = true;
+
+  override tag(): string {
+    return this.path;
+  }
+
+  override prose(): string[] {
+    return [...(this.rule ? [this.rule] : []), ...super.prose()];
+  }
+
+  override check(): ProblemMessage[] {
+    const p = this.path.trim();
+    const parts = p.split("/").filter((s) => s.length > 0);
+    if (!p || p.startsWith("/") || parts.includes("..")) {
+      return [`invalid placement path: ${this.path}`];
+    }
+    if (this.optional) return [];
+    const baseParts: string[] = [];
+    for (const part of parts) {
+      if (/[*?[]/.test(part)) break;
+      baseParts.push(part);
+    }
+    const base = baseParts.join("/");
+    if (base && !fs.existsSync(pathMod.join(ROOT, base))) {
+      return [`path does not exist: ${this.path}`];
+    }
+    return [];
+  }
+}
+KNOWN_CLASSES.add(Placement);
 
 function countMarkdownFiles(absDir: string): number {
   let total = 0;
@@ -1979,6 +2041,7 @@ export class EveryTestIsReferenced extends Rule.with(
       "A test that proves no stated claim cannot leave with a claim, so tests only accumulate and nothing says what each one guards.",
   },
 ) {
+  static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   _matches(): Set<string> {
     const all = walkFilesystemFiles(ROOT, true);
     return new Set(all.filter((p) => globMatch(p, this.glob)));
@@ -2064,6 +2127,7 @@ export class FileLineLimit extends Rule.with(
       "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason.",
   },
 ) {
+  static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   private _scan(): Array<[string, number]> {
     if (runCache?.scans.has(this)) return runCache.scans.get(this)!;
     const generated = new Set(
@@ -2112,6 +2176,7 @@ export class DirectoryFileLimit extends Rule.with(
       "A flat directory hides module boundaries and forces broad scans, so its entries are capped and an exception names its own reason.",
   },
 ) {
+  static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
   private _scan(): Array<[string, number]> {
     if (runCache?.scans.has(this)) return runCache.scans.get(this)!;
     const generated = new Set(
@@ -2168,6 +2233,72 @@ export class DirectoryFileLimit extends Rule.with(
   }
 }
 KNOWN_CLASSES.add(DirectoryFileLimit);
+
+export class EveryPathHasPart extends Rule.with(
+  {
+    exclude: field<readonly string[]>([]),
+    whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
+  },
+  {
+    relations: { whitelist: RESTS_ON },
+    class_reason:
+      "Every tracked top-level path belongs to a declared module or whitelisted exception so files cannot drift outside the map.",
+  },
+) {
+  static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
+
+  private _unowned(): string[] {
+    const modules = objects().filter((o): o is Module => o instanceof Module);
+    const loose = new Set<string>();
+    for (const p of projectFiles()) {
+      if (this.exclude.some((pat) => globMatch(p, pat))) continue;
+      if (!modules.some((m) => m.owns(p) > 0)) {
+        loose.add(p.split("/")[0]!);
+      }
+    }
+    return [...loose].sort(cmpStr);
+  }
+
+  override check(): ProblemMessage[] {
+    const candidates = this._unowned();
+    const [found, exempt] = validateWhitelist(new Set(candidates), this.whitelist);
+    for (const top of candidates) {
+      if (!exempt.has(top)) {
+        found.push(`no module owns ${top}`);
+      }
+    }
+    return found;
+  }
+
+  override warn(): ProblemMessage[] {
+    const debtItems = this._unowned().filter((top) =>
+      Object.entries(this.whitelist).some(
+        ([target, reason]) => whitelistHit(top, target) && resolveVal(reason) instanceof Debt,
+      ),
+    );
+    if (!debtItems.length) return [];
+    const noun = debtItems.length === 1 ? "path" : "paths";
+    return [`${debtItems.length} Debt-whitelisted unowned ${noun}, first: ${debtItems.slice(0, 3).join(", ")}`];
+  }
+}
+KNOWN_CLASSES.add(EveryPathHasPart);
+
+function isGovernanceObject(obj: KnowledgeObject): boolean {
+  return (
+    obj instanceof Standard ||
+    obj instanceof Placement ||
+    obj instanceof Rule ||
+    obj instanceof Generated ||
+    obj instanceof Document
+  );
+}
+
+function governanceKindOf(obj: KnowledgeObject): GovernanceKind | null {
+  if (obj instanceof Placement) return GovernanceKind.LAYOUT;
+  if (obj instanceof Standard) return obj.kind;
+  if (obj instanceof Rule) return obj.kind ?? (obj.constructor as typeof Rule).class_kind;
+  return null;
+}
 
 // --- What each relation joins ------------------------------------------------------------------------------------
 
@@ -2231,6 +2362,7 @@ export const JOINS: ReadonlyMap<Relation, ReadonlyArray<readonly [JoinSide, Join
           Debt,
           Rule,
           Standard,
+          Placement,
           Guide,
           Page,
           Section,
@@ -2940,6 +3072,16 @@ async function evaluate(
         found.push(["structure", `arc42 chapter ${n} has no object`]);
       }
     }
+    const govCovered = new Set<GovernanceKind>();
+    for (const o of graph.objs) {
+      const k = governanceKindOf(o);
+      if (k !== null) govCovered.add(k);
+    }
+    for (const k of GOVERNANCE_KIND_LIST) {
+      if (!govCovered.has(k)) {
+        found.push(["structure", `governance kind ${k.value} has no object`]);
+      }
+    }
     if (size > project.budget) {
       found.push(["structure", `first layer is ${size} tokens, over the budget of ${project.budget}`]);
     }
@@ -3047,7 +3189,11 @@ export function first_layer(graph: Graph, project: Project): string {
   const members = new Map<Module | null, KnowledgeObject[]>();
   for (const obj of graph.objs) {
     const areas = graph.areas(obj);
-    const targets: Array<Module | null> = areas.length ? areas : obj instanceof Premise ? [] : [null];
+    const targets: Array<Module | null> = areas.length
+      ? areas
+      : obj instanceof Premise || isGovernanceObject(obj)
+        ? []
+        : [null];
     for (const area of targets) {
       const list = members.get(area) ?? [];
       list.push(obj);
@@ -3063,7 +3209,7 @@ export function first_layer(graph: Graph, project: Project): string {
     out.push(`- ${graph.nameOf.get(a)} (${m.length}): ${a.summary}`);
   }
   if (members.has(null)) {
-    out.push(`- ${NAMELESS} (${members.get(null)!.length}): objects that touch no module, requirements and facts aside`);
+    out.push(`- ${NAMELESS} (${members.get(null)!.length}): architectural objects that touch no module`);
   }
 
   const cmd = project.command;
@@ -3082,6 +3228,13 @@ export function first_layer(graph: Graph, project: Project): string {
       out.length - 1,
       0,
       `- what the product must do: \`${cmd} requirements [situation]\` prints features, stories and criteria, each with how it is verified`,
+    );
+  }
+  if (graph.objs.some((o) => isGovernanceObject(o))) {
+    out.splice(
+      out.length - 1,
+      0,
+      `- how this repository and its knowledge are governed: \`${cmd} governance [kind]\` prints standards, placements, rules and managed files`,
     );
   }
   if (graph.objs.some((o) => o instanceof Guide)) {
@@ -3206,6 +3359,53 @@ function requirementTree(graph: Graph, situation: KnowledgeObject | null = null)
   return out;
 }
 
+function governanceView(graph: Graph, project: Project, kind: GovernanceKind | null = null): string[] {
+  const title = `# ${project.name}: governance${kind ? ` (${kind.value})` : ""}`;
+  const out: string[] = [title];
+  const standards = graph.objs.filter(
+    (o): o is Standard => o instanceof Standard && (kind === null || o.kind === kind),
+  );
+  const placements = graph.objs.filter(
+    (o): o is Placement => o instanceof Placement && (kind === null || kind === GovernanceKind.LAYOUT),
+  );
+  const rules = graph.objs.filter(
+    (o): o is Rule =>
+      o instanceof Rule && (kind === null || (o.kind ?? (o.constructor as typeof Rule).class_kind) === kind),
+  );
+  const managed = graph.objs.filter(
+    (o): o is Generated | Document => (o instanceof Generated || o instanceof Document) && kind === null,
+  );
+  if (standards.length) {
+    out.push("", "## Standard");
+    for (const o of standards) {
+      out.push(objectLine(graph, o), `  ${o.rule}`);
+    }
+  }
+  if (placements.length) {
+    out.push("", "## Placement");
+    for (const o of placements) {
+      out.push(objectLine(graph, o));
+      if (o.rule) out.push(`  ${o.rule}`);
+    }
+  }
+  if (rules.length) {
+    out.push("", "## Rule");
+    for (const o of rules) {
+      out.push(objectLine(graph, o));
+    }
+  }
+  if (managed.length) {
+    out.push("", "## Managed files");
+    for (const o of managed) {
+      out.push(`- ${graph.nameOf.get(o)} [${o.path}]: ${o.summary}`);
+    }
+  }
+  if (out.length === 1) {
+    out.push("(none)");
+  }
+  return out;
+}
+
 function renderChain(graph: Graph, start: KnowledgeObject, depth: number): string[] {
   const out = [objectLine(graph, start).replace(/^- /, "")];
   const seen = new Set<KnowledgeObject>([start]);
@@ -3310,6 +3510,7 @@ function renderWhereFor(graph: Graph, part: Module): [string, Map<string, [strin
 }
 
 const QUALITY_KIND_VALUES = new Set<unknown>(Object.values(QualityKind));
+const GOVERNANCE_KIND_VALUES = new Set<unknown>(GOVERNANCE_KIND_LIST);
 
 function isElementValue(v: unknown): boolean {
   return (
@@ -3365,6 +3566,7 @@ function showItem(graph: Graph, raw: unknown): string {
   }
   if (typeof v === "boolean") return v ? "true" : "false";
   if (QUALITY_KIND_VALUES.has(v)) return (v as QualityKind).name;
+  if (GOVERNANCE_KIND_VALUES.has(v)) return (v as GovernanceKind).name;
   return String(v);
 }
 
@@ -3679,14 +3881,35 @@ registerCommand(
 );
 
 registerCommand(
+  "governance [kind]",
+  "Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.",
+  [0, 1],
+  (graph, project, args) => {
+    let kind: GovernanceKind | null = null;
+    if (args.length) {
+      const hit = GOVERNANCE_KIND_LIST.find((k) => k.value === args[0]);
+      if (!hit) {
+        failCli(
+          `unknown governance kind ${args[0]}; kinds: ${GOVERNANCE_KIND_LIST.map((k) => k.value).join(", ")}`,
+        );
+      }
+      kind = hit;
+    }
+    printLine(governanceView(graph, project, kind).join("\n"));
+  },
+);
+
+registerCommand(
   "area <module|system>",
-  "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints what touches no module.",
+  "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints architectural objects that touch no module.",
   [1, 1],
   (graph, _project, args) => {
     let members: KnowledgeObject[];
     let heading: string;
     if (args[0] === "system") {
-      members = graph.objs.filter((o) => !graph.areas(o).length && !(o instanceof Premise));
+      members = graph.objs.filter(
+        (o) => !graph.areas(o).length && !(o instanceof Premise) && !isGovernanceObject(o),
+      );
       heading = `## Area ${NAMELESS}`;
     } else {
       const area = graph.find(args[0]!);

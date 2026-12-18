@@ -18,7 +18,7 @@ every_fact = Section(
     summary="Every fact belongs to an object",
     items=(
         Point(
-            "Nothing architectural lives outside an object: every module, actor, machine role, constraint, practice, decision, piece of evidence, debt and requirement is one.",
+            "Nothing architectural or repository-governing lives outside an object: every module, actor, machine role, constraint, practice, decision, evidence, debt, requirement, standard, placement and rule is one.",
             why="Prose that no mechanism reads drifts unnoticed, whereas an object is checked, queried and referenced.",
             more=(
                 "A machine role states what it requires and runs, never what its host is doing.",
@@ -125,7 +125,7 @@ layers = Section(
             ),
         ),
         Point(
-            "The second layer is a query along a dimension: `area <module>` or `list <type>` for one-line indexes, `where <path>` for what binds an edit, and `show <name>` for one object's full fields and relations.",
+            "The second layer queries along one dimension: `requirements`, `governance [kind]`, `area <module>`, `list <type>`, `where <path>` for edit bounds, and `show <name>` for full fields.",
             why="Deeper material such as a debt's mechanism or a decision's evidence is fetched on demand with `show <name>` rather than loaded into every `where` call.",
             more=(
                 "Write a summary as a line a reader chooses by: what the module is responsible for, or what the rule requires.",
@@ -238,7 +238,7 @@ modules = Section(
             "An object belongs to the areas of modules linked to it by non-trace relations (one step) and to the module owning its file, unless that module owns the knowledge package itself.",
             why="Objects with no non-trace chain to a module, a module's file, or an `anywhere` object fail the check so nothing drifts unseen; chains do not pass through requirements or facts.",
             more=(
-                "An object touching no module belongs to the whole system, except requirements and facts, which `requirements` and `dependents` reach.",
+                "An architectural object touching no module belongs to `(whole system)`, whereas requirements and facts are reached by `requirements` and governance objects (`Standard`, `Placement`, `Rule`, `Generated`, `Document`) by `governance`.",
             ),
         ),
         Point(

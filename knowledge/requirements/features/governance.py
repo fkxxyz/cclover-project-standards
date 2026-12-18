@@ -106,13 +106,13 @@ capture = Story(
     of=upkeep,
     user=users.user,
     situation=users.learned,
-    want="Durable needs, decisions, preferences, failed attempts, conventions, and trade-offs from the conversation written into knowledge objects before code changes begin, with nothing written during unacted discussion.",
+    want="Durable needs, architecture decisions, repository layout and engineering conventions, and knowledge-maintenance rules written into knowledge objects before code changes begin, with nothing written during unacted discussion.",
     so_that="I no longer have to order each one written down.",
 )
 written = Criterion(
-    summary="A session acting on a change writes durable needs, decisions, preferences, and conventions from the conversation before editing code, while an unacted discussion writes nothing and does not ask to record.",
+    summary="A session acting on a change proactively records durable needs, architecture decisions, placement rules, repo norms and knowledge-maintenance rules before editing code, while unacted discussion writes nothing.",
     of=capture,
-    manual="Correct a convention or state a preference in a session: verify it is written before code edits when acting, and omitted without prompting when only discussing.",
+    manual="Correct a convention, add a file layout or state a preference: verify it is written before code edits when acting, and omitted without prompting when only discussing.",
 )
 no_home = Criterion(
     summary="Long-term knowledge with no stated home is recorded in the closest class, marked provisional, not asked about.",

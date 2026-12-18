@@ -24,22 +24,22 @@ building = Section(
         ),
         Step(
             "Survey the project read-only.",
-            how="Map its languages, parts and boundaries, entry points, dependency direction, and documents with what each holds.",
+            how="Map its languages, parts and boundaries, file placement conventions, verification workflow, entry points, dependency direction, and documents with what each holds.",
         ),
         Step(
             "Propose the shape to the user before writing anything.",
-            how="Name the architecture modules and how each kind is checked, the project rules, the budget, the class changes needed, and the first area to migrate.",
+            how="Name the architecture modules and how each kind is checked, the repository placement rules, engineering and knowledge-maintenance standards, automated rules, the budget, class changes, and the first area to migrate.",
             more=(
                 "These decide what every later session reads, so they are the user's to confirm.",
             ),
         ),
         Step(
             "Start minimal.",
-            how="Copy the meta-code, write the goals, constraints, modules with checks, rules and session-wide standards, and reduce `AGENTS.md` to the one briefing command.",
+            how="Copy the meta-code, create `requirements/`, `architecture/` and `governance/` with goals, constraints, checked modules, placements, workflow and knowledge-maintenance standards, and reduce `AGENTS.md` to the briefing command.",
             more=(
                 "Register legacy prose with `Document(..., because=debt, unmigrated=(...))` so every unmigrated file stays warned under a `Debt` until retired or replaced by objects.",
                 "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` warns until its `Decision` is its own.",
-                "Add `FileLineLimit` and `DirectoryFileLimit` rules so files and directories cannot quietly bloat as sessions add code.",
+                "Add `EveryPathHasPart`, `FileLineLimit` and `DirectoryFileLimit` rules alongside `Placement` objects so layout and sizes cannot drift as sessions add code.",
             ),
             see=lambda: guides.schema.package,
         ),

@@ -62,13 +62,18 @@ placing = Section(
     items=(
         "Decide where a fact belongs by what it is, checking first whether it will still hold a month later.",
         Case(
-            when="Current truth about the system: architecture, requirements, contracts, conventions, procedures",
-            do="Update its knowledge object; an entry file is a `Page`, and prose that must stay Markdown is a `Document` with a `Decision` only it rests on, rewritten in place as current state",
+            when="Current truth about the system: requirements, software architecture, contracts, and runtime procedures",
+            do="Update its object under `requirements/` or `architecture/`; prose that must stay Markdown is a `Document` with a `Decision` only it rests on, rewritten in place",
             see=objects.every_fact,
         ),
         Case(
+            when="Repository governance: file layout and placement, engineering and verification norms, automated checks, or how the knowledge system itself is edited and rendered",
+            do="Update `governance/` (`Placement`, `Standard`, `Rule`, or `Generated`), preferring an automated `Rule` over a `Standard` whenever a check can enforce it",
+            see=lambda: guides.schema.package,
+        ),
+        Case(
             when="A durable user preference: product taste or value trade-off, project engineering habit, or cross-project personal habit",
-            do="Put product taste in requirements (`Quality` or scope), project engineering rules in architecture (`Constraint`, `Concept`, `Standard`, or `Decision`), and keep cross-project personal habits out of the repository",
+            do="Put product taste in `requirements/` (`Quality` or scope), system constraints in `architecture/` (`Constraint`, `Concept`, `Decision`), repo habits in `governance/` (`Standard`, `Rule`), and personal habits outside the repo",
             see=objects.requirements,
         ),
         Case(
@@ -109,8 +114,8 @@ placing = Section(
             why="A fresh session still finds how to obtain it, and credentials never appear.",
         ),
         Point(
-            "Add a knowledge standard or rule only where placement errors recur, and enforce costly repeated invariants with a check rather than a knowledge database.",
-            why="Unchecked rules are forgotten while a database adds a second source to maintain.",
+            "Record established layout conventions, repository norms, and knowledge-maintenance rules in `governance/` as soon as they are introduced or changed, and never invent speculative prohibitions without a real constraint.",
+            why="Waiting for repeated errors pays the mistake cost across sessions, whereas enforcing real invariants with `Rule` and `Placement` keeps the briefing lean.",
         ),
     ),
 )

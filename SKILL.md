@@ -208,9 +208,10 @@ So:
 | The user corrects you beyond a one-off, as in "not like that, we always…" | Note the convention or purpose no document states, which the next session would get wrong again |
 | You follow a pattern inferred from nearby code | Note the convention no document states |
 | The user states a durable need, decision, preference, or trade-off | Note it with its reason, or mark what is inferred or unknown, to write before code changes |
-| You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries | Note the object or summary that was missing: a defect of the project, not a detour of yours |
+| A change establishes or changes where files or artifacts belong, a repository engineering or verification rule, or how the knowledge system is maintained | Record it immediately in governance objects (`Placement`, `Standard`, or `Rule`), preferring automated checks over prose |
+| You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries | Note the missing object, placement rule or summary: a defect of the project, not a detour of yours |
 
-- **When an authorized change begins, write each durable need, decision, preference, and convention from the conversation into requirements and architecture objects before editing code.** Writing them first checks understanding against existing constraints before work starts. (`guide recording`, "Placing knowledge")
+- **When an authorized change begins, write each durable need, architectural decision, preference, placement rule, and repository or knowledge convention into requirements, architecture, and governance objects before editing code.** Writing them first checks understanding against existing constraints before work starts. (`guide recording`, "Placing knowledge")
 - **In a session with no authorized change, write nothing and do not ask to record it.** Unacted discussion holds decisions still forming and stays out of the repository.
 - **The report names what you wrote and where.** (`guide reporting`)
 

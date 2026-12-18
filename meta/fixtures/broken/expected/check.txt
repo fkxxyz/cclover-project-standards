@@ -36,6 +36,7 @@ faults.lonely: test tests/missing.py: no file tests/missing.py
 faults.lonely: gives no reason: `because` references no requirement, fact or other object, and its class gives none
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.misplaced_scenario: serves faults.whole: a Scenario's `serves` names only a Goal, Feature, Story or Quality
+faults.missing_place: path does not exist: missing_dir
 faults.raising: check raised ValueError: boom
 guidance.absent: HAND.md has no heading "Absent"
 guidance.absent: nothing references it, so it leaves (Git keeps it)
@@ -61,5 +62,6 @@ structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
-structure: first layer is 341 tokens, over the budget of 50
+structure: governance kind knowledge has no object
+structure: first layer is 374 tokens, over the budget of 50
 structure: Bare defines `detail()`, which is replaced by `binding()` for `where` and `show <name>` for full fields
