@@ -2421,7 +2421,7 @@ def first_layer(graph: Graph, project: Project) -> str:
         )
     out.insert(
         -1,
-        f"- what to do at one moment of a task: `{cmd} guide <name>` reads the standards skill's guides (`coding` before you design or change code, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names",
+        f"- what to do at one moment of a task: `{cmd} guide <name>` reads the standards skill's guides (`coding` before you design or change code or recommend a change to an interface, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names",
     )
     return "\n".join(out)
 

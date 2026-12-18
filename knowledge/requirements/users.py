@@ -67,7 +67,9 @@ knowledge_change = Situation(
 knowledge_schema = Situation(
     summary="An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page."
 )
-code_change = Situation(summary="An agent is about to design or change code.")
+code_change = Situation(
+    summary="An agent is about to design or change code, or to recommend a change to an interface, as an investigation does."
+)
 checking = Situation(summary="An agent is about to run a check, add or remove a test, or tidy the tests.")
 learned = Situation(
     summary="A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off."

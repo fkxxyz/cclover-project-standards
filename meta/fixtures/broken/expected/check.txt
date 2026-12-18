@@ -63,5 +63,5 @@ structure: arc42 chapter 4 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
 structure: governance kind knowledge has no object
-structure: first layer is 415 tokens, over the budget of 50
+structure: first layer is 425 tokens, over the budget of 50
 structure: Bare defines `detail()`, which is replaced by `binding()` for `where` and `show <name>` for full fields

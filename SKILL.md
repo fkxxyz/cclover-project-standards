@@ -226,7 +226,7 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 
 | When | Read |
 | --- | --- |
-| An agent is about to design or change code. | `guide coding` |
+| An agent is about to design or change code, or to recommend a change to an interface, as an investigation does. | `guide coding` |
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `guide defects` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |

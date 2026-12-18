@@ -45,7 +45,9 @@ define = Section(
             "If E is itself unsettled, report it and continue only with work that does not depend on it.",
             why="Expected behaviour is the user's decision, not yours to invent.",
         ),
-        Point("Return to Define whenever later evidence changes A, E, I, or the boundary."),
+        Point(
+            "Return to Define whenever later evidence changes A, E, I, or the boundary."
+        ),
     ),
 )
 
@@ -65,7 +67,9 @@ localize = Section(
             "Space: find the earliest boundary (component, call, data flow, or persistence) where reality departs from expectation.",
             why="Compare inputs and outputs at boundaries to halve the remaining range rather than reading every implementation, because a suspicious line is not automatically the first wrong boundary.",
         ),
-        Point("Cause: compare minimally different working and failing cases, then change one candidate factor at a time."),
+        Point(
+            "Cause: compare minimally different working and failing cases, then change one candidate factor at a time."
+        ),
         Point(
             "First try to turn the discrepancy into an executable target: a failing test, script, or command.",
             why="An exact reproduction narrows more than reading does.",
@@ -125,6 +129,14 @@ trace_upstream = Section(
             why="do the boundary's types, schemas, and interface semantics carry the constraint, or must callers reconstruct it from implementation knowledge?",
         ),
         Point(
+            "Consumer:",
+            why="who uses this boundary and what do they need from it, since a boundary shaped without its consumer in mind is a model fault?",
+            more=(
+                "Ask `where` on the implementation file as well as the failing test, since the test's own entry names no caller, then `requirements` for the actor.",
+                "The consumer may be an agent reading the product's words, who takes each flag and each line literally and has no code to consult.",
+            ),
+        ),
+        Point(
             "Ownership:",
             why="which component guarantees this invariant, and is it one place or enforced by several in coordination?",
         ),
@@ -158,6 +170,15 @@ trace_upstream = Section(
             see=lambda: guides.verification.admitting,
         ),
         Point(
+            "A recommended fix that changes a boundary (a signature, a report, an option, a schema) is a design, and an investigation that forbids fixing still ends in one.",
+            why="The cheapest patch that silences the symptom is the option a recommendation tilts to unless the design is made first.",
+            more=(
+                "Before ranking fixes, design the boundary from scratch for its real consumers, as `coding` steps 1 and 2 do.",
+                "Recommend that design first; list a cheaper variant beside it with what it gives up, never as the first choice and never as 'later', which defers to nobody.",
+            ),
+            see=lambda: guides.coding.coding,
+        ),
+        Point(
             "Support each finding with anchors: path, lines, symbol or section, and the smallest excerpt that survives line drift.",
             more=(
                 "A claim that an expression is missing names the file where it belongs and the scope you searched, not global absence.",
@@ -188,7 +209,10 @@ fix = Section(
                 "Add a regression test only when no existing proof covers the risk, as one cheap deterministic test, and only when contract code cannot carry the constraint.",
                 "A test added to freeze one symptom is a patch.",
             ),
-            see=(lambda: guides.verification.when_to_stop, lambda: guides.verification.admitting),
+            see=(
+                lambda: guides.verification.when_to_stop,
+                lambda: guides.verification.admitting,
+            ),
         ),
     ),
 )
