@@ -66,6 +66,7 @@ python = Part(
         decisions.code_in_its_language,
         decisions.builders_are_qualities_not_roles,
         decisions.agent_as_intermediary,
+        decisions.unknown_reason_element,
     ),
 )
 fixtures = Part(
@@ -98,6 +99,7 @@ guides = Part(
     depends_on=(meta,),
     because=(
         decisions.files_for_readers_without_commands,
+        decisions.record_before_acting_only,
         one_moment_per_guide,
         strategies.routed_guidance,
     ),
@@ -116,7 +118,7 @@ router = Part(
     summary="The skill's entry: when it loads, the agent's stance toward a project, the briefing as the first act, and the routes to the guides.",
     paths=("SKILL.md", "knowledge/skill.py"),
     depends_on=(guides,),
-    because=(constraints.installed_by_name,),
+    because=(constraints.installed_by_name, decisions.record_before_acting_only),
     satisfies=(governance.always_loaded, governance.ownership),
 )
 

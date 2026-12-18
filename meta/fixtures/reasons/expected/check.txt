@@ -1,6 +1,7 @@
 reasons.doubled: names reasons.change and its part reasons.rerun: drop reasons.change
 reasons.loose: names reasons.fast and its part reasons.safe: drop reasons.fast
 reasons.vague: names reasons.fast, which is refined into reasons.rerun, reasons.safe: name the part it rests on
+reasons.bad_when: gives no reason: `when` references no requirement, fact or other object, and its class gives none
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
@@ -9,5 +10,7 @@ structure: arc42 chapter 7 has no object
 structure: arc42 chapter 9 has no object
 structure: arc42 chapter 11 has no object
 structure: arc42 chapter 12 has no object
+warning: reasons.bare_mystery: reason unknown
 warning: reasons.broad: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: reasons.mechanism: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
+warning: reasons.mystery: reason unknown: Asked user; no reason given yet

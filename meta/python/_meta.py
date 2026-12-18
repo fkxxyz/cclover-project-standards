@@ -239,7 +239,25 @@ class Code:
     lines: tuple
 
 
-_ELEMENTS = (Point, Step, Case, Question, Rejected, Measure, Principle, Command, Code)
+@dataclasses.dataclass(frozen=True)
+class Unknown:
+    """A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed."""
+
+    note: str = ""
+
+
+_ELEMENTS = (
+    Point,
+    Step,
+    Case,
+    Question,
+    Rejected,
+    Measure,
+    Principle,
+    Command,
+    Code,
+    Unknown,
+)
 
 
 def _sentences(value, field: str):
@@ -2054,9 +2072,23 @@ def _evaluate(
                                 f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
                             )
                         )
+            unknowns = (
+                [
+                    v
+                    for b in _many(getattr(obj, obj.reasoned))
+                    if isinstance((v := _resolve(b)), Unknown)
+                ]
+                if obj.reasoned == "because"
+                else []
+            )
+            for u in unknowns:
+                warned.append(
+                    (name, f"reason unknown: {u.note}" if u.note else "reason unknown")
+                )
             if (
                 obj.reasoned
                 and not type(obj).class_reason
+                and not unknowns
                 and not any(
                     isinstance(_resolve(b), KnowledgeObject)
                     for b in _many(getattr(obj, obj.reasoned))

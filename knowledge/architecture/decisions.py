@@ -335,3 +335,40 @@ default_document_guard = Decision(
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )
+unknown_reason_element = Decision(
+    summary="An explicit `Unknown(note)` element satisfies `because` on reasoned objects while warning in every briefing, instead of failing the gate or creating a placeholder premise object.",
+    because=(
+        knowledge_system.unknown_reason_warns,
+        governance.reasons,
+        facts.postponed,
+    ),
+    options=(
+        "Leaving missing reasons to fail `check`, which pressures agents into inventing fake premises or attaching broad goals",
+        "Creating a separate `Premise(provisional=True)` object per unknown reason, which mislabels unknown as agent-inferred and risks leftover objects",
+        "Accepting plain strings or empty `because`, which lets missing reasons pass silently without deliberate marking",
+    ),
+    text=(
+        "A known gap is a warning, never silence, and failing the gate teaches agents to hide it behind fabricated reasons.",
+        "Making `Unknown` an element inside `because` binds it to its owner so deleting the object removes it, checks its note as one sentence, and rejects it on `when`.",
+    ),
+    tests=(
+        F + "reasons/expected/briefing.txt",
+        F + "reasons/expected/check.txt",
+    ),
+)
+record_before_acting_only = Decision(
+    summary="Durable needs, decisions, and preferences from a conversation are written into requirements and architecture objects when an authorized change begins, never during unacted discussion.",
+    because=(
+        governance.written,
+        engineering.objects_first,
+        product.over_recorded,
+    ),
+    options=(
+        "Auto-writing preferences into objects or a staging inbox during discussion, which commits unformed ideas and breaks strict graph checks",
+        "Ending every unacted discussion with a proposed-writes list asking the user to approve recording, which taxes the user's attention",
+    ),
+    text=(
+        "Recording before code turns writing requirements into an understanding check: conflicts or missing motivation stop the agent with concrete options before code is touched.",
+        "Unacted discussion stays out of the repository because decisions not yet put to work are cheap to drop and expensive to tidy.",
+    ),
+)

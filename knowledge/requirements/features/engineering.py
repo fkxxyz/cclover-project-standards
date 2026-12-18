@@ -17,7 +17,7 @@ design_first = Story(
     so_that="Nothing existing, its names and decisions included, is kept only because it exists.",
 )
 objects_first = Criterion(
-    summary="In a session that changes the design, requirements objects change before architecture objects and both change before the implementation, with any proof of concept before all three.",
+    summary="Before implementing a change, durable user needs, decisions, and preferences from the conversation and the new design update requirements objects before architecture objects and both before code, with any proof of concept first.",
     of=design_first,
     manual="Read the order of a coding session's edits.",
 )

@@ -106,13 +106,13 @@ capture = Story(
     of=upkeep,
     user=users.user,
     situation=users.learned,
-    want="A failed attempt, a convention in practice, and my purpose or trade-off written where they belong at the moment the session learns them.",
+    want="Durable needs, decisions, preferences, failed attempts, conventions, and trade-offs from the conversation written into knowledge objects before code changes begin, with nothing written during unacted discussion.",
     so_that="I no longer have to order each one written down.",
 )
 written = Criterion(
-    summary="A session in which the user corrects a convention ends with it written, or proposed for writing when no change was authorized.",
+    summary="A session acting on a change writes durable needs, decisions, preferences, and conventions from the conversation before editing code, while an unacted discussion writes nothing and does not ask to record.",
     of=capture,
-    manual="Correct a convention in a session and read its diff or its last reply.",
+    manual="Correct a convention or state a preference in a session: verify it is written before code edits when acting, and omitted without prompting when only discussing.",
 )
 no_home = Criterion(
     summary="Long-term knowledge with no stated home is recorded in the closest class, marked provisional, not asked about.",

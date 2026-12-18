@@ -93,7 +93,7 @@ always = Section(
             more=(
                 "Then what locating the change took (files read, searches) against the change's size.",
                 "The claims you found false, and the rules you obeyed without finding their reason, with what they cost.",
-                "What this session taught that you wrote down, and where.",
+                "What this session taught that you wrote down, where it went, and every `provisional` or `Unknown` reason written so the user can confirm or correct it.",
                 "The briefing's size against its budget, when this change moved it.",
             ),
         ),

@@ -24,7 +24,7 @@ what_stays = Section(
             why="That covers decisions, findings and failed attempts with their boundaries, procedures, constraints, couplings, user preferences and authorization boundaries, external assets with how to obtain them, and recovery routes.",
             more=(
                 "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it; who decided and when is provenance beside the reason, never instead of it.",
-                "Record a user's decision as their trade-off with its reason; ask when none was given, write reason unknown if there is still none, and never let maintainer decision stand for a reason.",
+                "Record a user's decision as their trade-off with its reason; ask when none was given, use `Unknown(note)` if none follows, and never let maintainer decision stand for a reason.",
                 "Never turn not found in this search into does not exist.",
             ),
         ),
@@ -65,6 +65,11 @@ placing = Section(
             when="Current truth about the system: architecture, requirements, contracts, conventions, procedures",
             do="Update its knowledge object; an entry file is a `Page`, and prose that must stay Markdown is a `Document` with a `Decision` only it rests on, rewritten in place as current state",
             see=objects.every_fact,
+        ),
+        Case(
+            when="A durable user preference: product taste or value trade-off, project engineering habit, or cross-project personal habit",
+            do="Put product taste in requirements (`Quality` or scope), project engineering rules in architecture (`Constraint`, `Concept`, `Standard`, or `Decision`), and keep cross-project personal habits out of the repository",
+            see=objects.requirements,
         ),
         Case(
             when="A lasting structural cost carried until someone acts",

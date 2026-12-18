@@ -2,12 +2,14 @@ from ._meta import (
     Concept,
     Fact,
     Goal,
+    Guide,
     Module,
     Page,
     Problem,
     Quality,
     QualityKind,
     Situation,
+    Unknown,
 )
 
 
@@ -90,6 +92,21 @@ third_user = Concept(
 fourth_user = Concept(
     summary="One mechanism, fourth user", rule="Use it.", because=(mechanism,)
 )
+mystery = Concept(
+    summary="An unexplained practice",
+    rule="Follow it.",
+    because=(Unknown("Asked user; no reason given yet"),),
+)
+bare_mystery = Concept(
+    summary="An unexplained practice without a note",
+    rule="Follow it too.",
+    because=(Unknown(),),
+)
+bad_when = Guide(
+    title="Bad when",
+    summary="Unknown does not satisfy when",
+    when=(Unknown("No situation"),),
+)
 area = Area(
     summary="Application code",
     because=(
@@ -108,6 +125,8 @@ area = Area(
         shared_fact,
         third_user,
         fourth_user,
+        mystery,
+        bare_mystery,
     ),
 )
 readme = Page(path="README.md", when=used, title="Reasons", summary="Fixture readme")

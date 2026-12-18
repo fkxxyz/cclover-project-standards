@@ -207,11 +207,11 @@ So:
 | You abandon an approach: a proof of concept fails, a library cannot, a proposal is rejected | Note the attempt and the boundary within which it fails |
 | The user corrects you beyond a one-off, as in "not like that, we always…" | Note the convention or purpose no document states, which the next session would get wrong again |
 | You follow a pattern inferred from nearby code | Note the convention no document states |
-| The user explains why, or makes a trade-off | Note their purpose or trade-off, with its reason |
+| The user states a durable need, decision, preference, or trade-off | Note it with its reason, or mark what is inferred or unknown, to write before code changes |
 | You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries | Note the object or summary that was missing: a defect of the project, not a detour of yours |
 
-- **Inside an authorized change, write each where it belongs.** The change affected it. (`guide recording`, "Placing knowledge")
-- **In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so.** A decision still forming may be reversed by the next message.
+- **When an authorized change begins, write each durable need, decision, preference, and convention from the conversation into requirements and architecture objects before editing code.** Writing them first checks understanding against existing constraints before work starts. (`guide recording`, "Placing knowledge")
+- **In a session with no authorized change, write nothing and do not ask to record it.** Unacted discussion holds decisions still forming and stays out of the repository.
 - **The report names what you wrote and where.** (`guide reporting`)
 
 ## Load what your task needs

@@ -22,9 +22,10 @@ design_before_code = Section(
             how="Identify the need behind the task's wording, who has that need, what outcome they want, and what would make the task smaller or unnecessary.",
             more=(
                 "If the requested change is a symptom-level request rather than the right way to meet the need, propose the better way before implementing.",
-                "Ask about the need itself only when evidence cannot settle it, because the need is the user's decision, not yours to invent.",
+                "When the task conflicts with an existing requirement or constraint, or missing motivation would change the design, stop before editing and put the conflict or likely motives with concrete options to the user.",
+                "When an unstated motive can be inferred safely without conflict, proceed and mark the inferred requirement `provisional=True`; if no reason is given even after asking, never invent one and record `Unknown(note)` instead.",
             ),
-            see=lambda: skill.who_you_are,
+            see=(lambda: skill.who_you_are, lambda: guides.objects.classes),
         ),
         Step(
             "Reassess as an architect.",
@@ -58,7 +59,7 @@ design_before_code = Section(
         ),
         Step(
             "Write the design in the knowledge objects first: requirements, then architecture.",
-            how="Update requirements (features, stories, criteria, qualities) before architecture (decisions, concepts, constraints, modules, rules, scenarios) so each layer rests on the one below.",
+            how="Update requirements before architecture so each layer rests on the one below, folding in durable needs, decisions, preferences, and rejected options from the conversation.",
             more=(
                 "Put every enforceable constraint in the strongest home that holds it (enforced types, schemas, dependency rules, checked objects), leaving prose only for contracts, weighings and user purpose.",
                 "Before writing prose, ask its kind (boundary, reason, measurement, procedure or implementation), what question its section answers (for arc42, the chapter's stated intent), and whether it still holds if internals change.",
@@ -73,8 +74,8 @@ design_before_code = Section(
             how="The code and its tests realize the requirements and architecture; if implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the objects, then continue.",
         ),
         Point(
-            "Depth: steps 1 and 2 never skip, step 3 runs only for an unknown, and step 5 runs when changing a boundary, contract, invariant, briefing structure, user-visible behaviour, runtime or reason.",
-            why="A change behind an unchanged boundary edits no architecture knowledge and needs only steps 1 and 2 answered in a few lines.",
+            "Depth: steps 1 and 2 never skip, step 3 runs for an unknown, and step 5 runs when changing a boundary, contract, invariant, briefing, behaviour, runtime or reason, or after a durable need, decision or preference.",
+            why="A change behind an unchanged boundary with no new conversation knowledge edits no architecture objects and needs only steps 1 and 2 answered in a few lines.",
         ),
     ),
 )

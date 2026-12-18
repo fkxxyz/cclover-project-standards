@@ -379,7 +379,8 @@ classes = Section(
         ),
         Point(
             "`reasoned` names the field holding the reason, and fails an object whose field references no object: `because` on constraints, strategies, concepts, decisions, rules and standards, `when` on guides and rendered files.",
-            why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a provisional fact, listed until a user confirms it.",
+            why="A rule or a choice without a reason is obeyed as authority, and a reason only inferred is a `provisional` premise, warned until a user confirms it.",
+            more=("When no reason is known even after asking, pass `Unknown(note)` in `because` (never `when`): it passes `check` while warning in every briefing until replaced or the object leaves.",),
         ),
         Point(
             "A class sets `class_reason`, one sentence, when every one of its instances exists for the same reason, and its instances then need no `because`.",

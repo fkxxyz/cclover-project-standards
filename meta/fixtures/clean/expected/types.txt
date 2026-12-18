@@ -179,6 +179,9 @@ Command (element)
 Code (element)
   A block of code in its own language, written as the reader would write it: each element is one fenced block.
   parameters: language, lines  (? = optional)
+Unknown (element)
+  A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.
+  parameters: note?  (? = optional)
 composition (relation)
   Module -> Module
   Feature -> Feature

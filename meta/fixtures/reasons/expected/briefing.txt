@@ -6,20 +6,23 @@
 Changing the shop stays cheap
 
 ## Areas
-- reasons.area (16): Application code
-- (whole system) (1): objects that touch no module, requirements and facts aside
+- reasons.area (18): Application code
+- (whole system) (2): objects that touch no module, requirements and facts aside
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
 - a module name: `python -m knowledge area <module>`
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
+- what to do at one moment of a task: `python -m knowledge guide <name>`; `list Guide` names each guide and what it holds
 - `help` describes every command; `check` runs every check; `types` lists the 30 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 198 of 2000 tokens
+first layer: 228 of 2000 tokens
 
 ## Health
-11 failing: reasons.doubled (1), reasons.loose (1), reasons.vague (1), structure (8). Run `check` for the details.
+12 failing: reasons.bad_when (1), reasons.doubled (1), reasons.loose (1), reasons.vague (1), structure (8). Run `check` for the details.
+warning: reasons.bare_mystery: reason unknown
 warning: reasons.broad: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: reasons.mechanism: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
+warning: reasons.mystery: reason unknown: Asked user; no reason given yet

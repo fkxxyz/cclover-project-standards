@@ -254,15 +254,22 @@ knowledge_born = Section(
             do="Note the convention or purpose no document states, which the next session would get wrong again",
         ),
         Case(when="You follow a pattern inferred from nearby code", do="Note the convention no document states"),
-        Case(when="The user explains why, or makes a trade-off", do="Note their purpose or trade-off, with its reason"),
+        Case(
+            when="The user states a durable need, decision, preference, or trade-off",
+            do="Note it with its reason, or mark what is inferred or unknown, to write before code changes",
+        ),
         Case(
             when="You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries",
             do="Note the object or summary that was missing: a defect of the project, not a detour of yours",
         ),
-        Point("Inside an authorized change, write each where it belongs.", why="The change affected it.", see=lambda: recording.placing),
         Point(
-            "In a session with no authorized change, end the reply with what was learned and where you would write it, and write it when the user says so.",
-            why="A decision still forming may be reversed by the next message.",
+            "When an authorized change begins, write each durable need, decision, preference, and convention from the conversation into requirements and architecture objects before editing code.",
+            why="Writing them first checks understanding against existing constraints before work starts.",
+            see=lambda: recording.placing,
+        ),
+        Point(
+            "In a session with no authorized change, write nothing and do not ask to record it.",
+            why="Unacted discussion holds decisions still forming and stays out of the repository.",
         ),
         Point("The report names what you wrote and where.", see=lambda: reporting.reporting),
     ),

@@ -130,6 +130,15 @@ class_gives_the_reason = Criterion(
     of=all_objects,
     tests=(F + "limits/expected/check.txt::dir_entries", F + "broken/expected/check.txt::faults.bare"),
 )
+unknown_reason_warns = Criterion(
+    summary="An object whose `because` holds an explicit `Unknown` reason passes `check` while warning in every briefing until replaced or removed, whereas `Unknown` does not satisfy `when`.",
+    of=all_objects,
+    tests=(
+        F + "reasons/expected/briefing.txt::reason unknown",
+        F + "reasons/expected/check.txt::reason unknown",
+        F + "reasons/expected/check.txt::reasons.bad_when",
+    ),
+)
 reason_carried_by_many_warns = Criterion(
     summary="Any object that more objects name as their reason than the project's `reason_limit` warns that it is probably several dimensions.",
     of=all_objects,
