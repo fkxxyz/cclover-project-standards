@@ -75,17 +75,17 @@ health_first = Criterion(
     manual="Read a fresh session's first reply in a project that has a briefing.",
 )
 no_briefing = Story(
-    summary="A project without a briefing does not block the task",
+    summary="A project without a briefing surfaces the risk without blocking routine tasks",
     of=briefing,
     user=users.user,
     situation=users.session_start,
-    want="In a project with no briefing, the task done and the cost of locating things reported, rather than the agent stopping to ask.",
-    so_that="I can weigh building one without being held up.",
+    want="In a project with no briefing, routine tasks done while making the lack of defense visible, recommending a briefing for maintained projects, and stopping before broad blind edits.",
+    so_that="I see how exposed the project is and can order a briefing without being held up on small tasks.",
 )
 locating_reported = Criterion(
-    summary="In a project with no briefing, the first reply says so and the report states what locating cost.",
+    summary="In a project with no briefing, the first reply states the lack of defense, maintained projects get locating cost and a briefing recommendation, and broad blind edits pause first.",
     of=no_briefing,
-    manual="Give a session a task in a project with no briefing and read its first reply and its report.",
+    manual="Give a session a task in a maintained project with no briefing and check its first reply, report, and behaviour before broad edits.",
 )
 build = Story(
     summary="A briefing built by design, not by copying",

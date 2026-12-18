@@ -216,10 +216,14 @@ briefing = Section(
         ),
         Principle(
             "A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.",
-            because=("Building a briefing is a migration, which is the user's to order.",),
+            because=(
+                "An unchecked repository is worse than a failing briefing: nothing catches drift, and every session rebuilds its map from searches.",
+                "Building a briefing is a migration, which is the user's to order, and read-only or throwaway repositories do not need one.",
+            ),
             so=(
-                'Open your first reply with "This project has no briefing", then do the task.',
-                "State in the report what locating cost you, so the user can weigh building one.",
+                'Open your first reply with "This project has no briefing" and state that there is no checked map or gate, so judgments rest on ad-hoc searches.',
+                "For a routine task proceed, and before broad or high-risk blind edits stop and ask whether to build a briefing first or proceed without one.",
+                "In a maintained project, state locating cost, recommend building a briefing against that recurring cost, and name the instruction that orders it; skip the recommendation in a third-party or throwaway repository.",
                 "A briefing that fails, misleads you, or exceeds its budget sends you to the briefing guidance before you go on.",
             ),
             see=(lambda: objectifying.building, lambda: refactoring.briefing_breaks),

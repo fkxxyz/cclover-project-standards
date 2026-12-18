@@ -179,11 +179,13 @@ So:
 **A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.** (`guide objectifying`, "Building a briefing"; `guide refactoring`, "When the briefing breaks")
 
 Because:
-1. Building a briefing is a migration, which is the user's to order.
+1. An unchecked repository is worse than a failing briefing: nothing catches drift, and every session rebuilds its map from searches.
+2. Building a briefing is a migration, which is the user's to order, and read-only or throwaway repositories do not need one.
 
 So:
-- Open your first reply with "This project has no briefing", then do the task.
-- State in the report what locating cost you, so the user can weigh building one.
+- Open your first reply with "This project has no briefing" and state that there is no checked map or gate, so judgments rest on ad-hoc searches.
+- For a routine task proceed, and before broad or high-risk blind edits stop and ask whether to build a briefing first or proceed without one.
+- In a maintained project, state locating cost, recommend building a briefing against that recurring cost, and name the instruction that orders it; skip the recommendation in a third-party or throwaway repository.
 - A briefing that fails, misleads you, or exceeds its budget sends you to the briefing guidance before you go on.
 
 ## Knowledge born in a session
