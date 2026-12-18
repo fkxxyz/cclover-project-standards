@@ -2,7 +2,7 @@
 
 from ._meta import Case, Page, Point, Principle, Section
 from .requirements import facts, product, users
-from .guides import coding, defects, environment, irreversible, objectifying, objects, recording, refactoring, reporting, verification  # the guides cite this page back, so they are cited lazily
+from .guides import coding, defects, environment, irreversible, objectifying, objects, recording, refactoring, reporting, schema, verification  # the guides cite this page back, so they are cited lazily
 
 skill = Page(
     summary="Keep the project under control across sessions, in its code and in the knowledge every next session starts from.",
@@ -27,6 +27,7 @@ routes = (
     lambda: verification.verification,
     lambda: objects.objects,
     lambda: recording.recording,
+    lambda: schema.schema,
     lambda: objectifying.objectifying,
     lambda: environment.environment,
     lambda: irreversible.irreversible,

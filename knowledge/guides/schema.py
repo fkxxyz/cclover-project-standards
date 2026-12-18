@@ -1,0 +1,167 @@
+from .._meta import Code, Guide, Point, Section
+from ..requirements import facts, users
+from .. import guides, skill
+
+schema = Guide(
+    summary="How to lay out a knowledge package, connect code objects and rules, subclass classes and relations, and author guides or rendered pages.",
+    when=users.knowledge_schema,
+    title="Knowledge schema, rules, and rendering",
+    why=(
+        "The meta-code enforces class contracts, relations, code checks and rendering, so knowing its hooks prevents failed runs and duplicated checks.",
+        "Keeping schema, rules and rendering separate from everyday object guidance keeps routine knowledge edits lean.",
+    ),
+)
+
+package = Section(
+    of=schema,
+    summary="The package",
+    items=(
+        Code(
+            "text",
+            (
+                "knowledge/             Python (`python -m knowledge`)   TypeScript (`node knowledge/main.ts`)",
+                "  _meta.py | _meta.ts  copied from this skill, never edited",
+                "  __init__.py          project = Project(name=...)      in main.ts: new Project({ name })",
+                "  __main__.py          main()                           in main.ts: await main(project)",
+                "  requirements/        requirements and facts, importing nothing from architecture",
+                "  architecture/        one file per kind, and a package or folder when a file grows too large",
+            ),
+        ),
+        Point(
+            "`Project` configures `name`, first-layer `budget` in estimated tokens, `where_budget` (default 8000), `reason_limit` (default 20), `check_timeout` (default 3s), and optional `command`.",
+            why="Setting `where_budget=None` or `reason_limit=None` disables those warnings, and `check` runs with no per-check timeout.",
+        ),
+        Point(
+            "Import direction is the layering.",
+            why="A file imports only what it references and Python refuses circular imports, so requirements and facts sit below decisions, decisions below modules, and modules below what names them.",
+        ),
+    ),
+)
+
+connected = Section(
+    of=schema,
+    summary="Staying connected to the code",
+    items=(
+        "An agent may read the briefing, search, and edit code without touching an object, and nothing in prose notices.",
+        Point(
+            "Every object that describes code checks itself against the code in the lightweight gate and every briefing, and what code states is derived rather than written.",
+            why="What is not written cannot drift.",
+            see=lambda: guides.verification.layers,
+        ),
+        Point(
+            "A class describing code subclasses `CodeObject` and implements abstract `check()`; code is reached through `check()`, never through a meta-code attribute.",
+            why=facts.modules_differ,
+            more=(
+                "Each project chooses how to check: directory and imports for Python, entry and compiler for TypeScript, or build target for native code.",
+                "A `Module` subclass implements `owns(path)` returning match length so `where` and area rollup map files to modules.",
+            ),
+        ),
+        Point(
+            "A whole-project invariant is a `Rule` subclass whose `check()` scans what it governs; override `warn()` on a `CodeObject` or `Rule` for non-blocking pressures.",
+            why="Warnings keep structural debt and migration gaps visible in every briefing's health line without halting unrelated commits.",
+            more=(
+                "A check or `warn()` that raises or exceeds `check_timeout` reports as a failure in the health line without breaking the briefing.",
+            ),
+        ),
+        Point(
+            "Any tracked or unignored Markdown file outside `Generated`, `Document`, and `Evidence` (its file and matching directory) fails the check by default.",
+            more=(
+                "Use `EveryFileIsDocument(glob=..., exclude=..., whitelist=...)` to extend or whitelist docs with a `Decision` or `Debt`, `EveryTestIsReferenced(glob, unmigrated)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
+            ),
+            see=lambda: guides.verification.coverage,
+        ),
+        Point(
+            "A known gap is a warning, never silence.",
+            why="A silent gap mistakes an unfinished knowledge system for a complete one, while failing the gate teaches projects to hide it.",
+            more=(
+                "Register pending prose with `Document(..., unmigrated=(...))` naming its arc42 chapters so those chapters pass while the warning stays visible until files leave; `clean` appears only with zero warnings.",
+                "What no check can see is whether a summary still matches the code.",
+            ),
+            see=lambda: skill.briefing,
+        ),
+    ),
+)
+
+classes = Section(
+    of=schema,
+    summary="Defining classes",
+    items=(
+        "`python -m knowledge types` prints every class and element with its question, arc42 chapter, flags, parameters, and relations; these rules govern extending them.",
+        Point(
+            "Declare subclass attributes as annotated fields with no decorator in Python, or use `new Class({...})` and `Base.with(...)` in TypeScript; fields without defaults become required constructor parameters.",
+            more=(
+                "Set `question` on a subclass to give it its own line in `types` (otherwise it is counted under its parent).",
+                "Override `tag()` for short query-line tags and `binding()` for edit-time constraints printed only by `where`; `show <name>` prints every field and relation by reflection.",
+                "Set `cascades = False` when ancestor entries should not repeat in child modules (`Debt` and `Evidence` do this by default).",
+            ),
+        ),
+        Point(
+            "Class flags set lifecycle and visibility: `chapter` binds an arc42 chapter, `collect` fails unreferenced objects, `acyclic` forbids cycles, `full` prints every instance in the briefing, and `anywhere` allows module-less objects.",
+            why="An arc42 chapter with no object fails unless an unmigrated `Document` covers it, and `anywhere` is reserved for system-wide objects or self-checked pointers.",
+            see=(lambda: guides.objects.lifecycles, lambda: guides.objects.layers),
+        ),
+        Point(
+            "`reasoned` names the field requiring an object reference (`because` or `when`), and `class_reason` gives a rule class one sentence explaining why every instance exists.",
+            why="Without `class_reason`, projects write one catch-all reason for every built-in rule instance; a class setting `class_reason` frees instances from needing `because` while still allowing an instance-specific one.",
+            more=(
+                "An inferred reason is a `provisional` premise warned until confirmed; when no reason is known even after asking, pass `Unknown(note)` in `because` (never `when`).",
+            ),
+        ),
+        Point(
+            "A `Module` follows a `Concept` by naming it in `because`, and a `Situation` is a user or agent moment distinct from a runtime `Scenario`.",
+            more=(
+                "A `Scenario` names modules or actors in `involves` and, once features exist, the stories, qualities, features, or goals it exists for in `serves`.",
+            ),
+        ),
+    ),
+)
+
+relations = Section(
+    of=schema,
+    summary="Relations",
+    items=(
+        "Every field holding objects declares one of seven relations in `relations`, constrained by `JOINS` (printed by `types`); a field with no relation or an unlisted pairing fails the check.",
+        Point(
+            "`COMPOSITION` (`parent`, `of`) defines acyclic part-whole rollup, and `USE` (`depends_on`) names module dependencies checked by layering rules.",
+        ),
+        Point(
+            "`SATISFY` (`satisfies`) names the module responsible for a feature, story, or quality before it is built, while `VERIFY` (`evidence`, and path-based `tests` on verifiable claims) proves a claim holds.",
+            why="Once a project has features, every area satisfies one and every feature is satisfied directly, through a story, or through a sub-feature.",
+        ),
+        Point(
+            "`APPLIES_TO` (`when`, `acts_for`, `user`, `agent`) scopes an object to the situation, user, or agent it serves.",
+        ),
+        Point(
+            "`RESTS_ON` (`because`, `serves`, `solves`, `concerns`, `involves`, `runs`, `uses`) means a target change requires re-judging the dependent.",
+        ),
+        Point(
+            "`TRACE` (`see`, `items`, `options`) is a citation or category only: it keeps targets from collection without placing an object in an area.",
+        ),
+    ),
+)
+
+rendering = Section(
+    of=schema,
+    summary="Guides and pages",
+    items=(
+        Point(
+            "A guide's, document's, or page's `when` references `Situation` objects so trigger wording has one source.",
+            why="A separate sentence restating the situation drifts apart; a `Document` may use a sentence only until requirements define situations.",
+        ),
+        Point(
+            "A `Guide` is agent-only (`guide <name>`), while a `Page` (`Generated`) renders a tracked file for a framework or person and fails `check` if missing or stale.",
+            why="Both compose `Section` objects whose `of` is the guide, page, or parent section and whose summary is the heading; edit objects and run `render`.",
+            see=lambda: guides.objectifying.files,
+        ),
+        Point(
+            "Sections render in creation order, and consecutive items of one kind form a single block.",
+            more=(
+                "Sentences form a paragraph, points and questions a list, steps a numbered list, and principles a bold claim with numbered premises and `so`.",
+                "Commands form a bash block, `Code` a fenced block in its language, `Case`/`Rejected`/`Measure` tables, and guides or documents a situation routing table.",
+            ),
+        ),
+        Point(
+            "`see` renders parenthetical citations (`guide <name>` and heading, page path and heading, or document path), and `Anchor` checks that a cited heading or bold opening still exists in a hand-written file.",
+        ),
+    ),
+)

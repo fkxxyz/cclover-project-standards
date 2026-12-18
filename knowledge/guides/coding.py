@@ -25,7 +25,7 @@ design_before_code = Section(
                 "When the task conflicts with an existing requirement or constraint, or missing motivation would change the design, stop before editing and put the conflict or likely motives with concrete options to the user.",
                 "When an unstated motive can be inferred safely without conflict, proceed and mark the inferred requirement `provisional=True`; if no reason is given even after asking, never invent one and record `Unknown(note)` instead.",
             ),
-            see=(lambda: skill.who_you_are, lambda: guides.objects.classes),
+            see=(lambda: skill.who_you_are, lambda: guides.schema.classes),
         ),
         Step(
             "Reassess as an architect.",
