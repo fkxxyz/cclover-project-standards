@@ -734,7 +734,9 @@ class Standard(KnowledgeObject):
 
 
 class Placement(CodeObject):
-    question = "Where does a kind of file or artifact belong in this repository, and why?"
+    question = (
+        "Where does a kind of file or artifact belong in this repository, and why?"
+    )
     reasoned = "because"
     anywhere = True
     relations = {"because": RESTS_ON}
@@ -2541,9 +2543,7 @@ def _governance_view(
         and (kind is None or (o.kind or type(o).class_kind) is kind)
     ]
     managed = [
-        o
-        for o in graph.objs
-        if isinstance(o, (Generated, Document)) and kind is None
+        o for o in graph.objs if isinstance(o, (Generated, Document)) and kind is None
     ]
     if standards:
         out += ["", "## Standard"]
@@ -2654,7 +2654,9 @@ def _where_for(graph: Graph, part: Module) -> tuple[str, dict, str]:
     within = " < ".join(graph.name_of[m] for m in up)
     weighed: dict = {}
     printed = "\n".join(
-        _group(graph, list(dict.fromkeys(members)), heading, binding=True, weigh=weighed)
+        _group(
+            graph, list(dict.fromkeys(members)), heading, binding=True, weigh=weighed
+        )
     )
     return printed, weighed, within
 
@@ -2949,7 +2951,7 @@ def _guide(graph, project, args):
     if len(hits) == 1:
         print(hits[0].markdown(), end="")
         return
-    own = ', '.join(map(_short, guides)) or 'none'
+    own = ", ".join(map(_short, guides)) or "none"
     standards = _standards_dir()
     if standards is None:
         raise SystemExit(
@@ -2967,7 +2969,9 @@ def _guide(graph, project, args):
         print(found.stdout, end="")
         return
     theirs = found.stderr.strip().rpartition("guides: ")[2] or "none"
-    raise SystemExit(f"no guide {args[0]}; guides: {own}; standards skill guides: {theirs}")
+    raise SystemExit(
+        f"no guide {args[0]}; guides: {own}; standards skill guides: {theirs}"
+    )
 
 
 @_command(
