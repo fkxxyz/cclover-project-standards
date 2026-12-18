@@ -173,9 +173,17 @@ Because:
 So:
 - Run the command the project's `AGENTS.md` names, by convention `python -m knowledge` or `node knowledge/main.ts`, and read all of it before any other action, the user's first instruction included.
 - Search after the briefing and its queries, for what they do not hold.
-- Read each query's output in full as well, because `head`, `tail` and `grep` drop what sorts last and raise nothing, and the part cut may be who the file serves.
 - Its health line says where the objects and the code disagree, and an anomaly already there is the user's to weigh, not yours to repair.
 - Your first reply in a project opens with that health line, so a skipped briefing shows.
+
+**Never cut the output of `python -m knowledge`, `node knowledge/main.ts` or their subcommands, with `head`, `tail`, `grep`, `sed`, `awk`, `cut`, `less` or any partial read.**
+
+Because:
+1. The knowledge system is not an ordinary reference document but the one map of the project checked against its code, and an agent knows the project only through it.
+2. Its start, middle and end are each dense information at a different level and dimension, and reading all of it often saves a great deal of exploration elsewhere.
+3. A cut line leaves no mark, so what you did not see reads as what does not exist.
+4. Work done from an incomplete map rests on judgments that are wrong and look sure, and the changes built on them take the project out of control, which is where loss of control mostly starts.
+5. Such a judgment is also given to the user as fact and decided on, so the error spreads with every decision.
 
 **A project with no briefing has no defense, and every judgment you make in it rests on a picture you assembled.** (`guide objectifying`, "Building a briefing"; `guide refactoring`, "When the briefing breaks")
 
