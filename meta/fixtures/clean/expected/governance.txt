@@ -14,4 +14,5 @@
 - governance.rules.every_doc: Every file under docs is named by an object
 
 ## Managed files
+- entry.agents [AGENTS.md]: Before any other action, run the command below and read all of it.
 - governance.rules.guide [docs/guide.md]: How to run the shop

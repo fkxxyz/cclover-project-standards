@@ -33,6 +33,10 @@ _born = (
     itertools.count()
 )  # creation order, which is the order a guide's sections are rendered in
 LIMIT = 240  # characters in one string: every string an object holds is one sentence
+BRIEFING_RULE = (
+    "Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed`, `awk`, `cut`, `less` or any partial read: "
+    "a cut leaves no mark, and work from an incomplete map is where a project's loss of control starts."
+)  # the one sentence every project's AGENTS.md carries beside the briefing command
 _BREAK = re.compile(r"[.!?][\"')\]`*]*\s+[A-Z\"'(`*]")
 
 
@@ -2277,6 +2281,16 @@ def _evaluate(
                 (
                     "structure",
                     f"{len(loose_docs)} {noun} **/*.md and no Document or Generated names them, first: {', '.join(loose_docs[:3])}",
+                )
+            )
+        entry = ROOT / "AGENTS.md"
+        if entry.is_file() and BRIEFING_RULE not in " ".join(
+            entry.read_text("utf-8").split()
+        ):
+            found.append(
+                (
+                    "structure",
+                    f"AGENTS.md lacks the reading rule for the briefing command: import `BRIEFING_RULE` from the meta-code and render it beside the command ({BRIEFING_RULE})",
                 )
             )
         answered = {c for o in graph.objs for c in o.chapter}

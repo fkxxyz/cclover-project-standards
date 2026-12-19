@@ -18,6 +18,12 @@ export const missing = new Page({
   path: "docs/missing.md",
   when: drifting,
 });
+export const entry = new Page({
+  summary: "Before any other action, run `python -m knowledge`.",
+  title: "Broken",
+  path: "AGENTS.md",
+  when: drifting,
+});
 
 export const long = new Section({
   of: missing,

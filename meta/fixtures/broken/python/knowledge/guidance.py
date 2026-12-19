@@ -3,6 +3,7 @@ from ._meta import Anchor, Document, Guide, Page, Point, Section, Situation
 drifting = Situation(summary="A rendered file may have drifted from its objects.")
 stale = Page(summary="Read when the file has drifted.", title="Stale", path="docs/stale.md", when=drifting)
 missing = Page(summary="Read when the file was never rendered.", title="Missing", path="docs/missing.md", when=drifting)
+entry = Page(summary="Before any other action, run `python -m knowledge`.", title="Broken", path="AGENTS.md", when=drifting)
 
 long = Section(
     of=missing,

@@ -20,7 +20,7 @@ Update knowledge objects before editing code.
 ## Areas
 - architecture.modules.store (6): Keeps the catalogue
 - architecture.modules.web (8): Serves pages to shoppers
-- (whole system) (5): architectural objects that touch no module
+- (whole system) (6): architectural objects that touch no module
 
 ## Ask further
 - a file or a symptom in hand: `python -m knowledge where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full

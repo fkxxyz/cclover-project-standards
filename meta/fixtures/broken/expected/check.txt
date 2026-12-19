@@ -57,6 +57,7 @@ needs.nobody: user and agent are both empty: name who operates this story
 faults.first: cycle: faults.first -> faults.second -> faults.first
 faults.left: cycle: faults.left -> faults.right -> faults.left
 structure: 1 file matches **/*.md and no Document or Generated names them, first: HAND.md
+structure: AGENTS.md lacks the reading rule for the briefing command: import `BRIEFING_RULE` from the meta-code and render it beside the command (Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed`, `awk`, `cut`, `less` or any partial read: a cut leaves no mark, and work from an incomplete map is where a project's loss of control starts.)
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

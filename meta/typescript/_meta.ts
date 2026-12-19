@@ -91,6 +91,10 @@ const META_FILE = fs.realpathSync(urlMod.fileURLToPath(import.meta.url));
 export const ROOT: string = pathMod.resolve(pathMod.dirname(META_FILE), "..");
 const NAMELESS = "(whole system)";
 export const LIMIT = 240;
+/** The one sentence every project's AGENTS.md carries beside the briefing command. */
+export const BRIEFING_RULE =
+  "Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed`, `awk`, `cut`, `less` or any partial read: " +
+  "a cut leaves no mark, and work from an incomplete map is where a project's loss of control starts.";
 const BREAK_RE = /[.!?]["')\]`*]*\s+[A-Z"'(`*]/;
 
 let bornCounter = 0;
@@ -3083,6 +3087,13 @@ async function evaluate(
       found.push([
         "structure",
         `${looseDocs.length} ${noun} **/*.md and no Document or Generated names them, first: ${looseDocs.slice(0, 3).join(", ")}`,
+      ]);
+    }
+
+    if (isFile("AGENTS.md") && !readText("AGENTS.md").split(/\s+/).filter(Boolean).join(" ").includes(BRIEFING_RULE)) {
+      found.push([
+        "structure",
+        `AGENTS.md lacks the reading rule for the briefing command: import \`BRIEFING_RULE\` from the meta-code and render it beside the command (${BRIEFING_RULE})`,
       ]);
     }
 

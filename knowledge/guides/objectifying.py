@@ -35,7 +35,7 @@ building = Section(
         ),
         Step(
             "Start minimal.",
-            how="Copy the meta-code, create `requirements/`, `architecture/` and `governance/` with goals, constraints, checked modules, placements, workflow and knowledge-maintenance standards, and reduce `AGENTS.md` to the briefing command.",
+            how="Copy the meta-code, create `requirements/`, `architecture/` and `governance/` with goals, constraints, modules, placements, workflow and maintenance standards, and reduce `AGENTS.md` to the briefing command and `BRIEFING_RULE`.",
             more=(
                 "Register legacy prose with `Document(..., because=debt, unmigrated=(...))` so every unmigrated file stays warned under a `Debt` until retired or replaced by objects.",
                 "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` warns until its `Decision` is its own.",

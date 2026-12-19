@@ -9,6 +9,9 @@
 ### Evidence (1)
 - architecture.modules.latency: A page renders in 120 ms on one core
 
+### Section (1)
+- entry.start: Start here
+
 ### Strategy (1)
 - architecture.goals.monolith: One deployable web application
 
