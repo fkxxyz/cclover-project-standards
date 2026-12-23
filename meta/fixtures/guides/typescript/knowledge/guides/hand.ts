@@ -1,4 +1,4 @@
-import { Anchor, Document } from "../_meta.ts";
+import { Anchor, Document } from "../_meta/index.ts";
 import * as facts from "./facts.ts";
 
 export const hand = new Document({

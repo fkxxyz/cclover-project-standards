@@ -1,4 +1,4 @@
-import { Decision, Fact, Situation } from "../_meta.ts";
+import { Decision, Fact, Situation } from "../_meta/index.ts";
 
 export const changing = new Situation({ summary: "An agent is about to change anything." });
 export const releasing = new Situation({ summary: "An agent is about to cut a release." });

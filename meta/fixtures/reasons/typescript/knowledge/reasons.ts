@@ -10,7 +10,7 @@ import {
   QualityKind,
   Situation,
   Unknown,
-} from "./_meta.ts";
+} from "./_meta/index.ts";
 
 export class Area extends Module {
   override check() {

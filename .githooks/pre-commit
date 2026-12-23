@@ -2,4 +2,4 @@
 set -e
 python3 -m knowledge check
 basedpyright
-tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module esnext --moduleResolution bundler --target esnext meta/typescript/_meta.ts
+tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --module esnext --moduleResolution bundler --target esnext meta/typescript/_meta/index.ts

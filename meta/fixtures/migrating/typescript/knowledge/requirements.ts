@@ -1,4 +1,4 @@
-import { Criterion, Fact, Quality } from "./_meta.ts";
+import { Criterion, Fact, Quality } from "./_meta/index.ts";
 
 export const fast = new Quality({ summary: "A page answers quickly" });
 export const one_minute = new Criterion({

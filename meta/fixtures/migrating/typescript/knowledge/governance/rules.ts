@@ -1,4 +1,4 @@
-import { Document, EveryFileIsDocument, EveryTestIsReferenced } from "../_meta.ts";
+import { Document, EveryFileIsDocument, EveryTestIsReferenced } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { migration_debt, server_side } from "../architecture/modules.ts";
 

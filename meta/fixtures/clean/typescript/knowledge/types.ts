@@ -1,4 +1,4 @@
-import { Actor, Module, field, isDir } from "./_meta.ts";
+import { Actor, Module, field, isDir } from "./_meta/index.ts";
 
 export class Customer extends Actor {
   override check() {

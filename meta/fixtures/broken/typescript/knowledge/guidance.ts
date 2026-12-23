@@ -1,4 +1,4 @@
-import { Anchor, Document, Guide, KnowledgeObject, Page, Point, Section, Situation } from "./_meta.ts";
+import { Anchor, Document, Guide, KnowledgeObject, Page, Point, Section, Situation } from "./_meta/index.ts";
 
 class NameError extends Error {}
 const gone = (): KnowledgeObject => {

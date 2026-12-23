@@ -23,7 +23,7 @@ import {
   Standard,
   Strategy,
   Term,
-} from "./_meta.ts";
+} from "./_meta/index.ts";
 
 class ValueError extends Error {}
 

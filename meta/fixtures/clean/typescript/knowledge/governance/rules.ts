@@ -1,4 +1,4 @@
-import { Document, EveryFileIsDocument } from "../_meta.ts";
+import { Document, EveryFileIsDocument } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { server_side } from "../architecture/modules.ts";
 

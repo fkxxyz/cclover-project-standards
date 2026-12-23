@@ -1,4 +1,4 @@
-import { Concept, Debt, Decision, Evidence, Node, Rejected, Scenario } from "../_meta.ts";
+import { Concept, Debt, Decision, Evidence, Node, Rejected, Scenario } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { Directory } from "../types.ts";
 import { monolith, sell, shopper } from "./goals.ts";

@@ -1,4 +1,4 @@
-import { BRIEFING_RULE, Command, Page, Section, Situation } from "./_meta.ts";
+import { BRIEFING_RULE, Command, Page, Section, Situation } from "./_meta/index.ts";
 
 export const starting = new Situation({ summary: "An agent session starts in this repository." });
 export const agents = new Page({

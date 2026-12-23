@@ -15,14 +15,13 @@ from .._meta import (
     FileLineLimit,
     GovernanceKind,
     Guide,
-    Oversize,
     Quality,
     Rule,
     Scenario,
     guide_name,
     objects,
 )
-from ..architecture import debts, decisions, modules, strategies
+from ..architecture import decisions, modules, strategies
 from ..requirements.features import engineering, governance, knowledge_system
 
 
@@ -162,9 +161,6 @@ file_lines = FileLineLimit(
     because=(engineering.file_lines_guarded, decisions.size_ratchet),
     globs=("**/*.py", "**/*.ts", "meta/test", "meta/update"),
     exclude=("knowledge/_meta/**", "meta/fixtures/**"),
-    whitelist={
-        "meta/typescript/_meta.ts": Oversize(debts.typescript_unsplit, 4182),
-    },
 )
 directory_entries = DirectoryFileLimit(
     summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless whitelisted with a reason.",

@@ -1,4 +1,4 @@
-import { Constraint, Goal, Strategy, Term } from "../_meta.ts";
+import { Constraint, Goal, Strategy, Term } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { Customer } from "../types.ts";
 

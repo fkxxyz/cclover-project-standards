@@ -1,4 +1,4 @@
-import { Agent, Criterion, Feature, Story, User } from "./_meta.ts";
+import { Agent, Criterion, Feature, Story, User } from "./_meta/index.ts";
 import { whole } from "./faults.ts";
 
 export const who = new User({ summary: "Someone" });

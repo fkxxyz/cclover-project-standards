@@ -1,4 +1,4 @@
-import { Constraint, Goal, Strategy } from "../_meta.ts";
+import { Constraint, Goal, Strategy } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 
 export const sell = new Goal({

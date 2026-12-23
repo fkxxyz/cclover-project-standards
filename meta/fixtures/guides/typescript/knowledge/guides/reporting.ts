@@ -1,4 +1,4 @@
-import { Code, Command, Document, Page, Point, Principle, Section } from "../_meta.ts";
+import { Code, Command, Document, Page, Point, Principle, Section } from "../_meta/index.ts";
 import * as facts from "./facts.ts";
 import * as working from "./working.ts";
 

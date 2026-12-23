@@ -1,4 +1,4 @@
-import { Case, Code, Guide, Measure, Point, Question, Rejected, Section, Step } from "../_meta.ts";
+import { Case, Code, Guide, Measure, Point, Question, Rejected, Section, Step } from "../_meta/index.ts";
 import * as facts from "./facts.ts";
 import * as hand from "./hand.ts";
 import * as reporting from "./reporting.ts";

@@ -1,4 +1,4 @@
-import { Module, Standard, field, pathExists } from "./_meta.ts";
+import { Module, Standard, field, pathExists } from "./_meta/index.ts";
 import * as facts from "./guides/facts.ts";
 
 export class Part extends Module.with({

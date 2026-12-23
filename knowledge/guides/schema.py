@@ -20,7 +20,7 @@ package = Section(
             "text",
             (
                 "knowledge/             Python (`python -m knowledge`)   TypeScript (`node knowledge/main.ts`)",
-                "  _meta/ | _meta.ts    copied from this skill, never edited",
+                "  _meta/               copied from this skill, never edited",
                 "  __init__.py          project = Project(name=...)      in main.ts: new Project({ name })",
                 "  __main__.py          main()                           in main.ts: await main(project)",
                 "  requirements/        requirements and facts, importing nothing from architecture or governance",

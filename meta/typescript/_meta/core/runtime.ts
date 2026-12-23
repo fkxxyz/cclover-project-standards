@@ -1,0 +1,100 @@
+/** The one home of ambient state: where the project is, its settings, and the state of this run. */
+
+import { fs, pathMod, urlMod } from "./node.ts";
+
+const RUNTIME_FILE = fs.realpathSync(urlMod.fileURLToPath(import.meta.url));
+/** The meta-code's own directory, the knowledge package holding it, and the project's root. */
+const META: string = pathMod.dirname(pathMod.dirname(RUNTIME_FILE));
+export const PACKAGE: string = pathMod.dirname(META);
+export const ROOT: string = pathMod.dirname(PACKAGE);
+
+export function isMeta(file: string): boolean {
+  return file.startsWith(META + pathMod.sep);
+}
+
+export interface ProjectInit {
+  name: string;
+  budget: number;
+  check_timeout?: number;
+  where_budget?: number | null;
+  reason_limit?: number | null;
+  command?: string;
+}
+
+export class Project {
+  readonly name: string;
+  readonly budget: number;
+  readonly check_timeout: number;
+  readonly where_budget: number | null;
+  readonly reason_limit: number | null;
+  readonly command: string;
+
+  constructor(init: ProjectInit) {
+    this.name = init.name;
+    this.budget = init.budget;
+    this.check_timeout = init.check_timeout ?? 3;
+    this.where_budget = init.where_budget === undefined ? 8000 : init.where_budget;
+    this.reason_limit = init.reason_limit === undefined ? 20 : init.reason_limit;
+    this.command = init.command ?? "node knowledge/main.ts";
+  }
+}
+
+/** What the layers below the graph read of it. */
+interface LoadedGraph {
+  readonly objs: readonly any[];
+  readonly nameOf: ReadonlyMap<any, string>;
+}
+
+interface Run {
+  graph: LoadedGraph | null;
+  project: Project | null;
+  cache: Map<unknown, unknown> | null; // scans shared within one evaluation
+  created: any[]; // every knowledge object, in the order it was created
+  classes: Set<any>; // every class of knowledge object
+}
+
+const run: Run = { graph: null, project: null, cache: null, created: [], classes: new Set() };
+
+export function created(): any[] {
+  return run.created;
+}
+
+export function forgetCreated(): void {
+  run.created = [];
+}
+
+export function knownClasses(): Set<any> {
+  return run.classes;
+}
+
+export function currentGraph(): LoadedGraph | null {
+  return run.graph;
+}
+
+/** Sets the graph and the project that the objects of this run see. */
+export function activate(graph: LoadedGraph, project: Project): void {
+  run.graph = graph;
+  run.project = project;
+}
+
+export function runnerCommand(): string {
+  return run.project ? run.project.command : "node knowledge/main.ts";
+}
+
+/** One evaluation of the project: its graph and settings apply and each scan of the files is made once. */
+export async function evaluating<T>(graph: LoadedGraph, project: Project, body: () => Promise<T>): Promise<T> {
+  const previous = { graph: run.graph, project: run.project, cache: run.cache };
+  Object.assign(run, { graph, project, cache: new Map() });
+  try {
+    return await body();
+  } finally {
+    Object.assign(run, previous);
+  }
+}
+
+/** `scan()`, computed once per evaluation under `key`. */
+export function scanned<T>(key: unknown, scan: () => T): T {
+  if (run.cache === null) return scan();
+  if (!run.cache.has(key)) run.cache.set(key, scan());
+  return run.cache.get(key) as T;
+}

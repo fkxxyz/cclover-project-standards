@@ -10,7 +10,7 @@ import {
   Situation,
   Story,
   User,
-} from "./_meta.ts";
+} from "./_meta/index.ts";
 import * as goals from "./architecture/goals.ts";
 
 export const abandoned = new Problem({ summary: "Shoppers leave when paying takes more than one page" });

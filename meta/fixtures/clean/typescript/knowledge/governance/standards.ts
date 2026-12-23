@@ -1,4 +1,4 @@
-import { GovernanceKind, Placement, Standard } from "../_meta.ts";
+import { GovernanceKind, Placement, Standard } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { sell } from "../architecture/goals.ts";
 
