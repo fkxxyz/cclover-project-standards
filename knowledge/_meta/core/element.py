@@ -104,6 +104,8 @@ def item_problems(field: str, raw) -> list[str]:
 
 
 def _held(value) -> str:
+    if isinstance(value, (tuple, list)):
+        return "a nested sequence"
     return (
         type(value).__name__
         if isinstance(value, (Element, KnowledgeObject))

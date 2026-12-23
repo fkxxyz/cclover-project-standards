@@ -3,5 +3,8 @@
   "include": [
     "knowledge",
     "meta/python"
+  ],
+  "executionEnvironments": [
+    { "root": "meta/python", "reportPrivateUsage": "error" }
   ]
 }

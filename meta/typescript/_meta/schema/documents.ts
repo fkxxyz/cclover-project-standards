@@ -83,7 +83,7 @@ export class Document extends CodeObject.with(
     return [`${files} Debt-backed document${files !== 1 ? "s" : ""} at ${this.path}, to become objects or retire`];
   }
 
-  override covers(): string[] {
+  override coveredPaths(): string[] {
     const norm = normRel(this.path).replace(/\/+$/, "");
     return norm ? [norm, norm + "/"] : [norm];
   }
@@ -118,7 +118,7 @@ export abstract class Generated extends CodeObject.with(
 
   abstract render(): string;
 
-  override covers(): string[] {
+  override coveredPaths(): string[] {
     return [normRel(this.path)];
   }
 
@@ -233,6 +233,8 @@ export class Section extends KnowledgeObject.with(
   }
 
   lines(whole: Guide | Page, level: number): string[] {
+    const [problem] = this.items.flatMap((item, i) => itemProblems(`items[${i}]`, item));
+    if (problem) throw new TypeError(`${currentGraph().nameOf.get(this)}: ${problem}`);
     const out: string[] = ["", `${"#".repeat(level)} ${this.summary}`];
     const items = this.items.map(resolve);
     let i = 0;
@@ -283,7 +285,7 @@ registerClass(Anchor);
 function sectionsOf(whole: Guide | Page | Section): Section[] {
   return objects()
     .filter((o): o is Section => o instanceof Section && resolve(o.of) === whole)
-    .sort((a, b) => a._order - b._order);
+    .sort((a, b) => a.creationOrder() - b.creationOrder());
 }
 
 /** The kind of a guide or a document placed among a section's items: a run of them is a table of what to read when. */

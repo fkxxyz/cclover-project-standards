@@ -14,7 +14,7 @@ export const DOCUMENT_GLOB = "**/*.md";
 
 /** The project files matching a glob that no object accounts for. */
 export function unregistered(globs: readonly string[]): string[] {
-  const covered = objects().flatMap((o) => o.covers());
+  const covered = objects().flatMap((o) => o.coveredPaths());
   const exact = new Set(covered.filter((c) => !c.endsWith("/")));
   const prefixes = covered.filter((c) => c.endsWith("/"));
   return projectFiles().filter(

@@ -61,7 +61,7 @@ def _bound_names(package: str) -> dict:
         if mod is None or not modname.startswith(package + ".") or _is_meta(modname):
             continue
         for key, val in list(vars(mod).items()):
-            if isinstance(val, KnowledgeObject) and val._home == mod.__file__:
+            if isinstance(val, KnowledgeObject) and val.defined_in() == mod.__file__:
                 bound.setdefault(val, []).append(f"{modname[len(package) + 1 :]}.{key}")
     return bound
 

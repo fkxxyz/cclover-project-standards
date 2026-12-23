@@ -77,7 +77,7 @@ class Document(CodeObject):
             f"{files} Debt-backed document{'s' * (files != 1)} at {self.path}, to become objects or retire"
         ]
 
-    def covers(self):
+    def covered_paths(self):
         path = Path(self.path).as_posix().rstrip("/")
         return (path, path + "/") if path else (path,)
 
@@ -104,7 +104,7 @@ class Generated(CodeObject):
     @abstractmethod
     def render(self) -> str: ...
 
-    def covers(self):
+    def covered_paths(self):
         return (Path(self.path).as_posix(),)
 
     def cite(self, whole):
@@ -208,6 +208,9 @@ class Section(KnowledgeObject):
         return self.of if isinstance(self.of, (Guide, Page)) else self.of.whole()
 
     def lines(self, whole, level: int) -> list[str]:
+        for i, item in enumerate(self.items):
+            for problem in item_problems(f"items[{i}]", item):
+                raise TypeError(f"{current_graph().name_of[self]}: {problem}")
         out = ["", f"{'#' * level} {self.summary}"]
         for kind, run in itertools.groupby(map(resolve, self.items), run_kind):
             out.append("")
@@ -257,7 +260,7 @@ class Anchor(CodeObject):
 def sections_of(whole) -> list:
     return sorted(
         (o for o in objects() if isinstance(o, Section) and o.of is whole),
-        key=lambda o: o._order,
+        key=lambda o: o.creation_order(),
     )
 
 

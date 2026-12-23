@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/kinds.py:4: TypeError: field `check` hides the method KnowledgeObject.check(); rename the field

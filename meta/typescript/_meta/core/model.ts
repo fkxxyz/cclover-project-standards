@@ -135,8 +135,8 @@ export abstract class KnowledgeObject {
 
   readonly summary!: string;
   readonly text!: string | readonly string[];
-  readonly _homeFile: string;
-  readonly _order: number;
+  private readonly _homeFile: string;
+  private readonly _order: number;
 
   constructor(init: BaseInit) {
     const cls = new.target;
@@ -167,6 +167,15 @@ export abstract class KnowledgeObject {
     this._homeFile = captureCallerFile();
     this._order = created().length;
     created().push(this);
+  }
+
+  /** The file that created the object. */
+  definedIn(): string {
+    return this._homeFile;
+  }
+
+  creationOrder(): number {
+    return this._order;
   }
 
   check(): readonly string[] | Promise<readonly string[]> {
@@ -207,7 +216,7 @@ export abstract class KnowledgeObject {
   }
 
   /** The project paths this object accounts for as documents; one ending in `/` covers all below it. */
-  covers(): readonly string[] {
+  coveredPaths(): readonly string[] {
     return [];
   }
 
@@ -235,6 +244,13 @@ export abstract class KnowledgeObject {
   ) => InstanceType<TBase> & InferProps<S>) &
     Omit<TBase, "prototype"> {
     const Base = this as unknown as typeof KnowledgeObject;
+    for (const key of Object.keys(ownSchema)) {
+      for (let cur: any = Base; cur?.prototype; cur = Object.getPrototypeOf(cur)) {
+        if (key !== "constructor" && typeof Object.getOwnPropertyDescriptor(cur.prototype, key)?.value === "function") {
+          throw new TypeError(`field \`${key}\` hides the method ${cur.name}.${key}(); rename the field`);
+        }
+      }
+    }
     abstract class Extended extends (Base as any) {
       static _synthetic = true;
       static ownSchema = ownSchema;

@@ -2,8 +2,10 @@
 
 import dataclasses
 import enum
+import inspect
 import re
 import sys
+import types
 from abc import ABC, abstractmethod
 from typing import ClassVar, cast, dataclass_transform
 
@@ -90,10 +92,14 @@ class KnowledgeObject(ABC):
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
+        for name in inspect.get_annotations(cls):
+            for base in cls.__mro__[1:]:
+                if isinstance(vars(base).get(name), (types.FunctionType, classmethod, staticmethod, property)):
+                    raise TypeError(f"field `{name}` hides the method {base.__name__}.{name}(); rename the field")
         dataclasses.dataclass(cls, eq=False, repr=False, kw_only=True)
 
     def __post_init__(self):
-        frame = sys._getframe(1)
+        frame = sys._getframe(1)  # pyright: ignore[reportPrivateUsage]
         while frame and (
             frame.f_code.co_filename == "<string>" or _is_meta(frame.f_globals)
         ):
@@ -103,6 +109,13 @@ class KnowledgeObject(ABC):
         )  # the file that created it
         self._order = len(created())
         created().append(self)
+
+    def defined_in(self) -> str:
+        """The file that created the object."""
+        return self._home
+
+    def creation_order(self) -> int:
+        return self._order
 
     def check(self) -> list[str]:
         return []
@@ -135,7 +148,7 @@ class KnowledgeObject(ABC):
         """What renders this object among a section's items: consecutive items of one kind form one block."""
         return type(self)
 
-    def covers(self) -> tuple[str, ...]:
+    def covered_paths(self) -> tuple[str, ...]:
         """The project paths this object accounts for as documents; one ending in `/` covers all below it."""
         return ()
 

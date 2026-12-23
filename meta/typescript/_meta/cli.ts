@@ -71,7 +71,7 @@ export async function load(project: Project): Promise<Graph> {
         registerClassChain(val);
       } else if (typeof val === "function" && val.prototype instanceof Element) {
         Element.register(val);
-      } else if (val instanceof KnowledgeObject && val._homeFile === file) {
+      } else if (val instanceof KnowledgeObject && val.definedIn() === file) {
         const list = bound.get(val) ?? [];
         list.push(`${modPrefix}.${key}`);
         bound.set(val, list);

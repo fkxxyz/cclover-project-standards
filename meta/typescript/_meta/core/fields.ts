@@ -46,6 +46,9 @@ export type InferInit<S extends SchemaRecord> = Simplify<
     { [K in OptionalKeys<S>]?: FieldType<S[K]> }
 >;
 
+/** The optional fields, as an element's last argument. */
+export type Options<S extends SchemaRecord> = { [K in OptionalKeys<S>]?: FieldType<S[K]> };
+
 export type InferProps<S extends SchemaRecord> = Simplify<{
   readonly [K in keyof S]: FieldType<S[K]>;
 }>;

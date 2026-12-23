@@ -12,10 +12,7 @@ export const server_side = new Decision({
   because: [sell, latency, monolith, () => requirements.slow_kills],
   options: [
     "render in the browser",
-    new Rejected("static HTML files", {
-      why: "Cart totals must reflect live stock on each load.",
-      see: latency,
-    }),
+    new Rejected("static HTML files", "Cart totals must reflect live stock on each load.", { see: latency }),
   ],
 });
 export const cache = new Concept({

@@ -20,12 +20,8 @@ export const order = new Section({
       more: ["Delete what is false.", "Write the state, not the change."],
       see: () => reporting.form,
     }),
-    new Case({
-      when: "A document is too rotten to rewrite",
-      do: "Report it as a finding",
-      see: hand.the_rule,
-    }),
-    new Case({ when: "The change is cheap", do: "Make it" }),
+    new Case("A document is too rotten to rewrite", "Report it as a finding", { see: hand.the_rule }),
+    new Case("The change is cheap", "Make it"),
   ],
 });
 
@@ -45,10 +41,8 @@ export const weighed = new Section({
   of: working,
   summary: "Weighed",
   items: [
-    new Rejected("Move the bars", {
-      why: "It tests the alpha's boundaries as well as its timing.",
-    }),
-    new Rejected("A random draw", { why: "It needs a seed to reproduce." }),
+    new Rejected("Move the bars", "It tests the alpha's boundaries as well as its timing."),
+    new Rejected("A random draw", "It needs a seed to reproduce."),
     new Measure("Recomputing history after a deploy", 23, {
       unit: "s",
       method: "Six years of minute bars",

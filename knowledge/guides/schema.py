@@ -99,6 +99,8 @@ classes = Section(
         Point(
             "Declare subclass attributes as annotated fields with no decorator in Python, or use `new Class({...})` and `Base.with(...)` in TypeScript; fields without defaults become required constructor parameters.",
             more=(
+                "No field may take the name of a method of a base class.",
+                "An element takes its required fields positionally, and in TypeScript the others in one options object after them.",
                 "Set `question` on a subclass to give it its own line in `types` (otherwise it is counted under its parent).",
                 "Override `tag()` for short query-line tags and `binding()` for edit-time constraints printed only by `where`; `show <name>` prints every field and relation by reflection.",
                 "Set `cascades = False` when ancestor entries should not repeat in child modules (`Debt` and `Evidence` do this by default).",

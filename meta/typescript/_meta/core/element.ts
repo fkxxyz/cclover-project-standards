@@ -1,6 +1,6 @@
 /** The base of every element, and what reads any element: its kind in a section, its citation and how `show` prints it. */
 
-import { type SchemaRecord } from "./fields.ts";
+import { schemaOf, type SchemaRecord } from "./fields.ts";
 import { Kind, KnowledgeObject, Relation, many, resolve, type Names, type RunKind } from "./model.ts";
 
 // An element is a value inside an object's field, not an object: it has no name of its own and is reached through
@@ -32,8 +32,27 @@ export abstract class Element {
     return [...Element.registry];
   }
 
-  constructor() {
-    Element.register(new.target);
+  /** Assigns the fields of the class's schema: the required ones from the arguments in order, the rest by name from
+   * one options object after them. */
+  constructor(...args: unknown[]) {
+    const cls = new.target;
+    Element.register(cls);
+    const schema = schemaOf(cls);
+    const required = Object.keys(schema).filter((key) => !schema[key]!.optional);
+    const options = args[required.length] ?? {};
+    const form = `${cls.name} takes (${required.join(", ")}) positionally and the rest in one options object`;
+    if (args.length > required.length + 1 || !isPlainObject(options)) throw new TypeError(form);
+    for (const key of Object.keys(options)) {
+      if (!schema[key]?.optional) throw new TypeError(`${form}: '${key}' is not an option`);
+    }
+    for (const [key, spec] of Object.entries(schema)) {
+      const at = required.indexOf(key);
+      const value = at < 0 ? options[key] : args[at];
+      if (at >= 0 && (value === undefined || (isPlainObject(value) && key in value))) {
+        throw new TypeError(`${form}: '${key}' is missing`);
+      }
+      (this as Record<string, unknown>)[key] = value === undefined ? spec.defaultValue : value;
+    }
   }
 
   /** The element as `show` prints it, `names` giving each object's name. */
@@ -50,6 +69,10 @@ export abstract class Element {
   runKind(): Partial<RunKind> {
     return this.constructor as unknown as Partial<RunKind>;
   }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 }
 
 const SENTENCES: RunKind = { renderRun: (run) => [(run as string[]).join(" ")] };
@@ -115,6 +138,7 @@ export function itemProblems(field: string, raw: unknown): string[] {
 }
 
 function held(value: unknown): string {
+  if (Array.isArray(value)) return "a nested sequence";
   return value instanceof Element || value instanceof KnowledgeObject ? value.constructor.name : "a plain value";
 }
 

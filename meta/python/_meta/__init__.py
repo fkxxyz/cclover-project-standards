@@ -32,11 +32,13 @@ from .core.model import (
     CodeObject,
     KnowledgeObject,
     Relation,
+    many,
     resolve,
     sentence_problem,
     tests_of,
 )
 from .core.runtime import ROOT, Project, current_graph, objects
+from .graph import Graph
 from .rules.coverage import EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced
 from .rules.limits import DirectoryFileLimit, FileLineLimit
 from .rules.whitelist import Oversize
@@ -111,6 +113,7 @@ __all__ = [
     "FileLineLimit",
     "Generated",
     "Goal",
+    "Graph",
     "GovernanceKind",
     "Guide",
     "KnowledgeObject",
@@ -159,6 +162,7 @@ __all__ = [
     "import_error",
     "load",
     "main",
+    "many",
     "objects",
     "project_files",
     "relative_path",

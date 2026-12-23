@@ -117,7 +117,7 @@ class Graph(LoadedGraph):
         homes = {}
         for o in self.objs:
             if not isinstance(o, Module):
-                module = of_file(o._home)
+                module = of_file(o.defined_in())
                 if module is not None and module is not root:
                     homes[o] = module
         return homes

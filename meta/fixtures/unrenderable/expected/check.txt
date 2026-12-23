@@ -1,0 +1,16 @@
+guidance.printed: check raised TypeError: guidance.steps: items[1]: holds a nested sequence, which renders nothing: a section holds sentences, elements that print, guides and documents
+guidance.steps: items[1]: holds a nested sequence, which renders nothing: a section holds sentences, elements that print, guides and documents
+structure: arc42 chapter 2 has no object
+structure: arc42 chapter 3 has no object
+structure: arc42 chapter 4 has no object
+structure: arc42 chapter 5 has no object
+structure: arc42 chapter 6 has no object
+structure: arc42 chapter 7 has no object
+structure: arc42 chapter 8 has no object
+structure: arc42 chapter 9 has no object
+structure: arc42 chapter 10 has no object
+structure: arc42 chapter 11 has no object
+structure: arc42 chapter 12 has no object
+structure: governance kind layout has no object
+structure: governance kind workflow has no object
+structure: governance kind knowledge has no object

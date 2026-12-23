@@ -17,7 +17,7 @@ DOCUMENT_GLOB = (
 
 def unregistered(globs: tuple) -> list[str]:
     """The project files matching a glob that no object accounts for."""
-    covered = [c for o in objects() for c in o.covers()]
+    covered = [c for o in objects() for c in o.covered_paths()]
     exact = {c for c in covered if not c.endswith("/")}
     prefixes = tuple(c for c in covered if c.endswith("/"))
     return [

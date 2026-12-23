@@ -166,7 +166,7 @@ class Evidence(KnowledgeObject):
     def check(self):
         return missing_path(self.material)
 
-    def covers(self):
+    def covered_paths(self):
         material = Path(self.material)
         # the entry's own directory: beside `topic.md` the directory `topic/`, around `topic/README.md` that directory
         home = (

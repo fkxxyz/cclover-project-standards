@@ -4,9 +4,15 @@ import { globMatch } from "../core/files.ts";
 import { KnowledgeObject, RESTS_ON, Relation, resolve, type Names, type Ref } from "../core/model.ts";
 import { cmpStr } from "../core/text.ts";
 import { Element, showItem } from "../core/element.ts";
-import { field, type SchemaRecord } from "../core/fields.ts";
+import { field, type InferProps, type Options } from "../core/fields.ts";
 import { Debt, Decision, type ReasonItem } from "../schema/architecture.ts";
 
+const oversizeFields = {
+  debt: field<Ref<KnowledgeObject>>(),
+  lines: field<number>(),
+};
+
+export interface Oversize extends InferProps<typeof oversizeFields> {}
 export class Oversize extends Element {
   static {
     Element.register(this);
@@ -14,26 +20,10 @@ export class Oversize extends Element {
   static override readonly doc =
     "A file's size debt: the Debt that carries it, and the exact line count carried.";
   static override readonly relations: Record<string, Relation> = { debt: RESTS_ON };
-  static override readonly ownSchema: SchemaRecord = {
-    debt: field<Ref<KnowledgeObject>>(),
-    lines: field<number>(),
-  };
+  static override readonly ownSchema = oversizeFields;
 
-  readonly debt: Ref<KnowledgeObject>;
-  readonly lines: number;
-
-  constructor(
-    debtOrInit: Ref<KnowledgeObject> | { debt: Ref<KnowledgeObject>; lines: number },
-    lines?: number,
-  ) {
-    super();
-    const init =
-      debtOrInit instanceof KnowledgeObject || typeof debtOrInit !== "object"
-        ? { debt: debtOrInit, lines }
-        : debtOrInit;
-    if (init.lines === undefined) throw new TypeError("Oversize missing required argument: 'lines'");
-    this.debt = init.debt;
-    this.lines = init.lines;
+  constructor(debt: Ref<KnowledgeObject>, lines: number) {
+    super(debt, lines);
   }
 
   override shown(names: Names): string {

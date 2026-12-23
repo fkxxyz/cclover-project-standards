@@ -139,7 +139,7 @@ export class Graph implements LoadedGraph {
     const rootOwner = ofFile(entryFile);
     for (const o of this.objs) {
       if (!(o instanceof Module)) {
-        const mod = ofFile(o._homeFile);
+        const mod = ofFile(o.definedIn());
         if (mod !== null && mod !== rootOwner) {
           this.home.set(o, mod);
         }

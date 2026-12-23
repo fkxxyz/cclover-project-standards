@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/commands.ts:3: TypeError: Command takes (line) positionally and the rest in one options object: 'line' is missing

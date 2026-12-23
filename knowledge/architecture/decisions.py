@@ -258,7 +258,7 @@ public_surface = Decision(
     because=(knowledge_system.extensible_warnings, layered_meta),
     options=(
         "Projects importing underscore names or inner files, which turns every internal rename into a break in their code",
-        "Exporting the graph, the element base and the inspectors too, which makes each a promise no project has asked for",
+        "Exporting the element base and the inspectors too, which makes each a promise no project has asked for",
     ),
     text=(
         "Both languages export the same set, and TypeScript adds only what its own knowledge needs: `field`, types and file helpers.",

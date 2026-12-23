@@ -202,7 +202,7 @@ export class Evidence extends KnowledgeObject.with({
     return missingPath(this.material);
   }
 
-  override covers(): string[] {
+  override coveredPaths(): string[] {
     const material = normRel(this.material);
     // the entry's own directory: beside `topic.md` the directory `topic/`, around `topic/README.md` that directory
     const home =

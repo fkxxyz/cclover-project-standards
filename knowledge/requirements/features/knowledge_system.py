@@ -158,7 +158,14 @@ unprintable_fails = Criterion(
         F + "reasons/cases::guide-bad-when 1 guide bad_when",
         F + "dangling/cases::guide-dangling 1 guide dangling",
         F + "dangling/cases::render-dangling 1 render",
+        F + "unrenderable/expected/check.txt::renders nothing",
+        F + "unrenderable/cases::guide-nested 1 guide nested",
     ),
+)
+misdeclared = Criterion(
+    summary="A field that would hide a method, or an element constructed in a form other than its own, fails at import and says why.",
+    of=all_objects,
+    tests=(F + "shadow/cases::briefing 1", F + "construction/cases::briefing 1"),
 )
 document_reason_is_its_own = Criterion(
     summary="A `Document` whose every reason also excuses another `Document` warns that it excuses neither.",
