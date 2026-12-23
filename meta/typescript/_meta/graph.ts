@@ -47,6 +47,7 @@ export class Graph implements LoadedGraph {
   readonly inn = new Map<KnowledgeObject, KnowledgeObject[]>();
   readonly near = new Map<KnowledgeObject, Set<KnowledgeObject>>();
   readonly home = new Map<KnowledgeObject, Module>();
+  private readonly modules: Module[];
 
   /** `bound` gives each object the names it is bound to; `entryFile` is the knowledge package's own file. */
   constructor(bound: Map<KnowledgeObject, string[]>, entryFile: string) {
@@ -126,6 +127,7 @@ export class Graph implements LoadedGraph {
       }
     }
 
+    this.modules = this.objs.filter((o) => o instanceof Module);
     this._computeHomes(entryFile);
   }
 
@@ -150,8 +152,8 @@ export class Graph implements LoadedGraph {
   owner(path: string): Module | null {
     let best: Module | null = null;
     let bestScore = 0;
-    for (const m of this.objs) {
-      if (m instanceof Module && m.owns(path) > bestScore) {
+    for (const m of this.modules) {
+      if (m.owns(path) > bestScore) {
         bestScore = m.owns(path);
         best = m;
       }

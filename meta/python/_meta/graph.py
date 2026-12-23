@@ -100,6 +100,7 @@ class Graph(LoadedGraph):
                 if relation is not TRACE:
                     self.near[o].add(r)
                     self.near[r].add(o)
+        self.modules = [o for o in self.objs if isinstance(o, Module)]
         self.home = self._homes(entry_file)
 
     def _homes(self, entry_file: str) -> dict:
@@ -123,7 +124,7 @@ class Graph(LoadedGraph):
         return homes
 
     def owner(self, path: str) -> Module | None:
-        claims = [(m.owns(path), m) for m in self.objs if isinstance(m, Module)]
+        claims = [(m.owns(path), m) for m in self.modules]
         score, module = max(claims, key=lambda c: c[0], default=(0, None))
         return module if score else None
 
