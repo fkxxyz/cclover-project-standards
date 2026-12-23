@@ -1484,7 +1484,8 @@ def _warn_limit(
 
 class FileLineLimit(Rule):
     """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted: a
-    `Decision` says the size is right, and `Oversize(debt, lines)` carries a wrong size that may only shrink."""
+    `Decision` says the size is right, and `Oversize(debt, lines)` carries a wrong size that may only shrink.
+    """
 
     class_reason = "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason, and a size carried as debt never grows."
     class_kind = GovernanceKind.WORKFLOW
