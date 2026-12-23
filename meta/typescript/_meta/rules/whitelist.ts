@@ -4,7 +4,7 @@ import { globMatch } from "../core/files.ts";
 import { KnowledgeObject, RESTS_ON, Relation, resolve, type Names, type Ref } from "../core/model.ts";
 import { cmpStr } from "../core/text.ts";
 import { Element, showItem } from "../core/element.ts";
-import { field, type InferProps, type Options } from "../core/fields.ts";
+import { field, type InferProps } from "../core/fields.ts";
 import { Debt, Decision, type ReasonItem } from "../schema/architecture.ts";
 
 const oversizeFields = {
