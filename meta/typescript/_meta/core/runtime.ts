@@ -59,10 +59,6 @@ export function created(): any[] {
   return run.created;
 }
 
-export function forgetCreated(): void {
-  run.created = [];
-}
-
 export function knownClasses(): Set<any> {
   return run.classes;
 }

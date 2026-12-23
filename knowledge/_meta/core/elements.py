@@ -20,12 +20,13 @@ class Element:
         """The element as `show` prints it, `names` giving each object's name."""
         return str(self)
 
-    def run_kind(self) -> type:
-        return type(self)
+    def said(self) -> tuple:
+        """(field, value) of each value the element prints as a sentence."""
+        return ()
 
-    @classmethod
-    def render_run(cls, run: list, whole) -> list[str]:
-        return []
+    def run_kind(self) -> type:
+        """What renders the element: only a kind with a `render_run` prints anything."""
+        return type(self)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -38,12 +39,11 @@ class Point(Element):
     more: tuple = ()
     see: object = None
 
+    def said(self):
+        return (("why", self.why),)
+
     def shown(self, names):
-        return (
-            f"{self.claim} — {_reason(names, self.why)}"
-            if self.why is not None
-            else self.claim
-        )
+        return f"{self.claim} — {_reason(names, self.why)}" if self.why else self.claim
 
     @classmethod
     def render_run(cls, run, whole):
@@ -66,12 +66,11 @@ class Step(Element):
     more: tuple = ()
     see: object = None
 
+    def said(self):
+        return (("how", self.how),)
+
     def shown(self, names):
-        return (
-            f"{self.do} — {_reason(names, self.how)}"
-            if self.how is not None
-            else self.do
-        )
+        return f"{self.do} — {_reason(names, self.how)}" if self.how else self.do
 
     @classmethod
     def render_run(cls, run, whole):
@@ -178,6 +177,9 @@ class Principle(Element):
     so: tuple = ()
     see: object = None
 
+    def said(self):
+        return tuple((f"because[{i}]", b) for i, b in enumerate(self.because))
+
     def shown(self, names):
         return self.claim
 
@@ -257,17 +259,13 @@ class _Sentences:
         return [" ".join(run)]
 
 
-class _Silent:
-    @staticmethod
-    def render_run(run, whole):
-        return []
-
-
 def run_kind(item):
     """The kind that renders an item of a section."""
     if isinstance(item, str):
         return _Sentences
-    return item.run_kind() if isinstance(item, (Element, KnowledgeObject)) else _Silent
+    return (
+        item.run_kind() if isinstance(item, (Element, KnowledgeObject)) else type(item)
+    )
 
 
 def cite_all(see, whole) -> str:
@@ -288,11 +286,58 @@ def show_item(names: dict, raw) -> str:
         return v.reference(names)
     if isinstance(v, Element):
         return v.shown(names)
+    if isinstance(v, (tuple, list)):
+        return ": ".join(show_item(names, part) for part in v)
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, Kind):
         return v.name
     return str(v)
+
+
+def unsayable(field: str, value) -> list[str]:
+    """Why a value cannot be printed as a sentence, if it cannot."""
+    v = resolve(value)
+    if isinstance(v, (str, KnowledgeObject)):
+        return []
+    return [
+        f"{field}: holds {_held(v)}, which prints as no sentence: write a string or name an object"
+    ]
+
+
+def item_problems(field: str, raw) -> list[str]:
+    """Why a section cannot print an item, or what the item cites."""
+    item = resolve(raw)
+    if not hasattr(run_kind(item), "render_run"):
+        return [
+            f"{field}: holds {_held(item)}, which renders nothing: a section holds sentences, elements that print, guides and documents"
+        ]
+    if isinstance(item, str):
+        return []
+    found = [
+        p
+        for name, value in cast(Element, item).said()
+        for p in unsayable(f"{field}.{name}", value)
+    ]
+    try:
+        see = resolve(getattr(item, "see", None))
+        targets = [] if see is None else [resolve(t) for t in many(see)]
+    except Exception:
+        targets = []  # the graph reports a reference that does not resolve
+    for target in targets:
+        if not isinstance(target, KnowledgeObject):
+            found.append(
+                f"{field}.see: holds {_held(target)}, which cannot be cited: name an object"
+            )
+    return found
+
+
+def _held(value) -> str:
+    return (
+        type(value).__name__
+        if isinstance(value, (Element, KnowledgeObject))
+        else "a plain value"
+    )
 
 
 def _reason(names: dict, reason) -> str:

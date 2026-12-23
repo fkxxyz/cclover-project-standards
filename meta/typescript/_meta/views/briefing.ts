@@ -9,7 +9,7 @@ import { isGovernanceObject } from "../schema/documents.ts";
 import { Criterion, Feature, Goal, Premise, Story } from "../schema/requirements.ts";
 import { NAMELESS } from "./areas.ts";
 
-export function first_layer(graph: Graph, project: Project): string {
+export function firstLayer(graph: Graph, project: Project): string {
   const out: string[] = [`# ${project.name}: briefing`];
   const full = graph.objs
     .filter((o) => (o.constructor as typeof KnowledgeObject).full)

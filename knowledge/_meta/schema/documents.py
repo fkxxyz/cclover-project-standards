@@ -5,7 +5,7 @@ import re
 from abc import abstractmethod
 from pathlib import Path
 
-from ..core.elements import run_kind
+from ..core.elements import item_problems, run_kind, unsayable
 from ..core.files import glob_match, missing_path, project_files
 from ..core.model import (
     APPLIES_TO,
@@ -80,6 +80,9 @@ class Document(CodeObject):
 
     def run_kind(self):
         return Route
+
+    def said(self):
+        return _entries("when", many(self.when))
 
     def _shared_reason(self, reasons) -> list[str]:
         """The warning for a document whose every Decision also excuses another document, which excuses neither."""
@@ -161,6 +164,12 @@ class Guide(KnowledgeObject):
     def run_kind(self):
         return Route
 
+    def said(self):
+        return _entries("when", many(self.when)) + _entries("why", self.why)
+
+    def check(self):
+        return _said_problems(self)
+
     def markdown(self) -> str:
         return compose(self)
 
@@ -178,6 +187,13 @@ class Page(Generated):
     front: (
         tuple
     ) = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
+
+    def said(self):
+        return _entries("why", self.why)
+
+    def check(self):
+        # A page that cannot be composed has nothing to compare its file with.
+        return _said_problems(self) if unprintable(self) else super().check()
 
     def render(self) -> str:
         return compose(self)
@@ -207,6 +223,13 @@ class Section(KnowledgeObject):
         for section in sections_of(self):
             out += section.lines(whole, level + 1)
         return out
+
+    def check(self):
+        return [
+            p
+            for i, item in enumerate(self.items)
+            for p in item_problems(f"items[{i}]", item)
+        ]
 
     def cite(self, whole):
         home = self.whole()
@@ -244,6 +267,22 @@ def sections_of(whole) -> list:
         (o for o in objects() if isinstance(o, Section) and o.of is whole),
         key=lambda o: o._order,
     )
+
+
+def _entries(field: str, values) -> tuple:
+    return tuple((f"{field}[{i}]", v) for i, v in enumerate(values))
+
+
+def _said_problems(obj) -> list[str]:
+    return [p for field, value in obj.said() for p in unsayable(field, value)]
+
+
+def unprintable(whole) -> list[str]:
+    """Why a guide or a rendered file cannot be composed: its own problems and those of every section in it."""
+    found = _said_problems(whole)
+    for section in sections_of(whole):
+        found += Section.check(section) + unprintable(section)
+    return found
 
 
 class Route:

@@ -1,0 +1,7 @@
+## governance.standards.commit_rule (Standard)
+Commits
+tag: WORKFLOW
+rule: A commit message is one line in English.
+because:
+  - requirements.one_line: The history is read one line per commit
+kind: WORKFLOW

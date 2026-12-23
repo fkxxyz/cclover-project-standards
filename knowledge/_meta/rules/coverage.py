@@ -71,9 +71,7 @@ class EveryTestIsReferenced(Rule):
     ) = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
 
     def _matches(self) -> set[str]:
-        return {
-            p.relative_to(ROOT).as_posix() for p in ROOT.glob(self.glob) if p.is_file()
-        }
+        return {p for p in project_files() if glob_match(p, self.glob)}
 
     def _under_unmigrated(self, path: str) -> bool:
         return any(

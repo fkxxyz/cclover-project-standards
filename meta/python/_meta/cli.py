@@ -17,7 +17,13 @@ from .core.model import classes, estimate_tokens
 from .core.runtime import META, PACKAGE, ROOT, Project, activate
 from .graph import Graph
 from .schema.architecture import Module
-from .schema.documents import GOVERNANCE_CLASSES, Generated, Guide, guide_name
+from .schema.documents import (
+    GOVERNANCE_CLASSES,
+    Generated,
+    Guide,
+    guide_name,
+    unprintable,
+)
 from .schema.governance import GovernanceKind
 from .schema.requirements import Premise
 from .views.areas import (
@@ -58,7 +64,9 @@ def load(package: str):
     project = getattr(pkg, "project", None)
     if not isinstance(project, Project):
         raise RuntimeError(f"{package}/__init__.py defines no `project = Project(...)`")
-    return Graph(package), project
+    graph = Graph(package)
+    activate(graph, project)
+    return graph, project
 
 
 def _standards_dir() -> Path | None:
@@ -146,7 +154,10 @@ def _types(graph, project, args):
 )
 def _render(graph, project, args):
     written = []
-    for obj in (o for o in graph.objs if isinstance(o, Generated)):
+    generated = [o for o in graph.objs if isinstance(o, Generated)]
+    for obj in generated:
+        _refuse_unprintable(project, obj.path, obj)
+    for obj in generated:
         text, file = obj.render(), ROOT / obj.path
         if not file.exists() or file.read_text(encoding="utf-8") != text:
             file.parent.mkdir(parents=True, exist_ok=True)
@@ -159,6 +170,14 @@ def _render(graph, project, args):
     )
 
 
+def _refuse_unprintable(project, what: str, whole) -> None:
+    broken = unprintable(whole)
+    if broken:
+        raise SystemExit(
+            f"{what} cannot be printed, run `{project.command} check`: {broken[0]}"
+        )
+
+
 @_command(
     "guide <name>",
     "Prints a guide as Markdown, named by the last part of its object's name.",
@@ -168,6 +187,7 @@ def _guide(graph, project, args):
     guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=guide_name)
     hits = [g for g in guides if guide_name(g) == args[0]]
     if len(hits) == 1:
+        _refuse_unprintable(project, f"guide {args[0]}", hits[0])
         print(hits[0].markdown(), end="")
         return
     own = ", ".join(map(guide_name, guides)) or "none"
@@ -312,6 +332,8 @@ def _dependents(graph, project, args):
     (1, 2),
 )
 def _chain_command(graph, project, args):
+    if len(args) == 2 and not args[1].isdecimal():
+        raise SystemExit(f"invalid depth: {args[1]}")
     print(
         "\n".join(
             chain_tree(
@@ -338,5 +360,4 @@ def main(argv=None):
     except Exception as exc:
         print(import_error(exc))
         raise SystemExit(1)
-    activate(graph, project)
     run(graph, project, args)

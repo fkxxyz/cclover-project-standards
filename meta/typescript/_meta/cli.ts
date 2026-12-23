@@ -4,16 +4,16 @@ import { evaluate } from "./checks/evaluate.ts";
 import { pathExists, readText, relativePath, safeRealpath, toPosix } from "./core/files.ts";
 import { KnowledgeObject, classes, estimateTokens, registerClassChain } from "./core/model.ts";
 import { cpMod, fail, fs, osMod, pathMod, printLine, proc, urlMod } from "./core/node.ts";
-import { PACKAGE, Project, ROOT, activate, forgetCreated, isMeta } from "./core/runtime.ts";
+import { PACKAGE, Project, ROOT, activate, isMeta } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Graph } from "./graph.ts";
 import { Module } from "./schema/architecture.ts";
-import { Generated, Guide, guideName, isGovernanceObject } from "./schema/documents.ts";
+import { Generated, Guide, guideName, isGovernanceObject, unprintable } from "./schema/documents.ts";
 import { GOVERNANCE_KIND_LIST, GovernanceKind } from "./schema/governance.ts";
 import { Premise } from "./schema/requirements.ts";
 import { NAMELESS, areaView, groupByClass, objectLine, overBudget, whereFor } from "./views/areas.ts";
-import { first_layer, health } from "./views/briefing.ts";
-import { describe_types, show } from "./views/inspect.ts";
+import { firstLayer, health } from "./views/briefing.ts";
+import { describeTypes, show } from "./views/inspect.ts";
 import { chainTree, governanceView, requirementTree } from "./views/queries.ts";
 
 export function importError(err: unknown): string {
@@ -78,7 +78,9 @@ export async function load(project: Project): Promise<Graph> {
     }
   }
 
-  return new Graph(bound, pathMod.join(pkgDir, "main.ts"));
+  const graph = new Graph(bound, pathMod.join(pkgDir, "main.ts"));
+  activate(graph, project);
+  return graph;
 }
 
 /** The installed standards skill, whose guides every project reads at the moments of a task, or null.
@@ -129,7 +131,7 @@ registerCommand(
   "Prints the first layer: goals and standards in full, the areas, how to ask further, the size against the budget, and the health line.",
   [0, 0],
   async (graph, project) => {
-    const layer = first_layer(graph, project);
+    const layer = firstLayer(graph, project);
     const size = estimateTokens(layer);
     const [found, warned] = await evaluate(graph, project, project.check_timeout, size);
     printLine(`${layer}\n\n## Size\nfirst layer: ${size} of ${project.budget} tokens\n\n## Health\n${health(found, warned)}`);
@@ -141,7 +143,7 @@ registerCommand(
   "Lists every failure and then every warning, and exits non-zero when anything fails.",
   [0, 0],
   async (graph, project) => {
-    const [found, warned] = await evaluate(graph, project, null, estimateTokens(first_layer(graph, project)));
+    const [found, warned] = await evaluate(graph, project, null, estimateTokens(firstLayer(graph, project)));
     const lines = [
       ...found.map(([subject, problem]) => `${subject}: ${problem}`),
       ...warned.map(([subject, note]) => `warning: ${subject}: ${note}`),
@@ -156,7 +158,7 @@ registerCommand(
   "Lists every class in effect with its question, arc42 chapter, flags and parameters.",
   [0, 0],
   () => {
-    printLine(describe_types());
+    printLine(describeTypes());
   },
 );
 
@@ -164,10 +166,11 @@ registerCommand(
   "render",
   "Writes every rendered file whose content differs from its objects, and names them.",
   [0, 0],
-  (graph) => {
+  (graph, project) => {
     const written: string[] = [];
-    for (const obj of graph.objs) {
-      if (obj instanceof Generated) {
+    const generated = graph.objs.filter((o): o is Generated => o instanceof Generated);
+    for (const obj of generated) refuseUnprintable(project, obj.path, obj);
+    for (const obj of generated) {
         const text = obj.render();
         const abs = pathMod.join(ROOT, obj.path);
         if (!pathExists(obj.path) || readText(obj.path) !== text) {
@@ -175,22 +178,27 @@ registerCommand(
           fs.writeFileSync(abs, text, "utf-8");
           written.push(obj.path);
         }
-      }
     }
     printLine(written.length ? written.map((p) => `wrote ${p}`).join("\n") : "every rendered file is current");
   },
 );
 
+function refuseUnprintable(project: Project, what: string, whole: Guide | Generated): void {
+  const broken = unprintable(whole);
+  if (broken.length) fail(`${what} cannot be printed, run \`${project.command} check\`: ${broken[0]}`);
+}
+
 registerCommand(
   "guide <name>",
   "Prints a guide as Markdown, named by the last part of its object's name.",
   [1, 1],
-  (graph, _project, args) => {
+  (graph, project, args) => {
     const guides = graph.objs
       .filter((o): o is Guide => o instanceof Guide)
       .sort((a, b) => cmpStr(guideName(a), guideName(b)));
     const hits = guides.filter((g) => guideName(g) === args[0]);
     if (hits.length === 1) {
+      refuseUnprintable(project, `guide ${args[0]}`, hits[0]!);
       proc.stdout.write(hits[0]!.markdown());
       return;
     }
@@ -352,8 +360,8 @@ registerCommand(
   "Prints what rests on an object as a tree, through the fields that link them, three levels deep by default.",
   [1, 2],
   (graph, _project, args) => {
-    const depth = args.length === 2 ? Number.parseInt(args[1]!, 10) : 3;
-    if (Number.isNaN(depth)) fail(`invalid depth: ${args[1]}`);
+    if (args.length === 2 && !/^\d+$/.test(args[1]!)) fail(`invalid depth: ${args[1]}`);
+    const depth = args.length === 2 ? Number(args[1]) : 3;
     printLine(chainTree(graph, graph.find(args[0]!), depth).join("\n"));
   },
 );
@@ -372,13 +380,11 @@ export async function main(project: Project, argv?: readonly string[]): Promise<
   }
   let graph: Graph;
   try {
-    forgetCreated();
     graph = await load(project);
   } catch (err: unknown) {
     printLine(importError(err));
     return proc.exit(1);
   }
-  activate(graph, project);
   await entry.run(graph, project, args);
   proc.exit(0);
 }

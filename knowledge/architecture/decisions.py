@@ -241,7 +241,7 @@ layered_meta = Decision(
     ),
 )
 one_ambient_run = Decision(
-    summary="The loaded graph, the project's settings and the per-run caches live in one lowest-layer `core/runtime` file that the runner sets.",
+    summary="The loaded graph, the project's settings and the per-run caches live in one lowest-layer `core/runtime` file that loading and evaluating set.",
     because=(layered_meta,),
     options=(
         "Passing a context to every `check()` and `warn()`, which every project class would accept although a process runs one package",
@@ -432,8 +432,8 @@ binding_and_show = Decision(
         facts.context_cost,
     ),
     options=(
-        "Keeping `detail()` for `where` and skipping `Debt` as a special case, which leaves a misleading name that invites other subclasses to dump full records into `where`",
-        "Keeping `detail()` for `show` alongside a second hook for `where`, which duplicates field declarations that `show` already reflects automatically and silently hides migrated overrides from `where`",
+        "One hook for both `where` and `show`, skipping `Debt` as a special case, which leaves a misleading name that invites other subclasses to dump full records into `where`",
+        "A free-form hook for `show` alongside a second hook for `where`, which duplicates field declarations that `show` already reflects automatically and silently hides migrated overrides from `where`",
         "Checking `where_budget` only on demand during `where` calls, which left oversized modules invisible in `check` and the briefing",
     ),
     text=(

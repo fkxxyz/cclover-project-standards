@@ -1,0 +1,9 @@
+## guides.reporting.reporting (Page)
+How to report, for a person.
+path: docs/reporting.md
+when: guides.facts.releasing: An agent is about to cut a release.
+title: Reporting
+front:
+  - name: reporting
+  - description: Use before each report.
+referenced by (3): guides.reporting.form, guides.reporting.read, guides.reporting.why

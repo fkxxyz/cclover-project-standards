@@ -1,9 +1,8 @@
 /** Coverage: every document, test and top-level path is named by the knowledge. */
 
 import { field, fieldFactory } from "../core/fields.ts";
-import { globMatch, isFile, normRel, projectFiles, walkFiles } from "../core/files.ts";
+import { globMatch, isFile, normRel, projectFiles } from "../core/files.ts";
 import { KnowledgeObject, RESTS_ON, many, objects, registerClass, resolve, type OneOrMany } from "../core/model.ts";
-import { ROOT } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { validateWhitelist, whitelistHit } from "./whitelist.ts";
 import { Concept, Constraint, Debt, Decision, Module, Scenario, type ReasonItem } from "../schema/architecture.ts";
@@ -70,8 +69,7 @@ export class EveryTestIsReferenced extends Rule.with(
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   _matches(): Set<string> {
-    const all = walkFiles(ROOT, true);
-    return new Set(all.filter((p) => globMatch(p, this.glob)));
+    return new Set(projectFiles().filter((p) => globMatch(p, this.glob)));
   }
 
   private _underUnmigrated(p: string): boolean {

@@ -55,7 +55,7 @@ export class Measure extends Element {
     return `${this.what}: ${this.value}${unit}${method}`;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     return [
       "| Measured | Value | How |",
       "| --- | --- | --- |",
@@ -83,7 +83,7 @@ export class Command extends Element {
     return `\`${this.line}\``;
   }
 
-  static override renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
     return ["```bash", ...(run as Command[]).map((c) => c.line), "```"];
   }
 }
@@ -116,7 +116,7 @@ export class Code extends Element {
     return `[${this.language}] ${lines.length} lines`;
   }
 
-  static override renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
     const out: string[] = [];
     (run as Code[]).forEach((code, idx) => {
       if (idx > 0) out.push("");

@@ -106,9 +106,9 @@ anchored_tests = Story(
     so_that="No layer goes unchecked, tests cannot bloat as unowned files, and retiring a claim retires its tests.",
 )
 orphan_tests_fail = Criterion(
-    summary="An unreferenced test file matching a project's test rule, or a test path outside its declared test globs, fails the check.",
+    summary="An unreferenced test file, among the project's files, matching a project's test rule, or a test path outside its declared test globs, fails the check.",
     of=anchored_tests,
-    tests=(
+    tests=(F + "migrating/cases::check", 
         F + "broken/expected/check.txt::and no claim names them",
         F + "broken/expected/check.txt::does not match any EveryTestIsReferenced glob",
     ),

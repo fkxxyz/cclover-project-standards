@@ -3,13 +3,10 @@
 import { Element, showItem } from "../core/element.ts";
 import { ELEMENTS } from "../core/elements.ts";
 import { schemaOf, type SchemaRecord } from "../core/fields.ts";
-import { KnowledgeObject, abstractMethodsOf, classes, relationsOf, resolve } from "../core/model.ts";
+import { Kind, KnowledgeObject, abstractMethodsOf, classes, relationsOf, resolve } from "../core/model.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { JOINS, classNames } from "../schema/joins.ts";
-import { QualityKind } from "../schema/requirements.ts";
-
-const QUALITY_KIND_VALUES = new Set<unknown>(Object.values(QualityKind));
 
 export function show(graph: Graph, obj: KnowledgeObject): string[] {
   const cls = obj.constructor as typeof KnowledgeObject;
@@ -30,7 +27,7 @@ export function show(graph: Graph, obj: KnowledgeObject): string[] {
       val !== null &&
       !(val instanceof KnowledgeObject) &&
       !(val instanceof Element) &&
-      !QUALITY_KIND_VALUES.has(val)
+      !(val instanceof Kind)
     ) {
       const keys = Object.keys(val as Record<string, unknown>).sort(cmpStr);
       if (!keys.length) continue;
@@ -68,7 +65,7 @@ function relationLine(cls: Function): string[] {
     : [];
 }
 
-export function describe_types(): string {
+export function describeTypes(): string {
   const out: string[] = [];
   const sortedClasses = classes()
     .filter((c) => c !== KnowledgeObject && !Object.prototype.hasOwnProperty.call(c, "_synthetic"))

@@ -21,7 +21,7 @@ def evaluate(
     graph: Graph, project: Project, limit, size: int
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """(failures, sorted warnings) of the whole graph, giving each `check()` and `warn()` `limit` seconds."""
-    with evaluating(project):
+    with evaluating(graph, project):
         found = (
             naming_problems(graph)
             + dependency_problems(graph)

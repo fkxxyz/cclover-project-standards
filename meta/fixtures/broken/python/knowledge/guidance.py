@@ -1,4 +1,4 @@
-from ._meta import Anchor, Document, Guide, Page, Point, Section, Situation
+from ._meta import Anchor, Document, Guide, Page, Point, Section, Situation, Step, Unknown
 
 drifting = Situation(summary="A rendered file may have drifted from its objects.")
 stale = Page(summary="Read when the file has drifted.", title="Stale", path="docs/stale.md", when=drifting)
@@ -21,3 +21,15 @@ unplaced = Guide(summary="Guidance no situation asks for", title="Unplaced", whe
 
 absent = Anchor(summary="Absent", file="HAND.md")
 present = Anchor(summary="Present", file="HAND.md")
+
+unprintable = Guide(summary="Holds what cannot be printed", title="Unprintable", when=drifting)
+broken_items = Section(
+    of=unprintable,
+    summary="Broken items",
+    items=(
+        drifting,
+        Unknown(),
+        Point("Cites a sentence.", see="the other guide"),
+        Step("Explain it.", how=Unknown()),
+    ),
+)

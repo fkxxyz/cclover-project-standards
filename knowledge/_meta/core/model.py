@@ -135,9 +135,9 @@ class KnowledgeObject(ABC):
         """What renders this object among a section's items: consecutive items of one kind form one block."""
         return type(self)
 
-    @classmethod
-    def render_run(cls, run: list, whole) -> list[str]:
-        return []
+    def said(self) -> tuple:
+        """(field, value) of each value the object prints as a sentence where a guide or page holds it."""
+        return ()
 
     def prose(self) -> list[str]:
         return [self.text] if isinstance(self.text, str) else list(self.text)

@@ -41,12 +41,16 @@ export class Point extends Element {
     }
   }
 
+  override said(): Array<[string, unknown]> {
+    return [["why", this.why]];
+  }
+
   override shown(names: Names): string {
-    if (this.why === null || this.why === undefined) return this.claim;
+    if (!this.why) return this.claim;
     return `${this.claim} — ${reasonLabel(names, this.why)}`;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     return (run as Point[]).flatMap((item) => [
       `- **${item.claim}**${item.why ? " " + say(item.why) : ""}${citeAll(item.see, whole)}`,
       ...moreLines(item.more, "  "),
@@ -104,12 +108,16 @@ export class Step extends Element {
     }
   }
 
+  override said(): Array<[string, unknown]> {
+    return [["how", this.how]];
+  }
+
   override shown(names: Names): string {
-    if (this.how === null || this.how === undefined) return this.do;
+    if (!this.how) return this.do;
     return `${this.do} — ${reasonLabel(names, this.how)}`;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     return (run as Step[]).flatMap((item, idx) => [
       `${idx + 1}. **${item.do}**${item.how ? " " + say(item.how) : ""}${citeAll(item.see, whole)}`,
       ...moreLines(item.more, "   "),
@@ -152,7 +160,7 @@ export class Case extends Element {
     return `when ${this.when}: ${this.do}`;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     return ["| When | Do |", "| --- | --- |", ...(run as Case[]).map((c) => `| ${c.when} | ${c.do}${citeAll(c.see, whole)} |`)];
   }
 }
@@ -192,7 +200,7 @@ export class Question extends Element {
     return this.ask;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     return (run as Question[]).flatMap((item) => [
       `- ${item.ask}${citeAll(item.see, whole)}`,
       ...moreLines(item.more, "  "),
@@ -242,7 +250,7 @@ export class Rejected extends Element {
     return `${this.option} (${this.why})`;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     return [
       "| Rejected | Why not |",
       "| --- | --- |",
@@ -288,11 +296,15 @@ export class Principle extends Element {
     }
   }
 
+  override said(): Array<[string, unknown]> {
+    return this.because.map((b, i): [string, unknown] => [`because[${i}]`, b]);
+  }
+
   override shown(_names: Names): string {
     return this.claim;
   }
 
-  static override renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
     const out: string[] = [];
     (run as Principle[]).forEach((p, idx) => {
       if (idx > 0) out.push("");

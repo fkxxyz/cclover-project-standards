@@ -1,6 +1,7 @@
 reasons.doubled: names reasons.change and its part reasons.rerun: drop reasons.change
 reasons.loose: names reasons.fast and its part reasons.safe: drop reasons.fast
 reasons.vague: names reasons.fast, which is refined into reasons.rerun, reasons.safe: name the part it rests on
+reasons.bad_when: when[0]: holds Unknown, which prints as no sentence: write a string or name an object
 reasons.bad_when: gives no reason: `when` references no requirement, fact or other object, and its class gives none
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object

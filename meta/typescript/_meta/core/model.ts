@@ -202,11 +202,12 @@ export abstract class KnowledgeObject {
   }
 
   /** What renders this object among a section's items: consecutive items of one kind form one block. */
-  runKind(): RunKind {
-    return this.constructor as unknown as RunKind;
+  runKind(): Partial<RunKind> {
+    return this.constructor as unknown as Partial<RunKind>;
   }
 
-  static renderRun(_run: readonly unknown[], _whole: KnowledgeObject): string[] {
+  /** [field, value] of each value the object prints as a sentence where a guide or page holds it. */
+  said(): Array<[string, unknown]> {
     return [];
   }
 

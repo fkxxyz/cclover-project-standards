@@ -1,0 +1,7 @@
+## guides.reporting.form (Section)
+Form
+of: guides.reporting.reporting: How to report, for a person.
+items:
+  - Lead with the outcome.
+  - Each item stands alone.
+referenced by (1): guides.working.order

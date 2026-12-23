@@ -32,7 +32,7 @@ export {
   resolve,
   sentenceProblem,
 } from "./core/model.ts";
-export { ROOT, Project, type ProjectInit, activate, currentGraph } from "./core/runtime.ts";
+export { ROOT, Project, type ProjectInit, currentGraph } from "./core/runtime.ts";
 export { Graph } from "./graph.ts";
 export { EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced } from "./rules/coverage.ts";
 export { DirectoryFileLimit, FileLineLimit } from "./rules/limits.ts";
@@ -68,5 +68,5 @@ export {
   Story,
   User,
 } from "./schema/requirements.ts";
-export { first_layer, health } from "./views/briefing.ts";
-export { describe_types, show } from "./views/inspect.ts";
+export { firstLayer, health } from "./views/briefing.ts";
+export { describeTypes, show } from "./views/inspect.ts";

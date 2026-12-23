@@ -19,22 +19,24 @@ export abstract class Element {
     return String(this);
   }
 
-  runKind(): RunKind {
-    return this.constructor as unknown as RunKind;
+  /** [field, value] of each value the element prints as a sentence. */
+  said(): Array<[string, unknown]> {
+    return [];
   }
 
-  static renderRun(_run: readonly unknown[], _whole: KnowledgeObject): string[] {
-    return [];
+  /** What renders the element: only a kind with a `renderRun` prints anything. */
+  runKind(): Partial<RunKind> {
+    return this.constructor as unknown as Partial<RunKind>;
   }
 }
 
 const SENTENCES: RunKind = { renderRun: (run) => [(run as string[]).join(" ")] };
-const SILENT: RunKind = { renderRun: () => [] };
 
 /** The kind that renders an item of a section. */
-export function runKind(item: unknown): RunKind {
+export function runKind(item: unknown): Partial<RunKind> {
   if (typeof item === "string") return SENTENCES;
-  return item instanceof Element || item instanceof KnowledgeObject ? item.runKind() : SILENT;
+  if (item instanceof Element || item instanceof KnowledgeObject) return item.runKind();
+  return ((item as object | null | undefined)?.constructor ?? {}) as Partial<RunKind>;
 }
 
 /** The parenthetical citation of what `see` holds. */
@@ -52,9 +54,46 @@ export function showItem(names: Names, raw: unknown): string {
   const v = resolve(raw);
   if (v instanceof KnowledgeObject) return v.reference(names);
   if (v instanceof Element) return v.shown(names);
+  if (Array.isArray(v)) return v.map((part) => showItem(names, part)).join(": ");
   if (typeof v === "boolean") return v ? "true" : "false";
   if (v instanceof Kind) return v.name;
   return String(v);
+}
+
+/** Why a value cannot be printed as a sentence, if it cannot. */
+export function unsayable(field: string, value: unknown): string[] {
+  const v = resolve(value);
+  if (typeof v === "string" || v instanceof KnowledgeObject) return [];
+  return [`${field}: holds ${held(v)}, which prints as no sentence: write a string or name an object`];
+}
+
+/** Why a section cannot print an item, or what the item cites. */
+export function itemProblems(field: string, raw: unknown): string[] {
+  const item = resolve(raw);
+  if (!runKind(item).renderRun) {
+    return [
+      `${field}: holds ${held(item)}, which renders nothing: a section holds sentences, elements that print, guides and documents`,
+    ];
+  }
+  if (typeof item === "string") return [];
+  const found = (item as Element | KnowledgeObject).said().flatMap(([name, value]) => unsayable(`${field}.${name}`, value));
+  let targets: unknown[] = [];
+  try {
+    const see = resolve((item as { see?: unknown }).see);
+    targets = see === null || see === undefined ? [] : many(see).map((t) => resolve(t));
+  } catch {
+    // the graph reports a reference that does not resolve
+  }
+  for (const target of targets) {
+    if (!(target instanceof KnowledgeObject)) {
+      found.push(`${field}.see: holds ${held(target)}, which cannot be cited: name an object`);
+    }
+  }
+  return found;
+}
+
+function held(value: unknown): string {
+  return value instanceof Element || value instanceof KnowledgeObject ? value.constructor.name : "a plain value";
 }
 
 export function reasonLabel(names: Names, reason: unknown): string {

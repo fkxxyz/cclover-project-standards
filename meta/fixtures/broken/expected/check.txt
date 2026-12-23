@@ -41,6 +41,10 @@ faults.raising: check raised ValueError: boom
 guidance.absent: HAND.md has no heading "Absent"
 guidance.absent: nothing references it, so it leaves (Git keeps it)
 guidance.bare_doc: docs/stale.md: requires a Decision or Debt in `because` explaining why it stays hand-written prose
+guidance.broken_items: items[0]: holds Situation, which renders nothing: a section holds sentences, elements that print, guides and documents
+guidance.broken_items: items[1]: holds Unknown, which renders nothing: a section holds sentences, elements that print, guides and documents
+guidance.broken_items: items[2].see: holds a plain value, which cannot be cited: name an object
+guidance.broken_items: items[3].how: holds Unknown, which prints as no sentence: write a string or name an object
 guidance.long: items[0]: 319 characters, over 240; say less, or make it a tuple of sentences
 guidance.long: items[1]: holds more than one sentence; make it a tuple of sentences
 guidance.long: items[2]: holds a line break; make it a tuple of sentences
@@ -65,4 +69,3 @@ structure: arc42 chapter 7 has no object
 structure: arc42 chapter 10 has no object
 structure: governance kind knowledge has no object
 structure: first layer is 425 tokens, over the budget of 50
-structure: Bare defines `detail()`, which is replaced by `binding()` for `where` and `show <name>` for full fields

@@ -1,6 +1,6 @@
 /** Files and guidance: hand-written documents, rendered files, guides and their sections, and cited places. */
 
-import { Element, runKind } from "../core/element.ts";
+import { Element, runKind, itemProblems, unsayable } from "../core/element.ts";
 import { field } from "../core/fields.ts";
 import { globMatch, isDir, missingPath, normRel, pathExists, projectFiles, readText } from "../core/files.ts";
 import {
@@ -89,6 +89,10 @@ export class Document extends CodeObject.with(
 
   override runKind(): RunKind {
     return ROUTE;
+  }
+
+  override said(): Array<[string, unknown]> {
+    return entries("when", many(this.when));
   }
 
   private _sharedReason(reasons: unknown[]): string[] {
@@ -181,6 +185,14 @@ export class Guide extends KnowledgeObject.with(
   override runKind(): RunKind {
     return ROUTE;
   }
+
+  override said(): Array<[string, unknown]> {
+    return [...entries("when", many(this.when)), ...entries("why", this.why)];
+  }
+
+  override check(): string[] {
+    return saidProblems(this);
+  }
 }
 registerClass(Guide);
 
@@ -193,6 +205,15 @@ export class Page extends Generated.with(
   { relations: { why: RESTS_ON } },
 ) {
   static override question = "Which file does a framework load or a person read, and what does it say?";
+
+  override said(): Array<[string, unknown]> {
+    return entries("why", this.why);
+  }
+
+  override check(): string[] {
+    // A page that cannot be composed has nothing to compare its file with.
+    return unprintable(this).length ? saidProblems(this) : super.check();
+  }
 
   override render(): string {
     return compose(this);
@@ -224,12 +245,16 @@ export class Section extends KnowledgeObject.with(
       const kind = runKind(items[i]);
       const start = i++;
       while (i < items.length && runKind(items[i]) === kind) i++;
-      out.push("", ...kind.renderRun(items.slice(start, i), whole));
+      out.push("", ...kind.renderRun!(items.slice(start, i), whole));
     }
     for (const sub of sectionsOf(this)) {
       out.push(...sub.lines(whole, level + 1));
     }
     return out;
+  }
+
+  override check(): string[] {
+    return this.items.flatMap((item, i) => itemProblems(`items[${i}]`, item));
   }
 
   override cite(whole: KnowledgeObject): string {
@@ -334,4 +359,21 @@ const GOVERNANCE_CLASSES = [Standard, Placement, Rule, Generated, Document] as c
 
 export function isGovernanceObject(obj: KnowledgeObject): boolean {
   return GOVERNANCE_CLASSES.some((cls) => obj instanceof cls);
+}
+
+function entries(field: string, values: readonly unknown[]): Array<[string, unknown]> {
+  return values.map((v, i) => [`${field}[${i}]`, v]);
+}
+
+function saidProblems(obj: KnowledgeObject): string[] {
+  return obj.said().flatMap(([name, value]) => unsayable(name, value));
+}
+
+/** Why a guide or a rendered file cannot be composed: its own problems and those of every section in it. */
+export function unprintable(whole: Guide | Page | Section | Generated): string[] {
+  const found = saidProblems(whole);
+  for (const section of sectionsOf(whole as Guide | Page | Section)) {
+    found.push(...Section.prototype.check.call(section), ...unprintable(section));
+  }
+  return found;
 }

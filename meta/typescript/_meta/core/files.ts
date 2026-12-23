@@ -79,7 +79,7 @@ export function globMatch(filePath: string, pattern: string): boolean {
   return new RegExp(`^(?:${rx.join("")})$`).test(filePath);
 }
 
-export function walkFiles(absDir: string, includeHiddenOrDeps = false): string[] {
+function walkFiles(absDir: string): string[] {
   const out: string[] = [];
   let entries: MiniDirent[];
   try {
@@ -89,14 +89,12 @@ export function walkFiles(absDir: string, includeHiddenOrDeps = false): string[]
   }
   entries.sort((a, b) => cmpStr(a.name, b.name));
   for (const entry of entries) {
-    if (!includeHiddenOrDeps) {
-      if (entry.name.startsWith(".") || entry.name === "__pycache__" || entry.name === "node_modules") {
-        continue;
-      }
+    if (entry.name.startsWith(".") || entry.name === "__pycache__" || entry.name === "node_modules") {
+      continue;
     }
     const full = pathMod.join(absDir, entry.name);
     if (entry.isDirectory()) {
-      out.push(...walkFiles(full, includeHiddenOrDeps));
+      out.push(...walkFiles(full));
     } else if (entry.isFile()) {
       out.push(toPosix(pathMod.relative(ROOT, full)));
     }
@@ -127,7 +125,7 @@ function scanFiles(): string[] {
     }
   }
   if (files === null) {
-    files = walkFiles(ROOT, false);
+    files = walkFiles(ROOT);
   }
   return files;
 }

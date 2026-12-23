@@ -1,0 +1,10 @@
+## guides.working.order (Section)
+Order
+of: guides.working.working: The order of a change, and the restraint it keeps.
+items:
+  - Keep it proportionate.
+  - Name the delta. — Say what became true or false.
+  - Rewrite the smallest section.
+  - when A document is too rotten to rewrite: Report it as a finding
+  - when The change is cheap: Make it
+referenced by (1): guides.reporting.form

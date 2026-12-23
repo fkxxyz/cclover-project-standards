@@ -38,7 +38,7 @@ from .core.model import (
     resolve,
     sentence_problem,
 )
-from .core.runtime import ROOT, Project, activate, current_graph, objects
+from .core.runtime import ROOT, Project, current_graph, objects
 from .graph import Graph
 from .rules.coverage import EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced
 from .rules.limits import DirectoryFileLimit, FileLineLimit
@@ -154,7 +154,6 @@ __all__ = [
     "Unknown",
     "User",
     "VERIFY",
-    "activate",
     "current_graph",
     "describe_types",
     "evaluate",

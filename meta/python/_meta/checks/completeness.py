@@ -19,7 +19,6 @@ def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, s
         + _empty_chapters(graph)
         + _empty_pillars(graph)
         + _over_first_layer(project, size)
-        + _replaced_methods(graph)
     )
 
 
@@ -82,27 +81,6 @@ def _over_first_layer(project: Project, size: int) -> list[tuple[str, str]]:
             "structure",
             f"first layer is {size} tokens, over the budget of {project.budget}",
         )
-    ]
-
-
-def _replaced_methods(graph: Graph) -> list[tuple[str, str]]:
-    names = sorted(
-        {
-            c.__name__
-            for obj in graph.objs
-            for c in type(obj).__mro__
-            if c is not KnowledgeObject
-            and issubclass(c, KnowledgeObject)
-            and "detail" in vars(c)
-            and callable(vars(c)["detail"])
-        }
-    )
-    return [
-        (
-            "structure",
-            f"{name} defines `detail()`, which is replaced by `binding()` for `where` and `show <name>` for full fields",
-        )
-        for name in names
     ]
 
 

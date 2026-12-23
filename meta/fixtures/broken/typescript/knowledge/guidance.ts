@@ -1,4 +1,4 @@
-import { Anchor, Document, Guide, KnowledgeObject, Page, Point, Section, Situation } from "./_meta/index.ts";
+import { Anchor, Document, Guide, KnowledgeObject, Page, Point, Section, Situation, Step, Unknown } from "./_meta/index.ts";
 
 class NameError extends Error {}
 const gone = (): KnowledgeObject => {
@@ -45,3 +45,15 @@ export const unplaced = new Guide({
 
 export const absent = new Anchor({ summary: "Absent", file: "HAND.md" });
 export const present = new Anchor({ summary: "Present", file: "HAND.md" });
+
+export const unprintable = new Guide({ summary: "Holds what cannot be printed", title: "Unprintable", when: drifting });
+export const broken_items = new Section({
+  of: unprintable,
+  summary: "Broken items",
+  items: [
+    drifting,
+    new Unknown(),
+    new Point("Cites a sentence.", { see: "the other guide" as any }),
+    new Step("Explain it.", { how: new Unknown() as any }),
+  ] as any,
+});

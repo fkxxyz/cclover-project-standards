@@ -67,14 +67,14 @@ def runner_command() -> str:
 
 
 @contextlib.contextmanager
-def evaluating(project: Project):
-    """One evaluation of the project: its settings apply and each scan of the files is made once."""
-    previous = _run.project, _run.cache
-    _run.project, _run.cache = project, {}
+def evaluating(graph, project: Project):
+    """One evaluation of the project: its graph and settings apply and each scan of the files is made once."""
+    previous = _run.graph, _run.project, _run.cache
+    _run.graph, _run.project, _run.cache = graph, project, {}
     try:
         yield
     finally:
-        _run.project, _run.cache = previous
+        _run.graph, _run.project, _run.cache = previous
 
 
 def scanned(key, scan):

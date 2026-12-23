@@ -23,3 +23,5 @@ governance-layout 0 governance layout
 governance-bad 1 governance bogus
 guide-standards 0 guide working
 guide-missing 1 guide nothing
+show-kind 0 show commit_rule
+chain-bad 1 chain latency abc

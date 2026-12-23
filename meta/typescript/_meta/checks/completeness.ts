@@ -19,7 +19,6 @@ export function completeness(graph: Graph, project: Project, size: number): Arra
     ...emptyChapters(graph),
     ...emptyPillars(graph),
     ...overFirstLayer(project, size),
-    ...replacedMethods(graph),
   ];
 }
 
@@ -73,25 +72,6 @@ function emptyPillars(graph: Graph): Array<[string, string]> {
 function overFirstLayer(project: Project, size: number): Array<[string, string]> {
   if (size <= project.budget) return [];
   return [["structure", `first layer is ${size} tokens, over the budget of ${project.budget}`]];
-}
-
-function replacedMethods(graph: Graph): Array<[string, string]> {
-  const names = new Set<string>();
-  for (const obj of graph.objs) {
-    let ctor: any = obj.constructor;
-    while (ctor && ctor !== KnowledgeObject && ctor !== Object) {
-      if (Object.prototype.hasOwnProperty.call(ctor.prototype, "detail") && typeof ctor.prototype.detail === "function") {
-        names.add(ctor.name);
-      }
-      ctor = Object.getPrototypeOf(ctor);
-    }
-  }
-  return [...names]
-    .sort(cmpStr)
-    .map((name) => [
-      "structure",
-      `${name} defines \`detail()\`, which is replaced by \`binding()\` for \`where\` and \`show <name>\` for full fields`,
-    ]);
 }
 
 /** Modules whose `where` prints more than the project's budget. */

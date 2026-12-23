@@ -42,12 +42,16 @@ where_measured = Criterion(
     ),
 )
 object_inspection = Criterion(
-    summary="`show <name>` prints an object's full fields and relations on demand, while `where` prints only `binding()` and skips non-cascading ancestor classes, and defining `detail()` fails `check`.",
+    summary="`show <name>` prints an object's full fields and relations on demand, while `where` prints only `binding()` and skips non-cascading ancestor classes.",
     of=one_command,
     tests=(
         F + "clean/expected/show.txt::## architecture.modules.server_side",
         F + "clean/expected/types.txt::does not cascade",
-        F + "broken/expected/check.txt::defines `detail()`",
+        F + "guides/cases::show-order",
+        F + "guides/cases::show-form",
+        F + "guides/expected/show-page.txt::name: reporting",
+        F + "clean/expected/show-kind.txt::kind: WORKFLOW",
+        F + "clean/cases::chain-bad 1 chain latency abc",
     ),
 )
 never_fails = Criterion(
@@ -143,6 +147,16 @@ by_command = Criterion(
     summary="A guide that only agents read exists in one form, printed by a command, with no tracked copy beside it.",
     of=all_objects,
     tests=(F + "guides/cases::guide", F + "guides/cases::no-guide 1 guide nothing"),
+)
+unprintable_fails = Criterion(
+    summary="What a guide or page cannot print or cite fails the check, and `guide` refuses it with a message instead of printing around it.",
+    of=all_objects,
+    tests=(
+        F + "broken/expected/check.txt::renders nothing",
+        F + "broken/expected/check.txt::cannot be cited",
+        F + "broken/cases::guide-unprintable 1 guide unprintable",
+        F + "reasons/cases::guide-bad-when 1 guide bad_when",
+    ),
 )
 document_reason_is_its_own = Criterion(
     summary="A `Document` whose every reason also excuses another `Document` warns that it excuses neither.",
