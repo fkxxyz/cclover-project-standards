@@ -1,12 +1,13 @@
-"""Loads a package's objects into a graph of names, references and home modules."""
+"""The graph of a package's objects: their names, references and home modules, and the queries over them."""
 
 import dataclasses
-import sys
 from pathlib import Path
 
 from .core.model import TRACE, KnowledgeObject, relations_of
-from .core.runtime import META, ROOT, created
+from .core.runtime import ROOT, LoadedGraph, created
 from .schema.architecture import Module, above, root_of
+from .schema.documents import GOVERNANCE_CLASSES
+from .schema.requirements import Premise
 
 
 def _links(value, relation):
@@ -27,25 +28,9 @@ def _links(value, relation):
             yield from _links(item, relation)
 
 
-class Graph:
-    def __init__(self, package: str):
-        bound: dict = {}
-        for modname, mod in list(sys.modules.items()):
-            if (
-                mod is None
-                or not modname.startswith(package + ".")
-                or modname == META
-                or modname.startswith(META + ".")
-            ):
-                continue
-            for key, val in list(vars(mod).items()):
-                if (
-                    isinstance(val, KnowledgeObject)
-                    and getattr(val, "_home", None) == modname
-                ):
-                    bound.setdefault(val, []).append(
-                        f"{modname[len(package) + 1 :]}.{key}"
-                    )
+class Graph(LoadedGraph):
+    def __init__(self, bound: dict, entry_file: str):
+        """`bound` gives each object the names it is bound to; `entry_file` is the knowledge package's own file."""
         self.naming: list[tuple[str, str]] = []
         self.name_of: dict = {}
         for obj in created():
@@ -115,36 +100,40 @@ class Graph:
                 if relation is not TRACE:
                     self.near[o].add(r)
                     self.near[r].add(o)
-        self.home = self._homes(package)
+        self.home = self._homes(entry_file)
 
-    def _homes(self, package: str) -> dict:
+    def _homes(self, entry_file: str) -> dict:
         """The module owning the file each object is defined in. The module owning the package itself is no object's
         home: knowledge about the system is not part of the module that holds the knowledge.
         """
-        modules = [o for o in self.objs if isinstance(o, Module)]
 
-        def owner(file):
+        def of_file(file):
             try:
-                path = Path(file).resolve().relative_to(ROOT).as_posix()
-                score, module = max(
-                    ((m.owns(path), m) for m in modules),
-                    key=lambda c: c[0],
-                    default=(0, None),
-                )
+                return self.owner(Path(file).resolve().relative_to(ROOT).as_posix())
             except Exception:
                 return None
-            return module if score else None
 
-        root = owner(getattr(sys.modules.get(package), "__file__", None) or "")
+        root = of_file(entry_file)
         homes = {}
         for o in self.objs:
             if not isinstance(o, Module):
-                module = owner(
-                    getattr(sys.modules.get(o._home), "__file__", None) or ""
-                )
+                module = of_file(o._home)
                 if module is not None and module is not root:
                     homes[o] = module
         return homes
+
+    def owner(self, path: str) -> Module | None:
+        claims = [(m.owns(path), m) for m in self.objs if isinstance(m, Module)]
+        score, module = max(claims, key=lambda c: c[0], default=(0, None))
+        return module if score else None
+
+    def system_members(self) -> list:
+        """The architectural objects that touch no module, which belong to the whole system."""
+        return [
+            o
+            for o in self.objs
+            if not self.areas(o) and not isinstance(o, (Premise, *GOVERNANCE_CLASSES))
+        ]
 
     def touching(self, obj) -> list:
         """The modules an object belongs with: those linked to it by any relation but a trace, and the one owning its file."""

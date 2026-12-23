@@ -1,8 +1,7 @@
 /** The software architecture: constraints, actors, strategies, modules and what else arc42 asks for. */
 
-import { Rejected } from "../core/elements.ts";
 import { field } from "../core/fields.ts";
-import { missingPath } from "../core/files.ts";
+import { missingPath, normRel } from "../core/files.ts";
 import {
   COMPOSITION,
   CodeObject,
@@ -11,11 +10,15 @@ import {
   SATISFY,
   TRACE,
   USE,
+  many,
   registerClass,
   resolve,
   type Ref,
 } from "../core/model.ts";
-import { Unknown } from "../core/values.ts";
+import { Rejected, Unknown } from "../core/elements.ts";
+import { pathMod } from "../core/node.ts";
+import { currentGraph } from "../core/runtime.ts";
+import { Feature, Goal, Quality, Story } from "./requirements.ts";
 
 export type ReasonItem = Ref<KnowledgeObject | Unknown>;
 
@@ -96,6 +99,15 @@ export class Scenario extends KnowledgeObject.with(
 ) {
   static override question = "How do the parts interact at runtime in an important case?";
   static override chapter = [6];
+
+  override check(): string[] {
+    const names = currentGraph().nameOf;
+    return many(this.serves)
+      .map(resolve)
+      .filter((t): t is KnowledgeObject => t instanceof KnowledgeObject)
+      .filter((t) => !(t instanceof Goal || t instanceof Feature || t instanceof Story || t instanceof Quality))
+      .map((t) => `serves ${names.get(t)}: a Scenario's \`serves\` names only a Goal, Feature, Story or Quality`);
+  }
 }
 registerClass(Scenario);
 
@@ -188,6 +200,16 @@ export class Evidence extends KnowledgeObject.with({
 
   override check(): string[] {
     return missingPath(this.material);
+  }
+
+  override covers(): string[] {
+    const material = normRel(this.material);
+    // the entry's own directory: beside `topic.md` the directory `topic/`, around `topic/README.md` that directory
+    const home =
+      pathMod.basename(material) === "README.md"
+        ? pathMod.dirname(material)
+        : material.slice(0, material.length - pathMod.extname(material).length);
+    return [material, (home || ".") + "/"];
   }
 }
 registerClass(Evidence);

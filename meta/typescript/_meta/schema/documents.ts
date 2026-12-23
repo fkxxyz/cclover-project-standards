@@ -2,7 +2,7 @@
 
 import { Element, runKind, itemProblems, unsayable } from "../core/element.ts";
 import { field } from "../core/fields.ts";
-import { globMatch, isDir, missingPath, normRel, pathExists, projectFiles, readText } from "../core/files.ts";
+import { isDir, missingPath, normRel, pathExists, readText } from "../core/files.ts";
 import {
   APPLIES_TO,
   COMPOSITION,
@@ -22,7 +22,7 @@ import {
 import { fs, pathMod } from "../core/node.ts";
 import { ROOT, currentGraph, runnerCommand } from "../core/runtime.ts";
 import { escapeRegExp } from "../core/text.ts";
-import { Debt, Decision, Evidence, type ReasonItem } from "./architecture.ts";
+import { Debt, Decision, type ReasonItem } from "./architecture.ts";
 import { Placement, Rule, Standard } from "./governance.ts";
 
 /** The one sentence every project's AGENTS.md carries beside the briefing command. */
@@ -70,7 +70,7 @@ export class Document extends CodeObject.with(
     const reasons = many(this.because).map(resolve);
     const isDebt = reasons.some((r) => r instanceof Debt);
     if (!this.unmigrated.length && !isDebt) {
-      return this._sharedReason(reasons);
+      return []; // whether its reason is its own takes the other documents: see checks/reasons
     }
     if (!pathExists(this.path)) return [];
     const files = isDir(this.path) ? countMarkdownFiles(pathMod.join(ROOT, this.path)) : 1;
@@ -81,6 +81,11 @@ export class Document extends CodeObject.with(
       ];
     }
     return [`${files} Debt-backed document${files !== 1 ? "s" : ""} at ${this.path}, to become objects or retire`];
+  }
+
+  override covers(): string[] {
+    const norm = normRel(this.path).replace(/\/+$/, "");
+    return norm ? [norm, norm + "/"] : [norm];
   }
 
   override cite(_whole: KnowledgeObject): string {
@@ -95,20 +100,6 @@ export class Document extends CodeObject.with(
     return entries("when", many(this.when));
   }
 
-  private _sharedReason(reasons: unknown[]): string[] {
-    const decisions = reasons.filter((r): r is Decision => r instanceof Decision);
-    if (!decisions.length) return [];
-    const others = objects()
-      .filter((o): o is Document => o instanceof Document && o !== this)
-      .map((o) => many(o.because).map(resolve));
-    const shared = decisions.filter((d) => others.some((rs) => rs.includes(d)));
-    if (shared.length < decisions.length) return [];
-    const names = currentGraph()?.nameOf ?? new Map<KnowledgeObject, string>();
-    const labels = shared.map((d) => names.get(d) ?? "?").join(", ");
-    return [
-      `${this.path}: hand-written prose whose reason (${labels}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects`,
-    ];
-  }
 }
 registerClass(Document);
 
@@ -126,6 +117,10 @@ export abstract class Generated extends CodeObject.with(
   static override abstractMethods: readonly string[] = ["render"];
 
   abstract render(): string;
+
+  override covers(): string[] {
+    return [normRel(this.path)];
+  }
 
   override cite(_whole: KnowledgeObject): string {
     return `\`${this.path}\``;
@@ -313,46 +308,8 @@ const ROUTE: RunKind = {
 
 /** The name a guide is asked for and cited by. */
 export function guideName(guide: Guide): string {
-  const graph = currentGraph();
-  if (!graph) return guide.title;
-  const full = graph.nameOf.get(guide) ?? guide.title;
-  const dot = full.lastIndexOf(".");
-  return dot === -1 ? full : full.slice(dot + 1);
-}
-
-function knownDocuments(): [Set<string>, string[]] {
-  const exact = new Set<string>();
-  const prefixes: string[] = [];
-  for (const o of objects()) {
-    if (o instanceof Generated) {
-      exact.add(normRel(o.path));
-    } else if (o instanceof Document) {
-      const norm = normRel(o.path).replace(/\/+$/, "");
-      exact.add(norm);
-      if (norm) prefixes.push(norm + "/");
-    } else if (o instanceof Evidence) {
-      const mat = normRel(o.material);
-      exact.add(mat);
-      const base = pathMod.basename(mat);
-      const dir = pathMod.dirname(mat);
-      const home =
-        base === "README.md"
-          ? dir === "."
-            ? ""
-            : dir
-          : mat.slice(0, mat.length - pathMod.extname(mat).length);
-      prefixes.push((home ? home : ".") + "/");
-    }
-  }
-  return [exact, prefixes];
-}
-
-/** The project files matching a glob that no Generated, Document or Evidence object names. */
-export function unregistered(globs: readonly string[]): string[] {
-  const [exact, prefixes] = knownDocuments();
-  return projectFiles().filter(
-    (p) => globs.some((g) => globMatch(p, g)) && !exact.has(p) && !prefixes.some((pre) => p.startsWith(pre)),
-  );
+  const full = currentGraph().nameOf.get(guide)!;
+  return full.slice(full.lastIndexOf(".") + 1);
 }
 
 const GOVERNANCE_CLASSES = [Standard, Placement, Rule, Generated, Document] as const;

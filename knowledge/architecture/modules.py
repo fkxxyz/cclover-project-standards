@@ -92,7 +92,7 @@ rules = Layer(
     ),
 )
 graph = Layer(
-    summary="Loads a package's objects into a graph of names, references and home modules.",
+    summary="The graph of a package's objects: their names, references and home modules, and the queries over them.",
     paths=("meta/python/_meta/graph.py", "meta/typescript/_meta/graph.ts"),
     parent=meta,
     depends_on=(core, schema),

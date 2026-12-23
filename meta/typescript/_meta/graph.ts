@@ -1,12 +1,14 @@
-/** Loads a package's objects into a graph of names, references and home modules. */
+/** The graph of a package's objects: their names, references and home modules, and the queries over them. */
 
 import { Element } from "./core/element.ts";
 import { safeRealpath, toPosix } from "./core/files.ts";
 import { KnowledgeObject, Relation, TRACE, relationsOf, resolve } from "./core/model.ts";
 import { fail, pathMod } from "./core/node.ts";
-import { ROOT, created } from "./core/runtime.ts";
+import { ROOT, created, type LoadedGraph } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Module, above, rootOf } from "./schema/architecture.ts";
+import { isGovernanceObject } from "./schema/documents.ts";
+import { Premise } from "./schema/requirements.ts";
 
 function* walkLinks(
   value: unknown,
@@ -36,7 +38,7 @@ function* walkLinks(
   }
 }
 
-export class Graph {
+export class Graph implements LoadedGraph {
   readonly naming: Array<[string, string]> = [];
   readonly nameOf = new Map<KnowledgeObject, string>();
   readonly objs: KnowledgeObject[];
@@ -46,7 +48,8 @@ export class Graph {
   readonly near = new Map<KnowledgeObject, Set<KnowledgeObject>>();
   readonly home = new Map<KnowledgeObject, Module>();
 
-  constructor(bound: Map<KnowledgeObject, string[]>, pkgEntryFile: string) {
+  /** `bound` gives each object the names it is bound to; `entryFile` is the knowledge package's own file. */
+  constructor(bound: Map<KnowledgeObject, string[]>, entryFile: string) {
     for (const obj of created() as KnowledgeObject[]) {
       const names = [...(bound.get(obj) ?? [])].sort(cmpStr);
       if (names.length === 1) {
@@ -123,36 +126,42 @@ export class Graph {
       }
     }
 
-    this._computeHomes(pkgEntryFile);
+    this._computeHomes(entryFile);
   }
 
-  private _computeHomes(pkgEntryFile: string): void {
-    const modules = this.objs.filter((o): o is Module => o instanceof Module);
-    const owner = (absFile: string): Module | null => {
+  private _computeHomes(entryFile: string): void {
+    const ofFile = (absFile: string): Module | null => {
       if (!absFile) return null;
       const rel = toPosix(pathMod.relative(ROOT, safeRealpath(absFile)));
-      if (rel.startsWith("..")) return null;
-      let bestScore = 0;
-      let bestMod: Module | null = null;
-      for (const m of modules) {
-        const s = m.owns(rel);
-        if (s > bestScore) {
-          bestScore = s;
-          bestMod = m;
-        }
-      }
-      return bestScore > 0 ? bestMod : null;
+      return rel.startsWith("..") ? null : this.owner(rel);
     };
 
-    const rootOwner = owner(pkgEntryFile);
+    const rootOwner = ofFile(entryFile);
     for (const o of this.objs) {
       if (!(o instanceof Module)) {
-        const mod = owner(o._homeFile);
+        const mod = ofFile(o._homeFile);
         if (mod !== null && mod !== rootOwner) {
           this.home.set(o, mod);
         }
       }
     }
+  }
+
+  owner(path: string): Module | null {
+    let best: Module | null = null;
+    let bestScore = 0;
+    for (const m of this.objs) {
+      if (m instanceof Module && m.owns(path) > bestScore) {
+        bestScore = m.owns(path);
+        best = m;
+      }
+    }
+    return best;
+  }
+
+  /** The architectural objects that touch no module, which belong to the whole system. */
+  systemMembers(): KnowledgeObject[] {
+    return this.objs.filter((o) => !this.areas(o).length && !(o instanceof Premise) && !isGovernanceObject(o));
   }
 
   touching(obj: KnowledgeObject): Module[] {

@@ -1,10 +1,12 @@
 /** Reasons: missing, unknown and over-carried ones. */
 
-import { KnowledgeObject, RESTS_ON, many, resolve } from "../core/model.ts";
+import { KnowledgeObject, REFINE, RESTS_ON, many, resolve } from "../core/model.ts";
 import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
-import { Unknown } from "../core/values.ts";
+import { Unknown } from "../core/elements.ts";
 import { Graph } from "../graph.ts";
+import { Debt, Decision } from "../schema/architecture.ts";
+import { Document } from "../schema/documents.ts";
 import { Goal, Quality } from "../schema/requirements.ts";
 
 export function reasonStructure(
@@ -21,7 +23,7 @@ export function reasonStructure(
       if (r === RESTS_ON && cls.reasoned && f === cls.reasoned) {
         set.add(t);
       }
-      if (f === "refines") {
+      if (r === REFINE) {
         const list = parts.get(t) ?? [];
         list.push(obj);
         parts.set(t, list);
@@ -103,4 +105,27 @@ export function ownReason(graph: Graph, obj: KnowledgeObject): [Array<[string, s
     [[name, `gives no reason: \`${cls.reasoned}\` references no requirement, fact or other object, and its class gives none`]],
     warned,
   ];
+}
+
+/** Hand-written prose is a standing exception: a document warns until a Decision that only it rests on says why.
+ * One whose prose is still to leave is warned as such instead. */
+export function sharedReasons(graph: Graph): Array<[string, string]> {
+  const reasons = new Map(
+    graph.objs
+      .filter((o): o is Document => o instanceof Document)
+      .map((o) => [o, many(o.because).map(resolve)]),
+  );
+  const warned: Array<[string, string]> = [];
+  for (const [doc, given] of reasons) {
+    if (doc.unmigrated.length || given.some((g) => g instanceof Debt)) continue;
+    const decisions = given.filter((g): g is Decision => g instanceof Decision);
+    const shared = decisions.filter((d) => [...reasons].some(([o, other]) => o !== doc && other.includes(d)));
+    if (!decisions.length || shared.length < decisions.length) continue;
+    const names = shared.map((d) => graph.nameOf.get(d) ?? "?").join(", ");
+    warned.push([
+      graph.nameOf.get(doc)!,
+      `${doc.path}: hand-written prose whose reason (${names}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects`,
+    ]);
+  }
+  return warned;
 }

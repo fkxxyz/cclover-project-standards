@@ -1,10 +1,45 @@
 /** What excuses a rule's finding: whitelist validation, the size ratchet and limit warnings. */
 
 import { globMatch } from "../core/files.ts";
-import { resolve } from "../core/model.ts";
+import { KnowledgeObject, RESTS_ON, Relation, resolve, type Names, type Ref } from "../core/model.ts";
 import { cmpStr } from "../core/text.ts";
-import { Oversize } from "../core/values.ts";
+import { Element, showItem } from "../core/element.ts";
+import { field, type SchemaRecord } from "../core/fields.ts";
 import { Debt, Decision, type ReasonItem } from "../schema/architecture.ts";
+
+export class Oversize extends Element {
+  static {
+    Element.register(this);
+  }
+  static override readonly doc =
+    "A file's size debt: the Debt that carries it, and the exact line count carried.";
+  static override readonly relations: Record<string, Relation> = { debt: RESTS_ON };
+  static override readonly ownSchema: SchemaRecord = {
+    debt: field<Ref<KnowledgeObject>>(),
+    lines: field<number>(),
+  };
+
+  readonly debt: Ref<KnowledgeObject>;
+  readonly lines: number;
+
+  constructor(
+    debtOrInit: Ref<KnowledgeObject> | { debt: Ref<KnowledgeObject>; lines: number },
+    lines?: number,
+  ) {
+    super();
+    const init =
+      debtOrInit instanceof KnowledgeObject || typeof debtOrInit !== "object"
+        ? { debt: debtOrInit, lines }
+        : debtOrInit;
+    if (init.lines === undefined) throw new TypeError("Oversize missing required argument: 'lines'");
+    this.debt = init.debt;
+    this.lines = init.lines;
+  }
+
+  override shown(names: Names): string {
+    return `${this.lines} lines, ${showItem(names, this.debt)}`;
+  }
+}
 
 export function whitelistHit(filePath: string, target: string): boolean {
   if (target.includes("*") || target.includes("?") || target.includes("[")) {

@@ -7,35 +7,33 @@
 
 export { evaluate } from "./checks/evaluate.ts";
 export { importError, load, main } from "./cli.ts";
-export { Element } from "./core/element.ts";
-export { Case, Point, Principle, Question, Rejected, Step } from "./core/elements.ts";
-export { Code, Command, Measure, Oversize, Unknown } from "./core/values.ts";
+export { Case, Code, Command, Measure, Point, Principle, Question, Rejected, Step, Unknown } from "./core/elements.ts";
 export { field, type FieldSpec, type SchemaRecord } from "./core/fields.ts";
 export { globMatch, isDir, isFile, pathExists, projectFiles, readText, relativePath } from "./core/files.ts";
 export {
   APPLIES_TO,
   COMPOSITION,
   LIMIT,
+  REFINE,
   RESTS_ON,
   SATISFY,
   TRACE,
   USE,
   VERIFY,
   CodeObject,
-  Kind,
   KnowledgeObject,
   type OneOrMany,
   type Ref,
   Relation,
-  many,
   objects,
   resolve,
   sentenceProblem,
+  testsOf,
 } from "./core/model.ts";
 export { ROOT, Project, type ProjectInit, currentGraph } from "./core/runtime.ts";
-export { Graph } from "./graph.ts";
 export { EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced } from "./rules/coverage.ts";
 export { DirectoryFileLimit, FileLineLimit } from "./rules/limits.ts";
+export { Oversize } from "./rules/whitelist.ts";
 export {
   Actor,
   Concept,
@@ -69,4 +67,4 @@ export {
   User,
 } from "./schema/requirements.ts";
 export { firstLayer, health } from "./views/briefing.ts";
-export { describeTypes, show } from "./views/inspect.ts";
+export { show } from "./views/inspect.ts";

@@ -4,6 +4,7 @@ import {
   APPLIES_TO,
   COMPOSITION,
   KnowledgeObject,
+  REFINE,
   RESTS_ON,
   Relation,
   SATISFY,
@@ -31,6 +32,7 @@ import {
   Criterion,
   Fact,
   Feature,
+  Goal,
   Need,
   Premise,
   Quality,
@@ -84,6 +86,7 @@ export const JOINS: ReadonlyMap<Relation, ReadonlyArray<readonly [JoinSide, Join
       [Agent, User],
     ],
   ],
+  [REFINE, [[Quality, [Goal, Quality]]]],
   [
     RESTS_ON,
     [

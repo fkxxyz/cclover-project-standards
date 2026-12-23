@@ -156,6 +156,8 @@ unprintable_fails = Criterion(
         F + "broken/expected/check.txt::cannot be cited",
         F + "broken/cases::guide-unprintable 1 guide unprintable",
         F + "reasons/cases::guide-bad-when 1 guide bad_when",
+        F + "dangling/cases::guide-dangling 1 guide dangling",
+        F + "dangling/cases::render-dangling 1 render",
     ),
 )
 document_reason_is_its_own = Criterion(

@@ -1,12 +1,11 @@
 """What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets."""
 
-from ..core.files import glob_match
-from ..core.model import KnowledgeObject, estimate_tokens, many, resolve
+from ..core.model import KnowledgeObject, estimate_tokens, resolve
 from ..core.runtime import ROOT, Project
 from ..graph import Graph
-from ..rules.coverage import EveryFileIsDocument
+from ..rules.coverage import DOCUMENT_GLOB, unguarded_documents
 from ..schema.architecture import Module
-from ..schema.documents import BRIEFING_RULE, Document, unregistered
+from ..schema.documents import BRIEFING_RULE, Document
 from ..schema.governance import GovernanceKind
 from ..views.areas import where_for
 
@@ -14,7 +13,7 @@ from ..views.areas import where_for
 def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, str]]:
     """What the project as a whole still lacks or exceeds."""
     return (
-        _unregistered_documents(graph)
+        _unregistered_documents()
         + _reading_rule()
         + _empty_chapters(graph)
         + _empty_pillars(graph)
@@ -22,20 +21,15 @@ def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, s
     )
 
 
-def _unregistered_documents(graph: Graph) -> list[tuple[str, str]]:
-    doc_rules = [o for o in graph.objs if isinstance(o, EveryFileIsDocument)]
-    loose = [
-        p
-        for p in unregistered(("**/*.md",))
-        if not any(any(glob_match(p, g) for g in many(r.glob)) for r in doc_rules)
-    ]
+def _unregistered_documents() -> list[tuple[str, str]]:
+    loose = unguarded_documents()
     if not loose:
         return []
     noun = "file matches" if len(loose) == 1 else "files match"
     return [
         (
             "structure",
-            f"{len(loose)} {noun} **/*.md and no Document or Generated names them, first: {', '.join(loose[:3])}",
+            f"{len(loose)} {noun} {DOCUMENT_GLOB} and no Document or Generated names them, first: {', '.join(loose[:3])}",
         )
     ]
 

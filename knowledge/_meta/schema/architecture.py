@@ -1,5 +1,7 @@
 """The software architecture: constraints, actors, strategies, modules and what else arc42 asks for."""
 
+from pathlib import Path
+
 from ..core.elements import Rejected
 from ..core.files import missing_path
 from ..core.model import (
@@ -10,7 +12,11 @@ from ..core.model import (
     USE,
     CodeObject,
     KnowledgeObject,
+    many,
+    resolve,
 )
+from ..core.runtime import current_graph
+from .requirements import Feature, Goal, Quality, Story
 
 
 class Constraint(KnowledgeObject):
@@ -78,6 +84,15 @@ class Scenario(KnowledgeObject):
         tuple
     ) = ()  # goals, features, stories, or qualities this runtime interaction exists for
     tests: tuple = ()
+
+    def check(self):
+        names = current_graph().name_of
+        return [
+            f"serves {names[t]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality"
+            for t in map(resolve, many(self.serves))
+            if isinstance(t, KnowledgeObject)
+            and not isinstance(t, (Goal, Feature, Story, Quality))
+        ]
 
 
 class Node(KnowledgeObject):
@@ -150,6 +165,16 @@ class Evidence(KnowledgeObject):
 
     def check(self):
         return missing_path(self.material)
+
+    def covers(self):
+        material = Path(self.material)
+        # the entry's own directory: beside `topic.md` the directory `topic/`, around `topic/README.md` that directory
+        home = (
+            material.parent
+            if material.name == "README.md"
+            else material.with_suffix("")
+        )
+        return (material.as_posix(), home.as_posix() + "/")
 
 
 def root_of(module: Module) -> Module:

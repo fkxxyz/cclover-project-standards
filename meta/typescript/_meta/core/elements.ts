@@ -3,7 +3,6 @@
 import { Element, citeAll, moreLines, reasonLabel } from "./element.ts";
 import { field, type SchemaRecord } from "./fields.ts";
 import { KnowledgeObject, RESTS_ON, Relation, TRACE, say, type Names, type OneOrMany, type Ref } from "./model.ts";
-import { Code, Command, Measure, Oversize, Unknown } from "./values.ts";
 
 interface PointOptions {
   why?: string | Ref<KnowledgeObject>;
@@ -12,6 +11,9 @@ interface PointOptions {
 }
 
 export class Point extends Element {
+  static {
+    Element.register(this);
+  }
   static override readonly doc = "A claim a reader acts on, with the reason that lets them check it.";
   static override readonly relations: Record<string, Relation> = { why: RESTS_ON, see: TRACE };
   static override readonly ownSchema: SchemaRecord = {
@@ -65,6 +67,9 @@ interface StepOptions {
 }
 
 export class Step extends Element {
+  static {
+    Element.register(this);
+  }
   static override readonly doc = "One action in an order that matters, with how to do it.";
   static override readonly relations: Record<string, Relation> = { how: RESTS_ON, see: TRACE };
   static override readonly ownSchema: SchemaRecord = {
@@ -126,6 +131,9 @@ export class Step extends Element {
 }
 
 export class Case extends Element {
+  static {
+    Element.register(this);
+  }
   static override readonly doc = "What to do in one situation: a row of a when-then table.";
   static override readonly relations: Record<string, Relation> = { see: TRACE };
   static override readonly ownSchema: SchemaRecord = {
@@ -171,6 +179,9 @@ interface QuestionOptions {
 }
 
 export class Question extends Element {
+  static {
+    Element.register(this);
+  }
   static override readonly doc = "A question the reader answers about their own work.";
   static override readonly relations: Record<string, Relation> = { see: TRACE };
   static override readonly ownSchema: SchemaRecord = {
@@ -209,6 +220,9 @@ export class Question extends Element {
 }
 
 export class Rejected extends Element {
+  static {
+    Element.register(this);
+  }
   static override readonly doc = "An option weighed and not taken, with why: a row of a rejected-options table.";
   static override readonly relations: Record<string, Relation> = { see: TRACE };
   static override readonly ownSchema: SchemaRecord = {
@@ -259,6 +273,65 @@ export class Rejected extends Element {
   }
 }
 
+export class Measure extends Element {
+  static {
+    Element.register(this);
+  }
+  static override readonly doc =
+    "One measured value, with its unit and how it was measured: a row of a measurements table.";
+  static override readonly relations: Record<string, Relation> = { see: TRACE };
+  static override readonly ownSchema: SchemaRecord = {
+    what: field<string>(),
+    value: field<unknown>(),
+    unit: field<string>(""),
+    method: field<string>(""),
+    see: field<OneOrMany<Ref<KnowledgeObject>> | null>(null),
+  };
+
+  readonly what: string;
+  readonly value: unknown;
+  readonly unit: string;
+  readonly method: string;
+  readonly see: OneOrMany<Ref<KnowledgeObject>> | null;
+
+  constructor(
+    whatOrInit: string | ({ what: string; value: unknown } & MeasureOptions),
+    value?: unknown,
+    opts?: MeasureOptions,
+  ) {
+    super();
+    if (typeof whatOrInit === "string") {
+      this.what = whatOrInit;
+      this.value = value;
+      this.unit = opts?.unit ?? "";
+      this.method = opts?.method ?? "";
+      this.see = opts?.see ?? null;
+    } else {
+      this.what = whatOrInit.what;
+      this.value = whatOrInit.value;
+      this.unit = whatOrInit.unit ?? "";
+      this.method = whatOrInit.method ?? "";
+      this.see = whatOrInit.see ?? null;
+    }
+  }
+
+  override shown(_names: Names): string {
+    const unit = this.unit ? ` ${this.unit}` : "";
+    const method = this.method ? ` (${this.method})` : "";
+    return `${this.what}: ${this.value}${unit}${method}`;
+  }
+
+  static renderRun(run: readonly unknown[], whole: KnowledgeObject): string[] {
+    return [
+      "| Measured | Value | How |",
+      "| --- | --- | --- |",
+      ...(run as Measure[]).map(
+        (m) => `| ${m.what} | ${String(m.value)}${m.unit ? " " + m.unit : ""} | ${m.method}${citeAll(m.see, whole)} |`,
+      ),
+    ];
+  }
+}
+
 interface PrincipleOptions {
   because?: readonly (string | Ref<KnowledgeObject>)[];
   so?: readonly string[];
@@ -266,6 +339,9 @@ interface PrincipleOptions {
 }
 
 export class Principle extends Element {
+  static {
+    Element.register(this);
+  }
   static override readonly doc =
     "A claim argued, not listed: `because` is the chain of premises that makes it hold, each following from the ones before, and `so` is what follows from it for the reader's action.";
   static override readonly relations: Record<string, Relation> = { because: RESTS_ON, see: TRACE };
@@ -321,22 +397,95 @@ export class Principle extends Element {
   }
 }
 
-interface ElementMeta extends Function {
-  readonly doc: string;
-  readonly ownSchema: SchemaRecord;
-  readonly relations: Record<string, Relation>;
+interface MeasureOptions {
+  unit?: string;
+  method?: string;
+  see?: OneOrMany<Ref<KnowledgeObject>> | null;
 }
 
-export const ELEMENTS: readonly ElementMeta[] = [
-  Point,
-  Step,
-  Case,
-  Question,
-  Rejected,
-  Measure,
-  Principle,
-  Command,
-  Code,
-  Oversize,
-  Unknown,
-];
+export class Command extends Element {
+  static {
+    Element.register(this);
+  }
+  static override readonly doc = "A shell command, written as it is run: a run of them is one code block.";
+  static override readonly ownSchema: SchemaRecord = {
+    line: field<string>(),
+  };
+
+  readonly line: string;
+
+  constructor(lineOrInit: string | { line: string }) {
+    super();
+    this.line = typeof lineOrInit === "string" ? lineOrInit : lineOrInit.line;
+  }
+
+  override shown(_names: Names): string {
+    return `\`${this.line}\``;
+  }
+
+  static renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
+    return ["```bash", ...(run as Command[]).map((c) => c.line), "```"];
+  }
+}
+
+export class Code extends Element {
+  static {
+    Element.register(this);
+  }
+  static override readonly doc =
+    "A block of code in its own language, written as the reader would write it: each element is one fenced block.";
+  static override readonly ownSchema: SchemaRecord = {
+    language: field<string>(),
+    lines: field<readonly string[]>(),
+  };
+
+  readonly language: string;
+  readonly lines: readonly string[];
+
+  constructor(languageOrInit: string | { language: string; lines: readonly string[] }, lines?: readonly string[]) {
+    super();
+    if (typeof languageOrInit === "string") {
+      if (!lines) throw new TypeError("Code missing required argument: 'lines'");
+      this.language = languageOrInit;
+      this.lines = lines;
+    } else {
+      this.language = languageOrInit.language;
+      this.lines = languageOrInit.lines;
+    }
+  }
+
+  override shown(_names: Names): string {
+    const lines = typeof this.lines === "string" ? [this.lines] : [...this.lines];
+    return `[${this.language}] ${lines.length} lines`;
+  }
+
+  static renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
+    const out: string[] = [];
+    (run as Code[]).forEach((code, idx) => {
+      if (idx > 0) out.push("");
+      out.push(`\`\`\`${code.language}`, ...code.lines, "```");
+    });
+    return out;
+  }
+}
+export class Unknown extends Element {
+  static {
+    Element.register(this);
+  }
+  static override readonly doc =
+    "A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.";
+  static override readonly ownSchema: SchemaRecord = {
+    note: field<string>(""),
+  };
+
+  readonly note: string;
+
+  constructor(noteOrInit: string | { note?: string } = "") {
+    super();
+    this.note = typeof noteOrInit === "string" ? noteOrInit : (noteOrInit.note ?? "");
+  }
+
+  override shown(_names: Names): string {
+    return this.note ? `unknown: ${this.note}` : "unknown";
+  }
+}

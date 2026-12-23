@@ -1,9 +1,11 @@
 """Reasons: missing, unknown and over-carried ones."""
 
 from ..core.elements import Unknown
-from ..core.model import RESTS_ON, KnowledgeObject, many, resolve
+from ..core.model import REFINE, RESTS_ON, KnowledgeObject, many, resolve
 from ..core.runtime import Project
 from ..graph import Graph
+from ..schema.architecture import Debt, Decision
+from ..schema.documents import Document
 from ..schema.requirements import Goal, Quality
 
 
@@ -26,8 +28,8 @@ def reason_structure(
     }
     parts: dict = {}
     for obj in graph.objs:
-        for f, _, t in graph.edges[obj]:
-            if f == "refines":
+        for _, relation, t in graph.edges[obj]:
+            if relation is REFINE:
                 parts.setdefault(t, []).append(obj)
 
     def within(need) -> set:
@@ -106,3 +108,32 @@ def own_reason(
             f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object, and its class gives none",
         )
     ], warned
+
+
+def shared_reasons(graph: Graph) -> list[tuple[str, str]]:
+    """Hand-written prose is a standing exception: a document warns until a Decision that only it rests on says why.
+    One whose prose is still to leave is warned as such instead."""
+    reasons = {
+        o: [resolve(b) for b in many(o.because)]
+        for o in graph.objs
+        if isinstance(o, Document)
+    }
+    warned = []
+    for doc, given in reasons.items():
+        if doc.unmigrated or any(isinstance(g, Debt) for g in given):
+            continue
+        decisions = [g for g in given if isinstance(g, Decision)]
+        shared = [
+            d
+            for d in decisions
+            if any(d in other for o, other in reasons.items() if o is not doc)
+        ]
+        if decisions and len(shared) == len(decisions):
+            names = ", ".join(graph.name_of.get(d, "?") for d in shared)
+            warned.append(
+                (
+                    graph.name_of[doc],
+                    f"{doc.path}: hand-written prose whose reason ({names}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects",
+                )
+            )
+    return warned

@@ -77,6 +77,31 @@ def where_for(graph: Graph, part: Module) -> tuple[str, dict, str]:
     return printed, weighed, within
 
 
+def area_listing(graph: Graph, name: str) -> list[str]:
+    """What `area` prints for a module's name, or for `system`."""
+    if name == "system":
+        return group_by_class(graph, graph.system_members(), f"## Area {NAMELESS}")
+    area = graph.find(name)
+    if not isinstance(area, Module):
+        raise SystemExit(f"not a module: {name}")
+    members, heading = area_view(graph, area)
+    return group_by_class(graph, members, heading)
+
+
+def where_report(graph: Graph, path: str, budget: int | None) -> list[str]:
+    """What `where` prints for a project-relative path."""
+    part = graph.owner(path)
+    if part is None:
+        raise SystemExit(f"no module owns {path}")
+    body, weighed, within = where_for(graph, part)
+    printed = (
+        f"{path} belongs to {graph.name_of[part]}"
+        + (f", part of {within}" if within else "")
+        + f"\n{body}"
+    )
+    return [printed] + over_budget(printed, weighed, budget)
+
+
 def over_budget(printed: str, weighed: dict, budget: int | None) -> list[str]:
     """The warning that ends a `where` over its budget: what it weighs, where the weight is, and what to do."""
     tokens = estimate_tokens(printed)

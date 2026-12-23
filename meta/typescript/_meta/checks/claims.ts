@@ -1,9 +1,9 @@
 /** The claims: the requirement tree is whole, what is required is satisfied, and tests exist. */
 
-import { KnowledgeObject, SATISFY, resolve } from "../core/model.ts";
+import { KnowledgeObject, SATISFY, resolve, testsOf } from "../core/model.ts";
 import { Graph } from "../graph.ts";
 import { Module, Scenario } from "../schema/architecture.ts";
-import { Criterion, Feature, Goal, Quality, Story, checkTests } from "../schema/requirements.ts";
+import { Criterion, Feature, Story, checkTests } from "../schema/requirements.ts";
 
 export function requirementProblems(graph: Graph): Array<[string, string]> {
   const found: Array<[string, string]> = [];
@@ -67,29 +67,9 @@ export function unsatisfied(graph: Graph): Array<[string, string]> {
   return found;
 }
 
-/** What one object claims to verify or serve: its test paths exist, and a scenario serves only requirements. */
+/** The test paths an object names exist; a Criterion checks its own, more strictly. */
 export function claimProblems(graph: Graph, obj: KnowledgeObject): Array<[string, string]> {
+  if (obj instanceof Criterion) return [];
   const name = graph.nameOf.get(obj)!;
-  const found: Array<[string, string]> = [];
-  const objTests = (obj as unknown as { tests?: readonly string[] }).tests;
-  if (!(obj instanceof Criterion) && Array.isArray(objTests) && objTests.length > 0) {
-    for (const p of checkTests(objTests, false)) found.push([name, p]);
-  }
-  if (obj instanceof Scenario) {
-    for (const [f, , target] of graph.edges.get(obj) ?? []) {
-      if (
-        f === "serves" &&
-        !(target instanceof Goal) &&
-        !(target instanceof Feature) &&
-        !(target instanceof Story) &&
-        !(target instanceof Quality)
-      ) {
-        found.push([
-          name,
-          `serves ${graph.nameOf.get(target)}: a Scenario's \`serves\` names only a Goal, Feature, Story or Quality`,
-        ]);
-      }
-    }
-  }
-  return found;
+  return checkTests(testsOf(obj)).map((p) => [name, p]);
 }

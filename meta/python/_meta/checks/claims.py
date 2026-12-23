@@ -1,9 +1,9 @@
 """The claims: the requirement tree is whole, what is required is satisfied, and tests exist."""
 
-from ..core.model import SATISFY
+from ..core.model import SATISFY, tests_of
 from ..graph import Graph
 from ..schema.architecture import Module, Scenario
-from ..schema.requirements import Criterion, Feature, Goal, Quality, Story, check_tests
+from ..schema.requirements import Criterion, Feature, Story, check_tests
 
 
 def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
@@ -71,20 +71,7 @@ def unsatisfied(graph: Graph) -> list[tuple[str, str]]:
 
 
 def claim_problems(graph: Graph, obj) -> list[tuple[str, str]]:
-    """What one object claims to verify or serve: its test paths exist, and a scenario serves only requirements."""
-    name = graph.name_of[obj]
-    found = []
-    if not isinstance(obj, Criterion) and getattr(obj, "tests", ()):
-        found += [(name, p) for p in check_tests(obj.tests)]
-    if isinstance(obj, Scenario):
-        for field, _, target in graph.edges[obj]:
-            if field == "serves" and not isinstance(
-                target, (Goal, Feature, Story, Quality)
-            ):
-                found.append(
-                    (
-                        name,
-                        f"serves {graph.name_of[target]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality",
-                    )
-                )
-    return found
+    """The test paths an object names exist; a Criterion checks its own, more strictly."""
+    if isinstance(obj, Criterion):
+        return []
+    return [(graph.name_of[obj], p) for p in check_tests(tests_of(obj))]

@@ -1,7 +1,7 @@
 /** What belongs to a module: `area`, `where` and the warning over its budget. */
 
 import { KnowledgeObject, estimateTokens, resolve } from "../core/model.ts";
-import { utf8Bytes } from "../core/node.ts";
+import { fail, utf8Bytes } from "../core/node.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { Actor, Module, above } from "../schema/architecture.ts";
@@ -91,6 +91,26 @@ export function whereFor(graph: Graph, part: Module): [string, Map<string, [stri
   const weighed = new Map<string, [string, number]>();
   const printed = groupByClass(graph, members, heading, true, weighed).join("\n");
   return [printed, weighed, within];
+}
+
+/** What `area` prints for a module's name, or for `system`. */
+export function areaListing(graph: Graph, name: string): string[] {
+  if (name === "system") {
+    return groupByClass(graph, graph.systemMembers(), `## Area ${NAMELESS}`);
+  }
+  const area = graph.find(name);
+  if (!(area instanceof Module)) fail(`not a module: ${name}`);
+  const [members, heading] = areaView(graph, area);
+  return groupByClass(graph, members, heading);
+}
+
+/** What `where` prints for a project-relative path. */
+export function whereReport(graph: Graph, path: string, budget: number | null): string[] {
+  const part = graph.owner(path);
+  if (part === null) fail(`no module owns ${path}`);
+  const [body, weighed, within] = whereFor(graph, part);
+  const printed = `${path} belongs to ${graph.nameOf.get(part)}${within ? `, part of ${within}` : ""}\n${body}`;
+  return [printed, ...overBudget(printed, weighed, budget)];
 }
 
 export function overBudget(

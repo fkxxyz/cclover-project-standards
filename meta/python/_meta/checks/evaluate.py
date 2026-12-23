@@ -6,7 +6,7 @@ from ..core.runtime import Project, evaluating
 from ..graph import Graph
 from .claims import claim_problems, requirement_problems, unsatisfied
 from .completeness import completeness, where_budget_warnings
-from .reasons import own_reason, reason_structure
+from .reasons import own_reason, reason_structure, shared_reasons
 from .shape import (
     cycles,
     dependency_problems,
@@ -33,6 +33,7 @@ def evaluate(
         )
         reason_failed, warned = reason_structure(graph, project)
         found += reason_failed
+        warned += shared_reasons(graph)
         for obj in graph.objs:
             failed, noted = _object_problems(graph, obj, limit)
             found += failed

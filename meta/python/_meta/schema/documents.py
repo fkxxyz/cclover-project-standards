@@ -5,8 +5,8 @@ import re
 from abc import abstractmethod
 from pathlib import Path
 
-from ..core.elements import item_problems, run_kind, unsayable
-from ..core.files import glob_match, missing_path, project_files
+from ..core.element import item_problems, run_kind, unsayable
+from ..core.files import missing_path
 from ..core.model import (
     APPLIES_TO,
     COMPOSITION,
@@ -19,7 +19,7 @@ from ..core.model import (
     say,
 )
 from ..core.runtime import ROOT, current_graph, objects, runner_command
-from .architecture import Debt, Decision, Evidence
+from .architecture import Debt, Decision
 from .governance import Placement, Rule, Standard
 
 BRIEFING_RULE = (
@@ -57,11 +57,13 @@ class Document(CodeObject):
         return found
 
     def warn(self):
-        """Hand-written prose is a standing exception: it warns until a Decision that only this document rests on says why."""
+        """Prose still to leave is counted until it is gone."""
         reasons = [resolve(b) for b in many(self.because)]
         is_debt = any(isinstance(r, Debt) for r in reasons)
         if not self.unmigrated and not is_debt:
-            return self._shared_reason(reasons)
+            return (
+                []
+            )  # whether its reason is its own takes the other documents: see checks/reasons
         path = ROOT / self.path
         if not path.exists():
             return []
@@ -75,6 +77,10 @@ class Document(CodeObject):
             f"{files} Debt-backed document{'s' * (files != 1)} at {self.path}, to become objects or retire"
         ]
 
+    def covers(self):
+        path = Path(self.path).as_posix().rstrip("/")
+        return (path, path + "/") if path else (path,)
+
     def cite(self, whole):
         return f"`{self.path}`"
 
@@ -83,23 +89,6 @@ class Document(CodeObject):
 
     def said(self):
         return _entries("when", many(self.when))
-
-    def _shared_reason(self, reasons) -> list[str]:
-        """The warning for a document whose every Decision also excuses another document, which excuses neither."""
-        decisions = [r for r in reasons if isinstance(r, Decision)]
-        others = [
-            [resolve(b) for b in many(o.because)]
-            for o in objects()
-            if isinstance(o, Document) and o is not self
-        ]
-        shared = [d for d in decisions if any(d in rs for rs in others)]
-        if len(shared) < len(decisions) or not decisions:
-            return []
-        graph = current_graph()
-        names = graph.name_of if graph else {}
-        return [
-            f"{self.path}: hand-written prose whose reason ({', '.join(names.get(d, '?') for d in shared)}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects"
-        ]
 
 
 class Generated(CodeObject):
@@ -114,6 +103,9 @@ class Generated(CodeObject):
 
     @abstractmethod
     def render(self) -> str: ...
+
+    def covers(self):
+        return (Path(self.path).as_posix(),)
 
     def cite(self, whole):
         return f"`{self.path}`"
@@ -303,44 +295,7 @@ class Route:
 
 def guide_name(guide: Guide) -> str:
     """The name a guide is asked for and cited by."""
-    graph = current_graph()
-    return graph.name_of[guide].rsplit(".", 1)[-1] if graph else guide.title
-
-
-def _known_documents() -> tuple[set[str], list[str]]:
-    exact: set[str] = set()
-    prefixes: list[str] = []
-    for o in objects():
-        if isinstance(o, Generated):
-            exact.add(Path(o.path).as_posix())
-        elif isinstance(o, Document):
-            norm = Path(o.path).as_posix().rstrip("/")
-            exact.add(norm)
-            if norm:
-                prefixes.append(norm + "/")
-        elif isinstance(o, Evidence):
-            material = Path(o.material)
-            exact.add(material.as_posix())
-            # the entry's own directory: beside `topic.md` the directory `topic/`, around `topic/README.md` that directory
-            home = (
-                material.parent
-                if material.name == "README.md"
-                else material.with_suffix("")
-            )
-            prefixes.append(home.as_posix() + "/")
-    return exact, prefixes
-
-
-def unregistered(globs: tuple) -> list[str]:
-    """The project files matching a glob that no Generated, Document or Evidence object names."""
-    exact, prefixes = _known_documents()
-    return [
-        p
-        for p in project_files()
-        if any(glob_match(p, g) for g in globs)
-        and p not in exact
-        and not any(p.startswith(pre) for pre in prefixes)
-    ]
+    return current_graph().name_of[guide].rsplit(".", 1)[-1]
 
 
 GOVERNANCE_CLASSES = (Standard, Placement, Rule, Generated, Document)

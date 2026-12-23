@@ -39,10 +39,12 @@ export class Project {
   }
 }
 
-/** What the layers below the graph read of it. */
-interface LoadedGraph {
+/** What the layers up to the graph's need of it; `graph.Graph` implements it. */
+export interface LoadedGraph {
   readonly objs: readonly any[];
   readonly nameOf: ReadonlyMap<any, string>;
+  /** The module that claims a project-relative path most specifically, or null. */
+  owner(path: string): any;
 }
 
 interface Run {
@@ -63,7 +65,8 @@ export function knownClasses(): Set<any> {
   return run.classes;
 }
 
-export function currentGraph(): LoadedGraph | null {
+export function currentGraph(): LoadedGraph {
+  if (run.graph === null) throw new Error("no graph is active: load the package first");
   return run.graph;
 }
 

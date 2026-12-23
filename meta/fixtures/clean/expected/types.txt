@@ -119,7 +119,7 @@ Problem [arc42 1]
 Quality [arc42 1, 10] (acyclic)
   Which quality is required, and by what measurable target?
   parameters: summary, text?, provisional?, kind?, target?, tests?, refines?  (? = optional)
-  relations: refines (rests on)
+  relations: refines (refine)
 Rule (reasoned by because, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?  (? = optional)
@@ -187,13 +187,13 @@ Command (element)
 Code (element)
   A block of code in its own language, written as the reader would write it: each element is one fenced block.
   parameters: language, lines  (? = optional)
+Unknown (element)
+  A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.
+  parameters: note?  (? = optional)
 Oversize (element)
   A file's size debt: the Debt that carries it, and the exact line count carried.
   parameters: debt, lines  (? = optional)
   relations: debt (rests on)
-Unknown (element)
-  A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.
-  parameters: note?  (? = optional)
 composition (relation)
   Module -> Module
   Feature -> Feature
@@ -209,6 +209,8 @@ verify (relation)
 applies to (relation)
   Story, Circumstance, Actor, Guide, Generated, Document -> Situation, User, Agent
   Agent -> User
+refine (relation)
+  Quality -> Goal, Quality
 rests on (relation)
   Need -> Premise
   Fact -> Fact

@@ -7,6 +7,7 @@ from ..core.model import (
     VERIFY,
     Kind,
     KnowledgeObject,
+    REFINE,
     many,
 )
 from ..core.runtime import ROOT
@@ -123,7 +124,7 @@ class Quality(Need):
     question = "Which quality is required, and by what measurable target?"
     chapter = (1, 10)
     acyclic = True
-    relations = {"refines": RESTS_ON}
+    relations = {"refines": REFINE}
     kind: "QualityKind | None" = None
     target: str = ""  # measurable; without one it is warned
     tests: tuple = ()

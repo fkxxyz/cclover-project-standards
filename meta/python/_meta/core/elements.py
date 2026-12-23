@@ -1,32 +1,14 @@
 """The statements an object is written in, each rendering its own run in a guide and showing itself."""
 
 import dataclasses
-from typing import ClassVar, cast
+from typing import ClassVar
 
-from .model import RESTS_ON, TRACE, Kind, KnowledgeObject, many, resolve, say
+from .element import Element, cite_all, more_lines, reason_label
+from .model import RESTS_ON, TRACE, KnowledgeObject, say
 
-# An element is a value inside an object's field, not an object: it has no name of its own and is reached through
-# the object holding it. Every string is one sentence; a field that needs several holds a tuple of them. A reason
-# (a principle's premise, a point's why, a step's how, a guide's why) may be an object instead, printed as its summary.
-# `see` holds
-# what the element cites: an object, a tuple of them, or `lambda: module.name` for one defined later, which is how
-# two guides cite each other without a circular import.
-
-
-class Element:
-    """Base of every element."""
-
-    def shown(self, names: dict) -> str:
-        """The element as `show` prints it, `names` giving each object's name."""
-        return str(self)
-
-    def said(self) -> tuple:
-        """(field, value) of each value the element prints as a sentence."""
-        return ()
-
-    def run_kind(self) -> type:
-        """What renders the element: only a kind with a `render_run` prints anything."""
-        return type(self)
+# A reason (a principle's premise, a point's why, a step's how, a guide's why) may be an object instead of a sentence,
+# printed as its summary. `see` holds what the element cites: an object, a tuple of them, or `lambda: module.name` for
+# one defined later, which is how two guides cite each other without a circular import.
 
 
 @dataclasses.dataclass(frozen=True)
@@ -43,7 +25,11 @@ class Point(Element):
         return (("why", self.why),)
 
     def shown(self, names):
-        return f"{self.claim} — {_reason(names, self.why)}" if self.why else self.claim
+        return (
+            f"{self.claim} — {reason_label(names, self.why)}"
+            if self.why
+            else self.claim
+        )
 
     @classmethod
     def render_run(cls, run, whole):
@@ -52,7 +38,7 @@ class Point(Element):
             out.append(
                 f"- **{item.claim}**{' ' + say(item.why) if item.why else ''}{cite_all(item.see, whole)}"
             )
-            out += _more(item, "  ")
+            out += more_lines(item, "  ")
         return out
 
 
@@ -70,7 +56,7 @@ class Step(Element):
         return (("how", self.how),)
 
     def shown(self, names):
-        return f"{self.do} — {_reason(names, self.how)}" if self.how else self.do
+        return f"{self.do} — {reason_label(names, self.how)}" if self.how else self.do
 
     @classmethod
     def render_run(cls, run, whole):
@@ -79,7 +65,7 @@ class Step(Element):
             out.append(
                 f"{n}. **{item.do}**{' ' + say(item.how) if item.how else ''}{cite_all(item.see, whole)}"
             )
-            out += _more(item, "   ")
+            out += more_lines(item, "   ")
         return out
 
 
@@ -119,7 +105,7 @@ class Question(Element):
         out = []
         for item in run:
             out.append(f"- {item.ask}{cite_all(item.see, whole)}")
-            out += _more(item, "  ")
+            out += more_lines(item, "  ")
         return out
 
 
@@ -232,18 +218,6 @@ class Code(Element):
 
 
 @dataclasses.dataclass(frozen=True)
-class Oversize(Element):
-    """A file's size debt: the Debt that carries it, and the exact line count carried."""
-
-    relations: ClassVar[dict] = {"debt": RESTS_ON}
-    debt: object
-    lines: int
-
-    def shown(self, names):
-        return f"{self.lines} lines, {show_item(names, self.debt)}"
-
-
-@dataclasses.dataclass(frozen=True)
 class Unknown(Element):
     """A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed."""
 
@@ -251,101 +225,3 @@ class Unknown(Element):
 
     def shown(self, names):
         return f"unknown: {self.note}" if self.note else "unknown"
-
-
-class _Sentences:
-    @staticmethod
-    def render_run(run, whole):
-        return [" ".join(run)]
-
-
-def run_kind(item):
-    """The kind that renders an item of a section."""
-    if isinstance(item, str):
-        return _Sentences
-    return (
-        item.run_kind() if isinstance(item, (Element, KnowledgeObject)) else type(item)
-    )
-
-
-def cite_all(see, whole) -> str:
-    """The parenthetical citation of what `see` holds."""
-    if see is None:
-        return ""
-    cites = [
-        cast(KnowledgeObject, target).cite(whole)
-        for target in map(resolve, many(resolve(see)))
-    ]
-    return f" ({'; '.join(cites)})"
-
-
-def show_item(names: dict, raw) -> str:
-    """One value of a field as `show` prints it."""
-    v = resolve(raw)
-    if isinstance(v, KnowledgeObject):
-        return v.reference(names)
-    if isinstance(v, Element):
-        return v.shown(names)
-    if isinstance(v, (tuple, list)):
-        return ": ".join(show_item(names, part) for part in v)
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, Kind):
-        return v.name
-    return str(v)
-
-
-def unsayable(field: str, value) -> list[str]:
-    """Why a value cannot be printed as a sentence, if it cannot."""
-    v = resolve(value)
-    if isinstance(v, (str, KnowledgeObject)):
-        return []
-    return [
-        f"{field}: holds {_held(v)}, which prints as no sentence: write a string or name an object"
-    ]
-
-
-def item_problems(field: str, raw) -> list[str]:
-    """Why a section cannot print an item, or what the item cites."""
-    item = resolve(raw)
-    if not hasattr(run_kind(item), "render_run"):
-        return [
-            f"{field}: holds {_held(item)}, which renders nothing: a section holds sentences, elements that print, guides and documents"
-        ]
-    if isinstance(item, str):
-        return []
-    found = [
-        p
-        for name, value in cast(Element, item).said()
-        for p in unsayable(f"{field}.{name}", value)
-    ]
-    try:
-        see = resolve(getattr(item, "see", None))
-        targets = [] if see is None else [resolve(t) for t in many(see)]
-    except Exception:
-        targets = []  # the graph reports a reference that does not resolve
-    for target in targets:
-        if not isinstance(target, KnowledgeObject):
-            found.append(
-                f"{field}.see: holds {_held(target)}, which cannot be cited: name an object"
-            )
-    return found
-
-
-def _held(value) -> str:
-    return (
-        type(value).__name__
-        if isinstance(value, (Element, KnowledgeObject))
-        else "a plain value"
-    )
-
-
-def _reason(names: dict, reason) -> str:
-    value = resolve(reason)
-    if isinstance(value, KnowledgeObject) and value in names:
-        return names[value]
-    return str(value)
-
-
-def _more(item, indent) -> list[str]:
-    return [f"{indent}- {m}" for m in item.more]

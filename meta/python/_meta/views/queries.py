@@ -1,5 +1,7 @@
 """The requirements tree, the governance view and the chain of what rests on an object."""
 
+from collections import deque
+
 from ..core.model import many
 from ..core.runtime import Project
 from ..graph import Graph
@@ -142,4 +144,24 @@ def chain_tree(graph: Graph, start, depth: int) -> list[str]:
             walk(dep, level + 1)
 
     walk(start, 0)
+    return out
+
+
+def class_listing(graph: Graph, cls: type) -> list[str]:
+    return [f"## {cls.__name__}"] + [
+        object_line(graph, o) for o in graph.objs if isinstance(o, cls)
+    ]
+
+
+def dependents_list(graph: Graph, start) -> list[str]:
+    """Everything resting on `start`, directly or not, each with its distance."""
+    seen, queue = {start}, deque([(start, 0)])
+    out = [f"## Dependents of {graph.name_of[start]}"]
+    while queue:
+        obj, distance = queue.popleft()
+        for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
+            if dep not in seen:
+                seen.add(dep)
+                queue.append((dep, distance + 1))
+                out.append(f"{distance + 1} {object_line(graph, dep)}")
     return out

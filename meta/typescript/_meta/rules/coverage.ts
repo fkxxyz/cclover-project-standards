@@ -2,17 +2,37 @@
 
 import { field, fieldFactory } from "../core/fields.ts";
 import { globMatch, isFile, normRel, projectFiles } from "../core/files.ts";
-import { KnowledgeObject, RESTS_ON, many, objects, registerClass, resolve, type OneOrMany } from "../core/model.ts";
+import { RESTS_ON, many, objects, registerClass, resolve, testsOf, type OneOrMany } from "../core/model.ts";
+import { currentGraph } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { validateWhitelist, whitelistHit } from "./whitelist.ts";
-import { Concept, Constraint, Debt, Decision, Module, Scenario, type ReasonItem } from "../schema/architecture.ts";
-import { unregistered } from "../schema/documents.ts";
+import { Debt, type ReasonItem } from "../schema/architecture.ts";
 import { GovernanceKind, Rule } from "../schema/governance.ts";
-import { Criterion, Quality } from "../schema/requirements.ts";
+
+/** What must be registered even when no rule of the project asks for more. */
+export const DOCUMENT_GLOB = "**/*.md";
+
+/** The project files matching a glob that no object accounts for. */
+export function unregistered(globs: readonly string[]): string[] {
+  const covered = objects().flatMap((o) => o.covers());
+  const exact = new Set(covered.filter((c) => !c.endsWith("/")));
+  const prefixes = covered.filter((c) => c.endsWith("/"));
+  return projectFiles().filter(
+    (p) => globs.some((g) => globMatch(p, g)) && !exact.has(p) && !prefixes.some((pre) => p.startsWith(pre)),
+  );
+}
+
+/** The unregistered Markdown files that no `EveryFileIsDocument` of the project looks at. */
+export function unguardedDocuments(): string[] {
+  const rules = objects().filter((o): o is EveryFileIsDocument => o instanceof EveryFileIsDocument);
+  return unregistered([DOCUMENT_GLOB]).filter(
+    (p) => !rules.some((r) => many(r.glob).some((g) => globMatch(p, g))),
+  );
+}
 
 export class EveryFileIsDocument extends Rule.with(
   {
-    glob: field<OneOrMany<string>>("**/*.md"),
+    glob: field<OneOrMany<string>>(DOCUMENT_GLOB),
     whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
   },
   {
@@ -51,12 +71,6 @@ export class EveryFileIsDocument extends Rule.with(
 }
 registerClass(EveryFileIsDocument);
 
-const TESTED = [Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule] as const;
-
-function isTestedObject(o: KnowledgeObject): o is KnowledgeObject & { readonly tests: readonly string[] } {
-  return TESTED.some((cls) => o instanceof cls);
-}
-
 export class EveryTestIsReferenced extends Rule.with(
   {
     glob: field<string>(),
@@ -72,19 +86,16 @@ export class EveryTestIsReferenced extends Rule.with(
     return new Set(projectFiles().filter((p) => globMatch(p, this.glob)));
   }
 
+  private _named(): Set<string> {
+    return new Set(objects().flatMap(testsOf).map((t) => normRel(t.split("::")[0]!)));
+  }
+
   private _underUnmigrated(p: string): boolean {
     return this.unmigrated.some((u) => p === u || p.startsWith(u.replace(/\/+$/, "") + "/"));
   }
 
   override check(): string[] {
-    const named = new Set<string>();
-    for (const o of objects()) {
-      if (isTestedObject(o)) {
-        for (const t of o.tests) {
-          named.add(normRel(t.split("::")[0]!));
-        }
-      }
-    }
+    const named = this._named();
     const loose = [...this._matches()]
       .filter((p) => !named.has(p) && !this._underUnmigrated(p))
       .sort(cmpStr);
@@ -100,12 +111,10 @@ export class EveryTestIsReferenced extends Rule.with(
         for (const m of r._matches()) allowed.add(m);
       }
       for (const o of objects()) {
-        if (isTestedObject(o)) {
-          for (const t of o.tests) {
-            const p = normRel(t.split("::")[0]!);
-            if (isFile(p) && !allowed.has(p)) {
-              found.push(`test ${t} does not match any EveryTestIsReferenced glob`);
-            }
+        for (const t of testsOf(o)) {
+          const p = normRel(t.split("::")[0]!);
+          if (isFile(p) && !allowed.has(p)) {
+            found.push(`test ${t} does not match any EveryTestIsReferenced glob`);
           }
         }
       }
@@ -115,14 +124,7 @@ export class EveryTestIsReferenced extends Rule.with(
 
   override warn(): string[] {
     if (!this.unmigrated.length) return [];
-    const named = new Set<string>();
-    for (const o of objects()) {
-      if (isTestedObject(o)) {
-        for (const t of o.tests) {
-          named.add(normRel(t.split("::")[0]!));
-        }
-      }
-    }
+    const named = this._named();
     const legacy = [...this._matches()].filter((p) => !named.has(p) && this._underUnmigrated(p));
     if (!legacy.length) return [];
     const n = legacy.length;
@@ -145,11 +147,11 @@ export class EveryPathHasPart extends Rule.with(
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
 
   private _unowned(): string[] {
-    const modules = objects().filter((o): o is Module => o instanceof Module);
+    const graph = currentGraph();
     const loose = new Set<string>();
     for (const p of projectFiles()) {
       if (this.exclude.some((pat) => globMatch(p, pat))) continue;
-      if (!modules.some((m) => m.owns(p) > 0)) {
+      if (graph.owner(p) === null) {
         loose.add(p.split("/")[0]!);
       }
     }

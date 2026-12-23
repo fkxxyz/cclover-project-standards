@@ -4,7 +4,7 @@ from ..core.model import classes
 from ..core.runtime import Project
 from ..graph import Graph
 from ..schema.documents import GOVERNANCE_CLASSES
-from ..schema.requirements import Criterion, Feature, Goal, Premise, Story
+from ..schema.requirements import Criterion, Feature, Goal, Story
 from .areas import NAMELESS
 
 
@@ -25,21 +25,17 @@ def first_layer(graph: Graph, project: Project) -> str:
     kinds = sum("question" in vars(c) for c in classes())
     members: dict = {}
     for obj in graph.objs:
-        for area in graph.areas(obj) or [None] * (
-            not isinstance(obj, (Premise, *GOVERNANCE_CLASSES))
-        ):
+        for area in graph.areas(obj):
             members.setdefault(area, []).append(obj)
+    system = graph.system_members()
     out += ["", "## Areas"]
     out += [
         f"- {graph.name_of[a]} ({len(m)}): {a.summary}"
-        for a, m in sorted(
-            members.items(), key=lambda kv: graph.name_of.get(kv[0], "~")
-        )
-        if a
+        for a, m in sorted(members.items(), key=lambda kv: graph.name_of[kv[0]])
     ]
-    if None in members:
+    if system:
         out.append(
-            f"- {NAMELESS} ({len(members[None])}): architectural objects that touch no module"
+            f"- {NAMELESS} ({len(system)}): architectural objects that touch no module"
         )
     cmd = project.command
     out += [

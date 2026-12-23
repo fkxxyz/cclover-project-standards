@@ -1,20 +1,20 @@
 /** What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets. */
 
-import { globMatch, isFile, readText } from "../core/files.ts";
-import { KnowledgeObject, estimateTokens, many, resolve } from "../core/model.ts";
+import { isFile, readText } from "../core/files.ts";
+import { KnowledgeObject, estimateTokens, resolve } from "../core/model.ts";
 import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { EveryFileIsDocument } from "../rules/coverage.ts";
+import { DOCUMENT_GLOB, unguardedDocuments } from "../rules/coverage.ts";
 import { Module } from "../schema/architecture.ts";
-import { BRIEFING_RULE, Document, unregistered } from "../schema/documents.ts";
+import { BRIEFING_RULE, Document } from "../schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "../schema/governance.ts";
 import { whereFor } from "../views/areas.ts";
 
 /** What the project as a whole still lacks or exceeds. */
 export function completeness(graph: Graph, project: Project, size: number): Array<[string, string]> {
   return [
-    ...unregisteredDocuments(graph),
+    ...unregisteredDocuments(),
     ...readingRule(),
     ...emptyChapters(graph),
     ...emptyPillars(graph),
@@ -22,17 +22,14 @@ export function completeness(graph: Graph, project: Project, size: number): Arra
   ];
 }
 
-function unregisteredDocuments(graph: Graph): Array<[string, string]> {
-  const docRules = graph.objs.filter((o): o is EveryFileIsDocument => o instanceof EveryFileIsDocument);
-  const loose = unregistered(["**/*.md"]).filter(
-    (p) => !docRules.some((r) => many(r.glob).some((g) => globMatch(p, g))),
-  );
+function unregisteredDocuments(): Array<[string, string]> {
+  const loose = unguardedDocuments();
   if (!loose.length) return [];
   const noun = loose.length === 1 ? "file matches" : "files match";
   return [
     [
       "structure",
-      `${loose.length} ${noun} **/*.md and no Document or Generated names them, first: ${loose.slice(0, 3).join(", ")}`,
+      `${loose.length} ${noun} ${DOCUMENT_GLOB} and no Document or Generated names them, first: ${loose.slice(0, 3).join(", ")}`,
     ],
   ];
 }

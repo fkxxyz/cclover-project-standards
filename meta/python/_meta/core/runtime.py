@@ -3,7 +3,7 @@
 import contextlib
 import dataclasses
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 ROOT = (
     Path(__file__).resolve().parents[3]
@@ -32,10 +32,19 @@ class Project:
     )
 
 
+class LoadedGraph(Protocol):
+    """What the layers up to the graph's need of it; `graph.Graph` implements it."""
+
+    objs: list
+    name_of: dict
+
+    def owner(self, path: str) -> Any:
+        """The module that claims a project-relative path most specifically, or None."""
+        ...
+
+
 class _Run:
-    graph: Any = (
-        None  # the loaded Graph, typed loosely because its layer is above this one
-    )
+    graph: LoadedGraph | None = None
     project: Project | None = None
     cache: dict | None = None  # scans shared within one evaluation
     created: list = []  # every knowledge object, in the order it was created
@@ -48,18 +57,20 @@ def created() -> list:
     return _run.created
 
 
-def current_graph():
+def current_graph() -> LoadedGraph:
+    if _run.graph is None:
+        raise RuntimeError("no graph is active: load the package first")
     return _run.graph
 
 
-def activate(graph, project: Project) -> None:
+def activate(graph: LoadedGraph, project: Project) -> None:
     """Sets the graph and the project that the objects of this run see."""
     _run.graph, _run.project = graph, project
 
 
 def objects() -> list:
     """Every object of the package being run, for a Rule's check."""
-    return list(_run.graph.objs) if _run.graph else []
+    return list(current_graph().objs)
 
 
 def runner_command() -> str:
@@ -67,7 +78,7 @@ def runner_command() -> str:
 
 
 @contextlib.contextmanager
-def evaluating(graph, project: Project):
+def evaluating(graph: LoadedGraph, project: Project):
     """One evaluation of the project: its graph and settings apply and each scan of the files is made once."""
     previous = _run.graph, _run.project, _run.cache
     _run.graph, _run.project, _run.cache = graph, project, {}

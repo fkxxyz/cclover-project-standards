@@ -7,6 +7,7 @@ import {
   COMPOSITION,
   Kind,
   KnowledgeObject,
+  REFINE,
   RESTS_ON,
   VERIFY,
   many,
@@ -142,7 +143,7 @@ export class Quality extends Need.with(
     tests: field<readonly string[]>([]),
     refines: field<Ref<KnowledgeObject> | null>(null),
   },
-  { relations: { refines: RESTS_ON } },
+  { relations: { refines: REFINE } },
 ) {
   static override question = "Which quality is required, and by what measurable target?";
   static override chapter = [1, 10];

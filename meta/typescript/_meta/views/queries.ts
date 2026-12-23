@@ -161,3 +161,26 @@ export function chainTree(graph: Graph, start: KnowledgeObject, depth: number): 
   walk(start, 0);
   return out;
 }
+
+export function classListing(graph: Graph, cls: typeof KnowledgeObject): string[] {
+  return [`## ${cls.name}`, ...graph.objs.filter((o) => o instanceof cls).map((o) => objectLine(graph, o))];
+}
+
+/** Everything resting on `start`, directly or not, each with its distance. */
+export function dependentsList(graph: Graph, start: KnowledgeObject): string[] {
+  const seen = new Set<KnowledgeObject>([start]);
+  const queue: Array<[KnowledgeObject, number]> = [[start, 0]];
+  const out: string[] = [`## Dependents of ${graph.nameOf.get(start)}`];
+  while (queue.length) {
+    const [obj, distance] = queue.shift()!;
+    const deps = [...(graph.inn.get(obj) ?? [])].sort((a, b) => cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!));
+    for (const dep of deps) {
+      if (!seen.has(dep)) {
+        seen.add(dep);
+        queue.push([dep, distance + 1]);
+        out.push(`${distance + 1} ${objectLine(graph, dep)}`);
+      }
+    }
+  }
+  return out;
+}

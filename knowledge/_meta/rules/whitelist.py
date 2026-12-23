@@ -1,9 +1,24 @@
 """What excuses a rule's finding: whitelist validation, the size ratchet and limit warnings."""
 
-from ..core.elements import Oversize
+import dataclasses
+from typing import ClassVar
+
+from ..core.element import Element, show_item
 from ..core.files import glob_match
-from ..core.model import resolve
+from ..core.model import RESTS_ON, resolve
 from ..schema.architecture import Debt, Decision
+
+
+@dataclasses.dataclass(frozen=True)
+class Oversize(Element):
+    """A file's size debt: the Debt that carries it, and the exact line count carried."""
+
+    relations: ClassVar[dict] = {"debt": RESTS_ON}
+    debt: object
+    lines: int
+
+    def shown(self, names):
+        return f"{self.lines} lines, {show_item(names, self.debt)}"
 
 
 def whitelist_hit(path: str, target: str) -> bool:

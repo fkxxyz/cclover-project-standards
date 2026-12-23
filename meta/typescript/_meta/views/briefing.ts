@@ -6,7 +6,7 @@ import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { Module } from "../schema/architecture.ts";
 import { isGovernanceObject } from "../schema/documents.ts";
-import { Criterion, Feature, Goal, Premise, Story } from "../schema/requirements.ts";
+import { Criterion, Feature, Goal, Story } from "../schema/requirements.ts";
 import { NAMELESS } from "./areas.ts";
 
 export function firstLayer(graph: Graph, project: Project): string {
@@ -32,30 +32,24 @@ export function firstLayer(graph: Graph, project: Project): string {
     (c) => c !== KnowledgeObject && Object.prototype.hasOwnProperty.call(c, "question"),
   ).length;
 
-  const members = new Map<Module | null, KnowledgeObject[]>();
+  const members = new Map<Module, KnowledgeObject[]>();
   for (const obj of graph.objs) {
-    const areas = graph.areas(obj);
-    const targets: Array<Module | null> = areas.length
-      ? areas
-      : obj instanceof Premise || isGovernanceObject(obj)
-        ? []
-        : [null];
-    for (const area of targets) {
+    for (const area of graph.areas(obj)) {
       const list = members.get(area) ?? [];
       list.push(obj);
       members.set(area, list);
     }
   }
+  const system = graph.systemMembers();
 
   out.push("", "## Areas");
   const sortedAreas = [...members.entries()]
-    .filter((entry): entry is [Module, KnowledgeObject[]] => entry[0] !== null)
     .sort((a, b) => cmpStr(graph.nameOf.get(a[0])!, graph.nameOf.get(b[0])!));
   for (const [a, m] of sortedAreas) {
     out.push(`- ${graph.nameOf.get(a)} (${m.length}): ${a.summary}`);
   }
-  if (members.has(null)) {
-    out.push(`- ${NAMELESS} (${members.get(null)!.length}): architectural objects that touch no module`);
+  if (system.length) {
+    out.push(`- ${NAMELESS} (${system.length}): architectural objects that touch no module`);
   }
 
   const cmd = project.command;

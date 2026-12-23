@@ -10,9 +10,7 @@ from .core.elements import (
     Case,
     Code,
     Command,
-    Element,
     Measure,
-    Oversize,
     Point,
     Principle,
     Question,
@@ -25,23 +23,23 @@ from .core.model import (
     APPLIES_TO,
     COMPOSITION,
     LIMIT,
+    REFINE,
     RESTS_ON,
     SATISFY,
     TRACE,
     USE,
     VERIFY,
     CodeObject,
-    Kind,
     KnowledgeObject,
     Relation,
-    many,
     resolve,
     sentence_problem,
+    tests_of,
 )
 from .core.runtime import ROOT, Project, current_graph, objects
-from .graph import Graph
 from .rules.coverage import EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced
 from .rules.limits import DirectoryFileLimit, FileLineLimit
+from .rules.whitelist import Oversize
 from .schema.architecture import (
     Actor,
     Concept,
@@ -83,7 +81,7 @@ from .schema.requirements import (
     User,
 )
 from .views.briefing import first_layer, health
-from .views.inspect import describe_types, show
+from .views.inspect import show
 
 __all__ = [
     "APPLIES_TO",
@@ -104,7 +102,6 @@ __all__ = [
     "Decision",
     "DirectoryFileLimit",
     "Document",
-    "Element",
     "EveryFileIsDocument",
     "EveryPathHasPart",
     "EveryTestIsReferenced",
@@ -115,9 +112,7 @@ __all__ = [
     "Generated",
     "Goal",
     "GovernanceKind",
-    "Graph",
     "Guide",
-    "Kind",
     "KnowledgeObject",
     "LIMIT",
     "Measure",
@@ -135,6 +130,7 @@ __all__ = [
     "Quality",
     "QualityKind",
     "Question",
+    "REFINE",
     "RESTS_ON",
     "ROOT",
     "Rejected",
@@ -155,7 +151,6 @@ __all__ = [
     "User",
     "VERIFY",
     "current_graph",
-    "describe_types",
     "evaluate",
     "first_layer",
     "glob_match",
@@ -164,11 +159,11 @@ __all__ = [
     "import_error",
     "load",
     "main",
-    "many",
     "objects",
     "project_files",
     "relative_path",
     "resolve",
     "sentence_problem",
     "show",
+    "tests_of",
 ]

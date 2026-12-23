@@ -3,6 +3,7 @@
 from ..core.model import (
     APPLIES_TO,
     COMPOSITION,
+    REFINE,
     RESTS_ON,
     SATISFY,
     TRACE,
@@ -31,6 +32,7 @@ from .requirements import (
     Criterion,
     Fact,
     Feature,
+    Goal,
     Need,
     Premise,
     Quality,
@@ -71,6 +73,7 @@ JOINS: dict = {
         ),
         (Agent, User),
     ),
+    REFINE: ((Quality, (Goal, Quality)),),
     RESTS_ON: (
         (
             Need,

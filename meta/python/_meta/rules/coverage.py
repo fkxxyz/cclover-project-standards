@@ -4,13 +4,39 @@ import dataclasses
 from pathlib import Path, PurePosixPath
 
 from ..core.files import glob_match, project_files
-from ..core.model import RESTS_ON, many, resolve
-from ..core.runtime import ROOT, objects
-from ..schema.architecture import Concept, Constraint, Debt, Decision, Module, Scenario
-from ..schema.documents import unregistered
+from ..core.model import RESTS_ON, many, resolve, tests_of
+from ..core.runtime import ROOT, current_graph, objects
+from ..schema.architecture import Debt
 from ..schema.governance import GovernanceKind, Rule
-from ..schema.requirements import Criterion, Quality
 from .whitelist import validate_whitelist, whitelist_hit
+
+DOCUMENT_GLOB = (
+    "**/*.md"  # what must be registered even when no rule of the project asks for more
+)
+
+
+def unregistered(globs: tuple) -> list[str]:
+    """The project files matching a glob that no object accounts for."""
+    covered = [c for o in objects() for c in o.covers()]
+    exact = {c for c in covered if not c.endswith("/")}
+    prefixes = tuple(c for c in covered if c.endswith("/"))
+    return [
+        p
+        for p in project_files()
+        if any(glob_match(p, g) for g in globs)
+        and p not in exact
+        and not p.startswith(prefixes)
+    ]
+
+
+def unguarded_documents() -> list[str]:
+    """The unregistered Markdown files that no `EveryFileIsDocument` of the project looks at."""
+    rules = [o for o in objects() if isinstance(o, EveryFileIsDocument)]
+    return [
+        p
+        for p in unregistered((DOCUMENT_GLOB,))
+        if not any(glob_match(p, g) for r in rules for g in many(r.glob))
+    ]
 
 
 class EveryFileIsDocument(Rule):
@@ -20,7 +46,7 @@ class EveryFileIsDocument(Rule):
     class_reason = "A Markdown file no object names is prose nothing checks, so it drifts from the code while later sessions trust it."
 
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
-    glob: "str | tuple[str, ...]" = "**/*.md"
+    glob: "str | tuple[str, ...]" = DOCUMENT_GLOB
     whitelist: dict = dataclasses.field(default_factory=dict)
 
     def _candidates(self) -> list[str]:
@@ -55,9 +81,6 @@ class EveryFileIsDocument(Rule):
         ]
 
 
-TESTED = (Criterion, Quality, Constraint, Scenario, Concept, Decision, Rule)
-
-
 class EveryTestIsReferenced(Rule):
     """Every test file matching `glob` (relative to the root, outside `unmigrated` prefixes) is named in `tests` on a
     verifiable claim object, and every `tests` path matches a declared test rule's `glob`.
@@ -73,18 +96,20 @@ class EveryTestIsReferenced(Rule):
     def _matches(self) -> set[str]:
         return {p for p in project_files() if glob_match(p, self.glob)}
 
+    def _named(self) -> set[str]:
+        return {
+            Path(t.partition("::")[0]).as_posix()
+            for o in objects()
+            for t in tests_of(o)
+        }
+
     def _under_unmigrated(self, path: str) -> bool:
         return any(
             path == p or path.startswith(p.rstrip("/") + "/") for p in self.unmigrated
         )
 
     def check(self):
-        named = {
-            Path(t.partition("::")[0]).as_posix()
-            for o in objects()
-            if isinstance(o, TESTED)
-            for t in getattr(o, "tests", ())
-        }
+        named = self._named()
         loose = sorted(
             p
             for p in self._matches()
@@ -101,24 +126,18 @@ class EveryTestIsReferenced(Rule):
         if rules and rules[0] is self:
             allowed = set().union(*(r._matches() for r in rules))
             for o in objects():
-                if isinstance(o, TESTED):
-                    for t in getattr(o, "tests", ()):
-                        path = Path(t.partition("::")[0]).as_posix()
-                        if (ROOT / path).is_file() and path not in allowed:
-                            found.append(
-                                f"test {t} does not match any EveryTestIsReferenced glob"
-                            )
+                for t in tests_of(o):
+                    path = Path(t.partition("::")[0]).as_posix()
+                    if (ROOT / path).is_file() and path not in allowed:
+                        found.append(
+                            f"test {t} does not match any EveryTestIsReferenced glob"
+                        )
         return found
 
     def warn(self):
         if not self.unmigrated:
             return []
-        named = {
-            Path(t.partition("::")[0]).as_posix()
-            for o in objects()
-            if isinstance(o, TESTED)
-            for t in getattr(o, "tests", ())
-        }
+        named = self._named()
         legacy = [
             p for p in self._matches() if p not in named and self._under_unmigrated(p)
         ]
@@ -140,12 +159,12 @@ class EveryPathHasPart(Rule):
     whitelist: dict = dataclasses.field(default_factory=dict)
 
     def _unowned(self) -> list[str]:
-        modules = [o for o in objects() if isinstance(o, Module)]
+        graph = current_graph()
         loose = set()
         for path in project_files():
             if any(glob_match(path, pat) for pat in self.exclude):
                 continue
-            if not any(m.owns(path) > 0 for m in modules):
+            if graph.owner(path) is None:
                 loose.add(PurePosixPath(path).parts[0])
         return sorted(loose)
 

@@ -52,7 +52,9 @@ def _scan_files() -> list[str]:
         files = []
         for dirpath, dirnames, filenames in os.walk(ROOT):
             dirnames[:] = sorted(
-                d for d in dirnames if not d.startswith(".") and d != "__pycache__"
+                d
+                for d in dirnames
+                if not d.startswith(".") and d not in ("__pycache__", "node_modules")
             )
             rel_dir = Path(dirpath).relative_to(ROOT)
             for name in sorted(filenames):

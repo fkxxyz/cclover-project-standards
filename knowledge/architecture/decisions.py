@@ -235,7 +235,7 @@ layered_meta = Decision(
         "A package split by moving text alone, which keeps the upward dependencies that make a small change load the whole engine",
     ),
     text=(
-        "Both languages use the same layer and file names, so a change finds its twin without a search.",
+        "Both languages use the same layers, and the same file name wherever both need the file, so a change finds its twin without a search.",
         "`meta/update` replaces a project's `_meta/` directory whole, so a renamed or removed file leaves nothing behind.",
         "The package needs no build step: Python imports it as a package, and Node runs `_meta/index.ts` by type stripping.",
     ),
@@ -254,9 +254,16 @@ behaviour_on_the_class = Decision(
     options=("Central renderer and inspector functions that branch on `isinstance`, which every new element must edit in several places",),
 )
 public_surface = Decision(
-    summary="A project imports only from `_meta` itself, which exports, without underscores, every name its rules and commands need.",
+    summary="A project imports only from `_meta`, which exports what its classes, rules and custom commands use and nothing else, without underscores.",
     because=(knowledge_system.extensible_warnings, layered_meta),
-    options=("Projects importing underscore names or inner files, which turns every internal rename into a break in their code",),
+    options=(
+        "Projects importing underscore names or inner files, which turns every internal rename into a break in their code",
+        "Exporting the graph, the element base and the inspectors too, which makes each a promise no project has asked for",
+    ),
+    text=(
+        "Both languages export the same set, and TypeScript adds only what its own knowledge needs: `field`, types and file helpers.",
+        "An internal name is exported when a project's class, rule or command needs it.",
+    ),
 )
 erasable_typescript_schema = Decision(
     summary="The TypeScript meta-code runs directly on Node type stripping via explicit `field()` schemas on `.with()`, V8 call-site binding capture, and `process.getBuiltinModule` without `@types/node`.",

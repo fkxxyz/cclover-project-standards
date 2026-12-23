@@ -28,11 +28,12 @@ class Relation(enum.Enum):
     APPLIES_TO = (
         "applies to"  # the situation or the user it is for: no UML or SysML counterpart
     )
+    REFINE = "refine"  # one dimension of a broader requirement: SysML «refine»
     RESTS_ON = "rests on"  # when the target changes, this is judged again: UML dependency in its general sense
     TRACE = "trace"  # a citation or a category, which shows only that something uses the target: SysML «trace»
 
 
-COMPOSITION, USE, SATISFY, VERIFY, APPLIES_TO, RESTS_ON, TRACE = Relation
+COMPOSITION, USE, SATISFY, VERIFY, APPLIES_TO, REFINE, RESTS_ON, TRACE = Relation
 
 
 def relations_of(cls) -> dict:
@@ -98,8 +99,8 @@ class KnowledgeObject(ABC):
         ):
             frame = frame.f_back
         self._home = (
-            frame.f_globals.get("__name__", "") if frame else ""
-        )  # the module that created it
+            frame.f_globals.get("__file__", "") if frame else ""
+        )  # the file that created it
         self._order = len(created())
         created().append(self)
 
@@ -128,12 +129,15 @@ class KnowledgeObject(ABC):
 
     def cite(self, whole) -> str:
         """The object as a guide or page cites it, `whole` being the one that cites."""
-        graph = current_graph()
-        return f"`{graph.name_of[self]}`" if graph else self.summary
+        return f"`{current_graph().name_of[self]}`"
 
     def run_kind(self) -> type:
         """What renders this object among a section's items: consecutive items of one kind form one block."""
         return type(self)
+
+    def covers(self) -> tuple[str, ...]:
+        """The project paths this object accounts for as documents; one ending in `/` covers all below it."""
+        return ()
 
     def said(self) -> tuple:
         """(field, value) of each value the object prints as a sentence where a guide or page holds it."""
@@ -174,10 +178,16 @@ def say(reason) -> str:
     )
 
 
-def classes(base=KnowledgeObject):
+def classes(base: type = KnowledgeObject):
     for sub in base.__subclasses__():
         yield sub
         yield from classes(sub)
+
+
+def tests_of(obj: KnowledgeObject) -> tuple:
+    """The tests an object names: it carries tests when its class declares a `tests` field."""
+    declared = any(f.name == "tests" for f in dataclasses.fields(obj))
+    return tuple(getattr(obj, "tests")) if declared else ()
 
 
 def sentence_problem(text: str) -> str | None:

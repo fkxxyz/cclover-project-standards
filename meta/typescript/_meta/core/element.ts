@@ -6,6 +6,12 @@ import { Kind, KnowledgeObject, Relation, many, resolve, type Names, type RunKin
 // An element is a value inside an object's field, not an object: it has no name of its own and is reached through
 // the object holding it. Every string is one sentence; a field that needs several holds a tuple of them.
 
+export interface ElementClass extends Function {
+  readonly doc: string;
+  readonly ownSchema: SchemaRecord;
+  readonly relations: Record<string, Relation>;
+}
+
 /** Base of every element. */
 export abstract class Element {
   /** Marks a class as a value, so `resolve` does not call it as a deferred reference. */
@@ -13,6 +19,22 @@ export abstract class Element {
   static readonly doc: string = "";
   static readonly ownSchema: SchemaRecord = {};
   static readonly relations: Record<string, Relation> = {};
+  private static readonly registry = new Set<ElementClass>();
+
+  /** Lists an element class, after the elements it extends, among those in effect. */
+  static register(cls: Function): void {
+    if (cls === Element || typeof cls !== "function") return;
+    Element.register(Object.getPrototypeOf(cls));
+    Element.registry.add(cls as ElementClass);
+  }
+
+  static classes(): ElementClass[] {
+    return [...Element.registry];
+  }
+
+  constructor() {
+    Element.register(new.target);
+  }
 
   /** The element as `show` prints it, `names` giving each object's name. */
   shown(_names: Names): string {

@@ -2,7 +2,7 @@
 
 import dataclasses
 
-from ..core.elements import Element, show_item
+from ..core.element import Element, show_item
 from ..core.model import KnowledgeObject, classes, relations_of, resolve
 from ..graph import Graph
 from ..schema.joins import JOINS, class_names
@@ -85,7 +85,7 @@ def describe_types() -> str:
             f"  {cls.question}",
             f"  parameters: {fields}  (? = optional)",
         ] + relation_line(cls)
-    for cls in Element.__subclasses__():  # values inside a field, not objects
+    for cls in classes(Element):  # values inside a field, not objects
         out += [
             f"{cls.__name__} (element)",
             f"  {' '.join((cls.__doc__ or '').split())}",

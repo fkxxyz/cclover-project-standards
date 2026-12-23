@@ -7,36 +7,31 @@ import pkgutil
 import subprocess
 import sys
 import traceback
-from collections import deque
 from pathlib import Path
 from typing import cast
 
 from .checks.evaluate import evaluate
 from .core.files import relative_path
-from .core.model import classes, estimate_tokens
+from .core.model import KnowledgeObject, classes, estimate_tokens
 from .core.runtime import META, PACKAGE, ROOT, Project, activate
 from .graph import Graph
-from .schema.architecture import Module
 from .schema.documents import (
-    GOVERNANCE_CLASSES,
     Generated,
     Guide,
     guide_name,
     unprintable,
 )
 from .schema.governance import GovernanceKind
-from .schema.requirements import Premise
-from .views.areas import (
-    NAMELESS,
-    area_view,
-    group_by_class,
-    object_line,
-    over_budget,
-    where_for,
-)
+from .views.areas import area_listing, where_report
 from .views.briefing import first_layer, health
 from .views.inspect import describe_types, show
-from .views.queries import chain_tree, governance_view, requirement_tree
+from .views.queries import (
+    chain_tree,
+    class_listing,
+    dependents_list,
+    governance_view,
+    requirement_tree,
+)
 
 
 def import_error(exc: BaseException) -> str:
@@ -55,16 +50,31 @@ def import_error(exc: BaseException) -> str:
     return f"IMPORT ERROR, fix this first\n{where}{type(exc).__name__}: {exc}"
 
 
+def _is_meta(name: str) -> bool:
+    return name == META or name.startswith(META + ".")
+
+
+def _bound_names(package: str) -> dict:
+    """The names each object is bound to in the module that created it, relative to the package."""
+    bound: dict = {}
+    for modname, mod in list(sys.modules.items()):
+        if mod is None or not modname.startswith(package + ".") or _is_meta(modname):
+            continue
+        for key, val in list(vars(mod).items()):
+            if isinstance(val, KnowledgeObject) and val._home == mod.__file__:
+                bound.setdefault(val, []).append(f"{modname[len(package) + 1 :]}.{key}")
+    return bound
+
+
 def load(package: str):
     pkg = importlib.import_module(package)
     for info in pkgutil.walk_packages(pkg.__path__, package + "."):
-        ours = info.name == META or info.name.startswith(META + ".")
-        if not ours and info.name.rsplit(".", 1)[-1] != "__main__":
+        if not _is_meta(info.name) and info.name.rsplit(".", 1)[-1] != "__main__":
             importlib.import_module(info.name)
     project = getattr(pkg, "project", None)
     if not isinstance(project, Project):
         raise RuntimeError(f"{package}/__init__.py defines no `project = Project(...)`")
-    graph = Graph(package)
+    graph = Graph(_bound_names(package), pkg.__file__ or "")
     activate(graph, project)
     return graph, project
 
@@ -153,12 +163,11 @@ def _types(graph, project, args):
     "Writes every rendered file whose content differs from its objects, and names them.",
 )
 def _render(graph, project, args):
-    written = []
     generated = [o for o in graph.objs if isinstance(o, Generated)]
-    for obj in generated:
-        _refuse_unprintable(project, obj.path, obj)
-    for obj in generated:
-        text, file = obj.render(), ROOT / obj.path
+    texts = [_printed(project, obj.path, obj, obj.render) for obj in generated]
+    written = []
+    for obj, text in zip(generated, texts):
+        file = ROOT / obj.path
         if not file.exists() or file.read_text(encoding="utf-8") != text:
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(text, encoding="utf-8")
@@ -170,12 +179,16 @@ def _render(graph, project, args):
     )
 
 
-def _refuse_unprintable(project, what: str, whole) -> None:
-    broken = unprintable(whole)
-    if broken:
-        raise SystemExit(
-            f"{what} cannot be printed, run `{project.command} check`: {broken[0]}"
-        )
+def _printed(project, what: str, whole, compose) -> str:
+    """`compose()`, refused with a clean error when `whole` cannot be printed."""
+    hint = f"{what} cannot be printed, run `{project.command} check`"
+    try:
+        broken = unprintable(whole)
+        if not broken:
+            return compose()
+    except Exception as exc:
+        raise SystemExit(f"{hint}: {type(exc).__name__}: {exc}")
+    raise SystemExit(f"{hint}: {broken[0]}")
 
 
 @_command(
@@ -187,8 +200,7 @@ def _guide(graph, project, args):
     guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=guide_name)
     hits = [g for g in guides if guide_name(g) == args[0]]
     if len(hits) == 1:
-        _refuse_unprintable(project, f"guide {args[0]}", hits[0])
-        print(hits[0].markdown(), end="")
+        print(_printed(project, f"guide {args[0]}", hits[0], hits[0].markdown), end="")
         return
     own = ", ".join(map(guide_name, guides)) or "none"
     standards = _standards_dir()
@@ -245,19 +257,7 @@ def _governance_command(graph, project, args):
     (1, 1),
 )
 def _area_command(graph, project, args):
-    if args[0] == "system":
-        members = [
-            o
-            for o in graph.objs
-            if not graph.areas(o) and not isinstance(o, (Premise, *GOVERNANCE_CLASSES))
-        ]
-        heading = f"## Area {NAMELESS}"
-    else:
-        area = graph.find(args[0])
-        if not isinstance(area, Module):
-            raise SystemExit(f"not a module: {args[0]}")
-        members, heading = area_view(graph, area)
-    print("\n".join(group_by_class(graph, members, heading)))
+    print("\n".join(area_listing(graph, args[0])))
 
 
 @_command(
@@ -267,17 +267,7 @@ def _area_command(graph, project, args):
 )
 def _where(graph, project, args):
     path = relative_path(args[0]).removeprefix("./").rstrip("/")
-    claims = [(m.owns(path), m) for m in graph.objs if isinstance(m, Module)]
-    score, part = max(claims, key=lambda c: c[0], default=(0, None))
-    if not score or part is None:
-        raise SystemExit(f"no module owns {path}")
-    body, weighed, within = where_for(graph, part)
-    printed = (
-        f"{path} belongs to {graph.name_of[part]}"
-        + (f", part of {within}" if within else "")
-        + f"\n{body}"
-    )
-    print("\n".join([printed] + over_budget(printed, weighed, project.where_budget)))
+    print("\n".join(where_report(graph, path, project.where_budget)))
 
 
 @_command(
@@ -296,12 +286,7 @@ def _list(graph, project, args):
         raise SystemExit(
             f"no class {args[0]}; classes: {', '.join(sorted(c.__name__ for c in classes()))}"
         )
-    print(
-        "\n".join(
-            [f"## {cls.__name__}"]
-            + [object_line(graph, o) for o in graph.objs if isinstance(o, cls)]
-        )
-    )
+    print("\n".join(class_listing(graph, cls)))
 
 
 @_command(
@@ -310,20 +295,7 @@ def _list(graph, project, args):
     (1, 1),
 )
 def _dependents(graph, project, args):
-    start = graph.find(args[0])
-    seen, queue, out = (
-        {start},
-        deque([(start, 0)]),
-        [f"## Dependents of {graph.name_of[start]}"],
-    )
-    while queue:
-        obj, distance = queue.popleft()
-        for dep in sorted(graph.inn[obj], key=graph.name_of.__getitem__):
-            if dep not in seen:
-                seen.add(dep)
-                queue.append((dep, distance + 1))
-                out.append(f"{distance + 1} {object_line(graph, dep)}")
-    print("\n".join(out))
+    print("\n".join(dependents_list(graph, graph.find(args[0]))))
 
 
 @_command(

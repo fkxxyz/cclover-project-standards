@@ -2,7 +2,7 @@
 
 import { claimProblems, requirementProblems, unsatisfied } from "./claims.ts";
 import { completeness, whereBudgetWarnings } from "./completeness.ts";
-import { ownReason, reasonStructure } from "./reasons.ts";
+import { ownReason, reasonStructure, sharedReasons } from "./reasons.ts";
 import { cycles, dependencyProblems, joinProblems, namingProblems, unattached } from "./shape.ts";
 import { sharedGuideNames, writingProblems } from "./writing.ts";
 import { KnowledgeObject } from "../core/model.ts";
@@ -29,6 +29,7 @@ export async function evaluate(
     ];
     const [reasonFailed, warned] = reasonStructure(graph, project);
     found.push(...reasonFailed);
+    warned.push(...sharedReasons(graph));
     for (const obj of graph.objs) {
       const [failed, noted] = await objectProblems(graph, obj, limitSeconds);
       found.push(...failed);

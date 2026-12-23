@@ -1,7 +1,6 @@
 /** One object in full, and every class, element and relation in effect. */
 
 import { Element, showItem } from "../core/element.ts";
-import { ELEMENTS } from "../core/elements.ts";
 import { schemaOf, type SchemaRecord } from "../core/fields.ts";
 import { Kind, KnowledgeObject, abstractMethodsOf, classes, relationsOf, resolve } from "../core/model.ts";
 import { cmpStr } from "../core/text.ts";
@@ -89,7 +88,7 @@ export function describeTypes(): string {
       ...relationLine(cls),
     );
   }
-  for (const el of ELEMENTS) {
+  for (const el of Element.classes()) {
     out.push(
       `${el.name} (element)`,
       `  ${el.doc}`,

@@ -14,12 +14,13 @@ export const Relation = Object.freeze({
   SATISFY: Object.freeze({ name: "SATISFY", value: "satisfy" }),
   VERIFY: Object.freeze({ name: "VERIFY", value: "verify" }),
   APPLIES_TO: Object.freeze({ name: "APPLIES_TO", value: "applies to" }),
+  REFINE: Object.freeze({ name: "REFINE", value: "refine" }), // one dimension of a broader requirement: SysML «refine»
   RESTS_ON: Object.freeze({ name: "RESTS_ON", value: "rests on" }),
   TRACE: Object.freeze({ name: "TRACE", value: "trace" }),
 } as const);
 export type Relation = (typeof Relation)[keyof typeof Relation];
 
-export const { COMPOSITION, USE, SATISFY, VERIFY, APPLIES_TO, RESTS_ON, TRACE } = Relation;
+export const { COMPOSITION, USE, SATISFY, VERIFY, APPLIES_TO, REFINE, RESTS_ON, TRACE } = Relation;
 
 export function relationsOf(cls: Function): Record<string, Relation> {
   const chain: Function[] = [];
@@ -197,13 +198,17 @@ export abstract class KnowledgeObject {
 
   /** The object as a guide or page cites it, `whole` being the one that cites. */
   cite(_whole: KnowledgeObject): string {
-    const graph = currentGraph();
-    return graph ? `\`${graph.nameOf.get(this)}\`` : this.summary;
+    return `\`${currentGraph().nameOf.get(this)}\``;
   }
 
   /** What renders this object among a section's items: consecutive items of one kind form one block. */
   runKind(): Partial<RunKind> {
     return this.constructor as unknown as Partial<RunKind>;
+  }
+
+  /** The project paths this object accounts for as documents; one ending in `/` covers all below it. */
+  covers(): readonly string[] {
+    return [];
   }
 
   /** [field, value] of each value the object prints as a sentence where a guide or page holds it. */
@@ -263,8 +268,7 @@ export function classes(): Array<typeof KnowledgeObject> {
 
 /** Every object of the package being run, for a Rule's check. */
 export function objects(): KnowledgeObject[] {
-  const graph = currentGraph();
-  return graph ? [...graph.objs] : [];
+  return [...currentGraph().objs];
 }
 
 export abstract class CodeObject extends KnowledgeObject {
@@ -291,6 +295,11 @@ export function many<T>(value: OneOrMany<T> | null | undefined): T[] {
 export function say(reason: unknown): string {
   const r = resolve(reason);
   return typeof r === "string" ? r : (r as KnowledgeObject).summary;
+}
+
+/** The tests an object names: it carries tests when its class declares a `tests` field. */
+export function testsOf(obj: KnowledgeObject): readonly string[] {
+  return "tests" in schemaOf(obj.constructor) ? (obj as unknown as { tests: readonly string[] }).tests : [];
 }
 
 /** Why a string is not one sentence short enough to hold, or null. */

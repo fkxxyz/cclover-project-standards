@@ -2,19 +2,18 @@
 
 import { evaluate } from "./checks/evaluate.ts";
 import { pathExists, readText, relativePath, safeRealpath, toPosix } from "./core/files.ts";
+import { Element } from "./core/element.ts";
 import { KnowledgeObject, classes, estimateTokens, registerClassChain } from "./core/model.ts";
 import { cpMod, fail, fs, osMod, pathMod, printLine, proc, urlMod } from "./core/node.ts";
 import { PACKAGE, Project, ROOT, activate, isMeta } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Graph } from "./graph.ts";
-import { Module } from "./schema/architecture.ts";
-import { Generated, Guide, guideName, isGovernanceObject, unprintable } from "./schema/documents.ts";
+import { Generated, Guide, guideName, unprintable } from "./schema/documents.ts";
 import { GOVERNANCE_KIND_LIST, GovernanceKind } from "./schema/governance.ts";
-import { Premise } from "./schema/requirements.ts";
-import { NAMELESS, areaView, groupByClass, objectLine, overBudget, whereFor } from "./views/areas.ts";
+import { areaListing, whereReport } from "./views/areas.ts";
 import { firstLayer, health } from "./views/briefing.ts";
 import { describeTypes, show } from "./views/inspect.ts";
-import { chainTree, governanceView, requirementTree } from "./views/queries.ts";
+import { chainTree, classListing, dependentsList, governanceView, requirementTree } from "./views/queries.ts";
 
 export function importError(err: unknown): string {
   const e = err as { constructor?: { name?: string }; message?: string; stack?: string };
@@ -70,6 +69,8 @@ export async function load(project: Project): Promise<Graph> {
     for (const [key, val] of Object.entries(ns)) {
       if (typeof val === "function" && val.prototype instanceof KnowledgeObject) {
         registerClassChain(val);
+      } else if (typeof val === "function" && val.prototype instanceof Element) {
+        Element.register(val);
       } else if (val instanceof KnowledgeObject && val._homeFile === file) {
         const list = bound.get(val) ?? [];
         list.push(`${modPrefix}.${key}`);
@@ -167,25 +168,34 @@ registerCommand(
   "Writes every rendered file whose content differs from its objects, and names them.",
   [0, 0],
   (graph, project) => {
-    const written: string[] = [];
     const generated = graph.objs.filter((o): o is Generated => o instanceof Generated);
-    for (const obj of generated) refuseUnprintable(project, obj.path, obj);
-    for (const obj of generated) {
-        const text = obj.render();
-        const abs = pathMod.join(ROOT, obj.path);
-        if (!pathExists(obj.path) || readText(obj.path) !== text) {
-          fs.mkdirSync(pathMod.dirname(abs), { recursive: true });
-          fs.writeFileSync(abs, text, "utf-8");
-          written.push(obj.path);
-        }
-    }
+    const texts = generated.map((obj) => printed(project, obj.path, obj, () => obj.render()));
+    const written: string[] = [];
+    generated.forEach((obj, i) => {
+      const text = texts[i]!;
+      const abs = pathMod.join(ROOT, obj.path);
+      if (!pathExists(obj.path) || readText(obj.path) !== text) {
+        fs.mkdirSync(pathMod.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, text, "utf-8");
+        written.push(obj.path);
+      }
+    });
     printLine(written.length ? written.map((p) => `wrote ${p}`).join("\n") : "every rendered file is current");
   },
 );
 
-function refuseUnprintable(project: Project, what: string, whole: Guide | Generated): void {
-  const broken = unprintable(whole);
-  if (broken.length) fail(`${what} cannot be printed, run \`${project.command} check\`: ${broken[0]}`);
+/** `compose()`, refused with a clean error when `whole` cannot be printed. */
+function printed(project: Project, what: string, whole: Guide | Generated, compose: () => string): string {
+  const hint = `${what} cannot be printed, run \`${project.command} check\``;
+  let broken: string[];
+  try {
+    broken = unprintable(whole);
+    if (!broken.length) return compose();
+  } catch (err: unknown) {
+    const e = err as { constructor?: { name?: string }; message?: string };
+    fail(`${hint}: ${e?.constructor?.name ?? "Error"}: ${e?.message ?? String(err)}`);
+  }
+  return fail(`${hint}: ${broken[0]}`);
 }
 
 registerCommand(
@@ -198,8 +208,7 @@ registerCommand(
       .sort((a, b) => cmpStr(guideName(a), guideName(b)));
     const hits = guides.filter((g) => guideName(g) === args[0]);
     if (hits.length === 1) {
-      refuseUnprintable(project, `guide ${args[0]}`, hits[0]!);
-      proc.stdout.write(hits[0]!.markdown());
+      proc.stdout.write(printed(project, `guide ${args[0]}`, hits[0]!, () => hits[0]!.markdown()));
       return;
     }
     const own = guides.map(guideName).join(", ") || "none";
@@ -257,21 +266,7 @@ registerCommand(
   "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints architectural objects that touch no module.",
   [1, 1],
   (graph, _project, args) => {
-    let members: KnowledgeObject[];
-    let heading: string;
-    if (args[0] === "system") {
-      members = graph.objs.filter(
-        (o) => !graph.areas(o).length && !(o instanceof Premise) && !isGovernanceObject(o),
-      );
-      heading = `## Area ${NAMELESS}`;
-    } else {
-      const area = graph.find(args[0]!);
-      if (!(area instanceof Module)) {
-        fail(`not a module: ${args[0]}`);
-      }
-      [members, heading] = areaView(graph, area);
-    }
-    printLine(groupByClass(graph, members, heading).join("\n"));
+    printLine(areaListing(graph, args[0]!).join("\n"));
   },
 );
 
@@ -281,23 +276,7 @@ registerCommand(
   [1, 1],
   (graph, project, args) => {
     const cleanPath = relativePath(args[0]!).replace(/^\.\//, "").replace(/\/+$/, "");
-    let bestScore = 0;
-    let part: Module | null = null;
-    for (const m of graph.objs) {
-      if (m instanceof Module) {
-        const score = m.owns(cleanPath);
-        if (score > bestScore) {
-          bestScore = score;
-          part = m;
-        }
-      }
-    }
-    if (!bestScore || part === null) {
-      fail(`no module owns ${cleanPath}`);
-    }
-    const [body, weighed, within] = whereFor(graph, part);
-    const printed = `${cleanPath} belongs to ${graph.nameOf.get(part)}${within ? `, part of ${within}` : ""}\n${body}`;
-    printLine([printed, ...overBudget(printed, weighed, project.where_budget)].join("\n"));
+    printLine(whereReport(graph, cleanPath, project.where_budget).join("\n"));
   },
 );
 
@@ -320,12 +299,7 @@ registerCommand(
     if (!cls) {
       fail(`no class ${args[0]}; classes: ${known.map((c) => c.name).sort(cmpStr).join(", ")}`);
     }
-    printLine(
-      [
-        `## ${cls.name}`,
-        ...graph.objs.filter((o) => o instanceof cls).map((o) => objectLine(graph, o)),
-      ].join("\n"),
-    );
+    printLine(classListing(graph, cls).join("\n"));
   },
 );
 
@@ -334,24 +308,7 @@ registerCommand(
   "Prints everything resting on an object, directly or not, each with its distance, for judging a change to a premise.",
   [1, 1],
   (graph, _project, args) => {
-    const start = graph.find(args[0]!);
-    const seen = new Set<KnowledgeObject>([start]);
-    const queue: Array<[KnowledgeObject, number]> = [[start, 0]];
-    const out: string[] = [`## Dependents of ${graph.nameOf.get(start)}`];
-    while (queue.length) {
-      const [obj, distance] = queue.shift()!;
-      const deps = [...(graph.inn.get(obj) ?? [])].sort((a, b) =>
-        cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!),
-      );
-      for (const dep of deps) {
-        if (!seen.has(dep)) {
-          seen.add(dep);
-          queue.push([dep, distance + 1]);
-          out.push(`${distance + 1} ${objectLine(graph, dep)}`);
-        }
-      }
-    }
-    printLine(out.join("\n"));
+    printLine(dependentsList(graph, graph.find(args[0]!)).join("\n"));
   },
 );
 

@@ -3,13 +3,12 @@
 import dataclasses
 from pathlib import Path, PurePosixPath
 
-from ..core.elements import Oversize
 from ..core.files import glob_match, project_files
 from ..core.model import RESTS_ON
 from ..core.runtime import ROOT, objects, scanned
 from ..schema.documents import Generated
 from ..schema.governance import GovernanceKind, Rule
-from .whitelist import check_limit, check_ratchet, warn_over_limit
+from .whitelist import Oversize, check_limit, check_ratchet, warn_over_limit
 
 
 class FileLineLimit(Rule):
