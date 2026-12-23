@@ -3,7 +3,7 @@
 
 Usage: meta/test [--write] [--lang python|typescript] [<fixture>[/<case>]...]
 A case is a line of `<fixture>/cases`: `<name> <exit status> <arguments...>`; its expected stdout is `expected/<name>.txt`
-(or `expected.<lang>/<name>.txt` when native import errors differ).
+(or `expected.<lang>/<name>.txt` where a language differs natively, as in its import errors and default command).
 Every case runs with `CCLOVER_STANDARDS` naming a stand-in standards skill, a copy of the `guides` fixture, so the answer of
 `guide <name>` for a guide the project lacks never depends on what the machine has installed.
 `meta/test --write` records the current Python output as expected: read the diff before committing it, because the expected
@@ -46,44 +46,16 @@ if bad_langs:
 langs = tuple(dict.fromkeys(chosen_langs)) if chosen_langs else (("python",) if write else LANGS)
 
 
-def _tokens(text: str) -> int:
-    return -(-len(text.encode("utf-8")) // 4)
-
-
 def _copy_meta(lang: str, root: Path) -> None:
     shutil.copytree(META / lang / "_meta", root / "knowledge" / "_meta", ignore=shutil.ignore_patterns("__pycache__"))
 
 
 def _expected_text(fixture: Path, case_name: str, lang: str) -> str | None:
-    lang_specific = fixture / f"expected.{lang}" / f"{case_name}.txt"
-    if lang_specific.exists():
-        return lang_specific.read_text(encoding="utf-8")
-    shared = fixture / "expected" / f"{case_name}.txt"
-    if not shared.exists():
-        return None
-    text = shared.read_text(encoding="utf-8")
-    if lang == "python":
-        return text
-    py_cmd, ts_cmd = "`python -m knowledge", "`node knowledge/main.ts"
-    if "\n\n## Size\nfirst layer: " in text:
-        layer, rest = text.split("\n\n## Size\nfirst layer: ", 1)
-        old_n = _tokens(layer)
-        new_layer = layer.replace(py_cmd, ts_cmd)
-        new_n = _tokens(new_layer)
-        return f"{new_layer}\n\n## Size\nfirst layer: {rest.replace(f'{old_n} of ', f'{new_n} of ', 1)}"
-    out = text.replace(py_cmd, ts_cmd)
-    briefing = fixture / "expected" / "briefing.txt"
-    if "first layer is " in out and briefing.exists():
-        b_text = briefing.read_text(encoding="utf-8")
-        if "\n\n## Size\nfirst layer: " in b_text:
-            b_layer = b_text.split("\n\n## Size\nfirst layer: ", 1)[0]
-            old_n = _tokens(b_layer)
-            new_n = _tokens(b_layer.replace(py_cmd, ts_cmd))
-            out = out.replace(
-                f"first layer is {old_n} tokens, over the budget of ",
-                f"first layer is {new_n} tokens, over the budget of ",
-            )
-    return out
+    for directory in (f"expected.{lang}", "expected"):
+        path = fixture / directory / f"{case_name}.txt"
+        if path.exists():
+            return path.read_text(encoding="utf-8")
+    return None
 
 
 matched: set[str] = set()

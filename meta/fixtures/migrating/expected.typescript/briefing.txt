@@ -1,0 +1,49 @@
+# Shop: briefing
+
+## Goal
+
+### architecture.goals.sell
+Sell goods to shoppers
+Revenue comes from completed checkouts.
+
+## Standard
+
+### governance.standards.commit_rule
+Commits
+A commit message is one line in English.
+
+### governance.standards.knowledge_rule
+Knowledge objects
+Update knowledge objects before editing code.
+
+## Areas
+- architecture.modules.store (2): Keeps the catalogue
+- architecture.modules.web (7): Serves pages to shoppers
+- (whole system) (3): architectural objects that touch no module
+
+## Ask further
+- a file or a symptom in hand: `node knowledge/main.ts where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full
+- a module name: `node knowledge/main.ts area <module>`
+- an object name: `node knowledge/main.ts show <name>` prints every field and relation of one object in full
+- every object of a class: `node knowledge/main.ts list <Class>`
+- what rests on a premise: `node knowledge/main.ts chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
+- what the product must do: `node knowledge/main.ts requirements [situation]` prints features, stories and criteria, each with how it is verified
+- how this repository and its knowledge are governed: `node knowledge/main.ts governance [kind]` prints standards, placements, rules and managed files
+- what to do at one moment of a task: `node knowledge/main.ts guide <name>` reads the standards skill's guides (`coding` before you design or change code or recommend a change to an interface, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names
+- `help` describes every command; `check` runs every check; `types` lists the 31 classes of object, each with its question, its object count and its fields
+
+## Size
+first layer: 460 of 2000 tokens
+
+## Health
+no failures
+warning: governance.rules.debts: 1 file still holds the prose of arc42 chapter 11, to become objects
+warning: governance.rules.every_test: 1 test file under unmigrated still lacks a claim
+warning: governance.rules.glossary: 1 file still holds the prose of arc42 chapter 12, to become objects
+warning: governance.rules.runtime: 2 files still hold the prose of arc42 chapter 6, to become objects
+warning: requirements.fast: has no measurable target
+warning: requirements.one_line: provisional: inferred by an agent, not yet confirmed by the user
+warning: requirements.one_minute: a gap: no test or manual check verifies it
+warning: requirements.one_minute: belongs to no story yet
+warning: requirements.one_minute: provisional: inferred by an agent, not yet confirmed by the user
+warning: requirements.searches_miss: provisional: inferred by an agent, not yet confirmed by the user
