@@ -47,7 +47,11 @@ merge_first = Standard(
 )
 verify = Standard(
     summary="Verification",
-    rule="`.githooks/pre-commit` (via `core.hooksPath`) runs `knowledge check`, `black` and `ruff` on `meta/python`, `basedpyright`, and `tsc`; after changing `meta/`, run `meta/test <fixture>[/<case>]`.",
-    because=(governance.self_applied, engineering.fast_checks, decisions.fixtures_define),
+    rule="`.githooks/pre-commit` (via `core.hooksPath`) runs `knowledge check`, `black` and `ruff` on `meta/python` and `knowledge`, `basedpyright`, and `tsc`; after changing `meta/`, run `meta/test <fixture>[/<case>]`.",
+    because=(
+        governance.self_applied,
+        engineering.fast_checks,
+        decisions.fixtures_define,
+    ),
     kind=GovernanceKind.WORKFLOW,
 )

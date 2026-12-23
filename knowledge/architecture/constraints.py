@@ -12,6 +12,8 @@ installed_by_name = Constraint(
 
 standard_library_only = Constraint(
     summary="The meta-code uses the standard library only and runs with no build step, because every project copies it.",
-    text=("A TypeScript project must not need Python, so each language gets its own copy.",),
+    text=(
+        "A TypeScript project must not need Python, so each language gets its own copy.",
+    ),
     because=(knowledge_system.own_language,),
 )

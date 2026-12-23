@@ -147,9 +147,7 @@ lifecycles = Section(
         ),
         Point(
             "Debts reference what they concern and carry the condition that makes them worth paying.",
-            more=(
-                "Delete a debt once paid; `list debt` is the sole overview.",
-            ),
+            more=("Delete a debt once paid; `list debt` is the sole overview.",),
         ),
         Point(
             "A changed premise is judged by whoever changes it.",

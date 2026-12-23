@@ -2,15 +2,15 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from . import (
-        coding,
-        defects,
-        environment,
-        irreversible,
-        objectifying,
-        objects,
-        recording,
-        refactoring,
-        reporting,
-        schema,
-        verification,
+        coding as coding,
+        defects as defects,
+        environment as environment,
+        irreversible as irreversible,
+        objectifying as objectifying,
+        objects as objects,
+        recording as recording,
+        refactoring as refactoring,
+        reporting as reporting,
+        schema as schema,
+        verification as verification,
     )

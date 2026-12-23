@@ -22,7 +22,9 @@ finish = Section(
         Step(
             "Name the delta.",
             how="Say what the change made newly true, false, or obsolete, and what a fresh session would otherwise redo or get wrong.",
-            more=("Start from your notes of the moments knowledge was born, then findings, procedures, and facts about the machine or deployment.",),
+            more=(
+                "Start from your notes of the moments knowledge was born, then findings, procedures, and facts about the machine or deployment.",
+            ),
             see=lambda: skill.knowledge_born,
         ),
         Step(
@@ -64,7 +66,10 @@ finish = Section(
                 "Wrap each in time, stop when they pass, and never rerun what already passed.",
                 "Never run the full test suite on your own initiative.",
             ),
-            see=(lambda: guides.verification.when_to_stop, lambda: guides.verification.make_time_visible),
+            see=(
+                lambda: guides.verification.when_to_stop,
+                lambda: guides.verification.make_time_visible,
+            ),
         ),
         Case(
             when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",
@@ -100,9 +105,14 @@ always = Section(
         Point(
             "Code structure:",
             why="one line saying this change left it better, unchanged, or worse, and why.",
-            more=("Worse in either line is acceptable only with the user's prior consent, and names what it cost.",),
+            more=(
+                "Worse in either line is acceptable only with the user's prior consent, and names what it cost.",
+            ),
         ),
-        Point("Scope of change:", why="the paths changed, grouped by purpose rather than file by file."),
+        Point(
+            "Scope of change:",
+            why="the paths changed, grouped by purpose rather than file by file.",
+        ),
         Point(
             "Verification:",
             why="what you ran, with its time and result, and what you did not run and why.",
@@ -111,12 +121,21 @@ always = Section(
                 "A negative claim states its boundary: not found in `src/`, never does not exist.",
             ),
         ),
-        Point("Guides read:", why="each guide you read and the moment you read it, so a moment whose guide was skipped shows."),
-        Point("Open risks and unfinished work:", why="anything you could not confirm, left undone, or are unsure of."),
+        Point(
+            "Guides read:",
+            why="each guide you read and the moment you read it, so a moment whose guide was skipped shows.",
+        ),
+        Point(
+            "Open risks and unfinished work:",
+            why="anything you could not confirm, left undone, or are unsure of.",
+        ),
         Point(
             "Decisions you made for the user:",
             why="each assumption, interpretation, trade-off, and design choice that shapes how the system is used or maintained.",
-            more=("Name the rejected alternatives that matter and what you deleted.", "State the choice and what would change it."),
+            more=(
+                "Name the rejected alternatives that matter and what you deleted.",
+                "State the choice and what would change it.",
+            ),
         ),
     ),
 )
@@ -134,9 +153,15 @@ debt_introduced = Section(
     of=reflect,
     summary="Technical debt you introduced",
     items=(
-        Question("Where did I take the cheap path: a shortcut, a copy, a special case, a wrapper, a fallback, a flag, a hard-coded value, a skipped edge case?"),
-        Question("What did I add that has no exit condition, is a second source of truth, or overlaps an existing proof?"),
-        Question("Did the gate time, the test count, or a file's size move because of me?"),
+        Question(
+            "Where did I take the cheap path: a shortcut, a copy, a special case, a wrapper, a fallback, a flag, a hard-coded value, a skipped edge case?"
+        ),
+        Question(
+            "What did I add that has no exit condition, is a second source of truth, or overlaps an existing proof?"
+        ),
+        Question(
+            "Did the gate time, the test count, or a file's size move because of me?"
+        ),
     ),
 )
 
@@ -144,8 +169,12 @@ debt_discovered = Section(
     of=reflect,
     summary="Technical debt you discovered",
     items=(
-        Question("What did I trip over that costs every later change: a duplicated definition, an unexplained restriction, a slow or flaky check, an asset nobody can retire, a leaking boundary?"),
-        Question("Which of these did I not fix, and why: outside the change, not cheap, or not safe?"),
+        Question(
+            "What did I trip over that costs every later change: a duplicated definition, an unexplained restriction, a slow or flaky check, an asset nobody can retire, a leaking boundary?"
+        ),
+        Question(
+            "Which of these did I not fix, and why: outside the change, not cheap, or not safe?"
+        ),
     ),
 )
 
@@ -157,13 +186,21 @@ knowledge_introduced = Section(
             "Which strings in my objects are a closed vocabulary, repeat across objects, or are checked by searching text, and what should they be instead?",
             see=objects.what_an_object_buys,
         ),
-        Question("Which claim did I leave as prose that a module, decision, or debt would name if it were an object?"),
+        Question(
+            "Which claim did I leave as prose that a module, decision, or debt would name if it were an object?"
+        ),
         Question(
             "What did I learn that a later session would redo or get wrong, and where did I put it?",
-            more=("Only what still holds a month later went into the repository, and the rest is in this report.",),
+            more=(
+                "Only what still holds a month later went into the repository, and the rest is in this report.",
+            ),
         ),
-        Question("Did this change establish or alter a file placement, repository norm, or knowledge-maintenance rule that I have not yet recorded in `governance/`?"),
-        Question("Which statement did I leave unverified, which document could I not update, and which coupling did I learn and not record?"),
+        Question(
+            "Did this change establish or alter a file placement, repository norm, or knowledge-maintenance rule that I have not yet recorded in `governance/`?"
+        ),
+        Question(
+            "Which statement did I leave unverified, which document could I not update, and which coupling did I learn and not record?"
+        ),
     ),
 )
 
@@ -171,8 +208,13 @@ knowledge_discovered = Section(
     of=reflect,
     summary="Knowledge problems you discovered",
     items=(
-        Question("Which document was false, contradictory, duplicated, unrouted, missing, bloated, a copy of the code, or a rule with a name or a date where its reason should be?"),
-        Question("Which facts did I find outside a route?", more=("Each is a missing or wrong route, whoever walked the detour.",)),
+        Question(
+            "Which document was false, contradictory, duplicated, unrouted, missing, bloated, a copy of the code, or a rule with a name or a date where its reason should be?"
+        ),
+        Question(
+            "Which facts did I find outside a route?",
+            more=("Each is a missing or wrong route, whoever walked the detour.",),
+        ),
         Question("Is any convention in force that no document states?"),
     ),
 )
@@ -193,8 +235,14 @@ found = Section(
             ),
             see=lambda: guides.refactoring.deciding,
         ),
-        Point("Fix what is cheap, low-risk, and inside your change instead of reporting it.", why="Say so in one clause."),
-        Point("Do not invent findings, and do not soften real ones.", why="A cost you cannot name is a suspicion: say it is one, or drop it."),
+        Point(
+            "Fix what is cheap, low-risk, and inside your change instead of reporting it.",
+            why="Say so in one clause.",
+        ),
+        Point(
+            "Do not invent findings, and do not soften real ones.",
+            why="A cost you cannot name is a suspicion: say it is one, or drop it.",
+        ),
         Point("Never write a line saying nothing was found."),
     ),
 )
@@ -203,7 +251,9 @@ form = Section(
     of=reporting,
     summary="Form",
     items=(
-        Point("Lead with the outcome and the two structure lines, then what needs the user's decision, then the rest."),
+        Point(
+            "Lead with the outcome and the two structure lines, then what needs the user's decision, then the rest."
+        ),
         Point(
             "Write for a reader who has not seen the session.",
             why="No process narration, and no restating the diff.",
@@ -214,8 +264,14 @@ form = Section(
                 "When the reader says they did not follow, answer shorter and from the scene, never with more detail.",
             ),
         ),
-        Point("Keep a category only if it has content.", why="Omit empty ones without announcing them."),
-        Point("Order findings by the cost they impose, and give at most the few that matter.", why="A long list buries the one that does."),
+        Point(
+            "Keep a category only if it has content.",
+            why="Omit empty ones without announcing them.",
+        ),
+        Point(
+            "Order findings by the cost they impose, and give at most the few that matter.",
+            why="A long list buries the one that does.",
+        ),
         Point("Each item stands alone: what, cost, and what to do."),
     ),
 )

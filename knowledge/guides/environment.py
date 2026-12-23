@@ -90,7 +90,9 @@ retrofit = Section(
             "Scan the tree and the history for the shapes and the values you know.",
             how="What you find is the first guard list.",
         ),
-        Step("Choose the role names; create the index, the bindings with their example, the guard list, and the route."),
+        Step(
+            "Choose the role names; create the index, the bindings with their example, the guard list, and the route."
+        ),
         Step(
             "Replace the values in the current tree with roles or reads of the bindings.",
             how="Scripts lose their defaults.",

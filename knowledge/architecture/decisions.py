@@ -229,7 +229,11 @@ size_ratchet = Decision(
 )
 layered_meta = Decision(
     summary="Each language's meta-code is a `_meta/` package of layers, where a file imports only its own layer or one its module depends on.",
-    because=(engineering.file_lines_guarded, plain_overwrite, constraints.standard_library_only),
+    because=(
+        engineering.file_lines_guarded,
+        plain_overwrite,
+        constraints.standard_library_only,
+    ),
     options=(
         "One file per language, which grew past four times the project's own line limit and let object classes read the runner's globals",
         "A package split by moving text alone, which keeps the upward dependencies that make a small change load the whole engine",
@@ -251,7 +255,9 @@ one_ambient_run = Decision(
 behaviour_on_the_class = Decision(
     summary="A class renders, shows and cites its own instances, so a new element or class is added in one place.",
     because=(layered_meta,),
-    options=("Central renderer and inspector functions that branch on `isinstance`, which every new element must edit in several places",),
+    options=(
+        "Central renderer and inspector functions that branch on `isinstance`, which every new element must edit in several places",
+    ),
 )
 public_surface = Decision(
     summary="A project imports only from `_meta`, which exports what its classes, rules and custom commands use and nothing else, without underscores.",

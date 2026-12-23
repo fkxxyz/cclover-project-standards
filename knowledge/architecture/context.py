@@ -12,14 +12,28 @@ class Party(Actor):
     user: "users.User | None" = None
 
     def check(self):
-        return [] if (ROOT / self.via).exists() else [f"path does not exist: {self.via}"]
+        return (
+            [] if (ROOT / self.via).exists() else [f"path does not exist: {self.via}"]
+        )
 
 
 agent = Party(
-    summary="Loads SKILL.md and prints the guides it routes to.", via="SKILL.md", user=users.agent, uses=(modules.router, modules.guides)
+    summary="Loads SKILL.md and prints the guides it routes to.",
+    via="SKILL.md",
+    user=users.agent,
+    uses=(modules.router, modules.guides),
 )
-copying_project = Party(summary="A project that holds a copy of the meta-code and its own knowledge package.", via="meta/update", uses=(modules.meta,))
-reader = Party(summary="Reads README.md, the entry of the repository's GitHub page.", via="README.md", user=users.user, uses=(modules.front_page,))
+copying_project = Party(
+    summary="A project that holds a copy of the meta-code and its own knowledge package.",
+    via="meta/update",
+    uses=(modules.meta,),
+)
+reader = Party(
+    summary="Reads README.md, the entry of the repository's GitHub page.",
+    via="README.md",
+    user=users.user,
+    uses=(modules.front_page,),
+)
 
 
 session = Scenario(

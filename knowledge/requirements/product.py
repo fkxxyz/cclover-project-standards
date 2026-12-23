@@ -31,7 +31,15 @@ maintainable = Goal(
         "Each task designs before it codes, verifies minimally, updates the knowledge its change affects, and reports the debt and knowledge problems it introduced or found.",
         "Judgment is the agent's and trade-offs are the user's, so the skill makes costs visible rather than deciding them.",
     ),
-    solves=(rot, lost_control, knowledge_rot, drifting_prose, forgotten, over_recorded, full_suites),
+    solves=(
+        rot,
+        lost_control,
+        knowledge_rot,
+        drifting_prose,
+        forgotten,
+        over_recorded,
+        full_suites,
+    ),
     metrics=(
         "A small task needs little exploration before the agent knows where to edit, as the locating cost each report states shows.",
         "The user no longer orders the tidying, recording or repair of knowledge that the change itself should have done.",

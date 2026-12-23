@@ -164,7 +164,9 @@ keep_local = Section(
         Point(
             "For hand-maintained files: under 300 lines needs no check, 300 to 500 observe, over 500 check cohesion, over 800 split unless cohesion clearly justifies size, and over 1,000 review first.",
             why="A cohesive long file can be cheaper than fragmented indirection.",
-            more=("Enforce the limits with `FileLineLimit`: whitelist a size that is right with a `Decision`, and carry a wrong one as `Oversize(debt, lines)`, which may only shrink.",),
+            more=(
+                "Enforce the limits with `FileLineLimit`: whitelist a size that is right with a `Decision`, and carry a wrong one as `Oversize(debt, lines)`, which may only shrink.",
+            ),
         ),
         Point(
             "Keep directories shallow and cohesive: split subdirectories before direct entries exceed 12, and enforce the cap with `DirectoryFileLimit`.",
@@ -184,7 +186,9 @@ running_cost = Section(
         Point(
             "Avoid per-request allocation, copying and synchronization on hot paths, leave idle work at zero, and add no runtime, dependency or download the job does not need.",
         ),
-        Point("Measure before claiming a speedup, on equivalent work and the same completion boundary."),
+        Point(
+            "Measure before claiming a speedup, on equivalent work and the same completion boundary."
+        ),
         Point(
             "Await a condition rather than sleeping a fixed time, and record the reason for any restrictive setting such as a single worker, serial order, fixed delay or global timeout.",
         ),
@@ -195,7 +199,9 @@ fail_legibly = Section(
     of=design_rules,
     summary="Fail legibly and recover",
     items=(
-        Point("Errors name their cause, and faults that would be hard to localize leave a causal trace."),
+        Point(
+            "Errors name their cause, and faults that would be hard to localize leave a causal trace."
+        ),
         Point(
             "Anything touching external state considers timeout, retry with backoff, idempotency, cancellation, cleanup, crash recovery and rollback.",
         ),
@@ -212,7 +218,9 @@ restraint = Section(
         Point(
             "Outside the area the design covers, size, duplication, a manual step, an unusual dependency, a complex algorithm or a missing abstraction is not a defect by itself.",
             why="Fix it only when the repair is cheap, low-risk and inside your change; otherwise leave it and, if it matters, put it to the user.",
-            more=("This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave and goes to Deciding.",),
+            more=(
+                "This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave and goes to Deciding.",
+            ),
             see=lambda: guides.refactoring.deciding,
         ),
         Point(

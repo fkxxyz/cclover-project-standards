@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from .._meta import ROOT, Concept, Module
 from ..requirements import facts
 from ..requirements.features import engineering, governance, knowledge_system
@@ -96,14 +94,23 @@ graph = Layer(
     paths=("meta/python/_meta/graph.py", "meta/typescript/_meta/graph.ts"),
     parent=meta,
     depends_on=(core, schema),
-    because=(decisions.identity_is_binding, decisions.walked_references, decisions.lazy_references, decisions.home_area),
+    because=(
+        decisions.identity_is_binding,
+        decisions.walked_references,
+        decisions.lazy_references,
+        decisions.home_area,
+    ),
 )
 views = Layer(
     summary="What the query commands print from the graph.",
     paths=("meta/python/_meta/views", "meta/typescript/_meta/views"),
     parent=meta,
     depends_on=(core, schema, graph),
-    because=(decisions.binding_and_show, decisions.warnings_listed, decisions.token_estimate),
+    because=(
+        decisions.binding_and_show,
+        decisions.warnings_listed,
+        decisions.token_estimate,
+    ),
 )
 checks = Layer(
     summary="What fails or warns across the whole graph, beyond what each object checks about itself.",

@@ -2,20 +2,29 @@
 
 from .._meta import Circumstance, Situation, User
 
-user = User(summary="A person who directs agents in their software projects with this skill.")
-agent = User(summary="An agent that loads the skill in a session and works in one of the user's projects.")
+user = User(
+    summary="A person who directs agents in their software projects with this skill."
+)
+agent = User(
+    summary="An agent that loads the skill in a session and works in one of the user's projects."
+)
 
 by_outcome = Circumstance(
-    summary="The user follows only the direction of the work and reads neither the code nor the documents.", user=user
+    summary="The user follows only the direction of the work and reads neither the code nor the documents.",
+    user=user,
 )
 scarce_attention = Circumstance(
-    summary="The user's attention and typing are the scarcest resources of a session.", user=user
+    summary="The user's attention and typing are the scarcest resources of a session.",
+    user=user,
 )
 parallel_sessions = Circumstance(
     summary="The user runs many sessions on many worktrees of one machine at once, each changing its own small feature.",
     user=user,
 )
-fallible = Circumstance(summary="The user is a person, not an oracle, and can be wrong about what is better.", user=user)
+fallible = Circumstance(
+    summary="The user is a person, not an oracle, and can be wrong about what is better.",
+    user=user,
+)
 agents_operate = Circumstance(
     summary="Agents do all maintenance of the user's projects, operations included, and no person maintains them by hand.",
     user=user,
@@ -30,10 +39,12 @@ instruction_only = Circumstance(
     user=agent,
 )
 search_reflex = Circumstance(
-    summary="An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.", user=agent
+    summary="An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.",
+    user=agent,
 )
 no_time_sense = Circumstance(
-    summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.", user=agent
+    summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.",
+    user=agent,
 )
 over_checks = Circumstance(
     summary="An agent leans toward running more checks than its change needs, because a run looks diligent and shifts blame, while the waiting and the machine it takes are not its own.",
@@ -48,19 +59,25 @@ salience = Circumstance(
     user=agent,
 )
 code_not_prose = Circumstance(
-    summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.", user=agent
+    summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.",
+    user=agent,
 )
 obeys_rules = Circumstance(
     summary="An agent obeys a written rule as authority and will not take a cheaper way that the rule's unstated reason would allow.",
     user=agent,
 )
 stuffs_arc42 = Circumstance(
-    summary="An agent knows arc42 yet puts everything into it unless reminded of what each chapter is for.", user=agent
+    summary="An agent knows arc42 yet puts everything into it unless reminded of what each chapter is for.",
+    user=agent,
 )
 
-on_github = Situation(summary="A user meets the skill's repository on GitHub before installing it.")
+on_github = Situation(
+    summary="A user meets the skill's repository on GitHub before installing it."
+)
 session_start = Situation(summary="An agent begins a session in a project.")
-migration = Situation(summary="The user orders a project's knowledge built or migrated.")
+migration = Situation(
+    summary="The user orders a project's knowledge built or migrated."
+)
 knowledge_change = Situation(
     summary="An agent writes or changes knowledge objects or documents."
 )
@@ -70,7 +87,9 @@ knowledge_schema = Situation(
 code_change = Situation(
     summary="An agent is about to design or change code, or to recommend a change to an interface, as an investigation does."
 )
-checking = Situation(summary="An agent is about to run a check, add or remove a test, or tidy the tests.")
+checking = Situation(
+    summary="An agent is about to run a check, add or remove a test, or tidy the tests."
+)
 learned = Situation(
     summary="A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off."
 )
@@ -80,8 +99,12 @@ machine_fact = Situation(
 out_of_control = Situation(
     summary="An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems."
 )
-defect = Situation(summary="Behaviour differs from what is expected: a bug report, a failing test, or any error.")
-reporting = Situation(summary="An agent is about to report to the user, including when it believes the task is complete.")
+defect = Situation(
+    summary="Behaviour differs from what is expected: a bug report, a failing test, or any error."
+)
+reporting = Situation(
+    summary="An agent is about to report to the user, including when it believes the task is complete."
+)
 committing = Situation(summary="An agent is about to commit or push.")
 irreversible = Situation(
     summary="An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system."

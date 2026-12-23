@@ -108,7 +108,8 @@ anchored_tests = Story(
 orphan_tests_fail = Criterion(
     summary="An unreferenced test file, among the project's files, matching a project's test rule, or a test path outside its declared test globs, fails the check.",
     of=anchored_tests,
-    tests=(F + "migrating/cases::check", 
+    tests=(
+        F + "migrating/cases::check",
         F + "broken/expected/check.txt::and no claim names them",
         F + "broken/expected/check.txt::does not match any EveryTestIsReferenced glob",
     ),
@@ -129,7 +130,9 @@ three_layers_covered = Criterion(
 repair = Feature(
     summary="Regaining control of a project",
     serves=(product.maintainable,),
-    excludes=("A detailed plan of the later slices: plans do not survive the changes they meet.",),
+    excludes=(
+        "A detailed plan of the later slices: plans do not survive the changes they meet.",
+    ),
 )
 incremental = Story(
     summary="One small slice at a time, knowledge first",
@@ -152,7 +155,9 @@ stoppable = Criterion(
 
 # --- Defects --------------------------------------------------------------------------------------------------------
 
-defects = Feature(summary="Handling a behaviour discrepancy", serves=(product.maintainable,))
+defects = Feature(
+    summary="Handling a behaviour discrepancy", serves=(product.maintainable,)
+)
 fixed_at_cause = Story(
     summary="Fixed at the structure that allowed it",
     of=defects,
@@ -169,7 +174,9 @@ cause_named = Criterion(
 
 # --- Shared operations ----------------------------------------------------------------------------------------------
 
-operations = Feature(summary="Operations that reach beyond the session", serves=(product.maintainable,))
+operations = Feature(
+    summary="Operations that reach beyond the session", serves=(product.maintainable,)
+)
 others_work = Story(
     summary="Other sessions' work left alone",
     of=operations,

@@ -14,12 +14,15 @@ from .._meta import (
     objects,
     tests_of,
 )
-from ..architecture import decisions, modules, strategies
+from ..architecture import decisions, strategies
 from ..requirements.features import engineering, governance, knowledge_system
 
 
 def _tree(directory: Path) -> dict:
-    return {f.relative_to(directory).as_posix(): f.read_bytes() for f in directory.rglob("*.py")}
+    return {
+        f.relative_to(directory).as_posix(): f.read_bytes()
+        for f in directory.rglob("*.py")
+    }
 
 
 class CopyIsCurrent(Rule):
@@ -29,7 +32,11 @@ class CopyIsCurrent(Rule):
 
     def check(self):
         same = _tree(ROOT / "knowledge/_meta") == _tree(ROOT / "meta/python/_meta")
-        return [] if same else ["knowledge/_meta/ differs from meta/python/_meta/: copy it"]
+        return (
+            []
+            if same
+            else ["knowledge/_meta/ differs from meta/python/_meta/: copy it"]
+        )
 
 
 class RoutesNameEveryGuide(Rule):
@@ -41,10 +48,21 @@ class RoutesNameEveryGuide(Rule):
         expected = {f"guide {guide_name(o)}" for o in objects() if isinstance(o, Guide)}
         found = []
         for page in ("SKILL.md", "README.md"):
-            rows = [line for line in (ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("|")]
-            named = {n for line in rows for n in re.findall(r"`(references/[a-z-]+\.md|guide [a-z_]+)`", line)}
+            rows = [
+                line
+                for line in (ROOT / page).read_text(encoding="utf-8").splitlines()
+                if line.startswith("|")
+            ]
+            named = {
+                n
+                for line in rows
+                for n in re.findall(r"`(references/[a-z-]+\.md|guide [a-z_]+)`", line)
+            }
             found += [f"{page} does not route to {f}" for f in sorted(expected - named)]
-            found += [f"{page} routes to {f}, which does not exist" for f in sorted(named - expected)]
+            found += [
+                f"{page} routes to {f}, which does not exist"
+                for f in sorted(named - expected)
+            ]
         return found
 
 
@@ -68,28 +86,47 @@ class EveryFixtureCaseIsReferenced(Rule):
                 if expected_dir.is_dir():
                     for exp in sorted(expected_dir.glob("*.txt")):
                         if exp.stem not in cases:
-                            found.append(f"meta/fixtures/{fixture}/{expected_dir.name}/{exp.name} has no case in cases")
+                            found.append(
+                                f"meta/fixtures/{fixture}/{expected_dir.name}/{exp.name} has no case in cases"
+                            )
         referenced = set()
         for obj in objects():
             for test in tests_of(obj):
                 path, _, name = test.partition("::")
                 parts = Path(path).parts
-                if len(parts) == 5 and parts[:2] == ("meta", "fixtures") and parts[3] == "expected" and parts[4].endswith(".txt"):
+                if (
+                    len(parts) == 5
+                    and parts[:2] == ("meta", "fixtures")
+                    and parts[3] == "expected"
+                    and parts[4].endswith(".txt")
+                ):
                     referenced.add((parts[2], Path(parts[4]).stem))
-                elif len(parts) == 4 and parts[:2] == ("meta", "fixtures") and parts[3] == "cases" and name and (parts[2], name.split()[0]) in defined:
+                elif (
+                    len(parts) == 4
+                    and parts[:2] == ("meta", "fixtures")
+                    and parts[3] == "cases"
+                    and name
+                    and (parts[2], name.split()[0]) in defined
+                ):
                     referenced.add((parts[2], name.split()[0]))
                 else:
-                    found.append(f"test {test} does not point to a fixture case under meta/fixtures/")
+                    found.append(
+                        f"test {test} does not point to a fixture case under meta/fixtures/"
+                    )
         for fixture, case in sorted(defined - referenced):
-            found.append(f"fixture case {fixture}/{case} is not referenced by any verifiable claim object")
+            found.append(
+                f"fixture case {fixture}/{case} is not referenced by any verifiable claim object"
+            )
         return found
 
 
 copy_is_current = CopyIsCurrent(
-    summary="knowledge/_meta/ is a byte-for-byte copy of meta/python/_meta/.", because=(decisions.plain_overwrite,)
+    summary="knowledge/_meta/ is a byte-for-byte copy of meta/python/_meta/.",
+    because=(decisions.plain_overwrite,),
 )
 every_path_has_part = EveryPathHasPart(
-    summary="Every tracked top-level path belongs to a declared module.", because=(knowledge_system.one_command,)
+    summary="Every tracked top-level path belongs to a declared module.",
+    because=(knowledge_system.one_command,),
 )
 routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",

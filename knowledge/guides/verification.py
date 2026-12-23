@@ -83,7 +83,11 @@ when_to_stop = Section(
                 "If it does not block the commit, state in the commit message or report which checks did not pass or run and why.",
                 "If a commit hook or gate blocks on an anomaly you did not cause, stop and put it to the user rather than bypassing the hook.",
             ),
-            see=(lambda: guides.reporting.found, lambda: guides.refactoring.deciding, lambda: skill.briefing),
+            see=(
+                lambda: guides.reporting.found,
+                lambda: guides.refactoring.deciding,
+                lambda: skill.briefing,
+            ),
         ),
     ),
 )
@@ -191,12 +195,16 @@ admitting = Section(
         Step(
             "Prove the test is real and deterministic.",
             how="Confirm it fails without your change and would fail under a real defect: a test no plausible mutation can break is not a proof.",
-            more=("Use no fixed waits, real network, wall clock, or large I/O unless that is the contract under test.",),
+            more=(
+                "Use no fixed waits, real network, wall clock, or large I/O unless that is the contract under test.",
+            ),
         ),
         Step(
             "Keep it inside its layer's limit.",
             how="A test over the test-group limit does not go in as is: shrink it or move it to the explicit layer under the claim it guards.",
-            more=("Splitting a slow group buys headroom only as a stopgap; governing admission and retiring overlap is what stops bloat.",),
+            more=(
+                "Splitting a slow group buys headroom only as a stopgap; governing admission and retiring overlap is what stops bloat.",
+            ),
         ),
         Step(
             "Keep one-off checks throwaway.",
@@ -229,7 +237,9 @@ tidy_tests = Section(
         Step(
             "Decide per proof: retain, migrate, or retire.",
             how="Retain the cheapest sufficient proof or a genuinely different boundary, migrate to a faster level that still establishes the contract, and retire overlap or unanchored orphans.",
-            more=("Keep an integration test when no lower level establishes the real contract, because a fast but insufficient proof is not an improvement.",),
+            more=(
+                "Keep an integration test when no lower level establishes the real contract, because a fast but insufficient proof is not an improvement.",
+            ),
         ),
         Step(
             "Rebuild the layers to their limits.",

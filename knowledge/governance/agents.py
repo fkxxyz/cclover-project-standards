@@ -13,4 +13,8 @@ class AgentsMd(Generated):
         )
 
 
-agents_md = AgentsMd(summary="AGENTS.md, which every agent framework loads, names the briefing and nothing else.", path="AGENTS.md", when=users.session_start)
+agents_md = AgentsMd(
+    summary="AGENTS.md, which every agent framework loads, names the briefing and nothing else.",
+    path="AGENTS.md",
+    when=users.session_start,
+)

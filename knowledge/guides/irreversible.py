@@ -29,14 +29,18 @@ boundaries = Section(
         ),
         Point(
             "Publish last, after the result is checked from a fresh copy.",
-            more=("Before a force-push, confirm the remote holds nothing your copy lacks.",),
+            more=(
+                "Before a force-push, confirm the remote holds nothing your copy lacks.",
+            ),
         ),
         Point("A go-ahead covers the operation it names, not a neighbouring one."),
         Point(
             "A conversion script is a tool, not a method.",
             why="It runs once outside the tree and is deleted after, with the record keeping the inputs, the invariant, and the numbers; one that runs again is guidance.",
         ),
-        Point("Say what stays out of reach: what the remote keeps, or deployed artefacts that carry old identifiers."),
+        Point(
+            "Say what stays out of reach: what the remote keeps, or deployed artefacts that carry old identifiers."
+        ),
         Point(
             "Default order, replaceable by a safer path: freeze, invariant, backup, run, compare and scan, publish, report.",
         ),

@@ -8,7 +8,9 @@ from .. import product, users
 loading = Feature(
     summary="The skill in force in every task that touches a project",
     serves=(product.maintainable,),
-    excludes=("Injection by a framework: the skill reaches the context by its own wording and the user's AGENTS.md.",),
+    excludes=(
+        "Injection by a framework: the skill reaches the context by its own wording and the user's AGENTS.md.",
+    ),
 )
 always_loaded = Story(
     summary="Loaded before the first action in a project",
@@ -77,7 +79,9 @@ stops = Criterion(
 
 # --- Knowledge kept true ----------------------------------------------------------------------------------------------
 
-upkeep = Feature(summary="Knowledge kept true, lean and reasoned", serves=(product.maintainable,))
+upkeep = Feature(
+    summary="Knowledge kept true, lean and reasoned", serves=(product.maintainable,)
+)
 affected = Story(
     summary="A change tidies the knowledge it affects",
     of=upkeep,
@@ -148,7 +152,10 @@ own_check = Criterion(
 
 # --- Reporting ------------------------------------------------------------------------------------------------------
 
-reports = Feature(summary="Reports that show loss of control as it happens", serves=(product.maintainable,))
+reports = Feature(
+    summary="Reports that show loss of control as it happens",
+    serves=(product.maintainable,),
+)
 debts_reported = Story(
     summary="Debt and knowledge problems in every report",
     of=reports,

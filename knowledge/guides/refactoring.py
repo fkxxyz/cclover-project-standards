@@ -72,13 +72,17 @@ regaining_control = Section(
         Step(
             "Repair the knowledge first.",
             how="Fix the briefing and its objects, documents and prompts: route what is missing, correct or delete what is false, cut what is bloated or restates the code, and give each rule its reason or put it to the user.",
-            more=("It is cheap, the agent's own control depends on it, and much exploration is missing routes rather than bad structure.",),
+            more=(
+                "It is cheap, the agent's own control depends on it, and much exploration is missing routes rather than bad structure.",
+            ),
             see=lambda: guides.objectifying.tidy,
         ),
         Step(
             "Let later tasks measure it.",
             how="The knowledge-system line each report states shows whether the knowledge was the problem.",
-            more=("What stays costly once the map is right is structure: a change that must touch many places however well it is documented.",),
+            more=(
+                "What stays costly once the map is right is structure: a change that must touch many places however well it is documented.",
+            ),
             see=lambda: guides.reporting.reporting,
         ),
         Step(
