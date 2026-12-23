@@ -153,6 +153,9 @@ export abstract class KnowledgeObject {
     const schema = schemaOf(cls);
     const rawInit = init as unknown as Record<string, unknown>;
     const selfRec = this as unknown as Record<string, unknown>;
+    for (const key of Object.keys(rawInit)) {
+      if (!Object.hasOwn(schema, key)) throw new TypeError(`${cls.name} got an unexpected property: '${key}'`);
+    }
     for (const [key, spec] of Object.entries(schema)) {
       const val = rawInit[key];
       if (val === undefined) {

@@ -163,9 +163,9 @@ unprintable_fails = Criterion(
     ),
 )
 misdeclared = Criterion(
-    summary="A field that would hide a method, or an element constructed in a form other than its own, fails at import and says why.",
+    summary="A field that would hide a method, an object given a field its class does not declare, or an element constructed in a form other than its own, fails at import and says why.",
     of=all_objects,
-    tests=(F + "shadow/cases::briefing 1", F + "construction/cases::briefing 1"),
+    tests=(F + "shadow/cases::briefing 1", F + "construction/cases::briefing 1", F + "undeclared/cases::briefing 1"),
 )
 document_reason_is_its_own = Criterion(
     summary="A `Document` whose every reason also excuses another `Document` warns that it excuses neither.",

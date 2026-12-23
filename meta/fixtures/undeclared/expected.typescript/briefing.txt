@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/terms.ts:4: TypeError: Concept got an unexpected property: 'see'
