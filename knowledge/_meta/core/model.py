@@ -94,8 +94,13 @@ class KnowledgeObject(ABC):
         super().__init_subclass__(**kwargs)
         for name in inspect.get_annotations(cls):
             for base in cls.__mro__[1:]:
-                if isinstance(vars(base).get(name), (types.FunctionType, classmethod, staticmethod, property)):
-                    raise TypeError(f"field `{name}` hides the method {base.__name__}.{name}(); rename the field")
+                if isinstance(
+                    vars(base).get(name),
+                    (types.FunctionType, classmethod, staticmethod, property),
+                ):
+                    raise TypeError(
+                        f"field `{name}` hides the method {base.__name__}.{name}(); rename the field"
+                    )
         dataclasses.dataclass(cls, eq=False, repr=False, kw_only=True)
 
     def __post_init__(self):

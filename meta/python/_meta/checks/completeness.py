@@ -1,6 +1,6 @@
 """What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets."""
 
-from ..core.model import KnowledgeObject, estimate_tokens, resolve
+from ..core.model import estimate_tokens, resolve
 from ..core.runtime import ROOT, Project
 from ..graph import Graph
 from ..rules.coverage import DOCUMENT_GLOB, unguarded_documents
