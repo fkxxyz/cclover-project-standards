@@ -29,7 +29,7 @@ guides = Placement(
 meta_impl = Placement(
     summary="Meta-code implementations (`meta/python`, `meta/typescript`) and meta scripts (`meta/test`, `meta/update`)",
     path="meta",
-    rule="Edit the canonical meta-code under `meta/` and copy `meta/python/_meta.py` to `knowledge/_meta.py`.",
+    rule="Edit the canonical meta-code under `meta/`, in the layer that owns the behaviour, and copy `meta/python/_meta/` to `knowledge/_meta/`.",
     because=(decisions.plain_overwrite, knowledge_system.own_language),
 )
 fixtures = Placement(

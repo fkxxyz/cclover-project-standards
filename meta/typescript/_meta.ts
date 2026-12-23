@@ -1690,7 +1690,7 @@ function standardsDir(): string | null {
           pathMod.join(osMod.homedir(), agent, "skills", "cclover-project-standards"),
         );
   for (const home of homes) {
-    if (fs.existsSync(pathMod.join(home, "knowledge", "_meta.py")) && fs.realpathSync(home) !== fs.realpathSync(ROOT)) {
+    if (fs.existsSync(pathMod.join(home, "knowledge", "__main__.py")) && fs.realpathSync(home) !== fs.realpathSync(ROOT)) {
       return home;
     }
   }

@@ -1,0 +1,86 @@
+"""The one home of ambient state: where the project is, its settings, and the state of this run."""
+
+import contextlib
+import dataclasses
+from pathlib import Path
+from typing import Any
+
+ROOT = (
+    Path(__file__).resolve().parents[3]
+)  # the project's root: the directory holding the knowledge package
+META = __name__.rsplit(".", 2)[0]  # the meta-code's own package
+PACKAGE = META.rsplit(".", 1)[0]  # the knowledge package holding it
+
+
+@dataclasses.dataclass(frozen=True)
+class Project:
+    name: str
+    budget: (
+        int  # first layer's limit, in estimated tokens (UTF-8 bytes / 4, rounded up)
+    )
+    check_timeout: float = (
+        3  # seconds the briefing gives each check(); `check` gives them no limit
+    )
+    where_budget: int | None = (
+        8000  # estimated tokens one `where` may print before it warns; None: never
+    )
+    reason_limit: int | None = (
+        20  # objects that may name one object as their reason before it warns; None: never
+    )
+    command: str = (
+        f"python -m {PACKAGE}"  # command printed in the briefing and render diagnostics
+    )
+
+
+class _Run:
+    graph: Any = (
+        None  # the loaded Graph, typed loosely because its layer is above this one
+    )
+    project: Project | None = None
+    cache: dict | None = None  # scans shared within one evaluation
+    created: list = []  # every knowledge object, in the order it was created
+
+
+_run = _Run()
+
+
+def created() -> list:
+    return _run.created
+
+
+def current_graph():
+    return _run.graph
+
+
+def activate(graph, project: Project) -> None:
+    """Sets the graph and the project that the objects of this run see."""
+    _run.graph, _run.project = graph, project
+
+
+def objects() -> list:
+    """Every object of the package being run, for a Rule's check."""
+    return list(_run.graph.objs) if _run.graph else []
+
+
+def runner_command() -> str:
+    return _run.project.command if _run.project else f"python -m {PACKAGE}"
+
+
+@contextlib.contextmanager
+def evaluating(project: Project):
+    """One evaluation of the project: its settings apply and each scan of the files is made once."""
+    previous = _run.project, _run.cache
+    _run.project, _run.cache = project, {}
+    try:
+        yield
+    finally:
+        _run.project, _run.cache = previous
+
+
+def scanned(key, scan):
+    """`scan()`, computed once per evaluation under `key`."""
+    if _run.cache is None:
+        return scan()
+    if key not in _run.cache:
+        _run.cache[key] = scan()
+    return _run.cache[key]

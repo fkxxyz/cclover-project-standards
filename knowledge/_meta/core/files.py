@@ -1,0 +1,75 @@
+"""The project's files: which there are, how a pattern matches them, and whether a path exists."""
+
+import os
+import re
+import subprocess
+from pathlib import Path
+
+from .runtime import ROOT, scanned
+
+
+def glob_match(path: str, pattern: str) -> bool:
+    pat = pattern.strip("/")
+    if pat.endswith("/**"):
+        base = pat[:-3]
+        return path == base or path.startswith(base + "/")
+    parts = pat.split("/")
+    rx = []
+    for i, part in enumerate(parts):
+        if part == "**":
+            rx.append(r".*" if i == len(parts) - 1 else r"(?:.+/)?")
+        else:
+            seg = "".join(
+                "[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c)
+                for c in part
+            )
+            rx.append(seg + ("/" if i < len(parts) - 1 else ""))
+    return re.fullmatch("".join(rx), path) is not None
+
+
+def project_files() -> list[str]:
+    """Tracked and unignored project files relative to ROOT, using `git ls-files` when inside a Git repository."""
+    return scanned("files", _scan_files)
+
+
+def _scan_files() -> list[str]:
+    files = None
+    if (ROOT / ".git").exists() or subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    ).returncode == 0:
+        done = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        if done.returncode == 0:
+            raw = done.stdout.decode("utf-8", errors="surrogateescape").split("\0")
+            files = sorted(p for p in raw if p and (ROOT / p).is_file())
+    if files is None:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(ROOT):
+            dirnames[:] = sorted(
+                d for d in dirnames if not d.startswith(".") and d != "__pycache__"
+            )
+            rel_dir = Path(dirpath).relative_to(ROOT)
+            for name in sorted(filenames):
+                if name.startswith("."):
+                    continue
+                rel = (rel_dir / name).as_posix() if rel_dir != Path(".") else name
+                if (ROOT / rel).is_file():
+                    files.append(rel)
+    return files
+
+
+def relative_path(filename: str) -> str:
+    try:
+        return Path(filename).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return filename
+
+
+def missing_path(path: str) -> list[str]:
+    return [] if (ROOT / path).exists() else [f"path does not exist: {path}"]

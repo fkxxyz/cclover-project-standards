@@ -344,7 +344,7 @@ own_language = Story(
 updated = Criterion(
     summary="One command copies the current meta-code in the project's language into the projects named and runs their check.",
     of=own_language,
-    manual="Run `meta/update` on a Python or TypeScript project and confirm it overwrites `knowledge/_meta.py` or `knowledge/_meta.ts` and runs `check`.",
+    manual="Run `meta/update` on a Python or TypeScript project and confirm it replaces `knowledge/_meta/` or `knowledge/_meta.ts` and runs `check`.",
 )
 typescript = Criterion(
     summary="A TypeScript project gets a TypeScript copy whose output matches the Python one on every fixture.",

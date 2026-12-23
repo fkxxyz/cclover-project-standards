@@ -227,13 +227,36 @@ size_ratchet = Decision(
         "A Debt says the size is wrong and carried, and without a count one such file went from 630 to 1448 lines in 18 days.",
     ),
 )
-single_file_meta = Decision(
-    summary="Each language's meta-code stays in one file (`meta/python/_meta.py` and `meta/typescript/_meta.ts`) so projects copy and overwrite it without a package layout or build step.",
-    because=(plain_overwrite, constraints.standard_library_only),
-    options=("Splitting `_meta` into a multi-file package",),
-    text=(
-        "A single file copied by `meta/update` leaves no orphaned submodules behind when internal helpers are renamed or removed.",
+layered_meta = Decision(
+    summary="Each language's meta-code is a `_meta/` package of layers, where a file imports only its own layer or one its module depends on.",
+    because=(engineering.file_lines_guarded, plain_overwrite, constraints.standard_library_only),
+    options=(
+        "One file per language, which grew past four times the project's own line limit and let object classes read the runner's globals",
+        "A package split by moving text alone, which keeps the upward dependencies that make a small change load the whole engine",
     ),
+    text=(
+        "Both languages use the same layer and file names, so a change finds its twin without a search.",
+        "`meta/update` replaces a project's `_meta/` directory whole, so a renamed or removed file leaves nothing behind.",
+        "The package needs no build step: Python imports it as a package, and Node runs `_meta/index.ts` by type stripping.",
+    ),
+)
+one_ambient_run = Decision(
+    summary="The loaded graph, the project's settings and the per-run caches live in one lowest-layer `core/runtime` file that the runner sets.",
+    because=(layered_meta,),
+    options=(
+        "Passing a context to every `check()` and `warn()`, which every project class would accept although a process runs one package",
+        "Module globals beside the runner, which made object classes depend upward on it",
+    ),
+)
+behaviour_on_the_class = Decision(
+    summary="A class renders, shows and cites its own instances, so a new element or class is added in one place.",
+    because=(layered_meta,),
+    options=("Central renderer and inspector functions that branch on `isinstance`, which every new element must edit in several places",),
+)
+public_surface = Decision(
+    summary="A project imports only from `_meta` itself, which exports, without underscores, every name its rules and commands need.",
+    because=(knowledge_system.extensible_warnings, layered_meta),
+    options=("Projects importing underscore names or inner files, which turns every internal rename into a break in their code",),
 )
 erasable_typescript_schema = Decision(
     summary="The TypeScript meta-code runs directly on Node type stripping via explicit `field()` schemas on `.with()`, V8 call-site binding capture, and `process.getBuiltinModule` without `@types/node`.",

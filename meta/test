@@ -50,6 +50,10 @@ def _tokens(text: str) -> int:
     return -(-len(text.encode("utf-8")) // 4)
 
 
+def _copy_meta(root: Path) -> None:
+    shutil.copytree(META / "python" / "_meta", root / "knowledge" / "_meta", ignore=shutil.ignore_patterns("__pycache__"))
+
+
 def _expected_text(fixture: Path, case_name: str, lang: str) -> str | None:
     lang_specific = fixture / f"expected.{lang}" / f"{case_name}.txt"
     if lang_specific.exists():
@@ -108,7 +112,7 @@ for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
             root = Path(tmp) / "project"
             if lang == "python":
                 shutil.copytree(fixture / "python", root)
-                shutil.copy(META / "python" / "_meta.py", root / "knowledge" / "_meta.py")
+                _copy_meta(root)
                 runner = [sys.executable, "-m", "knowledge"]
             else:
                 shutil.copytree(
@@ -122,7 +126,7 @@ for fixture in sorted(p for p in (META / "fixtures").iterdir() if p.is_dir()):
 
             standards = Path(tmp) / "standards"
             shutil.copytree(META / "fixtures" / "guides" / "python", standards)
-            shutil.copy(META / "python" / "_meta.py", standards / "knowledge" / "_meta.py")
+            _copy_meta(standards)
             env = {**os.environ, "CCLOVER_STANDARDS": str(standards)}
 
             for name, status, case_args in selected:

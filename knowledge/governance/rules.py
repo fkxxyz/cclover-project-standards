@@ -1,4 +1,6 @@
 from pathlib import Path
+import ast
+import os.path
 import re
 
 from .._meta import (
@@ -13,14 +15,19 @@ from .._meta import (
     FileLineLimit,
     GovernanceKind,
     Guide,
+    Oversize,
     Quality,
     Rule,
     Scenario,
-    _short,
+    guide_name,
     objects,
 )
-from ..architecture import decisions, strategies
+from ..architecture import debts, decisions, modules, strategies
 from ..requirements.features import engineering, governance, knowledge_system
+
+
+def _tree(directory: Path) -> dict:
+    return {f.relative_to(directory).as_posix(): f.read_bytes() for f in directory.rglob("*.py")}
 
 
 class CopyIsCurrent(Rule):
@@ -29,8 +36,53 @@ class CopyIsCurrent(Rule):
     class_kind = GovernanceKind.KNOWLEDGE
 
     def check(self):
-        same = (ROOT / "knowledge/_meta.py").read_bytes() == (ROOT / "meta/python/_meta.py").read_bytes()
-        return [] if same else ["knowledge/_meta.py differs from meta/python/_meta.py: copy it"]
+        same = _tree(ROOT / "knowledge/_meta") == _tree(ROOT / "meta/python/_meta")
+        return [] if same else ["knowledge/_meta/ differs from meta/python/_meta/: copy it"]
+
+
+def _imports(path: str, text: str):
+    """(imported file, imported names) for each relative import of a meta-code file, function-level ones included."""
+    folder = os.path.dirname(path)
+    if path.endswith(".py"):
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.ImportFrom) and node.level:
+                base = os.path.normpath(os.path.join(folder, *[".."] * (node.level - 1), *(node.module or "").split(".")))
+                if (ROOT / f"{base}.py").is_file():
+                    yield f"{base}.py", [a.name for a in node.names]
+                    continue
+                for a in node.names:
+                    inner = [f for f in (f"{base}/{a.name}.py", f"{base}/{a.name}/__init__.py") if (ROOT / f).is_file()]
+                    yield (inner[0], []) if inner else (f"{base}/__init__.py", [a.name])
+    else:
+        for target in re.findall(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}/[^"']+)["']""", text):
+            yield os.path.normpath(os.path.join(folder, target)), []
+
+
+class MetaImportsFollowLayers(Rule):
+    """Every meta-code file belongs to a layer, imports only its layer or one the layer depends on, and no underscore name."""
+
+    class_kind = GovernanceKind.LAYOUT
+
+    def check(self):
+        layers = [o for o in objects() if isinstance(o, modules.Layer)]
+
+        def layer(path):
+            return max((o for o in layers if o.owns(path)), key=lambda o: o.owns(path), default=None)
+
+        found = []
+        for language, suffix in (("python", "py"), ("typescript", "ts")):
+            for file in sorted((ROOT / "meta" / language / "_meta").rglob(f"*.{suffix}")):
+                path = file.relative_to(ROOT).as_posix()
+                mine = layer(path)
+                if mine is None:
+                    found.append(f"{path} belongs to no layer")
+                    continue
+                for target, names in _imports(path, file.read_text(encoding="utf-8")):
+                    theirs = layer(target)
+                    if theirs is not mine and theirs not in mine.depends_on:
+                        found.append(f"{path} imports {target}, whose layer its own layer does not depend on")
+                    found += [f"{path} imports the private name {n}" for n in names if n.startswith("_")]
+        return found
 
 
 class RoutesNameEveryGuide(Rule):
@@ -39,7 +91,7 @@ class RoutesNameEveryGuide(Rule):
     class_kind = GovernanceKind.KNOWLEDGE
 
     def check(self):
-        expected = {f"guide {_short(o)}" for o in objects() if isinstance(o, Guide)}
+        expected = {f"guide {guide_name(o)}" for o in objects() if isinstance(o, Guide)}
         found = []
         for page in ("SKILL.md", "README.md"):
             rows = [line for line in (ROOT / page).read_text(encoding="utf-8").splitlines() if line.startswith("|")]
@@ -88,7 +140,11 @@ class EveryFixtureCaseIsReferenced(Rule):
 
 
 copy_is_current = CopyIsCurrent(
-    summary="knowledge/_meta.py is a byte-for-byte copy of meta/python/_meta.py.", because=(decisions.plain_overwrite,)
+    summary="knowledge/_meta/ is a byte-for-byte copy of meta/python/_meta/.", because=(decisions.plain_overwrite,)
+)
+meta_imports_follow_layers = MetaImportsFollowLayers(
+    summary="Each meta-code file belongs to one layer, imports only downward along it, and imports no underscore name.",
+    because=(decisions.layered_meta,),
 )
 every_path_has_part = EveryPathHasPart(
     summary="Every tracked top-level path belongs to a declared module.", because=(knowledge_system.one_command,)
@@ -105,10 +161,9 @@ file_lines = FileLineLimit(
     summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
     because=(engineering.file_lines_guarded, decisions.size_ratchet),
     globs=("**/*.py", "**/*.ts", "meta/test", "meta/update"),
-    exclude=("knowledge/_meta.py", "meta/fixtures/**"),
+    exclude=("knowledge/_meta/**", "meta/fixtures/**"),
     whitelist={
-        "meta/python/_meta.py": decisions.single_file_meta,
-        "meta/typescript/_meta.ts": decisions.single_file_meta,
+        "meta/typescript/_meta.ts": Oversize(debts.typescript_unsplit, 4182),
     },
 )
 directory_entries = DirectoryFileLimit(

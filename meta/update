@@ -2,31 +2,45 @@
 """Copies the current meta-code in each project's language into the projects named, then runs their `check`.
 
 usage: meta/update <project-root>...
-A project is updated when `<root>/knowledge/_meta.py` or `<root>/knowledge/_meta.ts` exists, and a first copy is made by hand.
+A project is updated when `<root>/knowledge/_meta/__init__.py` or `<root>/knowledge/_meta.ts` exists, and a first copy is made by hand.
 """
-import filecmp
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 META = Path(__file__).resolve().parent
+
+
+def _contents(path: Path) -> dict:
+    files = [path] if path.is_file() else [f for f in path.rglob("*") if f.is_file() and f.suffix != ".pyc"]
+    return {f.relative_to(path).as_posix(): f.read_bytes() for f in files}
+
+
+def _replace(source: Path, target: Path) -> None:
+    if source.is_dir():
+        shutil.rmtree(target)
+        shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+    else:
+        shutil.copy(source, target)
+
+
+# (source, the project's copy, the file that shows the project holds it, its check)
 TARGETS = (
-    (META / "python" / "_meta.py", Path("knowledge/_meta.py"), [sys.executable, "-m", "knowledge", "check"]),
-    (META / "typescript" / "_meta.ts", Path("knowledge/_meta.ts"), ["node", "knowledge/main.ts", "check"]),
+    (META / "python" / "_meta", "knowledge/_meta", "knowledge/_meta/__init__.py", [sys.executable, "-m", "knowledge", "check"]),
+    (META / "typescript" / "_meta.ts", "knowledge/_meta.ts", "knowledge/_meta.ts", ["node", "knowledge/main.ts", "check"]),
 )
 
 for root in map(Path, sys.argv[1:] or sys.exit(__doc__)):
     matched = False
-    for source, rel_target, cmd in TARGETS:
-        target = root / rel_target
-        if not target.exists():
+    for source, copy, marker, cmd in TARGETS:
+        if not (root / marker).exists():
             continue
         matched = True
-        changed = not filecmp.cmp(source, target, shallow=False)
-        shutil.copy(source, target)
+        changed = _contents(source) != _contents(root / copy)
+        _replace(source, root / copy)
         done = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
-        print(f"{root} ({rel_target.name}): {'updated' if changed else 'already current'}; check exit {done.returncode}")
+        print(f"{root} ({Path(copy).name}): {'updated' if changed else 'already current'}; check exit {done.returncode}")
         print(done.stdout + done.stderr, end="")
     if not matched:
-        print(f"{root}: no knowledge/_meta.py or knowledge/_meta.ts, skipped")
+        print(f"{root}: no knowledge/_meta/__init__.py or knowledge/_meta.ts, skipped")
