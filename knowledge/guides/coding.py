@@ -164,7 +164,7 @@ keep_local = Section(
         Point(
             "For hand-maintained files: under 300 lines needs no check, 300 to 500 observe, over 500 check cohesion, over 800 split unless cohesion clearly justifies size, and over 1,000 review first.",
             why="A cohesive long file can be cheaper than fragmented indirection.",
-            more=("Enforce the soft and hard limits with `FileLineLimit`, whitelisting justified exceptions with a `Decision` or `Debt` rather than leaving them silent.",),
+            more=("Enforce the limits with `FileLineLimit`: whitelist a size that is right with a `Decision`, and carry a wrong one as `Oversize(debt, lines)`, which may only shrink.",),
         ),
         Point(
             "Keep directories shallow and cohesive: split subdirectories before direct entries exceed 12, and enforce the cap with `DirectoryFileLimit`.",

@@ -187,6 +187,10 @@ Command (element)
 Code (element)
   A block of code in its own language, written as the reader would write it: each element is one fenced block.
   parameters: language, lines  (? = optional)
+Oversize (element)
+  A file's size debt: the Debt that carries it, and the exact line count carried.
+  parameters: debt, lines  (? = optional)
+  relations: debt (rests on)
 Unknown (element)
   A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.
   parameters: note?  (? = optional)

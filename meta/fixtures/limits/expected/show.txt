@@ -1,0 +1,20 @@
+## limits.file_lines (FileLineLimit)
+Python files stay bounded
+tag: WORKFLOW
+because:
+  - limits.goal: Keep structure bounded
+globs:
+  - src/**/*.py
+warn_lines: 500
+max_lines: 800
+whitelist:
+  - src/bad_exempt.py: convenient
+  - src/decided.py: limits.decided_long: Single file kept for packaging
+  - src/g*.py: 900 lines, limits.split_indebted: Split src/indebted.py
+  - src/gone.py: limits.stale_decision: Old exemption
+  - src/grown.py: 820 lines, limits.split_indebted: Split src/indebted.py
+  - src/hard.py: 810 lines, limits.decided_long: Single file kept for packaging
+  - src/indebted.py: 850 lines, limits.split_indebted: Split src/indebted.py
+  - src/shrunk.py: 850 lines, limits.split_indebted: Split src/indebted.py
+  - src/small.py: 10 lines, limits.split_indebted: Split src/indebted.py
+  - src/uncounted.py: limits.split_indebted: Split src/indebted.py

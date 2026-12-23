@@ -772,6 +772,33 @@ export class Code extends ElementValue {
   }
 }
 
+export class Oversize extends ElementValue {
+  static override readonly doc =
+    "A file's size debt: the Debt that carries it, and the exact line count carried.";
+  static override readonly relations: Record<string, Relation> = { debt: RESTS_ON };
+  static override readonly ownSchema: SchemaRecord = {
+    debt: field<Ref<KnowledgeObject>>(),
+    lines: field<number>(),
+  };
+
+  readonly debt: Ref<KnowledgeObject>;
+  readonly lines: number;
+
+  constructor(
+    debtOrInit: Ref<KnowledgeObject> | { debt: Ref<KnowledgeObject>; lines: number },
+    lines?: number,
+  ) {
+    super();
+    const init =
+      debtOrInit instanceof KnowledgeObject || typeof debtOrInit !== "object"
+        ? { debt: debtOrInit, lines }
+        : debtOrInit;
+    if (init.lines === undefined) throw new TypeError("Oversize missing required argument: 'lines'");
+    this.debt = init.debt;
+    this.lines = init.lines;
+  }
+}
+
 export class Unknown extends ElementValue {
   static override readonly doc =
     "A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.";
@@ -803,6 +830,7 @@ const ELEMENTS: readonly ElementMeta[] = [
   Principle,
   Command,
   Code,
+  Oversize,
   Unknown,
 ];
 
@@ -1969,6 +1997,60 @@ function checkLimit(
   return found;
 }
 
+// A Decision excuses a file as it stands, while a Debt holds its file at exactly the count it records.
+function checkRatchet(
+  counts: Map<string, number>,
+  warnLines: number,
+  maxLines: number | null,
+  whitelist: Record<string, ReasonItem | Oversize>,
+): ProblemMessage[] {
+  const carried: Array<[string, unknown]> = [];
+  const decided: Record<string, ReasonItem> = {};
+  for (const [target, entry] of Object.entries(whitelist)) {
+    if (entry instanceof Oversize || resolveVal(entry) instanceof Debt) carried.push([target, entry]);
+    else decided[target] = entry;
+  }
+  const long = [...counts].filter(([, n]) => n > warnLines || (maxLines !== null && n > maxLines)).map(([p]) => p);
+  const [found, excused] = validateWhitelist(new Set(long), decided);
+  for (const [target, entry] of carried.sort((a, b) => cmpStr(a[0], b[0]))) {
+    const n = counts.get(target);
+    if (entry instanceof Oversize && !(resolveVal(entry.debt) instanceof Debt)) {
+      found.push(`whitelist for ${target} puts no Debt in Oversize: a Decision excuses a file bare`);
+    } else if (n === undefined) {
+      found.push(
+        /[*?]/.test(target)
+          ? `whitelist for ${target} is a glob: a Debt entry carries one file`
+          : `whitelist for ${target} is stale`,
+      );
+    } else if (maxLines === null || n <= maxLines) {
+      found.push(`${target} has ${n} lines, within the maximum: remove its whitelist entry`);
+    } else if (!(entry instanceof Oversize) || !Number.isInteger(entry.lines)) {
+      found.push(`whitelist for ${target} must record the lines its Debt carries: Oversize(debt, ${n})`);
+    } else {
+      excused.add(target);
+      if (n > entry.lines) {
+        found.push(
+          `${target} has ${n} lines, over the ${entry.lines} its Debt carries: split it by responsibility, do not raise the number`,
+        );
+      } else if (n < entry.lines) {
+        found.push(
+          `${target} has ${n} lines, under the ${entry.lines} its Debt carries: record ${n} so it cannot grow back`,
+        );
+      }
+    }
+  }
+  if (maxLines !== null) {
+    for (const [target, n] of [...counts].sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))) {
+      if (n > maxLines && !excused.has(target)) {
+        found.push(
+          `${target} has ${n} lines, over ${maxLines}: split it, or whitelist it with a Decision that the size is right or as Oversize(debt, ${n})`,
+        );
+      }
+    }
+  }
+  return found;
+}
+
 function warnLimit(
   hits: Array<[string, number]>,
   warnThreshold: number,
@@ -2144,18 +2226,19 @@ function countPythonSplitlines(text: string): number {
   return lines.length;
 }
 
+// Files matching `globs` stay within the maximum unless a Decision says the size is right or `Oversize` carries it as a shrinking debt.
 export class FileLineLimit extends Rule.with(
   {
     globs: field<readonly string[]>(),
     warn_lines: field<number>(500),
     max_lines: field<number | null>(800),
     exclude: field<readonly string[]>([]),
-    whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
+    whitelist: fieldFactory<Record<string, ReasonItem | Oversize>>(() => ({})),
   },
   {
     relations: { whitelist: RESTS_ON },
     class_reason:
-      "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason.",
+      "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason, and a size carried as debt never grows.",
   },
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
@@ -2170,26 +2253,21 @@ export class FileLineLimit extends Rule.with(
     for (const p of projectFiles()) {
       if (generated.has(p) || this.exclude.some((pat) => globMatch(p, pat))) continue;
       if (!this.globs.some((pat) => globMatch(p, pat))) continue;
-      const lines = countPythonSplitlines(readText(p));
-      if (lines > this.warn_lines || (this.max_lines !== null && lines > this.max_lines)) {
-        hits.push([p, lines]);
-      }
+      hits.push([p, countPythonSplitlines(readText(p))]);
     }
     if (runCache) runCache.scans.set(this, hits);
     return hits;
   }
 
   override check(): ProblemMessage[] {
-    return checkLimit(
-      this._scan(),
-      this.max_lines,
-      this.whitelist,
-      (p, n, m) => `${p} has ${n} lines, over ${m}: split it or whitelist with a Decision or Debt`,
-    );
+    return checkRatchet(new Map(this._scan()), this.warn_lines, this.max_lines, this.whitelist);
   }
 
   override warn(): ProblemMessage[] {
-    return warnLimit(this._scan(), this.warn_lines, this.max_lines, this.whitelist, "file", "files", "lines");
+    const reasons = Object.fromEntries(
+      Object.entries(this.whitelist).map(([t, e]) => [t, e instanceof Oversize ? e.debt : e]),
+    );
+    return warnLimit(this._scan(), this.warn_lines, this.max_lines, reasons, "file", "files", "lines");
   }
 }
 KNOWN_CLASSES.add(FileLineLimit);
@@ -3563,6 +3641,7 @@ function isElementValue(v: unknown): boolean {
     v instanceof Principle ||
     v instanceof Command ||
     v instanceof Code ||
+    v instanceof Oversize ||
     v instanceof Unknown
   );
 }
@@ -3574,6 +3653,7 @@ function showItem(graph: Graph, raw: unknown): string {
     return name ? `${name}: ${v.summary}` : v.summary;
   }
   if (v instanceof Rejected) return `${v.option} (${v.why})`;
+  if (v instanceof Oversize) return `${v.lines} lines, ${showItem(graph, v.debt)}`;
   if (v instanceof Unknown) return v.note ? `unknown: ${v.note}` : "unknown";
   if (v instanceof Measure) {
     const unit = v.unit ? ` ${v.unit}` : "";

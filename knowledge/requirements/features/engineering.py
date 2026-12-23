@@ -42,6 +42,17 @@ file_lines_guarded = Criterion(
         F + "limits/expected/check.txt::over 800: split it",
     ),
 )
+file_lines_ratcheted = Criterion(
+    summary="A long file carried as `Debt` fails `check` when it differs from its recorded line count, is within the limit, or records none.",
+    of=bounded_structure,
+    tests=(
+        F + "limits/expected/check.txt::do not raise the number",
+        F + "limits/expected/check.txt::so it cannot grow back",
+        F + "limits/expected/check.txt::remove its whitelist entry",
+        F + "limits/expected/check.txt::must record the lines its Debt carries",
+        F + "limits/expected/show.txt::850 lines, limits.split_indebted",
+    ),
+)
 directory_entries_guarded = Criterion(
     summary="Directories checked by `DirectoryFileLimit` warn over its soft entry threshold and fail `check` over its hard limit unless whitelisted.",
     of=bounded_structure,

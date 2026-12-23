@@ -214,6 +214,19 @@ reasoned_whitelist = Decision(
     ),
     tests=(F + "limits/expected/briefing.txt", F + "limits/expected/check.txt"),
 )
+size_ratchet = Decision(
+    summary="In `FileLineLimit` a `Decision` excuses a file bare, while a `Debt` is `Oversize(debt, lines)` and holds it at exactly that count.",
+    because=(engineering.file_lines_ratcheted, reasoned_whitelist),
+    options=(
+        "A Debt entry that excuses a file from any limit",
+        "A recorded count on every entry, which freezes a file whose size is right",
+        "A second mapping from the same paths to their counts",
+        "A recorded count used as a ceiling, leaving a shrunk file room to grow back",
+    ),
+    text=(
+        "A Debt says the size is wrong and carried, and without a count one such file went from 630 to 1448 lines in 18 days.",
+    ),
+)
 single_file_meta = Decision(
     summary="Each language's meta-code stays in one file (`meta/python/_meta.py` and `meta/typescript/_meta.ts`) so projects copy and overwrite it without a package layout or build step.",
     because=(plain_overwrite, constraints.standard_library_only),

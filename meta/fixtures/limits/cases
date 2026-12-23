@@ -1,3 +1,4 @@
 briefing 0
 check 1 check
 where 0 where src/soft.py
+show 0 show file_lines

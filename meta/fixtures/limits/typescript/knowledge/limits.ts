@@ -14,6 +14,7 @@ import {
   GovernanceKind,
   Module,
   Node,
+  Oversize,
   Page,
   Problem,
   Quality,
@@ -121,9 +122,15 @@ export const file_lines = new FileLineLimit({
   globs: ["src/**/*.py"],
   whitelist: {
     "src/decided.py": decided_long,
-    "src/indebted.py": split_indebted,
+    "src/indebted.py": new Oversize(split_indebted, 850),
     "src/bad_exempt.py": "convenient" as any,
-    "src/small.py": stale_decision,
+    "src/small.py": new Oversize(split_indebted, 10),
+    "src/gone.py": stale_decision,
+    "src/g*.py": new Oversize(split_indebted, 900),
+    "src/grown.py": new Oversize(split_indebted, 820),
+    "src/hard.py": new Oversize(decided_long, 810),
+    "src/shrunk.py": new Oversize(split_indebted, 850),
+    "src/uncounted.py": split_indebted as any,
   },
 });
 export const dir_entries = new DirectoryFileLimit({

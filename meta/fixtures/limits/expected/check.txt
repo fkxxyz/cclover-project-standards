@@ -3,9 +3,16 @@ limits.docs_guarded: whitelist for docs/bad.md must reference a Decision or Debt
 limits.docs_guarded: whitelist for docs/missing.md is stale
 limits.docs_guarded: 1 file matches **/*.md and no Document or Generated names them, first: docs/bad.md
 limits.file_lines: whitelist for src/bad_exempt.py must reference a Decision or Debt
-limits.file_lines: whitelist for src/small.py is stale
-limits.file_lines: src/bad_exempt.py has 820 lines, over 800: split it or whitelist with a Decision or Debt
-limits.file_lines: src/hard.py has 810 lines, over 800: split it or whitelist with a Decision or Debt
+limits.file_lines: whitelist for src/gone.py is stale
+limits.file_lines: whitelist for src/g*.py is a glob: a Debt entry carries one file
+limits.file_lines: src/grown.py has 830 lines, over the 820 its Debt carries: split it by responsibility, do not raise the number
+limits.file_lines: whitelist for src/hard.py puts no Debt in Oversize: a Decision excuses a file bare
+limits.file_lines: src/shrunk.py has 805 lines, under the 850 its Debt carries: record 805 so it cannot grow back
+limits.file_lines: src/small.py has 10 lines, within the maximum: remove its whitelist entry
+limits.file_lines: whitelist for src/uncounted.py must record the lines its Debt carries: Oversize(debt, 815)
+limits.file_lines: src/bad_exempt.py has 820 lines, over 800: split it, or whitelist it with a Decision that the size is right or as Oversize(debt, 820)
+limits.file_lines: src/uncounted.py has 815 lines, over 800: split it, or whitelist it with a Decision that the size is right or as Oversize(debt, 815)
+limits.file_lines: src/hard.py has 810 lines, over 800: split it, or whitelist it with a Decision that the size is right or as Oversize(debt, 810)
 limits.paths_guarded: no module owns flat_hard
 limits.raising_warn: warn raised ValueError: boom
 warning: limits.bloat: 4 objects name it as their reason (2 Concept, 1 Constraint, 1 Standard), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
@@ -13,8 +20,8 @@ warning: limits.catch_all: 3 objects name it as their reason (3 Standard), more 
 warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
 warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
 warning: limits.docs_guarded: 1 Debt-whitelisted document, first: docs/indebted.md
-warning: limits.file_lines: 1 Debt-whitelisted file over 500 lines, worst: src/indebted.py (850)
 warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)
+warning: limits.file_lines: 4 Debt-whitelisted files over 500 lines, worst: src/indebted.py (850), src/grown.py (830), src/uncounted.py (815)
 warning: limits.goal: 3 objects name it as their reason (1 EveryFileIsDocument, 1 FileLineLimit, 1 Strategy), more than the 2 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: limits.one_file: 3 objects name it as their reason (3 Decision), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
 warning: limits.paths_guarded: 1 Debt-whitelisted unowned path, first: flat_indebted

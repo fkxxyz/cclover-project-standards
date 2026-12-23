@@ -103,7 +103,7 @@ every_test_is_referenced = EveryFixtureCaseIsReferenced(
 )
 file_lines = FileLineLimit(
     summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
-    because=(engineering.file_lines_guarded, decisions.reasoned_whitelist),
+    because=(engineering.file_lines_guarded, decisions.size_ratchet),
     globs=("**/*.py", "**/*.ts", "meta/test", "meta/update"),
     exclude=("knowledge/_meta.py", "meta/fixtures/**"),
     whitelist={

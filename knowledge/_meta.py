@@ -247,6 +247,15 @@ class Code:
 
 
 @dataclasses.dataclass(frozen=True)
+class Oversize:
+    """A file's size debt: the Debt that carries it, and the exact line count carried."""
+
+    relations: ClassVar[dict] = {"debt": RESTS_ON}
+    debt: object
+    lines: int
+
+
+@dataclasses.dataclass(frozen=True)
 class Unknown:
     """A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed."""
 
@@ -263,6 +272,7 @@ _ELEMENTS = (
     Principle,
     Command,
     Code,
+    Oversize,
     Unknown,
 )
 
@@ -1377,6 +1387,63 @@ def _check_limit(
     return found
 
 
+def _check_ratchet(
+    counts: dict[str, int], warn_lines: int, max_lines: "int | None", whitelist: dict
+) -> list[_Problem]:
+    """A Decision excuses a file as it stands, while a Debt holds its file at exactly the count it records."""
+    carried = {
+        t: e
+        for t, e in whitelist.items()
+        if isinstance(e, Oversize) or isinstance(_resolve(e), Debt)
+    }
+    long = {
+        p
+        for p, n in counts.items()
+        if n > warn_lines or (max_lines is not None and n > max_lines)
+    }
+    found, excused = _validate_whitelist(
+        long, {t: e for t, e in whitelist.items() if t not in carried}
+    )
+    for target, entry in sorted(carried.items()):
+        n = counts.get(target)
+        if isinstance(entry, Oversize) and not isinstance(_resolve(entry.debt), Debt):
+            found.append(
+                f"whitelist for {target} puts no Debt in Oversize: a Decision excuses a file bare"
+            )
+        elif n is None:
+            if any(c in target for c in "*?"):
+                found.append(
+                    f"whitelist for {target} is a glob: a Debt entry carries one file"
+                )
+            else:
+                found.append(f"whitelist for {target} is stale")
+        elif max_lines is None or n <= max_lines:
+            found.append(
+                f"{target} has {n} lines, within the maximum: remove its whitelist entry"
+            )
+        elif not isinstance(entry, Oversize) or type(entry.lines) is not int:
+            found.append(
+                f"whitelist for {target} must record the lines its Debt carries: Oversize(debt, {n})"
+            )
+        else:
+            excused.add(target)
+            if n > entry.lines:
+                found.append(
+                    f"{target} has {n} lines, over the {entry.lines} its Debt carries: split it by responsibility, do not raise the number"
+                )
+            elif n < entry.lines:
+                found.append(
+                    f"{target} has {n} lines, under the {entry.lines} its Debt carries: record {n} so it cannot grow back"
+                )
+    if max_lines is not None:
+        for target, n in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
+            if n > max_lines and target not in excused:
+                found.append(
+                    f"{target} has {n} lines, over {max_lines}: split it, or whitelist it with a Decision that the size is right or as Oversize(debt, {n})"
+                )
+    return found
+
+
 def _warn_limit(
     hits: list[tuple[str, int]],
     warn_limit: int,
@@ -1416,10 +1483,10 @@ def _warn_limit(
 
 
 class FileLineLimit(Rule):
-    """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted with
-    a `Decision` or `Debt`."""
+    """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted: a
+    `Decision` says the size is right, and `Oversize(debt, lines)` carries a wrong size that may only shrink."""
 
-    class_reason = "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason."
+    class_reason = "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason, and a size carried as debt never grows."
     class_kind = GovernanceKind.WORKFLOW
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     globs: tuple
@@ -1444,22 +1511,14 @@ class FileLineLimit(Rule):
             lines = len(
                 (ROOT / path).read_text(encoding="utf-8", errors="replace").splitlines()
             )
-            if lines > self.warn_lines or (
-                self.max_lines is not None and lines > self.max_lines
-            ):
-                hits.append((path, lines))
+            hits.append((path, lines))
         if cache is not None:
             cache[self] = hits
         return hits
 
     def check(self):
-        return _check_limit(
-            self._scan(),
-            self.max_lines,
-            self.whitelist,
-            lambda p, n, m: (
-                f"{p} has {n} lines, over {m}: split it or whitelist with a Decision or Debt"
-            ),
+        return _check_ratchet(
+            dict(self._scan()), self.warn_lines, self.max_lines, self.whitelist
         )
 
     def warn(self):
@@ -1467,7 +1526,10 @@ class FileLineLimit(Rule):
             self._scan(),
             self.warn_lines,
             self.max_lines,
-            self.whitelist,
+            {
+                t: e.debt if isinstance(e, Oversize) else e
+                for t, e in self.whitelist.items()
+            },
             "file",
             "files",
             "lines",
@@ -2681,6 +2743,8 @@ def _show_item(graph: Graph, raw) -> str:
         return f"{graph.name_of[v]}: {v.summary}" if v in graph.name_of else v.summary
     if isinstance(v, Rejected):
         return f"{v.option} ({v.why})"
+    if isinstance(v, Oversize):
+        return f"{v.lines} lines, {_show_item(graph, v.debt)}"
     if isinstance(v, Unknown):
         return f"unknown: {v.note}" if v.note else "unknown"
     if isinstance(v, Measure):
