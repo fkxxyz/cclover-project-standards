@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/settings.py:3: TypeError: Project.__init__() got an unexpected keyword argument 'budgett'

@@ -30,6 +30,10 @@ export class Project {
   readonly command: string;
 
   constructor(init: ProjectInit) {
+    const known = ["name", "budget", "check_timeout", "where_budget", "reason_limit", "command"];
+    for (const key of Object.keys(init)) {
+      if (!known.includes(key)) throw new TypeError(`Project got an unexpected property: '${key}'`);
+    }
     this.name = init.name;
     this.budget = init.budget;
     this.check_timeout = init.check_timeout ?? 3;

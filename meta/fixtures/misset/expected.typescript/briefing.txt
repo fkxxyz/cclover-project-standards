@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/settings.ts:4: TypeError: Project got an unexpected property: 'budgett'

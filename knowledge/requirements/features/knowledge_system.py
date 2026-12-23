@@ -11,7 +11,9 @@ briefing = Feature(
     summary="The briefing: one command that prints what every session needs, from objects checked against the code",
     serves=(product.maintainable,),
     qualities=(product.briefing_read_whole,),
-    excludes=("Listing every object: the first layer names the dimensions to look objects up by.",),
+    excludes=(
+        "Listing every object: the first layer names the dimensions to look objects up by.",
+    ),
 )
 one_command = Story(
     summary="Everything every session needs from one command",
@@ -57,7 +59,10 @@ object_inspection = Criterion(
 never_fails = Criterion(
     summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",
     of=one_command,
-    tests=(F + "broken/cases::briefing 0", F + "broken/expected/area-failing.txt::## Area faults.failing"),
+    tests=(
+        F + "broken/cases::briefing 0",
+        F + "broken/expected/area-failing.txt::## Area faults.failing",
+    ),
 )
 mapped = Criterion(
     summary="An object written in a file a module owns is found in that module's area, so only session-wide knowledge is left to the whole system.",
@@ -69,7 +74,8 @@ second_layer = Criterion(
     of=one_command,
     tests=(
         F + "clean/expected/list-decision.txt::## Decision",
-        F + "clean/expected/where.txt::src/web/cart.py belongs to architecture.modules.cart",
+        F
+        + "clean/expected/where.txt::src/web/cart.py belongs to architecture.modules.cart",
         F + "clean/cases::where-none 1 where docs/readme.md",
     ),
 )
@@ -81,7 +87,10 @@ actors_first = Criterion(
 standards_reachable = Criterion(
     summary="`guide <name>` in a project also reads the standards skill's guide the project lacks, and when neither has it the failure names both sets.",
     of=one_command,
-    tests=(F + "clean/cases::guide-standards", F + "clean/cases::guide-missing 1 guide nothing"),
+    tests=(
+        F + "clean/cases::guide-standards",
+        F + "clean/cases::guide-missing 1 guide nothing",
+    ),
 )
 health_first = Criterion(
     summary="An agent's first reply in a project opens with the briefing's health line.",
@@ -163,9 +172,14 @@ unprintable_fails = Criterion(
     ),
 )
 misdeclared = Criterion(
-    summary="A field that would hide a method, an object given a field its class does not declare, or an element constructed in a form other than its own, fails at import and says why.",
+    summary="A field that would hide a method, an object or the project settings given an undeclared field, or an element constructed in a form other than its own, fails at import and says why.",
     of=all_objects,
-    tests=(F + "shadow/cases::briefing 1", F + "construction/cases::briefing 1", F + "undeclared/cases::briefing 1"),
+    tests=(
+        F + "shadow/cases::briefing 1",
+        F + "construction/cases::briefing 1",
+        F + "undeclared/cases::briefing 1",
+        F + "misset/cases::briefing 1",
+    ),
 )
 document_reason_is_its_own = Criterion(
     summary="A `Document` whose every reason also excuses another `Document` warns that it excuses neither.",
@@ -175,7 +189,10 @@ document_reason_is_its_own = Criterion(
 class_gives_the_reason = Criterion(
     summary="A `Rule` whose class states why every instance exists needs no `because`, and one whose class and `because` both give none fails.",
     of=all_objects,
-    tests=(F + "limits/expected/check.txt::dir_entries", F + "broken/expected/check.txt::faults.bare"),
+    tests=(
+        F + "limits/expected/check.txt::dir_entries",
+        F + "broken/expected/check.txt::faults.bare",
+    ),
 )
 unknown_reason_warns = Criterion(
     summary="An object whose `because` holds an explicit `Unknown` reason passes `check` while warning in every briefing until replaced or removed, whereas `Unknown` does not satisfy `when`.",
@@ -189,17 +206,26 @@ unknown_reason_warns = Criterion(
 reason_carried_by_many_warns = Criterion(
     summary="Any object that more objects name as their reason than the project's `reason_limit` warns that it is probably several dimensions.",
     of=all_objects,
-    tests=(F + "reasons/expected/check.txt::probably several dimensions", F + "reasons/expected/briefing.txt::probably several dimensions"),
+    tests=(
+        F + "reasons/expected/check.txt::probably several dimensions",
+        F + "reasons/expected/briefing.txt::probably several dimensions",
+    ),
 )
 refined_need_is_named_by_part = Criterion(
     summary="An object that names a need refined into parts fails until it names only the part it rests on.",
     of=all_objects,
-    tests=(F + "reasons/expected/check.txt::name the part it rests on", F + "reasons/expected/check.txt::and its part"),
+    tests=(
+        F + "reasons/expected/check.txt::name the part it rests on",
+        F + "reasons/expected/check.txt::and its part",
+    ),
 )
 evidence_covers_its_files = Criterion(
     summary="A file an `Evidence` names, and the directory named like it, need no `Document`: a Markdown file there is not counted as unregistered.",
     of=all_objects,
-    tests=(F + "limits/expected/check.txt::1 file matches **/*.md and no Document or Generated names them",),
+    tests=(
+        F
+        + "limits/expected/check.txt::1 file matches **/*.md and no Document or Generated names them",
+    ),
 )
 unregistered_docs_fail = Criterion(
     summary="Any tracked or unignored Markdown file outside `Generated` fails unless backed by a `Decision` or `Debt` via `Document` or `EveryFileIsDocument.whitelist`.",
