@@ -1,5 +1,6 @@
 """The project's files: which there are, how a pattern matches them, and whether a path exists."""
 
+import functools
 import os
 import re
 import subprocess
@@ -9,10 +10,15 @@ from .runtime import ROOT, scanned
 
 
 def glob_match(path: str, pattern: str) -> bool:
+    return _compiled(pattern).fullmatch(path) is not None
+
+
+@functools.cache
+def _compiled(pattern: str) -> re.Pattern[str]:
+    """The expression a pattern stands for, built once: rules match every project file against every pattern."""
     pat = pattern.strip("/")
-    if pat.endswith("/**"):
-        base = pat[:-3]
-        return path == base or path.startswith(base + "/")
+    if pat.endswith("/**"):  # the directory itself and all below it, its name literal
+        return re.compile(re.escape(pat[:-3]) + r"(?:/(?s:.*))?")
     parts = pat.split("/")
     rx = []
     for i, part in enumerate(parts):
@@ -24,7 +30,7 @@ def glob_match(path: str, pattern: str) -> bool:
                 for c in part
             )
             rx.append(seg + ("/" if i < len(parts) - 1 else ""))
-    return re.fullmatch("".join(rx), path) is not None
+    return re.compile("".join(rx))
 
 
 def project_files() -> list[str]:

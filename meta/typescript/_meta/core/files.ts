@@ -56,12 +56,19 @@ export function readText(relPath: string): string {
   return fs.readFileSync(pathMod.join(ROOT, relPath), "utf-8");
 }
 
+const COMPILED = new Map<string, RegExp>();
+
 export function globMatch(filePath: string, pattern: string): boolean {
+  let rx = COMPILED.get(pattern);
+  if (!rx) COMPILED.set(pattern, (rx = compileGlob(pattern)));
+  return rx.test(filePath);
+}
+
+/** The expression a pattern stands for, built once: rules match every project file against every pattern. */
+function compileGlob(pattern: string): RegExp {
   const pat = pattern.replace(/^\/+|\/+$/g, "");
-  if (pat.endsWith("/**")) {
-    const base = pat.slice(0, -3);
-    return filePath === base || filePath.startsWith(base + "/");
-  }
+  // `dir/**` is the directory itself and all below it, its name literal
+  if (pat.endsWith("/**")) return new RegExp(`^${escapeRegExp(pat.slice(0, -3))}(?:/[\\s\\S]*)?$`);
   const parts = pat.split("/");
   const rx: string[] = [];
   for (let i = 0; i < parts.length; i++) {
@@ -76,7 +83,7 @@ export function globMatch(filePath: string, pattern: string): boolean {
       rx.push(seg + (i < parts.length - 1 ? "/" : ""));
     }
   }
-  return new RegExp(`^(?:${rx.join("")})$`).test(filePath);
+  return new RegExp(`^(?:${rx.join("")})$`);
 }
 
 function walkFiles(absDir: string): string[] {
