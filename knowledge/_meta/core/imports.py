@@ -229,24 +229,20 @@ def _python_imports(path: str, code: str, strings: list):
 
 
 def command_files(line: str) -> list[str]:
-    """The project files a command line runs: its program, or what an interpreter is given."""
+    """The project files a command line runs: every word that names one, such as the program and a script it is
+    given, and the module an interpreter is told to run.
+    """
     words = line.split()
-    while words and "=" in words[0]:
-        words = words[1:]
-    if not words:
-        return []
     files = file_set()
-    if words[0] not in ("python", "python3", "node", "bun", "deno", "bash", "sh"):
-        program = join_path(words[0])
-        return [program] if program in files else []
-    for i, word in enumerate(words[1:], 1):
-        if word == "-m" and words[0].startswith("python"):
-            module = "/".join(words[i + 1 : i + 2]).replace(".", "/")
-            for base in (module, join_path("src", module)):
-                runs = (f"{base}.py", f"{base}/__main__.py")
-                if found := [f for f in runs if f in files]:
-                    return found
-            return []
-        if not word.startswith("-") and join_path(word) in files:
-            return [join_path(word)]
-    return []
+    found = [
+        path
+        for word in words
+        if not word.startswith("-") and (path := join_path(word)) in files
+    ]
+    if "-m" in words and any(w.startswith("python") for w in words):
+        module = "/".join(words[words.index("-m") + 1 :][:1]).replace(".", "/")
+        for base in (module, join_path("src", module)):
+            runs = (f"{base}.py", f"{base}/__main__.py")
+            if ran := [f for f in runs if f in files]:
+                return found + ran
+    return found

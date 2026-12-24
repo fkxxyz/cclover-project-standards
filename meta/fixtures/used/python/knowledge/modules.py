@@ -21,6 +21,13 @@ class Part(Module):
         return max((len(p) for p in self.paths if path == p or path.startswith(p + "/")), default=0)
 
 
+class Listed(Part):
+    """A part whose files its own data names."""
+
+    def entry_files(self):
+        return "the list of", ["jobs/listed.py"]
+
+
 class Script(Command):
     def check(self):
         return []
@@ -38,12 +45,14 @@ web = Part(
     satisfies=(sell,),
     entries=("web/vite.config.ts", "web/plugins/**"),
 )
+jobs = Listed(summary="Runs the listed jobs", paths=("jobs",), satisfies=(sell,))
 tool = Script(summary="Sells from a terminal", of=shop, line="bin/tool <item>")
 admin = Script(summary="Administers the shop", of=shop, line="python -m shop.cli")
 serve = Script(summary="Serves pages", of=web, line="node --trace-warnings web/server.js")
+job = Script(summary="Runs a job through the launcher", of=shop, line="bin/launch shop/passed.py <day>")
 
 running = Guide(summary="How to run the shop.", title="Running", when=busy, serves=(sell,))
-commands = Section(of=running, summary="Commands", items=(tool, admin, serve))
+commands = Section(of=running, summary="Commands", items=(tool, admin, serve, job))
 
 tests_kept = EveryTestIsReferenced(
     summary="Every test is referenced",

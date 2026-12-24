@@ -27,6 +27,13 @@ export class Part extends Module.with({
   }
 }
 
+/** A part whose files its own data names. */
+export class Listed extends Part {
+  override entryFiles(): [string, readonly string[]] {
+    return ["the list of", ["jobs/listed.py"]];
+  }
+}
+
 export class Script extends Command {
   override check() {
     return [];
@@ -45,12 +52,14 @@ export const web = new Part({
   satisfies: [sell],
   entries: ["web/vite.config.ts", "web/plugins/**"],
 });
+export const jobs = new Listed({ summary: "Runs the listed jobs", paths: ["jobs"], satisfies: [sell] });
 export const tool = new Script({ summary: "Sells from a terminal", of: shop, line: "bin/tool <item>" });
 export const admin = new Script({ summary: "Administers the shop", of: shop, line: "python -m shop.cli" });
 export const serve = new Script({ summary: "Serves pages", of: web, line: "node --trace-warnings web/server.js" });
+export const job = new Script({ summary: "Runs a job through the launcher", of: shop, line: "bin/launch shop/passed.py <day>" });
 
 export const running = new Guide({ summary: "How to run the shop.", title: "Running", when: busy, serves: [sell] });
-export const commands = new Section({ of: running, summary: "Commands", items: [tool, admin, serve] });
+export const commands = new Section({ of: running, summary: "Commands", items: [tool, admin, serve, job] });
 
 export const tests_kept = new EveryTestIsReferenced({
   summary: "Every test is referenced",

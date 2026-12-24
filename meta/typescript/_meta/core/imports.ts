@@ -200,28 +200,18 @@ function pythonImports(path: string, code: string, strings: readonly string[]): 
 
 /** The project files a command line runs: its program, or what an interpreter is given. */
 export function commandFiles(line: string): string[] {
-  let parts = words(line);
-  while (parts.length && parts[0]!.includes("=")) parts = parts.slice(1);
-  const program = parts[0];
-  if (program === undefined) return [];
+  const parts = words(line);
   const known = fileSet();
-  if (!["python", "python3", "node", "bun", "deno", "bash", "sh"].includes(program)) {
-    return known.has(joinPath(program)) ? [joinPath(program)] : [];
-  }
-  for (let i = 1; i < parts.length; i++) {
-    const word = parts[i]!;
-    if (word === "-m" && program.startsWith("python")) {
-      const module = parts
-        .slice(i + 1, i + 2)
-        .join("")
-        .replaceAll(".", "/");
-      for (const base of [module, joinPath("src", module)]) {
-        const found = [`${base}.py`, `${base}/__main__.py`].filter((f) => known.has(f));
-        if (found.length) return found;
-      }
-      return [];
+  const found = parts.filter((w) => !w.startsWith("-") && known.has(joinPath(w))).map((w) => joinPath(w));
+  if (parts.includes("-m") && parts.some((w) => w.startsWith("python"))) {
+    const module = parts
+      .slice(parts.indexOf("-m") + 1, parts.indexOf("-m") + 2)
+      .join("")
+      .replaceAll(".", "/");
+    for (const base of [module, joinPath("src", module)]) {
+      const ran = [`${base}.py`, `${base}/__main__.py`].filter((f) => known.has(f));
+      if (ran.length) return [...found, ...ran];
     }
-    if (!word.startsWith("-") && known.has(joinPath(word))) return [joinPath(word)];
   }
-  return [];
+  return found;
 }

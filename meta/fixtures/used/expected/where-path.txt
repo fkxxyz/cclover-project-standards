@@ -8,8 +8,9 @@ used: shop/cli.py (the line of modules.admin) > bin/deploy.sh > shop/from_sh.py
 ### Part (1)
 - modules.shop: Sells
 
-### Script (2)
+### Script (3)
 - modules.admin [python -m shop.cli]: Administers the shop
+- modules.job [bin/launch shop/passed.py <day>]: Runs a job through the launcher
 - modules.tool [bin/tool <item>]: Sells from a terminal
 
 ### Story (1)

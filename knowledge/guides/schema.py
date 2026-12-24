@@ -60,6 +60,7 @@ connected = Section(
             more=(
                 "Each project chooses how to check: directory and imports for Python, entry and compiler for TypeScript, or build target for native code.",
                 "A `Module` subclass implements `owns(path)` returning match length so `where` and area rollup map files to modules.",
+                "A module whose own objects or data name the files loaded by name overrides `entry_files`, so a file nothing lists still fails.",
             ),
         ),
         Point(
@@ -83,7 +84,7 @@ connected = Section(
         Point(
             "Whatever has no owner fails by default: a Markdown file no `Generated`, `Document` or `Evidence` names, a top-level path no module owns, and a code file no entry reaches.",
             more=(
-                "Entries are the knowledge package, what a `Command` line runs, the files tests name or an `EveryTestIsReferenced` glob matches, and `Module.entries` globs for what code loads by name, a framework loads or a tool reads.",
+                "Entries are the knowledge package, the files a `Command` line names, the files tests name or an `EveryTestIsReferenced` glob matches, and `Module.entries` globs for what code loads by name, a framework loads or a tool reads.",
                 "Imports are followed from them in Python, TypeScript, JavaScript and extensionless shebang scripts, file by file, so another language and an unused function go unnoticed.",
                 'A string or shell word in them, or in a reached shell script, that names a project file from its directory or the root is followed too, as is a shell word after `$here/` or `$(dirname "$0")/`.',
                 "Paths written inside the knowledge package are mentions, not uses, so a file its code runs is named in that module's `entries`.",
