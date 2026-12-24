@@ -51,8 +51,8 @@ faults.stray: `serves` reaches no confirmed feature, story, criterion or quality
 guidance.absent: HAND.md has no heading "Absent"
 guidance.absent: nothing references it, so it leaves (Git keeps it)
 guidance.bare_doc: docs/stale.md: requires a Decision or Debt in `because` explaining why it stays hand-written prose
-guidance.broken_items: items[0]: holds Situation, which renders nothing: a section holds sentences, elements that print, guides and documents
-guidance.broken_items: items[1]: holds a plain value, which renders nothing: a section holds sentences, elements that print, guides and documents
+guidance.broken_items: items[0]: holds Situation, which renders nothing: a section holds sentences, elements that print, commands, guides and documents
+guidance.broken_items: items[1]: holds a plain value, which renders nothing: a section holds sentences, elements that print, commands, guides and documents
 guidance.broken_items: items[2].see: holds a plain value, which cannot be cited: name an object
 guidance.broken_items: items[3].how: holds a plain value, which prints as no sentence: write a string or name an object
 guidance.long: items[0]: 319 characters, over 240; say less, or make it a tuple of sentences

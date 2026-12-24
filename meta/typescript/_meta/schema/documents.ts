@@ -22,7 +22,7 @@ import {
 import { fs, pathMod } from "../core/node.ts";
 import { ROOT, currentGraph, runnerCommand } from "../core/runtime.ts";
 import { escapeRegExp } from "../core/text.ts";
-import { Debt, Decision, type ReasonItem } from "./architecture.ts";
+import { Debt, Decision, type Command, type ReasonItem } from "./architecture.ts";
 import { Placement, Rule, Standard } from "./governance.ts";
 import { Agent, Situation, User } from "./requirements.ts";
 
@@ -225,7 +225,7 @@ export class Page extends Generated.with(
 }
 registerClass(Page);
 
-type SectionItem = string | Element | Ref<Guide | Document>;
+type SectionItem = string | Element | Ref<Command | Guide | Document>;
 
 export class Section extends KnowledgeObject.with(
   {

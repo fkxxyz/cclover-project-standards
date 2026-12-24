@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
+    "rootDirs": ["typescript", "fixtures/clean/typescript/knowledge", "fixtures/used/typescript/knowledge"]
+  },
+  "include": ["typescript/_meta/index.ts", "fixtures/clean/typescript/knowledge", "fixtures/used/typescript/knowledge"]
+}

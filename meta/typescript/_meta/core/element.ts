@@ -117,7 +117,7 @@ export function itemProblems(field: string, raw: unknown): string[] {
   const item = resolve(raw);
   if (!runKind(item).renderRun) {
     return [
-      `${field}: holds ${held(item)}, which renders nothing: a section holds sentences, elements that print, guides and documents`,
+      `${field}: holds ${held(item)}, which renders nothing: a section holds sentences, elements that print, commands, guides and documents`,
     ];
   }
   if (typeof item === "string") return [];

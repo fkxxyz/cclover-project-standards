@@ -48,6 +48,7 @@ merge_first = Standard(
 verify = Standard(
     summary="Verification",
     rule="`.githooks/pre-commit` (via `core.hooksPath`) runs `knowledge check`, `black` and `ruff` on `meta/python` and `knowledge`, `basedpyright`, and `tsc`; after changing `meta/`, run `meta/test <fixture>[/<case>]`.",
+    text="`tsc` reads fixtures that use the TypeScript meta-code as a project does, because a type that refuses a project's own objects passes a check of the meta-code alone.",
     because=(
         governance.self_applied,
         engineering.fast_checks,

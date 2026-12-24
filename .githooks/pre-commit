@@ -4,4 +4,4 @@ python3 -m knowledge check
 black --check meta/python knowledge
 ruff check meta/python knowledge
 basedpyright
-tsc --noEmit --strict --noUnusedLocals --erasableSyntaxOnly --allowImportingTsExtensions --module esnext --moduleResolution bundler --target esnext meta/typescript/_meta/index.ts
+tsc -p meta/tsconfig.json

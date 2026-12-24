@@ -81,7 +81,7 @@ def item_problems(field: str, raw) -> list[str]:
     item = resolve(raw)
     if not hasattr(run_kind(item), "render_run"):
         return [
-            f"{field}: holds {_held(item)}, which renders nothing: a section holds sentences, elements that print, guides and documents"
+            f"{field}: holds {_held(item)}, which renders nothing: a section holds sentences, elements that print, commands, guides and documents"
         ]
     if isinstance(item, str):
         return []
