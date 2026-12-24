@@ -10,7 +10,7 @@ F = "meta/fixtures/"
 briefing = Feature(
     summary="The briefing: one command that prints what every session needs, from objects checked against the code",
     serves=(product.maintainable,),
-    qualities=(product.briefing_read_whole,),
+    qualities=(product.briefing_read_whole, product.fast_briefing),
     excludes=(
         "Listing every object: the first layer names the dimensions to look objects up by.",
     ),

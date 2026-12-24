@@ -146,6 +146,7 @@ checks = Layer(
         knowledge_system.extensible_warnings,
         knowledge_system.led_by_guides,
         knowledge_system.traced,
+        product.fast_briefing,
     ),
 )
 runner = Layer(

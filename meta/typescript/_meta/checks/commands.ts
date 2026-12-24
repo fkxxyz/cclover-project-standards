@@ -20,7 +20,7 @@ export function commandProblems(graph: Graph, project: Project, obj: KnowledgeOb
   if (obj instanceof Command && !citing.some((o) => o instanceof Guide || o instanceof Page || o instanceof Section)) {
     found.push("no guide or page cites it: place it where the command is written, or delete it");
   }
-  const declared = graph.objs.filter((o): o is Command => o instanceof Command).map((o) => o.line);
+  const declared = declaredIn(graph);
   for (const field of Object.keys(schemaOf(obj.constructor))) {
     for (const [where, text, isCode] of written((obj as unknown as Record<string, unknown>)[field], field)) {
       const spans = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
@@ -56,6 +56,16 @@ function wordsOf(text: string): string[] {
   return words;
 }
 
+/** One key for a run of words, which hold no space. */
+function keyOf(words: readonly string[]): string {
+  return words.join(" ");
+}
+
+/** Every way the words start, shortest first. */
+function prefixesOf(words: readonly string[]): string[] {
+  return words.map((_, i) => keyOf(words.slice(0, i + 1)));
+}
+
 /** What a command line runs: its first word, with the module or file an interpreter is given. */
 function programOf(words: readonly string[]): string[] {
   if (words[0] === "python" && words[1] === "-m") return words.slice(0, 3);
@@ -78,15 +88,38 @@ function onlyNames(words: readonly string[]): boolean {
   return words.length > 0 && isOwn(program) && words.slice(program.length).every((w) => w === "..." || w === "…");
 }
 
-/** Whether a run that matches no declared command must be one because of this one. Every run of the project's own
- * program must; of a program from outside, only one of the family the command names below the program itself. */
-function guarded(words: readonly string[], line: string): boolean {
-  const declared = wordsOf(line);
-  if (!declared.length) return false;
-  const program = programOf(declared);
-  if (isOwn(program)) return programOf(words).join(" ") === program.join(" ");
-  const family = wordsOf(leadingWords(line).join(" ")).slice(0, -1);
-  return family.length > program.length && startsWith(words, family);
+/** The declared commands, arranged so that a run is looked up by how it starts instead of compared with each one. */
+interface Declared {
+  readonly byLead: Map<string, string[]>; // the words a command line starts with -> the lines that start so
+  readonly own: Set<string>; // the programs of the project's own that a command runs
+  readonly families: Set<string>; // of a program from outside, what a command names between it and its last leading word
+}
+
+/** Whether a run that matches no declared command must be one. Every run of the project's own program must; of a
+ * program from outside, only one of a family some command names below the program itself. */
+function guards(declared: Declared, words: readonly string[]): boolean {
+  return declared.own.has(keyOf(programOf(words))) || prefixesOf(words).some((p) => declared.families.has(p));
+}
+
+function declaredIn(graph: Graph): Declared {
+  return scanned("declared commands", () => {
+    const declared: Declared = { byLead: new Map(), own: new Set(), families: new Set() };
+    for (const { line } of graph.objs.filter((o): o is Command => o instanceof Command)) {
+      const words = wordsOf(line);
+      if (!words.length) continue;
+      const lead = wordsOf(leadingWords(line).join(" "));
+      if (lead.length) {
+        const lines = declared.byLead.get(keyOf(lead));
+        if (lines) lines.push(line);
+        else declared.byLead.set(keyOf(lead), [line]);
+      }
+      const program = programOf(words);
+      const family = lead.slice(0, -1);
+      if (isOwn(program)) declared.own.add(keyOf(program));
+      else if (family.length > program.length) declared.families.add(keyOf(family));
+    }
+    return declared;
+  });
 }
 
 /** The commands the project's own `help` lists, those its package adds beside the meta-code's included. */
@@ -101,13 +134,10 @@ function listedCommands(): Set<string> {
   });
 }
 
-function runProblems(run: string, declared: readonly string[], project: Project): string[] {
+function runProblems(run: string, declared: Declared, project: Project): string[] {
   const words = wordsOf(run);
   if (!words.length) return [];
-  const matching = declared.filter((line) => {
-    const lead = wordsOf(leadingWords(line).join(" "));
-    return lead.length > 0 && startsWith(words, lead);
-  });
+  const matching = prefixesOf(words).flatMap((start) => declared.byLead.get(start) ?? []);
   if (matching.length) {
     const known = new Set(matching.flatMap(flagsOf));
     return flagsOf(run)
@@ -124,7 +154,7 @@ function runProblems(run: string, declared: readonly string[], project: Project)
     }
     return flagsOf(run).map((flag) => `\`${run}\` uses \`${flag}\`, which no knowledge command takes`);
   }
-  if (declared.some((line) => guarded(words, line))) {
+  if (guards(declared, words)) {
     return [`\`${run}\` runs \`${programOf(words).join(" ")}\` but starts like no Command declared for it: correct it, or declare it`];
   }
   return [];

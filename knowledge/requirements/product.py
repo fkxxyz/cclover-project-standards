@@ -57,3 +57,8 @@ fast_gate = Quality(
     kind=QualityKind.PERF,
     target="Within 1 s is excellent, 2 s good, 5 s poor, and 10 s must be fixed.",
 )
+fast_briefing = Quality(
+    summary="A session gets the briefing without a long wait, however large the project, because every session starts by waiting for it.",
+    kind=QualityKind.PERF,
+    target="Half a minute on a project of about 2,800 files is unacceptable, and no smaller bound is set.",
+)

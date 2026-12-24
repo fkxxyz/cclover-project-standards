@@ -26,7 +26,7 @@ def command_problems(graph: Graph, project: Project, obj) -> list[str]:
         found.append(
             "no guide or page cites it: place it where the command is written, or delete it"
         )
-    declared = [o.line for o in graph.objs if isinstance(o, Command)]
+    declared = _declared(graph)
     for field in dataclasses.fields(obj):
         for where, text, is_code in _written(getattr(obj, field.name), field.name):
             runs = [(text.strip(), True)] if is_code else []
@@ -61,6 +61,11 @@ def _words(text: str) -> list[str]:
     return words
 
 
+def _prefixes(words: list[str]):
+    """Every way the words start, shortest first."""
+    return (tuple(words[:n]) for n in range(1, len(words) + 1))
+
+
 def _program(words: list[str]) -> list[str]:
     """What a command line runs: its first word, with the module or file an interpreter is given."""
     if words[:2] == ["python", "-m"]:
@@ -85,18 +90,41 @@ def _only_names(words: list[str]) -> bool:
     )
 
 
-def _guarded(words: list[str], line: str) -> bool:
-    """Whether a run that matches no declared command must be one because of this one. Every run of the project's own
-    program must; of a program from outside, only one of the family the command names below the program itself.
-    """
-    declared = _words(line)
-    if not declared:
-        return False
-    program = _program(declared)
-    if _is_own(program):
-        return _program(words) == program
-    family = _words(" ".join(leading_words(line)))[:-1]
-    return len(family) > len(program) and words[: len(family)] == family
+@dataclasses.dataclass(frozen=True)
+class _Declared:
+    """The declared commands, arranged so that a run is looked up by how it starts instead of compared with each one."""
+
+    by_lead: dict  # the words a command line starts with -> the lines that start so
+    own: set  # the programs of the project's own that a command runs
+    families: set  # of a program from outside, what a command names between the program and its last leading word
+
+    def guards(self, words: list[str]) -> bool:
+        """Whether a run that matches no declared command must be one. Every run of the project's own program must; of
+        a program from outside, only one of a family some command names below the program itself.
+        """
+        return tuple(_program(words)) in self.own or any(
+            start in self.families for start in _prefixes(words)
+        )
+
+
+def _declared(graph: Graph) -> _Declared:
+    def scan():
+        declared = _Declared({}, set(), set())
+        for line in (o.line for o in graph.objs if isinstance(o, Command)):
+            words = _words(line)
+            if not words:
+                continue
+            lead = tuple(_words(" ".join(leading_words(line))))
+            if lead:
+                declared.by_lead.setdefault(lead, []).append(line)
+            program = _program(words)
+            if _is_own(program):
+                declared.own.add(tuple(program))
+            elif len(lead[:-1]) > len(program):
+                declared.families.add(lead[:-1])
+        return declared
+
+    return scanned("declared commands", scan)
 
 
 def _listed_commands() -> set:
@@ -119,15 +147,12 @@ def _listed_commands() -> set:
     return scanned("listed commands", scan)
 
 
-def _run_problems(run: str, declared: list[str], project: Project) -> list[str]:
+def _run_problems(run: str, declared: _Declared, project: Project) -> list[str]:
     words = _words(run)
     if not words:
         return []
     matching = [
-        line
-        for line in declared
-        if (lead := _words(" ".join(leading_words(line))))
-        and words[: len(lead)] == lead
+        line for start in _prefixes(words) for line in declared.by_lead.get(start, ())
     ]
     if matching:
         known = {f for line in matching for f in flags_of(line)}
@@ -148,7 +173,7 @@ def _run_problems(run: str, declared: list[str], project: Project) -> list[str]:
             f"`{run}` uses `{flag}`, which no knowledge command takes"
             for flag in flags_of(run)
         ]
-    if any(_guarded(words, line) for line in declared):
+    if declared.guards(words):
         return [
             f"`{run}` runs `{' '.join(_program(words))}` but starts like no Command declared for it: correct it, or declare it"
         ]
