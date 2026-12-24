@@ -2,6 +2,7 @@
 """Copies the current meta-code in each project's language into the projects named, then runs their `check`.
 
 usage: meta/update <project-root>...
+Exits non-zero when any project's check fails.
 A project is updated when `<root>/knowledge/_meta/__init__.py` or `<root>/knowledge/_meta/index.ts` exists, and a first copy is made by hand.
 """
 import shutil
@@ -29,6 +30,7 @@ if "--help" in sys.argv[1:]:
 if any(arg.startswith("-") for arg in sys.argv[1:]):
     sys.exit(f"unknown option\n{__doc__}")
 
+failed = False
 for root in map(Path, sys.argv[1:] or sys.exit(__doc__)):
     matched = False
     for language, entry, cmd in TARGETS:
@@ -42,5 +44,12 @@ for root in map(Path, sys.argv[1:] or sys.exit(__doc__)):
         done = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
         print(f"{root} ({language}): {'updated' if changed else 'already current'}; check exit {done.returncode}")
         print(done.stdout + done.stderr, end="")
+        failed = failed or done.returncode != 0
     if not matched:
         print(f"{root}: no knowledge/_meta/__init__.py or knowledge/_meta/index.ts, skipped")
+if failed:
+    # printed from the skill, so it works when the project's knowledge does not import
+    sys.exit(
+        f"A check failed. What to do: `env -C {META.parent} python3 -m knowledge guide refactoring`, "
+        '"When the briefing breaks".'
+    )

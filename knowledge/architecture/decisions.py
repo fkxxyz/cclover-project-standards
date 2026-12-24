@@ -21,6 +21,8 @@ language_objects = Decision(
     tests=(
         F + "import-error/expected/briefing.txt",
         F + "import-error/expected/check.txt",
+        F + "removed-name/expected/briefing.txt",
+        F + "removed-name/expected/check.txt",
     ),
 )
 
@@ -395,7 +397,7 @@ default_document_guard = Decision(
     ),
 )
 used_from_declared_entries = Decision(
-    summary="A code file is used only when imports reach it from an entry declared once already, read from its text by the same small rules in both languages.",
+    summary="A code file is used only when imports, or paths that scanned code and shell scripts name, reach it from an entry declared once already, read from its text by the same small rules in both languages.",
     because=(
         knowledge_system.unused_code_fails,
         constraints.standard_library_only,
@@ -409,12 +411,16 @@ used_from_declared_entries = Decision(
         "An exemption list of its own beside the `Decision` and `Debt` whitelist",
     ),
     text=(
-        "Only whole files are judged, so an unused function in a used file passes.",
-        "Only Python, TypeScript, JavaScript and extensionless `python`, `node` or `bash` shebang scripts are read, so a file in another language is not checked.",
+        "Only whole files are judged, and only Python, TypeScript, JavaScript and `python`, `node`, `bun`, `deno`, `tsx` or `bash` shebang scripts, so an unused function or another language passes.",
+        "A string or shell word naming a project file from the file's directory or the root, or after a variable's `/` in a shell, is an edge outside the knowledge package.",
         "A name computed at run time is not followed, so what only that loads is declared in `Module.entries`.",
         "A workspace package and a `#` import follow every condition of `exports` or `imports` to files the project has, so one naming only build output reaches no source.",
     ),
-    tests=(F + "used/cases::check", F + "used/cases::where-alias"),
+    tests=(
+        F + "used/cases::check",
+        F + "used/cases::where-alias",
+        F + "used/cases::where-path",
+    ),
 )
 requirements_ground = Decision(
     summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in.",

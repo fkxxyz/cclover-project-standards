@@ -1,0 +1,2 @@
+IMPORT ERROR, fix this first
+knowledge/cli.py:1: ImportError: cannot import name 'Unknown' from 'knowledge._meta' (knowledge/_meta/__init__.py)

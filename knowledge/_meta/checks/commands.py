@@ -2,11 +2,13 @@
 
 import dataclasses
 import re
+import subprocess
+import sys
 
 from ..core.elements import Code
 from ..core.files import is_project_file, is_project_module
 from ..core.model import KnowledgeObject
-from ..core.runtime import COMMANDS, Project
+from ..core.runtime import COMMANDS, PACKAGE, ROOT, Project, scanned
 from ..graph import Graph
 from ..schema.architecture import Command, flags_of, leading_words
 from ..schema.documents import Guide, Page, Section
@@ -27,11 +29,13 @@ def command_problems(graph: Graph, project: Project, obj) -> list[str]:
     declared = [o.line for o in graph.objs if isinstance(o, Command)]
     for field in dataclasses.fields(obj):
         for where, text, is_code in _written(getattr(obj, field.name), field.name):
-            for run in ([text.strip()] if is_code else []) + _SPAN.findall(text):
+            runs = [(text.strip(), True)] if is_code else []
+            for run, is_line in runs + [(s, False) for s in _SPAN.findall(text)]:
                 first = _SEPARATOR.split(run)[0].strip()
-                found += [
-                    f"{where}: {p}" for p in _run_problems(first, declared, project)
-                ]
+                if is_line or not _only_names(_words(first)):
+                    found += [
+                        f"{where}: {p}" for p in _run_problems(first, declared, project)
+                    ]
     return found
 
 
@@ -71,6 +75,16 @@ def _is_own(program: list[str]) -> bool:
     return is_project_file(program[-1])
 
 
+def _only_names(words: list[str]) -> bool:
+    """Whether a mention names a program of the project's, at most with an ellipsis for what it takes, and runs nothing."""
+    program = _program(words)
+    return (
+        bool(words)
+        and _is_own(program)
+        and all(w in ("...", "…") for w in words[len(program) :])
+    )
+
+
 def _guarded(words: list[str], line: str) -> bool:
     """Whether a run that matches no declared command must be one because of this one. Every run of the project's own
     program must; of a program from outside, only one of the family the command names below the program itself.
@@ -83,6 +97,26 @@ def _guarded(words: list[str], line: str) -> bool:
         return _program(words) == program
     family = _words(" ".join(leading_words(line)))[:-1]
     return len(family) > len(program) and words[: len(family)] == family
+
+
+def _listed_commands() -> set:
+    """The commands the project's own `help` lists, those its package adds beside the meta-code's included."""
+
+    def scan():
+        try:
+            done = subprocess.run(
+                [sys.executable, "-m", PACKAGE, "help"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=10,
+            )
+        except subprocess.TimeoutExpired:
+            return set()
+        return set(re.findall(r"^([\w-]+)[ :]", done.stdout, re.M))
+
+    return scanned("listed commands", scan)
 
 
 def _run_problems(run: str, declared: list[str], project: Project) -> list[str]:
@@ -106,6 +140,9 @@ def _run_problems(run: str, declared: list[str], project: Project) -> list[str]:
     if words[: len(own)] == own:
         name = next(iter(words[len(own) :]), "")
         if name and not name.startswith(("-", "<", "[")) and name not in COMMANDS:
+            # a command of the project's own reads its flags itself
+            if name in _listed_commands():
+                return []
             return [f"`{run}` names no knowledge command `{name}`: `help` lists them"]
         return [
             f"`{run}` uses `{flag}`, which no knowledge command takes"

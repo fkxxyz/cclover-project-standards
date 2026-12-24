@@ -107,7 +107,7 @@ export function ownReason(graph: Graph, obj: KnowledgeObject): Array<[string, st
     const names = reached.map((need) => graph.nameOf.get(need)!).sort(cmpStr).join(", ");
     return [[name, `\`${cls.reasoned}\` reaches only unconfirmed requirements (${names}): ask the user to confirm them`]];
   }
-  return [[name, `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: name who needs this`]];
+  return [[name, `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement`]];
 }
 
 /** The requirements that chains of reason fields, and no other relation, lead to from an object. */

@@ -66,11 +66,13 @@ export interface MiniCallSite {
 }
 
 interface MiniProcess {
+  readonly execPath: string;
   readonly argv: readonly string[];
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly stdout: { write(s: string): boolean };
   readonly stderr: { write(s: string): boolean };
   exit(code?: number): never;
+  on(event: "uncaughtException", listener: (err: unknown) => void): void;
   getBuiltinModule(id: "node:fs"): MiniFs;
   getBuiltinModule(id: "node:path"): MiniPath;
   getBuiltinModule(id: "node:url"): MiniUrl;

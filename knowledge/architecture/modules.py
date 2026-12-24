@@ -197,7 +197,7 @@ updater = Part(
     parent=meta,
     depends_on=(runner,),
     because=(decisions.plain_overwrite,),
-    satisfies=(knowledge_system.own_language,),
+    satisfies=(knowledge_system.own_language, knowledge_system.green_after_update),
 )
 
 meta_update = Script(

@@ -107,7 +107,7 @@ def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
     return [
         (
             name,
-            f"`{obj.reasoned}` reaches no confirmed feature, story, criterion or quality: name who needs this",
+            f"`{obj.reasoned}` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement",
         )
     ]
 

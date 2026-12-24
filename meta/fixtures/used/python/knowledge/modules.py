@@ -30,7 +30,7 @@ shop = Part(
     summary="Sells",
     paths=("shop", "bin", "src", "tests", "checks"),
     satisfies=(sell,),
-    entries=("tests/conftest.py",),
+    entries=("tests/conftest.py", "bin/launch", "bin/hook"),
 )
 web = Part(
     summary="Serves the shop",

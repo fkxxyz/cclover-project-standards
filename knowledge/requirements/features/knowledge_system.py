@@ -457,6 +457,20 @@ own_language = Story(
     want="The meta-code copied into each project in its own language, Python or TypeScript, and kept current by an update tool.",
     so_that="A TypeScript project need not bring in Python.",
 )
+green_after_update = Story(
+    summary="A project green again after a meta-code update",
+    of=objects,
+    agent=users.agent,
+    situation=users.migration,
+    want="The update to fail while a check fails and to name what to read, so that a fresh agent repairs the project from that alone.",
+    so_that="No project is left red or repaired with invented requirements.",
+    provisional=True,
+)
+red_update_fails = Criterion(
+    summary="`meta/update` exits non-zero when a project's check fails and names the guide that says what to do.",
+    of=green_after_update,
+    manual="Run `meta/update` on a project whose check fails and read its exit status and last line.",
+)
 updated = Criterion(
     summary="One command copies the current meta-code in the project's language into the projects named and runs their check.",
     of=own_language,

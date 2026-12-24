@@ -95,6 +95,11 @@ def _strip_script(text: str) -> tuple[str, list[str]]:
     return "".join(out), strings
 
 
+def script_strings(path: str) -> list[str]:
+    """Every string of a file, comments aside."""
+    return _strip_script(read_source(path))[1]
+
+
 def script_imports(path: str):
     code, strings = _strip_script(read_source(path))
     for pattern in (_JS_STATIC, _JS_BARE, _JS_CALL):

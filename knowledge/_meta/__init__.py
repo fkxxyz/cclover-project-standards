@@ -5,7 +5,7 @@ is made in the skill with a fixture and copied by `meta/update`. Standard librar
 """
 
 from .checks.evaluate import evaluate
-from .cli import import_error, load, main
+from .cli import import_error, load, main, report_import_errors
 from .core.elements import (
     Case,
     Code,
@@ -89,6 +89,8 @@ from .schema.requirements import (
 )
 from .views.briefing import first_layer, health
 from .views.inspect import show
+
+report_import_errors()
 
 __all__ = [
     "APPLIES_TO",

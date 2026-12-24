@@ -47,7 +47,38 @@ def import_error(exc: BaseException) -> str:
             ):
                 where = f"{relative_path(frame.filename)}:{frame.lineno}: "
                 break
-    return f"IMPORT ERROR, fix this first\n{where}{type(exc).__name__}: {exc}"
+    said = str(exc).replace(str(ROOT) + os.sep, "")
+    return f"IMPORT ERROR, fix this first\n{where}{type(exc).__name__}: {said}"
+
+
+def _while_importing(exc: BaseException) -> bool:
+    """Whether an exception rose while a module of the knowledge package was being imported."""
+    package = Path(__file__).resolve().parents[1]
+    frames = [
+        f
+        for f in traceback.extract_tb(exc.__traceback__)
+        if Path(f.filename).is_relative_to(package)
+    ]
+    if isinstance(exc, (ImportError, SyntaxError)):
+        return bool(frames)
+    # `__main__` runs the command from its top level, so a frame of it says nothing
+    return any(
+        f.name == "<module>" and Path(f.filename).name != "__main__.py" for f in frames
+    )
+
+
+def report_import_errors() -> None:
+    """Makes an import that fails before `main` runs, in a package with its own entry code, read as one `main` meets."""
+    previous = sys.excepthook
+
+    def hook(kind, exc, trace):
+        if _while_importing(exc):
+            cast(io.TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8")
+            print(import_error(exc))
+        else:
+            previous(kind, exc, trace)
+
+    sys.excepthook = hook
 
 
 def _is_meta(name: str) -> bool:

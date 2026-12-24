@@ -4,13 +4,27 @@
  * set aside first, then the import statements are resolved to files the project has. */
 
 import { ancestors, dirName, fileSet, joinPath, projectFiles, readSource, readText } from "./files.ts";
-import { scanned } from "./runtime.ts";
-import { scriptImports } from "./script.ts";
+import { pathMod } from "./node.ts";
+import { PACKAGE, ROOT, scanned } from "./runtime.ts";
+import { scriptImports, scriptStrings } from "./script.ts";
 
 export type Language = "python" | "script" | "bash";
 
 const SCRIPT_SUFFIXES = new Set(["ts", "tsx", "js", "jsx", "mjs", "cjs"]);
-const SHEBANG = /^#![ \t]*\S*?(?:env(?:[ \t]+-\S+)*[ \t]+)?(python|node|bash)/;
+const SHEBANG =
+  /^#![ \t]*(?:\S*\/)?(?:env(?:[ \t]+(?:-\S+|\w+=\S*))*[ \t]+)?(python|node|bun|deno|tsx|bash|zsh|dash|sh)(?![A-Za-z_-])/;
+const LANGUAGES: Record<string, Language> = {
+  python: "python",
+  node: "script",
+  bun: "script",
+  deno: "script",
+  tsx: "script",
+  bash: "bash",
+};
+const SH_COMMENT = /(?<![^\s;&|(])#[^\n]*/g;
+const SH_WORD = /[^\s;&|()<>="'`]+/g;
+// what follows a directory held by a variable or a substitution, such as `$here/` or `$(dirname "$0")/`
+const SH_LED = /(?:\$\w+|\$\{[^{}\n]*\}|\$\((?:[^()\n]|\([^()\n]*\))*\)|`[^`\n]*`)["']?\/+([^\s;&|()<>="'`]+)/g;
 
 const PY_TOKEN =
   /#[^\n]*|"""[^"\\]*(?:(?:\\[\s\S]|"(?!""))[^"\\]*)*"""|'''[^'\\]*(?:(?:\\[\s\S]|'(?!''))[^'\\]*)*'''|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'/g;
@@ -28,9 +42,12 @@ function language(path: string): Language | null {
     if (suffix === "py") return "python";
     return SCRIPT_SUFFIXES.has(suffix) ? "script" : null;
   }
-  const found = SHEBANG.exec(readText(path).slice(0, 128));
-  if (!found) return null;
-  return ({ python: "python", node: "script", bash: "bash" } as const)[found[1] as "python" | "node" | "bash"];
+  return LANGUAGES[shebang(path)] ?? null;
+}
+
+/** The interpreter a file's first line names, or "". */
+function shebang(path: string): string {
+  return SHEBANG.exec(readText(path).slice(0, 128))?.[1] ?? "";
 }
 
 /** Each project file whose use is checked, with its language. */
@@ -45,21 +62,51 @@ export function codeFiles(): Map<string, Language> {
   });
 }
 
-/** The project files a code file loads, sorted; a Python file also loads the packages that contain it. */
+/** The project files a code file or shell script loads or names by path, sorted; a Python file also loads the packages
+ * that contain it. */
 export function imported(path: string): string[] {
   const kind = codeFiles().get(path);
   const found = new Set<string>();
+  let named: readonly string[] = [];
   if (kind === "python") {
-    for (const target of pythonImports(path)) found.add(target);
+    const [code, strings] = stripPython(readSource(path));
+    named = strings;
+    for (const target of pythonImports(path, code, strings)) found.add(target);
     for (const d of ancestors(dirName(path))) {
       const init = joinPath(d, "__init__.py");
       if (fileSet().has(init)) found.add(init);
     }
   } else if (kind === "script") {
     for (const target of scriptImports(path)) found.add(target);
+    named = scriptStrings(path);
+  } else if (kind === "bash" || (fileSet().has(path) && isShell(path))) {
+    const text = readSource(path).replace(SH_COMMENT, "");
+    // such a directory is taken to be the script's own or the root
+    named = [...(text.match(SH_WORD) ?? []), ...Array.from(text.matchAll(SH_LED), (m) => m[1]!)];
+  }
+  // what the knowledge names by path it declares through its objects, not by running it
+  if (!pathMod.join(ROOT, path).startsWith(PACKAGE + pathMod.sep)) {
+    for (const target of namedFiles(path, named)) found.add(target);
   }
   found.delete(path);
   return [...found].sort();
+}
+
+/** A shell script whose own use is not checked, but which is read for what it runs once something reaches it. */
+function isShell(path: string): boolean {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  if (name.includes(".")) return name.endsWith(".sh");
+  return ["sh", "zsh", "dash"].includes(shebang(path));
+}
+
+/** The project files that strings or shell words name, from the file's directory or else from the root. */
+function namedFiles(path: string, words: readonly string[]): string[] {
+  const known = fileSet();
+  return words.flatMap((word) => {
+    if (!word || word.startsWith("/") || word.endsWith("/")) return [];
+    const target = [dirName(path), ""].map((base) => joinPath(base, word)).find((t) => known.has(t));
+    return target === undefined ? [] : [target];
+  });
 }
 
 // --- Python ---------------------------------------------------------------------------------------------------------
@@ -130,8 +177,7 @@ function words(text: string): string[] {
   return text.split(/\s+/).filter(Boolean);
 }
 
-function pythonImports(path: string): string[] {
-  const [code, strings] = stripPython(readSource(path));
+function pythonImports(path: string, code: string, strings: readonly string[]): string[] {
   const found: string[] = [];
   for (const m of code.matchAll(PY_FROM)) {
     const names = m[2]!
@@ -159,7 +205,7 @@ export function commandFiles(line: string): string[] {
   const program = parts[0];
   if (program === undefined) return [];
   const known = fileSet();
-  if (!["python", "python3", "node", "bash"].includes(program)) {
+  if (!["python", "python3", "node", "bun", "deno", "bash", "sh"].includes(program)) {
     return known.has(joinPath(program)) ? [joinPath(program)] : [];
   }
   for (let i = 1; i < parts.length; i++) {

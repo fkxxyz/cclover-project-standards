@@ -8,11 +8,27 @@ import posixpath
 import re
 
 from .files import ancestors, file_set, join_path, project_files, read_source
-from .runtime import ROOT, scanned
-from .script import script_imports
+from .runtime import PACKAGE, ROOT, scanned
+from .script import script_imports, script_strings
 
 _SCRIPT_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
-_SHEBANG = re.compile(r"#![ \t]*\S*?(?:env(?:[ \t]+-\S+)*[ \t]+)?(python|node|bash)")
+_SHEBANG = re.compile(
+    r"#![ \t]*(?:\S*/)?(?:env(?:[ \t]+(?:-\S+|\w+=\S*))*[ \t]+)?(python|node|bun|deno|tsx|bash|zsh|dash|sh)(?![A-Za-z_-])"
+)
+_LANGUAGES = {
+    "python": "python",
+    "node": "script",
+    "bun": "script",
+    "deno": "script",
+    "tsx": "script",
+    "bash": "bash",
+}
+_SH_COMMENT = re.compile(r"(?<![^\s;&|(])#[^\n]*")
+_SH_WORD = re.compile(r"""[^\s;&|()<>="'`]+""")
+# what follows a directory held by a variable or a substitution, such as `$here/` or `$(dirname "$0")/`
+_SH_LED = re.compile(
+    r"""(?:\$\w+|\$\{[^{}\n]*\}|\$\((?:[^()\n]|\([^()\n]*\))*\)|`[^`\n]*`)["']?/+([^\s;&|()<>="'`]+)"""
+)
 
 _PY_TOKEN = re.compile(
     r"""\#[^\n]*"""
@@ -37,11 +53,14 @@ def language(path: str) -> str | None:
         if suffix == "py":
             return "python"
         return "script" if "." + suffix in _SCRIPT_SUFFIXES else None
+    return _LANGUAGES.get(_shebang(path))
+
+
+def _shebang(path: str) -> str:
+    """The interpreter a file's first line names, or ""."""
     with open(ROOT / path, "rb") as file:
         found = _SHEBANG.match(file.read(128).decode("utf-8", errors="replace"))
-    if not found:
-        return None
-    return {"python": "python", "node": "script", "bash": "bash"}[found[1]]
+    return found[1] if found else ""
 
 
 def code_files() -> dict:
@@ -54,11 +73,15 @@ def code_files() -> dict:
 
 
 def imported(path: str) -> list[str]:
-    """The project files a code file loads, sorted; a Python file also loads the packages that contain it."""
+    """The project files a code file or shell script loads or names by path, sorted; a Python file also loads the
+    packages that contain it.
+    """
     kind = code_files().get(path)
     found: set = set()
+    named: list = []
     if kind == "python":
-        found |= set(_python_imports(path))
+        code, named = _strip_python(read_source(path))
+        found |= set(_python_imports(path, code, named))
         found |= {
             init
             for d in ancestors(posixpath.dirname(path))
@@ -66,8 +89,36 @@ def imported(path: str) -> list[str]:
         }
     elif kind == "script":
         found |= set(script_imports(path))
+        named = script_strings(path)
+    elif kind == "bash" or (path in file_set() and _is_shell(path)):
+        text = _SH_COMMENT.sub("", read_source(path))
+        # such a directory is taken to be the script's own or the root
+        named = _SH_WORD.findall(text) + _SH_LED.findall(text)
+    # what the knowledge names by path it declares through its objects, not by running it
+    if not path.startswith(PACKAGE.replace(".", "/") + "/"):
+        found |= set(_named_files(path, named))
     found.discard(path)
     return sorted(found)
+
+
+def _is_shell(path: str) -> bool:
+    """A shell script whose own use is not checked, but which is read for what it runs once something reaches it."""
+    name = path.rpartition("/")[2]
+    if "." in name:
+        return name.endswith(".sh")
+    return _shebang(path) in ("sh", "zsh", "dash")
+
+
+def _named_files(path: str, words: list):
+    """The project files that strings or shell words name, from the file's directory or else from the root."""
+    files = file_set()
+    for word in words:
+        if not word or word.startswith("/") or word.endswith("/"):
+            continue
+        for base in (posixpath.dirname(path), ""):
+            if (target := join_path(base, word)) in files:
+                yield target
+                break
 
 
 # --- Python ---------------------------------------------------------------------------------------------------------
@@ -162,8 +213,7 @@ def _statements(pattern: re.Pattern, code: str):
             yield found
 
 
-def _python_imports(path: str):
-    code, strings = _strip_python(read_source(path))
+def _python_imports(path: str, code: str, strings: list):
     for found in _statements(_PY_FROM, code):
         names = tuple(w[0] for n in found[2].strip("()").split(",") if (w := n.split()))
         yield from _python_module(path, found[1], names)
@@ -186,7 +236,7 @@ def command_files(line: str) -> list[str]:
     if not words:
         return []
     files = file_set()
-    if words[0] not in ("python", "python3", "node", "bash"):
+    if words[0] not in ("python", "python3", "node", "bun", "deno", "bash", "sh"):
         program = join_path(words[0])
         return [program] if program in files else []
     for i, word in enumerate(words[1:], 1):

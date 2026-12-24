@@ -2,4 +2,5 @@ check 1 check
 where-chain 0 where shop/lazy.py
 where-alias 0 where web/shared/types.d.ts
 where-declared 0 where web/vite.config.ts
+where-path 0 where shop/from_sh.py
 where-unused 0 where shop/ghost.py

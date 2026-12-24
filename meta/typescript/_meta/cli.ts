@@ -38,6 +38,26 @@ export function importError(err: unknown): string {
   return `IMPORT ERROR, fix this first\n${where}${eName}: ${eMsg}`;
 }
 
+/** Whether an exception rose while a module of the knowledge package was being imported: the stack then holds the top
+ * level of one of its files, unnamed and not awaited, or heads with the file that failed to link. */
+function whileImporting(err: unknown): boolean {
+  const stack = (err as { stack?: string })?.stack ?? "";
+  return [...stack.matchAll(/^(?:\s+at )?(file:\/\/\S+?)(?::\d+)+$/gm)].some((m) => {
+    const file = urlMod.fileURLToPath(m[1]!);
+    return file.startsWith(PACKAGE + pathMod.sep) && !isMeta(file) && pathMod.basename(file) !== "main.ts";
+  });
+}
+
+/** Makes an import that fails before `main` runs, in a package with its own entry code, read as one `main` meets. An
+ * import that `main.ts` states itself fails before any code runs, so Node reports that one. */
+export function reportImportErrors(): void {
+  proc.on("uncaughtException", (err) => {
+    if (whileImporting(err)) printLine(importError(err));
+    else proc.stderr.write(`${(err as { stack?: string })?.stack ?? String(err)}\n`);
+    proc.exit(1);
+  });
+}
+
 function walkKnowledgeModules(dir: string): string[] {
   const out: string[] = [];
   const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => cmpStr(a.name, b.name));

@@ -15,39 +15,39 @@ faults.idle: belongs to no module: no relation but a trace joins it, even throug
 faults.lonely: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
 faults.second: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
 faults.stray: belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object
-faults.away: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.deep: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.failing: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.fine: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.home: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.inside: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.left: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.raising: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.right: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.slow: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
-faults.whole: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
+faults.away: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.deep: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.failing: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.fine: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.home: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.inside: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.left: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.raising: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.right: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.slow: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
+faults.whole: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement
 needs.bare: no module satisfies it: name it in the `satisfies` of the module that delivers it
 needs.mismatch: no module satisfies it: name it in the `satisfies` of the module that delivers it
 needs.nobody: no module satisfies it: name it in the `satisfies` of the module that delivers it
 needs.mismatch: no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it
 faults.all_tests: 1 test files match tests/**/test_*.py and no claim names them, first: tests/test_orphan.py
 faults.all_tests: test HAND.md does not match any EveryTestIsReferenced glob
-faults.all_tests: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
-faults.bare: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+faults.all_tests: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
+faults.bare: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 faults.failing: the code disagrees
-faults.first: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
-faults.idle: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+faults.first: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
+faults.idle: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 faults.idle: nothing references it, so it leaves (Git keeps it)
 faults.lonely: test tests/missing.py: no file tests/missing.py
-faults.lonely: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+faults.lonely: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 faults.lonely: nothing references it, so it leaves (Git keeps it)
 faults.misplaced_scenario: serves faults.whole: a Scenario's `serves` names only a Feature, Story, Criterion or Quality
-faults.misplaced_scenario: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
+faults.misplaced_scenario: `serves` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 faults.missing_place: path does not exist: missing_dir
-faults.missing_place: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+faults.missing_place: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 faults.raising: check raised ValueError: boom
-faults.second: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
-faults.stray: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
+faults.second: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
+faults.stray: `serves` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 guidance.absent: HAND.md has no heading "Absent"
 guidance.absent: nothing references it, so it leaves (Git keeps it)
 guidance.bare_doc: docs/stale.md: requires a Decision or Debt in `because` explaining why it stays hand-written prose
@@ -62,8 +62,8 @@ guidance.missing: docs/missing.md is missing: run `python -m knowledge render`
 guidance.present: nothing references it, so it leaves (Git keeps it)
 guidance.stale: docs/stale.md differs from its objects: edit the objects, then run `python -m knowledge render`
 guidance.unplaced: `when` names no situation, user or agent
-guidance.unplaced: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
-guidance.unprintable: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
+guidance.unplaced: `serves` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
+guidance.unprintable: `serves` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 needs.empty_agent: acts_for is empty: an agent acts for at least one user
 needs.empty_agent: nothing references it, so it leaves (Git keeps it)
 needs.loose: test tests/none.py::missing: no file tests/none.py

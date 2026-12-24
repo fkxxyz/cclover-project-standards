@@ -66,9 +66,11 @@ connected = Section(
             "Every command an agent is told to run is a `Command` subclass instance naming its module in `of` and its `line`, placeholders written `<name>`.",
             why="A command written as free text stays in every guide after it is renamed or loses a flag, and nothing fails.",
             more=(
+                "A project declares its own subclass with `check()`: Python `class Script(Command)`, TypeScript `class Script extends Command` with `override check()`.",
+                'Bind each to a name, `tool = Script(summary=..., of=module, line="bin/tool <item>")` (TypeScript `new Script({...})`), and place `tool` in the `items` of a section.',
                 "Its `check()` may return `help_problems(self)`, which runs the leading words with `--help`, so use it only where `--help` prints and does nothing else.",
                 "A guide or page places the object, or cites it with `see`, where it would write the command, and one that none cites fails.",
-                "A span or code line running a declared program of the project, or a declared family of an outside one, must match a command and its flags.",
+                "A span or code line running a declared program of the project, or a declared family of an outside one, must match a command and its flags; a span naming the project's program alone, or before `...`, runs nothing.",
             ),
         ),
         Point(
@@ -82,7 +84,9 @@ connected = Section(
             "Whatever has no owner fails by default: a Markdown file no `Generated`, `Document` or `Evidence` names, a top-level path no module owns, and a code file no entry reaches.",
             more=(
                 "Entries are the knowledge package, what a `Command` line runs, the files tests name or an `EveryTestIsReferenced` glob matches, and `Module.entries` globs for what code loads by name, a framework loads or a tool reads.",
-                "Imports are followed from them in Python, TypeScript, JavaScript and extensionless `python`, `node` or `bash` shebang scripts, file by file, so another language and an unused function go unnoticed.",
+                "Imports are followed from them in Python, TypeScript, JavaScript and extensionless shebang scripts, file by file, so another language and an unused function go unnoticed.",
+                'A string or shell word in them, or in a reached shell script, that names a project file from its directory or the root is followed too, as is a shell word after `$here/` or `$(dirname "$0")/`.',
+                "Paths written inside the knowledge package are mentions, not uses, so a file its code runs is named in that module's `entries`.",
                 "A workspace package's name and a `#` import are followed through `package.json`, only to files the project has.",
                 "`where` names the entry that reaches a file, and `EveryFileIsUsed.whitelist` carries an exception with a `Decision` or `Debt`.",
                 "`EveryFileIsDocument` and `EveryPathHasPart` add reasoned whitelists to the first two, and the latter `exclude` globs.",

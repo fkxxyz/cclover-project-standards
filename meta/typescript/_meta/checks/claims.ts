@@ -60,10 +60,10 @@ export function undelivered(graph: Graph): Array<[string, string]> {
   };
   fail(
     modules.filter((m) => ![...above(m), ...graph.within(m)].some(answers)),
-    "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for",
+    "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement",
   );
   if (stories.every((s) => s.provisional)) {
-    found.push(["structure", "no confirmed story: name who uses the project and what they want to get done"]);
+    found.push(["structure", "no confirmed story: ask the user who uses the project and what they want to get done, as only they confirm a requirement"]);
   }
   const parts = new Set(features.flatMap((f) => held(f, "parent")));
   const told = new Set(stories.flatMap((s) => held(s, "of")));

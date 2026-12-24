@@ -5,7 +5,8 @@ import { Element } from "../core/element.ts";
 import { schemaOf } from "../core/fields.ts";
 import { isProjectFile, isProjectModule } from "../core/files.ts";
 import { KnowledgeObject } from "../core/model.ts";
-import { COMMANDS, Project } from "../core/runtime.ts";
+import { COMMANDS, PACKAGE, ROOT, Project, scanned } from "../core/runtime.ts";
+import { cpMod, pathMod, proc } from "../core/node.ts";
 import { Graph } from "../graph.ts";
 import { Command, flagsOf, leadingWords } from "../schema/architecture.ts";
 import { Guide, Page, Section } from "../schema/documents.ts";
@@ -23,9 +24,12 @@ export function commandProblems(graph: Graph, project: Project, obj: KnowledgeOb
   for (const field of Object.keys(schemaOf(obj.constructor))) {
     for (const [where, text, isCode] of written((obj as unknown as Record<string, unknown>)[field], field)) {
       const spans = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
-      for (const run of [...(isCode ? [text.trim()] : []), ...spans]) {
+      const runs: [string, boolean][] = isCode ? [[text.trim(), true]] : [];
+      for (const [run, isLine] of [...runs, ...spans.map((s): [string, boolean] => [s, false])]) {
         const first = run.split(SEPARATOR)[0]!.trim();
-        found.push(...runProblems(first, declared, project).map((p) => `${where}: ${p}`));
+        if (isLine || !onlyNames(wordsOf(first))) {
+          found.push(...runProblems(first, declared, project).map((p) => `${where}: ${p}`));
+        }
       }
     }
   }
@@ -68,6 +72,12 @@ function isOwn(program: readonly string[]): boolean {
   return isProjectFile(program[program.length - 1]!);
 }
 
+/** Whether a mention names a program of the project's, at most with an ellipsis for what it takes, and runs nothing. */
+function onlyNames(words: readonly string[]): boolean {
+  const program = programOf(words);
+  return words.length > 0 && isOwn(program) && words.slice(program.length).every((w) => w === "..." || w === "…");
+}
+
 /** Whether a run that matches no declared command must be one because of this one. Every run of the project's own
  * program must; of a program from outside, only one of the family the command names below the program itself. */
 function guarded(words: readonly string[], line: string): boolean {
@@ -77,6 +87,18 @@ function guarded(words: readonly string[], line: string): boolean {
   if (isOwn(program)) return programOf(words).join(" ") === program.join(" ");
   const family = wordsOf(leadingWords(line).join(" ")).slice(0, -1);
   return family.length > program.length && startsWith(words, family);
+}
+
+/** The commands the project's own `help` lists, those its package adds beside the meta-code's included. */
+function listedCommands(): Set<string> {
+  return scanned("listed commands", () => {
+    const done = cpMod.spawnSync(proc.execPath, [pathMod.join(PACKAGE, "main.ts"), "help"], {
+      cwd: ROOT,
+      encoding: "utf-8",
+      timeout: 10_000,
+    });
+    return new Set([...String(done.stdout ?? "").matchAll(/^([\p{L}\p{N}_-]+)[ :]/gmu)].map((m) => m[1]!));
+  });
 }
 
 function runProblems(run: string, declared: readonly string[], project: Project): string[] {
@@ -96,6 +118,8 @@ function runProblems(run: string, declared: readonly string[], project: Project)
   if (startsWith(words, own)) {
     const name = words[own.length] ?? "";
     if (name && !/^[-<[]/.test(name) && !COMMANDS.has(name)) {
+      // a command of the project's own reads its flags itself
+      if (listedCommands().has(name)) return [];
       return [`\`${run}\` names no knowledge command \`${name}\`: \`help\` lists them`];
     }
     return flagsOf(run).map((flag) => `\`${run}\` uses \`${flag}\`, which no knowledge command takes`);

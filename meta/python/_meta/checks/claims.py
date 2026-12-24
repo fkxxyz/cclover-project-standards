@@ -72,7 +72,7 @@ def undelivered(graph: Graph) -> list[tuple[str, str]]:
     found = [
         (
             graph.name_of[m],
-            "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for",
+            "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement",
         )
         for m in modules
         if not any(map(answers, [*above(m), *graph.within(m)]))
@@ -81,7 +81,7 @@ def undelivered(graph: Graph) -> list[tuple[str, str]]:
         found.append(
             (
                 "structure",
-                "no confirmed story: name who uses the project and what they want to get done",
+                "no confirmed story: ask the user who uses the project and what they want to get done, as only they confirm a requirement",
             )
         )
     parts = {t for f in features for t in held(f, "parent")}

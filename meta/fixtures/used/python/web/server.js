@@ -6,3 +6,4 @@ require("@shop/ui");
 require("@shop/ui/button");
 require("outside");
 require("./pn/app");
+spawn("node", ["child.mjs", `web/templated.js`]);

@@ -20,7 +20,7 @@ bin/shop count all
 - **Drop a shelf with `bin/shop delete <shelf>`.** (`bin/shop remove <shelf>`)
 - **Never add with `bin/shop list --all`.**
 - **Check with `python -m knowledge check --strict` or `python3 -m knowledge rendr`.**
-- **Read `python -m knowledge guide <name>` and `bin/shop add` first.**
+- **Read `python -m knowledge guide <name>`, `bin/shop add`, `bin/shop`, `bin/shop ...` or `python -m tool …` first.**
 
 ```bash
 bin/shop add --force <item>
@@ -51,4 +51,5 @@ bin/shop list top && echo --done
 bin/shop list top; rm --force a
 bin/shop list top  # --old
 cd bin && bin/shop gone
+python -m knowledge case apple --wide
 ```

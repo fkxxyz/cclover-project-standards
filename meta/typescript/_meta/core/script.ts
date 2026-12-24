@@ -81,6 +81,11 @@ function stripScript(text: string): [string, string[]] {
   return [out.join(""), strings];
 }
 
+/** Every string of a file, comments aside. */
+export function scriptStrings(path: string): string[] {
+  return stripScript(readSource(path))[1];
+}
+
 export function scriptImports(path: string): string[] {
   const [code, strings] = stripScript(readSource(path));
   return [JS_STATIC, JS_BARE, JS_CALL].flatMap((pattern) =>

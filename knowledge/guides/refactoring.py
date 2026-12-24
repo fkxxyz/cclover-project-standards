@@ -1,7 +1,7 @@
 from .._meta import Case, Guide, Point, Section, Step
 from .. import guides, skill
 from ..architecture import modules
-from ..requirements.features import engineering
+from ..requirements.features import knowledge_system, engineering
 from ..requirements import product, users
 from . import objects, recording
 
@@ -13,7 +13,7 @@ refactoring = Guide(
         product.lost_control,
         "A repair, refactor or hunt for problems is authorized by the user's instruction, committed apart from feature work, and follows the design-before-code order.",
     ),
-    serves=(engineering.stoppable,),
+    serves=(engineering.stoppable, knowledge_system.green_after_update),
 )
 
 diagnosing = Section(
@@ -107,6 +107,14 @@ briefing_breaks = Section(
             when="It fails to run",
             do="Repair it as the first step of your task, fixing any meta-code fault in this skill and running its `meta/update` rather than patching the project's copy, or stop and put it to the user if that is not cheap",
             see=(modules.meta_test, modules.meta_update),
+        ),
+        Case(
+            when="A `meta/update` leaves the check failing",
+            do='Fix import errors first, taking current forms from `guide schema` (a command to run is a `Command`, other code lines are `Code("bash", lines)`), declare entries truthfully, and carry real debt as `Debt`',
+        ),
+        Case(
+            when="The check asks for a confirmed requirement",
+            do="Ask the user who needs it and record what they confirm, never inventing one",
         ),
         Case(
             when="It is false: it says what the code does not",
