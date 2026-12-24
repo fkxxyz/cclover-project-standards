@@ -97,6 +97,7 @@ def where_report(graph: Graph, path: str, budget: int | None) -> list[str]:
     printed = (
         f"{path} belongs to {graph.name_of[part]}"
         + (f", part of {within}" if within else "")
+        + "".join(f"\n{line}" for line in [graph.used_because(path)] if line)
         + f"\n{body}"
     )
     return [printed] + over_budget(printed, weighed, budget)

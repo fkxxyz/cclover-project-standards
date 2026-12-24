@@ -1,7 +1,8 @@
 /** The software architecture: constraints, actors, strategies, modules and what else arc42 asks for. */
 
 import { field } from "../core/fields.ts";
-import { missingPath, normRel } from "../core/files.ts";
+import { globMatch, missingPath, normRel, projectFiles } from "../core/files.ts";
+import { commandFiles } from "../core/imports.ts";
 import {
   COMPOSITION,
   CodeObject,
@@ -71,6 +72,8 @@ export abstract class Module extends CodeObject.with(
     depends_on: field<readonly Ref<KnowledgeObject>[]>([]),
     because: field<readonly ReasonItem[]>([]),
     satisfies: field<readonly Ref<KnowledgeObject>[]>([]),
+    // globs of the code files its code loads by name, a framework loads or a tool reads as its config
+    entries: field<readonly string[]>([]),
   },
   {
     relations: {
@@ -87,6 +90,10 @@ export abstract class Module extends CodeObject.with(
 
   owns(_path: string): number {
     return 0;
+  }
+
+  override entryFiles(): [string, readonly string[]] {
+    return ["`entries` of", projectFiles().filter((p) => this.entries.some((g) => globMatch(p, g)))];
   }
 }
 registerClass(Module);
@@ -109,6 +116,10 @@ export abstract class Command extends CodeObject.with(
 
   override tag(): string {
     return this.line;
+  }
+
+  override entryFiles(): [string, readonly string[]] {
+    return ["the line of", commandFiles(this.line)];
   }
 
   override cite(_whole: KnowledgeObject): string {

@@ -1,0 +1,20 @@
+modules.every_used: whitelist for shop/pricing.py is stale
+modules.tests_kept: test checks/smoke.py::smoke does not match any EveryTestIsReferenced glob
+modules.web: `entries` glob matches no file: web/plugins/**
+bin/old-job: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+shop/ghost.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+shop/loop_a.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+shop/loop_b.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+web/ghost.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+structure: arc42 chapter 2 has no object
+structure: arc42 chapter 3 has no object
+structure: arc42 chapter 4 has no object
+structure: arc42 chapter 6 has no object
+structure: arc42 chapter 7 has no object
+structure: arc42 chapter 8 has no object
+structure: arc42 chapter 10 has no object
+structure: arc42 chapter 12 has no object
+structure: governance kind layout has no object
+structure: governance kind knowledge has no object
+warning: modules.every_used: 1 Debt-whitelisted unused file, first: shop/owed.py
+warning: modules.tests_kept: 1 test file under unmigrated still lacks a claim

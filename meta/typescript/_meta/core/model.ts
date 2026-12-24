@@ -1,7 +1,7 @@
 /** The object model: relations between objects, the base classes, and what one string may hold. */
 
 import { field, schemaOf, type InferInit, type InferProps, type SchemaRecord, type Simplify } from "./fields.ts";
-import { safeRealpath } from "./files.ts";
+import { normRel, safeRealpath } from "./files.ts";
 import { type MiniCallSite, urlMod, utf8Bytes } from "./node.ts";
 import { created, currentGraph, isMeta, knownClasses } from "./runtime.ts";
 
@@ -221,6 +221,11 @@ export abstract class KnowledgeObject {
   /** The project paths this object accounts for as documents; one ending in `/` covers all below it. */
   coveredPaths(): readonly string[] {
     return [];
+  }
+
+  /** [how it names them, the project files this object is why they count as used]: the tests it names. */
+  entryFiles(): [string, readonly string[]] {
+    return ["a test of", testsOf(this).map((t) => normRel(t.split("::")[0]!))];
   }
 
   /** [field, value] of each value the object prints as a sentence where a guide or page holds it. */

@@ -1,10 +1,11 @@
 /** The graph of a package's objects: their names, references and home modules, and the queries over them. */
 
 import { Element } from "./core/element.ts";
-import { safeRealpath, toPosix } from "./core/files.ts";
+import { projectFiles, safeRealpath, toPosix } from "./core/files.ts";
+import { codeFiles, imported } from "./core/imports.ts";
 import { KnowledgeObject, Relation, TRACE, relationsOf, resolve } from "./core/model.ts";
 import { fail, pathMod } from "./core/node.ts";
-import { ROOT, created, type LoadedGraph } from "./core/runtime.ts";
+import { PACKAGE, ROOT, caching, created, scanned, type LoadedGraph } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Module, above, rootOf } from "./schema/architecture.ts";
 import { Guide, Page, isGovernanceObject } from "./schema/documents.ts";
@@ -47,7 +48,7 @@ export class Graph implements LoadedGraph {
   readonly inn = new Map<KnowledgeObject, KnowledgeObject[]>();
   readonly near = new Map<KnowledgeObject, Set<KnowledgeObject>>();
   readonly home = new Map<KnowledgeObject, Module>();
-  private readonly modules: Module[];
+  readonly modules: Module[];
 
   /** `bound` gives each object the names it is bound to; `entryFile` is the knowledge package's own file. */
   constructor(bound: Map<KnowledgeObject, string[]>, entryFile: string) {
@@ -147,6 +148,50 @@ export class Graph implements LoadedGraph {
         }
       }
     }
+  }
+
+  /** Every file in use: an entry with why it is one, any other with the file that loads it, found breadth first. */
+  private _reached(): Map<string, [string | null, string]> {
+    return scanned("reached", () => {
+      const prefix = toPosix(pathMod.relative(ROOT, PACKAGE)) + "/";
+      const why = new Map<string, [string | null, string]>();
+      for (const p of projectFiles()) {
+        if (p.startsWith(prefix)) why.set(p, [null, "the knowledge package"]);
+      }
+      for (const o of this.objs) {
+        const [how, paths] = o.entryFiles();
+        for (const p of paths) {
+          if (!why.has(p)) why.set(p, [null, `${how} ${this.nameOf.get(o)}`]);
+        }
+      }
+      // a map visits what is added while it is walked, in the order added
+      for (const [p] of why) {
+        for (const target of imported(p)) {
+          if (!why.has(target)) why.set(target, [p, ""]);
+        }
+      }
+      return why;
+    });
+  }
+
+  unused(): string[] {
+    return caching(() => {
+      const reached = this._reached();
+      return [...codeFiles().keys()].filter((p) => !reached.has(p));
+    });
+  }
+
+  /** How an entry reaches a code file, or that none does; null for a file whose use is not checked. */
+  usedBecause(path: string): string | null {
+    return caching(() => {
+      if (!codeFiles().has(path)) return null;
+      const reached = this._reached();
+      if (!reached.has(path)) return "used: no, nothing uses it";
+      const chain = [path];
+      for (let before = reached.get(path)![0]; before !== null; before = reached.get(before)![0]) chain.unshift(before);
+      chain[0] = `${chain[0]} (${reached.get(chain[0]!)![1]})`;
+      return `used: ${chain.join(" > ")}`;
+    });
   }
 
   owner(path: string): Module | null {

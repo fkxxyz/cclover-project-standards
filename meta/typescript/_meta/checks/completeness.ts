@@ -1,11 +1,11 @@
 /** What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets. */
 
-import { isFile, readText } from "../core/files.ts";
+import { globMatch, isFile, projectFiles, readText } from "../core/files.ts";
 import { KnowledgeObject, estimateTokens, resolve } from "../core/model.ts";
 import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { DOCUMENT_GLOB, unguardedDocuments } from "../rules/coverage.ts";
+import { DOCUMENT_GLOB, unguardedDocuments, unusedCode } from "../rules/coverage.ts";
 import { Module } from "../schema/architecture.ts";
 import { BRIEFING_RULE, Document } from "../schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "../schema/governance.ts";
@@ -16,6 +16,8 @@ export function completeness(graph: Graph, project: Project, size: number): Arra
   return [
     ...unregisteredDocuments(),
     ...readingRule(),
+    ...emptyEntries(graph),
+    ...unusedFiles(),
     ...emptyChapters(graph),
     ...emptyPillars(graph),
     ...overFirstLayer(project, size),
@@ -32,6 +34,21 @@ function unregisteredDocuments(): Array<[string, string]> {
       `${loose.length} ${noun} ${DOCUMENT_GLOB} and no Document or Generated names them, first: ${loose.slice(0, 3).join(", ")}`,
     ],
   ];
+}
+
+function emptyEntries(graph: Graph): Array<[string, string]> {
+  return graph.modules.flatMap((m) =>
+    m.entries
+      .filter((g) => !projectFiles().some((p) => globMatch(p, g)))
+      .map((g): [string, string] => [graph.nameOf.get(m)!, `\`entries\` glob matches no file: ${g}`]),
+  );
+}
+
+function unusedFiles(): Array<[string, string]> {
+  return unusedCode().map((path) => [
+    path,
+    "nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`",
+  ]);
 }
 
 function readingRule(): Array<[string, string]> {

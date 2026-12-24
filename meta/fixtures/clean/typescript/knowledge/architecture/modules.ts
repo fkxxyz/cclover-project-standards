@@ -23,6 +23,7 @@ export const cache = new Concept({
 export const store = new Directory({
   summary: "Keeps the catalogue",
   directory: "src/store",
+  entries: ["src/store/catalogue.py"],
   because: [cache],
   satisfies: [() => requirements.fast],
 });
@@ -34,6 +35,7 @@ export const stock = new Directory({
 export const web = new Directory({
   summary: "Serves pages to shoppers",
   directory: "src/web",
+  entries: ["src/web/app.py"],
   depends_on: [store],
   because: [server_side, cache],
   satisfies: [() => requirements.checkout],

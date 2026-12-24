@@ -3,8 +3,10 @@
 import dataclasses
 from pathlib import Path
 
+from .core.imports import code_files, imported
 from .core.model import TRACE, KnowledgeObject, relations_of
-from .core.runtime import ROOT, LoadedGraph, created
+from .core.files import project_files
+from .core.runtime import PACKAGE, ROOT, LoadedGraph, caching, created, scanned
 from .schema.architecture import Module, above, root_of
 from .schema.documents import GOVERNANCE_CLASSES, Guide, Page
 from .schema.requirements import Criterion, Premise, Story
@@ -122,6 +124,48 @@ class Graph(LoadedGraph):
                 if module is not None and module is not root:
                     homes[o] = module
         return homes
+
+    def _reached(self) -> dict:
+        """Every file in use: an entry with why it is one, any other with the file that loads it, found breadth first."""
+
+        def walk():
+            why: dict = {
+                p: (None, "the knowledge package")
+                for p in project_files()
+                if p.startswith(PACKAGE.replace(".", "/") + "/")
+            }
+            for o in self.objs:
+                how, paths = o.entry_files()
+                for path in paths:
+                    why.setdefault(path, (None, f"{how} {self.name_of[o]}"))
+            queue = list(why)
+            for path in queue:
+                for target in imported(path):
+                    if target not in why:
+                        why[target] = (path, "")
+                        queue.append(target)
+            return why
+
+        return scanned("reached", walk)
+
+    def unused(self) -> list[str]:
+        with caching():
+            reached = self._reached()
+            return [p for p in code_files() if p not in reached]
+
+    def used_because(self, path: str) -> str | None:
+        """How an entry reaches a code file, or that none does; None for a file whose use is not checked."""
+        with caching():
+            if path not in code_files():
+                return None
+            reached = self._reached()
+        if path not in reached:
+            return "used: no, nothing uses it"
+        chain = [path]
+        while (before := reached[chain[0]][0]) is not None:
+            chain.insert(0, before)
+        chain[0] = f"{chain[0]} ({reached[chain[0]][1]})"
+        return f"used: {' > '.join(chain)}"
 
     def owner(self, path: str) -> Module | None:
         claims = [(m.owns(path), m) for m in self.modules]

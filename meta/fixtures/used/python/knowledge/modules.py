@@ -1,0 +1,60 @@
+from ._meta import (
+    Command,
+    Debt,
+    Decision,
+    EveryFileIsUsed,
+    EveryTestIsReferenced,
+    Guide,
+    Module,
+    Section,
+)
+from .needs import busy, sell
+
+
+class Part(Module):
+    paths: tuple
+
+    def check(self):
+        return []
+
+    def owns(self, path):
+        return max((len(p) for p in self.paths if path == p or path.startswith(p + "/")), default=0)
+
+
+class Script(Command):
+    def check(self):
+        return []
+
+
+shop = Part(
+    summary="Sells",
+    paths=("shop", "bin", "src", "tests", "checks"),
+    satisfies=(sell,),
+    entries=("tests/conftest.py",),
+)
+web = Part(
+    summary="Serves the shop",
+    paths=("web",),
+    satisfies=(sell,),
+    entries=("web/vite.config.ts", "web/plugins/**"),
+)
+tool = Script(summary="Sells from a terminal", of=shop, line="bin/tool <item>")
+admin = Script(summary="Administers the shop", of=shop, line="python -m shop.cli")
+serve = Script(summary="Serves pages", of=web, line="node --trace-warnings web/server.js")
+
+running = Guide(summary="How to run the shop.", title="Running", when=busy, serves=(sell,))
+commands = Section(of=running, summary="Commands", items=(tool, admin, serve))
+
+tests_kept = EveryTestIsReferenced(
+    summary="Every test is referenced",
+    because=(sell,),
+    glob="tests/test_*.py",
+    unmigrated=("tests/test_old.py",),
+)
+kept = Decision(summary="An operator loads it by hand", because=(sell,), options=("Delete it",))
+owed = Debt(summary="It is to be removed", concerns=(shop,))
+every_used = EveryFileIsUsed(
+    summary="Every code file is used",
+    because=(sell,),
+    whitelist={"shop/kept.py": kept, "shop/owed.py": owed, "shop/pricing.py": kept},
+)

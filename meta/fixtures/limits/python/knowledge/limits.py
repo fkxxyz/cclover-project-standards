@@ -70,7 +70,7 @@ catch_all = Concept(summary="Everything is kept in one place", rule="Keep one pl
 first_rule = Standard(summary="First", rule="Keep one place.", because=(catch_all,))
 second_rule = Standard(summary="Second", rule="Keep one place.", because=(catch_all,))
 third_rule = Standard(summary="Third", rule="Keep one place.", because=(catch_all,))
-area = CodeDir(summary="Application code", because=(practice, strategy, measured), satisfies=(fast, bounded))
+area = CodeDir(summary="Application code", because=(practice, strategy, measured), satisfies=(fast, bounded), entries=("src/**",))
 raising_warn = BrokenWarn(summary="Broken warn hook", satisfies=(bounded,))
 flow = Scenario(summary="Check runs", involves=(user, area), serves=(told,))
 node = Node(summary="Workstation", runs=(area,))

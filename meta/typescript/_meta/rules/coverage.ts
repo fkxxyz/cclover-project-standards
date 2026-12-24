@@ -30,6 +30,45 @@ export function unguardedDocuments(): string[] {
   );
 }
 
+/** The code files no entry reaches and no `EveryFileIsUsed` of the project excuses. */
+export function unusedCode(): string[] {
+  const unused = currentGraph().unused();
+  const excused = new Set<string>();
+  for (const rule of objects()) {
+    if (!(rule instanceof EveryFileIsUsed)) continue;
+    for (const p of validateWhitelist(new Set(unused), rule.whitelist)[1]) excused.add(p);
+  }
+  return unused.filter((p) => !excused.has(p));
+}
+
+/** The exceptions to every code file being reached from an entry, which is checked without this rule: a project declares
+ * it to whitelist a file with a `Decision` or `Debt`. */
+export class EveryFileIsUsed extends Rule.with(
+  {
+    whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
+  },
+  {
+    relations: { whitelist: RESTS_ON },
+  },
+) {
+  static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
+
+  override check(): string[] {
+    return validateWhitelist(new Set(currentGraph().unused()), this.whitelist)[0];
+  }
+
+  override warn(): string[] {
+    const entries = Object.entries(this.whitelist);
+    const debtItems = currentGraph()
+      .unused()
+      .filter((p) => entries.some(([target, reason]) => whitelistHit(p, target) && resolve(reason) instanceof Debt));
+    if (!debtItems.length) return [];
+    const noun = debtItems.length === 1 ? "file" : "files";
+    return [`${debtItems.length} Debt-whitelisted unused ${noun}, first: ${debtItems.slice(0, 3).join(", ")}`];
+  }
+}
+registerClass(EveryFileIsUsed);
+
 export class EveryFileIsDocument extends Rule.with(
   {
     glob: field<OneOrMany<string>>(DOCUMENT_GLOB),
@@ -80,6 +119,10 @@ export class EveryTestIsReferenced extends Rule.with(
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   _matches(): Set<string> {
     return new Set(projectFiles().filter((p) => globMatch(p, this.glob)));
+  }
+
+  override entryFiles(): [string, readonly string[]] {
+    return ["the test glob of", [...new Set([...this._matches(), ...super.entryFiles()[1]])].sort(cmpStr)];
   }
 
   private _named(): Set<string> {

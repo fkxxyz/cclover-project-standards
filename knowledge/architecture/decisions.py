@@ -393,6 +393,27 @@ default_document_guard = Decision(
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )
+used_from_declared_entries = Decision(
+    summary="A code file is used only when imports reach it from an entry declared once already, read from its text by the same small rules in both languages.",
+    because=(
+        knowledge_system.unused_code_fails,
+        constraints.standard_library_only,
+        product.fast_gate,
+    ),
+    options=(
+        "Ownership by directory alone, which calls a dead file inside a module owned",
+        "A rule each project opts into, which the project that needs it never declares",
+        "Taking every `__main__` guard as an entry, which keeps any leftover script, while a script someone runs is a `Command`",
+        "Python's `ast` and the TypeScript compiler, one of which each copy lacks and the other is a dependency",
+        "An exemption list of its own beside the `Decision` and `Debt` whitelist",
+    ),
+    text=(
+        "Only whole files are judged, so an unused function in a used file passes.",
+        "Only Python, TypeScript, JavaScript and extensionless `python`, `node` or `bash` shebang scripts are read, so a file in another language is not checked.",
+        "A name computed at run time, a workspace package or a Node `#` subpath import is not followed, so what only those load is declared in `Module.entries`.",
+    ),
+    tests=(F + "used/cases::check", F + "used/cases::where-alias"),
+)
 requirements_ground = Decision(
     summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in.",
     because=(knowledge_system.traced, governance.reasons),

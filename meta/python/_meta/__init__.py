@@ -37,7 +37,12 @@ from .core.model import (
 )
 from .core.runtime import ROOT, Project, current_graph, objects
 from .graph import Graph
-from .rules.coverage import EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced
+from .rules.coverage import (
+    EveryFileIsDocument,
+    EveryFileIsUsed,
+    EveryPathHasPart,
+    EveryTestIsReferenced,
+)
 from .rules.limits import DirectoryFileLimit, FileLineLimit
 from .rules.whitelist import Oversize
 from .schema.architecture import (
@@ -105,6 +110,7 @@ __all__ = [
     "DirectoryFileLimit",
     "Document",
     "EveryFileIsDocument",
+    "EveryFileIsUsed",
     "EveryPathHasPart",
     "EveryTestIsReferenced",
     "Evidence",

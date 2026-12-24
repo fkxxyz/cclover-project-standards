@@ -1,6 +1,7 @@
 """The object model: relations between objects, the base classes, and what one string may hold."""
 
 import dataclasses
+import posixpath
 import enum
 import inspect
 import re
@@ -163,6 +164,12 @@ class KnowledgeObject(ABC):
 
     def prose(self) -> list[str]:
         return [self.text] if isinstance(self.text, str) else list(self.text)
+
+    def entry_files(self) -> tuple[str, list[str]]:
+        """(how it names them, the project files this object is why they count as used): the tests it names."""
+        return "a test of", [
+            posixpath.normpath(t.partition("::")[0]) for t in tests_of(self)
+        ]
 
 
 @dataclasses.dataclass(eq=False, repr=False, kw_only=True)

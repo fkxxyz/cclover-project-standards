@@ -1,9 +1,10 @@
 """What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets."""
 
+from ..core.files import glob_match, project_files
 from ..core.model import estimate_tokens, resolve
 from ..core.runtime import ROOT, Project
 from ..graph import Graph
-from ..rules.coverage import DOCUMENT_GLOB, unguarded_documents
+from ..rules.coverage import DOCUMENT_GLOB, unguarded_documents, unused_code
 from ..schema.architecture import Module
 from ..schema.documents import BRIEFING_RULE, Document
 from ..schema.governance import GovernanceKind
@@ -15,6 +16,8 @@ def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, s
     return (
         _unregistered_documents()
         + _reading_rule()
+        + _empty_entries(graph)
+        + _unused_code()
         + _empty_chapters(graph)
         + _empty_pillars(graph)
         + _over_first_layer(project, size)
@@ -31,6 +34,25 @@ def _unregistered_documents() -> list[tuple[str, str]]:
             "structure",
             f"{len(loose)} {noun} {DOCUMENT_GLOB} and no Document or Generated names them, first: {', '.join(loose[:3])}",
         )
+    ]
+
+
+def _empty_entries(graph: Graph) -> list[tuple[str, str]]:
+    return [
+        (graph.name_of[m], f"`entries` glob matches no file: {g}")
+        for m in graph.modules
+        for g in m.entries
+        if not any(glob_match(p, g) for p in project_files())
+    ]
+
+
+def _unused_code() -> list[tuple[str, str]]:
+    return [
+        (
+            path,
+            "nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`",
+        )
+        for path in unused_code()
     ]
 
 

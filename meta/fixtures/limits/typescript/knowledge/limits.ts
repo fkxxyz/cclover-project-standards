@@ -103,6 +103,7 @@ export const first_rule = new Standard({ summary: "First", rule: "Keep one place
 export const second_rule = new Standard({ summary: "Second", rule: "Keep one place.", because: [catch_all] });
 export const third_rule = new Standard({ summary: "Third", rule: "Keep one place.", because: [catch_all] });
 export const area = new CodeDir({
+  entries: ["src/**"],
   summary: "Application code",
   because: [practice, strategy, measured],
   satisfies: [fast, bounded],

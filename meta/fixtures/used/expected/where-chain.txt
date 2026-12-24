@@ -1,0 +1,18 @@
+shop/lazy.py belongs to modules.shop
+used: bin/tool (the line of modules.tool) > shop/core.py > shop/lazy.py
+## Area modules.shop: Sells
+
+### Debt (1)
+- modules.owed: It is to be removed
+
+### Part (1)
+- modules.shop: Sells
+
+### Script (2)
+- modules.admin [python -m shop.cli]: Administers the shop
+- modules.tool [bin/tool <item>]: Sells from a terminal
+
+### Story (1)
+- needs.sell: Sell an item
+  wants: Sell
+  so that: Money comes in

@@ -5,7 +5,8 @@ import subprocess
 from pathlib import Path
 
 from ..core.elements import Rejected
-from ..core.files import missing_path
+from ..core.files import glob_match, missing_path, project_files
+from ..core.imports import command_files
 from ..core.model import (
     COMPOSITION,
     RESTS_ON,
@@ -70,12 +71,20 @@ class Module(CodeObject):
     satisfies: (
         tuple
     ) = ()  # the features, stories or qualities it is responsible for meeting; their criteria say if they are met
+    entries: tuple = (
+        ()
+    )  # globs of the code files its code loads by name, a framework loads or a tool reads as its config
 
     def owns(self, path: str) -> int:
         """How specifically this module claims a project-relative path: 0 when it does not, otherwise a longer claim is more
         specific. A class that names paths overrides this; `where` answers with the module that claims a path most.
         """
         return 0
+
+    def entry_files(self):
+        return "`entries` of", [
+            p for p in project_files() if any(glob_match(p, g) for g in self.entries)
+        ]
 
 
 class _CommandBlock:
@@ -97,6 +106,9 @@ class Command(CodeObject):
 
     def tag(self):
         return self.line
+
+    def entry_files(self):
+        return "the line of", command_files(self.line)
 
     def cite(self, whole):
         return f"`{self.line}`"

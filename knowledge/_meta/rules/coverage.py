@@ -39,6 +39,44 @@ def unguarded_documents() -> list[str]:
     ]
 
 
+def unused_code() -> list[str]:
+    """The code files no entry reaches and no `EveryFileIsUsed` of the project excuses."""
+    unused = current_graph().unused()
+    excused: set = set()
+    for rule in objects():
+        if isinstance(rule, EveryFileIsUsed):
+            excused |= validate_whitelist(set(unused), rule.whitelist)[1]
+    return [p for p in unused if p not in excused]
+
+
+class EveryFileIsUsed(Rule):
+    """The exceptions to every code file being reached from an entry, which is checked without this rule: a project
+    declares it to whitelist a file with a `Decision` or `Debt`."""
+
+    class_kind = GovernanceKind.WORKFLOW
+    relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
+    whitelist: dict = dataclasses.field(default_factory=dict)
+
+    def check(self):
+        return validate_whitelist(set(current_graph().unused()), self.whitelist)[0]
+
+    def warn(self):
+        debt_items = [
+            p
+            for p in current_graph().unused()
+            if any(
+                whitelist_hit(p, target) and isinstance(resolve(reason), Debt)
+                for target, reason in self.whitelist.items()
+            )
+        ]
+        if not debt_items:
+            return []
+        noun = "file" if len(debt_items) == 1 else "files"
+        return [
+            f"{len(debt_items)} Debt-whitelisted unused {noun}, first: {', '.join(debt_items[:3])}"
+        ]
+
+
 class EveryFileIsDocument(Rule):
     """Every tracked or unignored file matching `glob` is a `Generated` or `Document` object unless whitelisted
     with a `Decision` or `Debt`."""
@@ -92,6 +130,11 @@ class EveryTestIsReferenced(Rule):
 
     def _matches(self) -> set[str]:
         return {p for p in project_files() if glob_match(p, self.glob)}
+
+    def entry_files(self):
+        return "the test glob of", sorted(
+            self._matches() | set(super().entry_files()[1])
+        )
 
     def _named(self) -> set[str]:
         return {

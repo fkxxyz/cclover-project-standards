@@ -49,6 +49,8 @@ export interface LoadedGraph {
   readonly nameOf: ReadonlyMap<any, string>;
   /** The module that claims a project-relative path most specifically, or null. */
   owner(path: string): any;
+  /** The code files no entry reaches. */
+  unused(): string[];
 }
 
 interface Run {
@@ -102,6 +104,17 @@ export async function evaluating<T>(graph: LoadedGraph, project: Project, body: 
     return await body();
   } finally {
     Object.assign(run, previous);
+  }
+}
+
+/** Scans made inside are made once: by the evaluation under way, or else for this block alone. */
+export function caching<T>(body: () => T): T {
+  const previous = run.cache;
+  run.cache = previous ?? new Map();
+  try {
+    return body();
+  } finally {
+    run.cache = previous;
   }
 }
 

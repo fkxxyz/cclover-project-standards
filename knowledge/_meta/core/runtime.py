@@ -42,6 +42,10 @@ class LoadedGraph(Protocol):
         """The module that claims a project-relative path most specifically, or None."""
         ...
 
+    def unused(self) -> list[str]:
+        """The code files no entry reaches."""
+        ...
+
 
 class _Run:
     graph: LoadedGraph | None = None
@@ -90,6 +94,17 @@ def evaluating(graph: LoadedGraph, project: Project):
         yield
     finally:
         _run.graph, _run.project, _run.cache = previous
+
+
+@contextlib.contextmanager
+def caching():
+    """Scans made inside are made once: by the evaluation under way, or else for this block alone."""
+    previous = _run.cache
+    _run.cache = {} if previous is None else previous
+    try:
+        yield
+    finally:
+        _run.cache = previous
 
 
 def scanned(key, scan):

@@ -1,4 +1,5 @@
 src/store/catalogue.py belongs to architecture.modules.stock, part of architecture.modules.store
+used: src/store/catalogue.py (`entries` of architecture.modules.store)
 ## Area architecture.modules.stock: Counts what is on the shelves
 Used by: architecture.modules.price
 

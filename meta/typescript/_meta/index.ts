@@ -33,7 +33,7 @@ export {
 } from "./core/model.ts";
 export { ROOT, Project, type ProjectInit, currentGraph } from "./core/runtime.ts";
 export { Graph } from "./graph.ts";
-export { EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced } from "./rules/coverage.ts";
+export { EveryFileIsDocument, EveryFileIsUsed, EveryPathHasPart, EveryTestIsReferenced } from "./rules/coverage.ts";
 export { DirectoryFileLimit, FileLineLimit } from "./rules/limits.ts";
 export { Oversize } from "./rules/whitelist.ts";
 export {

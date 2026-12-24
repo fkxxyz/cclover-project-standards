@@ -354,8 +354,8 @@ traced = Story(
     of=objects,
     user=users.user,
     situation=users.knowledge_change,
-    want="Every choice to lead back to a confirmed need and every need to be delivered and verified, the check failing where either direction breaks.",
-    so_that="Nothing is built for nobody and no requirement goes unseen and undelivered.",
+    want="Every choice to lead back to a confirmed need, every need delivered and verified, and every code file reached from something declared, the check failing where any of these breaks.",
+    so_that="Nothing is built for nobody, no need goes undelivered, and no file is left without an owner, which puts a project out of control.",
 )
 grounded_choices = Criterion(
     summary="A choice whose reasons reach no confirmed feature, story, criterion or quality fails the check.",
@@ -383,6 +383,18 @@ criteria_verified = Criterion(
     summary="A criterion with no test or manual check fails the check.",
     of=traced,
     tests=(F + "traceability/expected/check.txt::no test or manual check verifies it",),
+)
+unused_code_fails = Criterion(
+    summary="A code file that no declared entry reaches fails the check, and `where` names the entry that reaches a used one.",
+    of=traced,
+    tests=(
+        F + "used/expected/check.txt::nothing uses it",
+        F + "used/expected/check.txt::glob matches no file",
+        F + "used/expected/where-chain.txt::(the line of modules.tool)",
+        F + "used/expected/where-alias.txt::web/shared/types.d.ts",
+        F + "used/expected/where-declared.txt::`entries` of modules.web",
+        F + "used/expected/where-unused.txt::nothing uses it",
+    ),
 )
 intermediary_agents = Story(
     summary="Agent intermediaries distinct from end users",

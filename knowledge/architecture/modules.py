@@ -51,7 +51,7 @@ meta = Part(
 )
 
 core = Layer(
-    summary="The state of one run, project file scanning, the object model, and the elements that guides are written in.",
+    summary="The state of one run, project file scanning, what a code file imports, the object model, and the elements that guides are written in.",
     paths=("meta/python/_meta/core", "meta/typescript/_meta/core"),
     parent=meta,
     because=(
@@ -64,6 +64,7 @@ core = Layer(
         decisions.code_in_its_language,
         decisions.token_estimate,
         decisions.erasable_typescript_schema,
+        decisions.used_from_declared_entries,
     ),
 )
 schema = Layer(
@@ -93,7 +94,7 @@ schema = Layer(
     ),
 )
 rules = Layer(
-    summary="The built-in whole-project rules: size limits and their whitelists, and coverage of documents, tests and paths.",
+    summary="The built-in whole-project rules: size limits and their whitelists, and coverage of documents, tests, paths and code.",
     paths=("meta/python/_meta/rules", "meta/typescript/_meta/rules"),
     parent=meta,
     depends_on=(core, schema),
@@ -110,7 +111,7 @@ rules = Layer(
     ),
 )
 graph = Layer(
-    summary="The graph of a package's objects: their names, references and home modules, and the queries over them.",
+    summary="The graph of a package's objects: their names, references and home modules, the queries over them, and which code files their entries reach.",
     paths=("meta/python/_meta/graph.py", "meta/typescript/_meta/graph.ts"),
     parent=meta,
     depends_on=(core, schema),
@@ -162,6 +163,8 @@ runner = Layer(
         "meta/typescript/_meta/cli.ts",
         "meta/typescript/_meta/index.ts",
     ),
+    # the surfaces a copy of the meta-code is imported through, which no file here imports
+    entries=("meta/python/_meta/__init__.py", "meta/typescript/_meta/index.ts"),
     parent=meta,
     depends_on=(core, schema, rules, graph, views, checks),
     because=(decisions.commands_beside_code, decisions.public_surface),
@@ -169,6 +172,7 @@ runner = Layer(
 fixtures = Part(
     summary="Small knowledge packages, each with the output every language's copy must print.",
     paths=("meta/fixtures",),
+    entries=("meta/fixtures/**",),  # meta/test loads them by path
     parent=meta,
     because=(decisions.fixtures_define,),
 )

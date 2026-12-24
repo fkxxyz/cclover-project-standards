@@ -1,0 +1,14 @@
+web/shared/types.d.ts belongs to modules.web
+used: web/server.js (the line of modules.serve) > web/lazy.mjs > web/pages/index.ts > web/shared/types.d.ts
+## Area modules.web: Serves the shop
+
+### Part (1)
+- modules.web: Serves the shop
+
+### Script (1)
+- modules.serve [node --trace-warnings web/server.js]: Serves pages
+
+### Story (1)
+- needs.sell: Sell an item
+  wants: Sell
+  so that: Money comes in

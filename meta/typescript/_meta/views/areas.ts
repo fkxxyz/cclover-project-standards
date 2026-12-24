@@ -109,7 +109,8 @@ export function whereReport(graph: Graph, path: string, budget: number | null): 
   const part = graph.owner(path);
   if (part === null) fail(`no module owns ${path}`);
   const [body, weighed, within] = whereFor(graph, part);
-  const printed = `${path} belongs to ${graph.nameOf.get(part)}${within ? `, part of ${within}` : ""}\n${body}`;
+  const used = graph.usedBecause(path);
+  const printed = `${path} belongs to ${graph.nameOf.get(part)}${within ? `, part of ${within}` : ""}${used ? `\n${used}` : ""}\n${body}`;
   return [printed, ...overBudget(printed, weighed, budget)];
 }
 

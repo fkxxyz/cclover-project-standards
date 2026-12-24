@@ -79,8 +79,11 @@ connected = Section(
             ),
         ),
         Point(
-            "Any tracked or unignored Markdown file outside `Generated`, `Document`, and `Evidence` (its file and matching directory) fails the check by default.",
+            "A Markdown file no `Generated`, `Document` or `Evidence` names (its file and matching directory), and a code file no entry reaches, fail the check by default.",
             more=(
+                "Entries are the knowledge package, what a `Command` line runs, the files tests name or an `EveryTestIsReferenced` glob matches, and `Module.entries` globs for what code loads by name, a framework loads or a tool reads.",
+                "Imports are followed from them in Python, TypeScript, JavaScript and extensionless `python`, `node` or `bash` shebang scripts, file by file, so another language and an unused function go unnoticed.",
+                "`where` names the entry that reaches a file, and `EveryFileIsUsed.whitelist` carries an exception with a `Decision` or `Debt`.",
                 "Use `EveryFileIsDocument` for docs, `EveryPathHasPart` for top-level path ownership, `EveryTestIsReferenced(glob, unmigrated)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
                 "Every project must cover all three `GovernanceKind` pillars (`layout`, `workflow`, `knowledge`) via `Placement`, `Standard`, or `Rule`, or `check` fails just like an unanswered arc42 chapter.",
             ),
