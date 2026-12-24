@@ -80,7 +80,7 @@ schema = Layer(
         decisions.derived_status,
         decisions.requirements_ground,
         decisions.binding_and_show,
-        decisions.document_warns_until_its_reason_is_its_own,
+        decisions.document_fails_until_its_reason_is_its_own,
         decisions.three_pillar_governance,
         decisions.commands_are_objects,
     ),

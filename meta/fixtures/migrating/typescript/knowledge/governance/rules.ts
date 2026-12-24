@@ -1,4 +1,4 @@
-import { Document, EveryFileIsDocument, EveryTestIsReferenced } from "../_meta/index.ts";
+import { Document, EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { migration_debt, server_side } from "../architecture/modules.ts";
 
@@ -39,4 +39,9 @@ export const glossary = new Document({
   when: "meeting an unknown word",
   because: migration_debt,
   unmigrated: [12],
+});
+export const every_path = new EveryPathHasPart({
+  summary: "Every top-level path belongs to a module",
+  exclude: ["docs/**", "knowledge/**", "src/**", "tests/**"],
+  because: [() => requirements.searches_miss, () => requirements.order],
 });

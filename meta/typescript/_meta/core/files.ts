@@ -157,3 +157,33 @@ export function relativePath(filename: string): string {
 export function missingPath(relPath: string): string[] {
   return pathExists(relPath) ? [] : [`path does not exist: ${relPath}`];
 }
+
+export function fileSet(): Set<string> {
+  return scanned("file set", () => new Set(projectFiles()));
+}
+
+export function readSource(path: string): string {
+  return readText(path).replace(/\r\n?/g, "\n");
+}
+
+export function dirName(path: string): string {
+  return path.slice(0, Math.max(path.lastIndexOf("/"), 0));
+}
+
+/** The parts joined and normalised, "" for the project's root; a leading `..` stays and so matches no file. */
+export function joinPath(...parts: string[]): string {
+  const out: string[] = [];
+  for (const seg of parts.join("/").split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === ".." && out.length && out[out.length - 1] !== "..") out.pop();
+    else out.push(seg);
+  }
+  return out.join("/");
+}
+
+/** The directory and each one above it, the project's root ("") last. */
+export function ancestors(directory: string): string[] {
+  const out: string[] = [];
+  for (let d = directory; d; d = dirName(d)) out.push(d);
+  return [...out, ""];
+}

@@ -27,6 +27,9 @@ trace.s_none: `serves` reaches no confirmed feature, story, criterion or quality
 trace.std: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
 trace.strategy: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
 trace.unkept: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+structure: no module owns entry.txt
+structure: no module owns knowledge
+structure: no module owns out.txt
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 7 has no object
 structure: arc42 chapter 11 has no object

@@ -3,6 +3,8 @@ reasons.loose: names reasons.fast and its part reasons.safe: drop reasons.fast
 reasons.vague: names reasons.fast, which is refined into reasons.rerun, reasons.safe: name the part it rests on
 reasons.bad_when: when[0]: holds a plain value, which prints as no sentence: write a string or name an object
 reasons.bad_when: `when` names no situation, user or agent
+structure: no module owns README.md
+structure: no module owns knowledge
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

@@ -133,7 +133,7 @@ function needsReached(graph: Graph, obj: KnowledgeObject): Array<Feature | Story
   return needs;
 }
 
-/** Hand-written prose is a standing exception: a document warns until a Decision that only it rests on says why.
+/** Hand-written prose is a standing exception: a document fails until a Decision that only it rests on says why.
  * One whose prose is still to leave is warned as such instead. */
 export function sharedReasons(graph: Graph): Array<[string, string]> {
   const reasons = new Map(
@@ -141,17 +141,17 @@ export function sharedReasons(graph: Graph): Array<[string, string]> {
       .filter((o): o is Document => o instanceof Document)
       .map((o) => [o, many(o.because).map(resolve)]),
   );
-  const warned: Array<[string, string]> = [];
+  const failed: Array<[string, string]> = [];
   for (const [doc, given] of reasons) {
     if (doc.unmigrated.length || given.some((g) => g instanceof Debt)) continue;
     const decisions = given.filter((g): g is Decision => g instanceof Decision);
     const shared = decisions.filter((d) => [...reasons].some(([o, other]) => o !== doc && other.includes(d)));
     if (!decisions.length || shared.length < decisions.length) continue;
     const names = shared.map((d) => graph.nameOf.get(d) ?? "?").join(", ");
-    warned.push([
+    failed.push([
       graph.nameOf.get(doc)!,
       `${doc.path}: hand-written prose whose reason (${names}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects`,
     ]);
   }
-  return warned;
+  return failed;
 }

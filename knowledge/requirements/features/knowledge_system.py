@@ -204,7 +204,7 @@ misdeclared = Criterion(
     ),
 )
 document_reason_is_its_own = Criterion(
-    summary="A `Document` whose every reason also excuses another `Document` warns that it excuses neither.",
+    summary="A `Document` whose every reason also excuses another `Document` fails, since it excuses neither.",
     of=all_objects,
     tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
 )
@@ -389,6 +389,8 @@ unused_code_fails = Criterion(
     of=traced,
     tests=(
         F + "used/expected/check.txt::nothing uses it",
+        F + "used/expected/check.txt::web/outside/index.ts",
+        F + "used/expected/check.txt::web/packages/ui/src/dead.ts",
         F + "used/expected/check.txt::glob matches no file",
         F + "used/expected/where-chain.txt::(the line of modules.tool)",
         F + "used/expected/where-alias.txt::web/shared/types.d.ts",
@@ -440,9 +442,12 @@ governance_complete = Criterion(
     ),
 )
 every_path_guarded = Criterion(
-    summary="The built-in `EveryPathHasPart` rule fails when a tracked top-level path belongs to no module or whitelisted exception.",
+    summary="A tracked top-level path owned by no module fails with or without an `EveryPathHasPart`, which only adds exclusions and a reasoned whitelist.",
     of=repository_governance,
-    tests=(F + "limits/expected/check.txt::no module owns",),
+    tests=(
+        F + "limits/expected/check.txt::no module owns",
+        F + "used/expected/check.txt::no module owns knowledge",
+    ),
 )
 own_language = Story(
     summary="The meta-code in the project's language",

@@ -12,6 +12,7 @@
 
 ## Rule
 - governance.rules.every_doc: Every file under docs is named by an object
+- governance.rules.every_path [LAYOUT]: Every top-level path belongs to a module
 
 ## Managed files
 - entry.agents [AGENTS.md]: Before any other action, run the command below and read all of it.

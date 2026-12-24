@@ -5,7 +5,7 @@ import { KnowledgeObject, estimateTokens, resolve } from "../core/model.ts";
 import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { DOCUMENT_GLOB, unguardedDocuments, unusedCode } from "../rules/coverage.ts";
+import { DOCUMENT_GLOB, unguardedDocuments, unguardedPaths, unusedCode } from "../rules/coverage.ts";
 import { Module } from "../schema/architecture.ts";
 import { BRIEFING_RULE, Document } from "../schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "../schema/governance.ts";
@@ -15,6 +15,7 @@ import { whereFor } from "../views/areas.ts";
 export function completeness(graph: Graph, project: Project, size: number): Array<[string, string]> {
   return [
     ...unregisteredDocuments(),
+    ...unownedPaths(),
     ...readingRule(),
     ...emptyEntries(graph),
     ...unusedFiles(),
@@ -34,6 +35,10 @@ function unregisteredDocuments(): Array<[string, string]> {
       `${loose.length} ${noun} ${DOCUMENT_GLOB} and no Document or Generated names them, first: ${loose.slice(0, 3).join(", ")}`,
     ],
   ];
+}
+
+function unownedPaths(): Array<[string, string]> {
+  return unguardedPaths().map((top) => ["structure", `no module owns ${top}`]);
 }
 
 function emptyEntries(graph: Graph): Array<[string, string]> {

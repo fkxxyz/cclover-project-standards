@@ -1,3 +1,6 @@
+guides.hand.hand: HAND.md: hand-written prose whose reason (guides.facts.manual_docs) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects
+guides.reporting.notes: docs/notes.md: hand-written prose whose reason (guides.facts.manual_docs) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects
+structure: no module owns HAND.md
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
@@ -10,5 +13,3 @@ structure: arc42 chapter 12 has no object
 structure: governance kind layout has no object
 structure: governance kind workflow has no object
 structure: governance kind knowledge has no object
-warning: guides.hand.hand: HAND.md: hand-written prose whose reason (guides.facts.manual_docs) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects
-warning: guides.reporting.notes: docs/notes.md: hand-written prose whose reason (guides.facts.manual_docs) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects

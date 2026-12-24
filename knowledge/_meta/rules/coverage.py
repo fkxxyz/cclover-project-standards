@@ -39,6 +39,25 @@ def unguarded_documents() -> list[str]:
     ]
 
 
+def unowned(exclude: tuple = ()) -> list[str]:
+    """The top-level paths holding a project file that no module owns."""
+    graph = current_graph()
+    return sorted(
+        {
+            PurePosixPath(p).parts[0]
+            for p in project_files()
+            if not any(glob_match(p, pat) for pat in exclude) and graph.owner(p) is None
+        }
+    )
+
+
+def unguarded_paths() -> list[str]:
+    """The unowned paths of a project that declares no `EveryPathHasPart`, which is checked without one."""
+    if any(isinstance(o, EveryPathHasPart) for o in objects()):
+        return []
+    return unowned()
+
+
 def unused_code() -> list[str]:
     """The code files no entry reaches and no `EveryFileIsUsed` of the project excuses."""
     unused = current_graph().unused()
@@ -190,25 +209,16 @@ class EveryTestIsReferenced(Rule):
 
 
 class EveryPathHasPart(Rule):
-    """Every tracked top-level path belongs to a declared module unless excluded or whitelisted with a `Decision` or `Debt`."""
+    """The exceptions to every top-level path belonging to a module, which is checked without this rule: a project
+    declares it to exclude paths or to whitelist one with a `Decision` or `Debt`."""
 
     class_kind = GovernanceKind.LAYOUT
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     exclude: tuple = ()
     whitelist: dict = dataclasses.field(default_factory=dict)
 
-    def _unowned(self) -> list[str]:
-        graph = current_graph()
-        loose = set()
-        for path in project_files():
-            if any(glob_match(path, pat) for pat in self.exclude):
-                continue
-            if graph.owner(path) is None:
-                loose.add(PurePosixPath(path).parts[0])
-        return sorted(loose)
-
     def check(self):
-        candidates = self._unowned()
+        candidates = unowned(self.exclude)
         found, exempt = validate_whitelist(set(candidates), self.whitelist)
         for top in candidates:
             if top not in exempt:
@@ -218,7 +228,7 @@ class EveryPathHasPart(Rule):
     def warn(self):
         debt_items = [
             top
-            for top in self._unowned()
+            for top in unowned(self.exclude)
             if any(
                 whitelist_hit(top, target) and isinstance(resolve(reason), Debt)
                 for target, reason in self.whitelist.items()

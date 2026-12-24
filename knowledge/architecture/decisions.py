@@ -326,8 +326,8 @@ builders_are_qualities_not_roles = Decision(
     ),
     tests=(F + "clean/expected/types.txt::never someone who builds or maintains it",),
 )
-document_warns_until_its_reason_is_its_own = Decision(
-    summary="A `Document` warns until a `Decision` that only it rests on says why it stays hand-written, and an entry file is a `Page`, not a `Document`.",
+document_fails_until_its_reason_is_its_own = Decision(
+    summary="A `Document` fails until a `Decision` that only it rests on says why it stays hand-written, and an entry file is a `Page`, not a `Document`.",
     because=(
         knowledge_system.document_reason_is_its_own,
         knowledge_system.unregistered_docs_fail,
@@ -335,11 +335,11 @@ document_warns_until_its_reason_is_its_own = Decision(
     options=(
         "Accepting one shared `Decision` such as 'readers and tools open Markdown' for every document",
         "A new class for entry files, since `Page` already renders `AGENTS.md`, `SKILL.md` and `README.md` from objects",
-        "Failing the check instead of warning, which would break every existing project at once",
+        "Warning instead of failing, which spares existing projects, while the projects are in development and owe no compatibility",
     ),
     text=(
         "A reason that holds for any Markdown file excuses none, so a registered file is a standing exception until its own reason is written.",
-        "The warning counts a `Decision` shared with another `Document` as no reason, and a project then writes one per document or turns the prose into objects.",
+        "The check counts a `Decision` shared with another `Document` as no reason, and a project then writes one per document or turns the prose into objects.",
     ),
     tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
 )
@@ -370,20 +370,21 @@ a_reason_is_one_dimension = Decision(
     ),
 )
 default_document_guard = Decision(
-    summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
+    summary="Unowned by default fails: Markdown that no `Generated`, `Document` or `Evidence` names, and a top-level path no module owns, excused only by a `Decision` or `Debt`.",
     because=(
         knowledge_system.unregistered_docs_fail,
         knowledge_system.evidence_covers_its_files,
+        knowledge_system.every_path_guarded,
         knowledge_system.all_objects,
         reasoned_whitelist,
     ),
     options=(
-        "Requiring every project to instantiate EveryFileIsDocument manually",
+        "A rule each project opts into, such as `EveryFileIsDocument` or `EveryPathHasPart`, which the project that needs it never declares",
         "Hardcoding filename exemptions such as AGENTS.md and README.md",
         "Allowing unreasoned `Document` entries or bare `exclude` globs",
     ),
     text=(
-        "Leaving the guard opt-in or letting `Document` and `exclude` skip reasons lets unobjectified prose accumulate silently.",
+        "Leaving the guard opt-in or letting `Document` and `exclude` skip reasons lets unobjectified prose and unowned paths accumulate silently, and what has no owner is out of control.",
         "Every surviving hand-written Markdown file requires either a `Decision` proving why it stays a human/external manual or a `Debt` keeping it visible until retired.",
     ),
     tests=(
@@ -410,7 +411,8 @@ used_from_declared_entries = Decision(
     text=(
         "Only whole files are judged, so an unused function in a used file passes.",
         "Only Python, TypeScript, JavaScript and extensionless `python`, `node` or `bash` shebang scripts are read, so a file in another language is not checked.",
-        "A name computed at run time, a workspace package or a Node `#` subpath import is not followed, so what only those load is declared in `Module.entries`.",
+        "A name computed at run time is not followed, so what only that loads is declared in `Module.entries`.",
+        "A workspace package and a `#` import follow every condition of `exports` or `imports` to files the project has, so one naming only build output reaches no source.",
     ),
     tests=(F + "used/cases::check", F + "used/cases::where-alias"),
 )

@@ -129,14 +129,15 @@ def _needs_reached(graph: Graph, obj) -> set:
 
 
 def shared_reasons(graph: Graph) -> list[tuple[str, str]]:
-    """Hand-written prose is a standing exception: a document warns until a Decision that only it rests on says why.
-    One whose prose is still to leave is warned as such instead."""
+    """Hand-written prose is a standing exception: a document fails until a Decision that only it rests on says why.
+    One whose prose is still to leave is
+    warned as such instead."""
     reasons = {
         o: [resolve(b) for b in many(o.because)]
         for o in graph.objs
         if isinstance(o, Document)
     }
-    warned = []
+    failed = []
     for doc, given in reasons.items():
         if doc.unmigrated or any(isinstance(g, Debt) for g in given):
             continue
@@ -148,10 +149,10 @@ def shared_reasons(graph: Graph) -> list[tuple[str, str]]:
         ]
         if decisions and len(shared) == len(decisions):
             names = ", ".join(graph.name_of.get(d, "?") for d in shared)
-            warned.append(
+            failed.append(
                 (
                     graph.name_of[doc],
                     f"{doc.path}: hand-written prose whose reason ({names}) is shared with another document, so it excuses neither: give it a Decision only it rests on, or turn it into objects",
                 )
             )
-    return warned
+    return failed

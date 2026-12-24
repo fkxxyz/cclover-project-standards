@@ -33,8 +33,7 @@ def evaluate(
             + undelivered(graph)
         )
         reason_failed, warned = reason_structure(graph, project)
-        found += reason_failed
-        warned += shared_reasons(graph)
+        found += reason_failed + shared_reasons(graph)
         for obj in graph.objs:
             failed, noted = _object_problems(graph, project, obj, limit)
             found += failed

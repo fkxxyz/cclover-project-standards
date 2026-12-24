@@ -30,6 +30,20 @@ export function unguardedDocuments(): string[] {
   );
 }
 
+/** The top-level paths holding a project file that no module owns. */
+export function unowned(exclude: readonly string[] = []): string[] {
+  const graph = currentGraph();
+  const loose = projectFiles()
+    .filter((p) => !exclude.some((pat) => globMatch(p, pat)) && graph.owner(p) === null)
+    .map((p) => p.split("/")[0]!);
+  return [...new Set(loose)].sort(cmpStr);
+}
+
+/** The unowned paths of a project that declares no `EveryPathHasPart`, which is checked without one. */
+export function unguardedPaths(): string[] {
+  return objects().some((o) => o instanceof EveryPathHasPart) ? [] : unowned();
+}
+
 /** The code files no entry reaches and no `EveryFileIsUsed` of the project excuses. */
 export function unusedCode(): string[] {
   const unused = currentGraph().unused();
@@ -172,6 +186,8 @@ export class EveryTestIsReferenced extends Rule.with(
 }
 registerClass(EveryTestIsReferenced);
 
+/** The exceptions to every top-level path belonging to a module, which is checked without this rule: a project declares it
+ * to exclude paths or to whitelist one with a `Decision` or `Debt`. */
 export class EveryPathHasPart extends Rule.with(
   {
     exclude: field<readonly string[]>([]),
@@ -183,20 +199,8 @@ export class EveryPathHasPart extends Rule.with(
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
 
-  private _unowned(): string[] {
-    const graph = currentGraph();
-    const loose = new Set<string>();
-    for (const p of projectFiles()) {
-      if (this.exclude.some((pat) => globMatch(p, pat))) continue;
-      if (graph.owner(p) === null) {
-        loose.add(p.split("/")[0]!);
-      }
-    }
-    return [...loose].sort(cmpStr);
-  }
-
   override check(): string[] {
-    const candidates = this._unowned();
+    const candidates = unowned(this.exclude);
     const [found, exempt] = validateWhitelist(new Set(candidates), this.whitelist);
     for (const top of candidates) {
       if (!exempt.has(top)) {
@@ -207,7 +211,7 @@ export class EveryPathHasPart extends Rule.with(
   }
 
   override warn(): string[] {
-    const debtItems = this._unowned().filter((top) =>
+    const debtItems = unowned(this.exclude).filter((top) =>
       Object.entries(this.whitelist).some(
         ([target, reason]) => whitelistHit(top, target) && resolve(reason) instanceof Debt,
       ),

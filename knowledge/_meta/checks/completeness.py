@@ -4,7 +4,12 @@ from ..core.files import glob_match, project_files
 from ..core.model import estimate_tokens, resolve
 from ..core.runtime import ROOT, Project
 from ..graph import Graph
-from ..rules.coverage import DOCUMENT_GLOB, unguarded_documents, unused_code
+from ..rules.coverage import (
+    DOCUMENT_GLOB,
+    unguarded_documents,
+    unguarded_paths,
+    unused_code,
+)
 from ..schema.architecture import Module
 from ..schema.documents import BRIEFING_RULE, Document
 from ..schema.governance import GovernanceKind
@@ -15,6 +20,7 @@ def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, s
     """What the project as a whole still lacks or exceeds."""
     return (
         _unregistered_documents()
+        + _unowned_paths()
         + _reading_rule()
         + _empty_entries(graph)
         + _unused_code()
@@ -35,6 +41,10 @@ def _unregistered_documents() -> list[tuple[str, str]]:
             f"{len(loose)} {noun} {DOCUMENT_GLOB} and no Document or Generated names them, first: {', '.join(loose[:3])}",
         )
     ]
+
+
+def _unowned_paths() -> list[tuple[str, str]]:
+    return [("structure", f"no module owns {top}") for top in unguarded_paths()]
 
 
 def _empty_entries(graph: Graph) -> list[tuple[str, str]]:

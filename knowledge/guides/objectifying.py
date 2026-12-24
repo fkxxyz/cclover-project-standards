@@ -40,9 +40,9 @@ building = Section(
             how="Copy the meta-code, create `requirements/`, `architecture/` and `governance/` with goals, constraints, modules, placements, workflow and maintenance standards, and reduce `AGENTS.md` to the briefing command and `BRIEFING_RULE`.",
             more=(
                 "Register legacy prose with `Document(..., because=debt, unmigrated=(...))` so every unmigrated file stays warned under a `Debt` until retired or replaced by objects.",
-                "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` warns until its `Decision` is its own.",
+                "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` fails until its `Decision` is its own.",
                 "Every code file no entry reaches fails too, so declare in `Module.entries` only what something really loads and delete the rest.",
-                "Add `EveryPathHasPart`, `FileLineLimit` and `DirectoryFileLimit` rules alongside `Placement` objects so layout and sizes cannot drift as sessions add code.",
+                "A top-level path no module owns fails too; add `FileLineLimit` and `DirectoryFileLimit` rules alongside `Placement` objects so layout and sizes cannot drift as sessions add code.",
             ),
             see=lambda: guides.schema.package,
         ),

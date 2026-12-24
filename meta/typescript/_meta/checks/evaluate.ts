@@ -29,8 +29,7 @@ export async function evaluate(
       ...undelivered(graph),
     ];
     const [reasonFailed, warned] = reasonStructure(graph, project);
-    found.push(...reasonFailed);
-    warned.push(...sharedReasons(graph));
+    found.push(...reasonFailed, ...sharedReasons(graph));
     for (const obj of graph.objs) {
       const [failed, noted] = await objectProblems(graph, project, obj, limitSeconds);
       found.push(...failed);

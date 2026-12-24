@@ -1,11 +1,15 @@
 modules.every_used: whitelist for shop/pricing.py is stale
 modules.tests_kept: test checks/smoke.py::smoke does not match any EveryTestIsReferenced glob
+structure: no module owns knowledge
 modules.web: `entries` glob matches no file: web/plugins/**
 bin/old-job: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 shop/ghost.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 shop/loop_a.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 shop/loop_b.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 web/ghost.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+web/outside/index.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+web/packages/ui/src/dead.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+web/pn/libs/old/index.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

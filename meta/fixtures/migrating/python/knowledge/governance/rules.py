@@ -1,4 +1,4 @@
-from .._meta import Document, EveryFileIsDocument, EveryTestIsReferenced
+from .._meta import Document, EveryFileIsDocument, EveryPathHasPart, EveryTestIsReferenced
 from .. import requirements
 from ..architecture.modules import migration_debt, server_side
 
@@ -39,4 +39,9 @@ glossary = Document(
     when="meeting an unknown word",
     because=migration_debt,
     unmigrated=(12,),
+)
+every_path = EveryPathHasPart(
+    summary="Every top-level path belongs to a module",
+    exclude=("docs/**", "knowledge/**", "src/**", "tests/**"),
+    because=(lambda: requirements.searches_miss, lambda: requirements.order),
 )

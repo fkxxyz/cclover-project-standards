@@ -2,6 +2,7 @@
 
 import functools
 import os
+import posixpath
 import re
 import subprocess
 from pathlib import Path
@@ -95,3 +96,24 @@ def relative_path(filename: str) -> str:
 
 def missing_path(path: str) -> list[str]:
     return [] if (ROOT / path).exists() else [f"path does not exist: {path}"]
+
+
+def file_set() -> set:
+    return scanned("file set", lambda: set(project_files()))
+
+
+def read_source(path: str) -> str:
+    return (ROOT / path).read_text(encoding="utf-8", errors="replace")
+
+
+def join_path(*parts: str) -> str:
+    joined = posixpath.normpath(posixpath.join(*parts) or ".")
+    return "" if joined == "." else joined
+
+
+def ancestors(directory: str):
+    """The directory and each one above it, the project's root ("") last."""
+    while directory:
+        yield directory
+        directory = posixpath.dirname(directory)
+    yield ""

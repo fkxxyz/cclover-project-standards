@@ -1,0 +1,4 @@
+# libraries
+packages:
+  - 'libs/*'
+  - '!libs/old'
