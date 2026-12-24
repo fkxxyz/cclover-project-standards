@@ -464,7 +464,6 @@ green_after_update = Story(
     situation=users.migration,
     want="The update to fail while a check fails and to name what to read, so that a fresh agent repairs the project from that alone.",
     so_that="No project is left red or repaired with invented requirements.",
-    provisional=True,
 )
 red_update_fails = Criterion(
     summary="`meta/update` exits non-zero when a project's check fails and names the guide that says what to do.",
