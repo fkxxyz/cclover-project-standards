@@ -1,16 +1,21 @@
 from .._meta import Case, Guide, Point, Question, Section, Step
 from .. import guides, skill
+from ..requirements.features import engineering, governance
 from ..requirements import users
 from . import objects, recording
 
 reporting = Guide(
     summary="The finishing checks, the reflection, and the report.",
-    when=users.reporting,
+    when=(users.reporting, users.committing),
     title="Reporting",
     why=(
         users.by_outcome,
         "So the report is the user's only channel.",
         "It is where the costs your change created become visible, so a report that only says done hides what this skill exists to surface.",
+    ),
+    serves=(
+        governance.never_none,
+        engineering.own_files,
     ),
 )
 
@@ -63,6 +68,7 @@ finish = Section(
             "Verify minimally.",
             how="Run the smallest check that proves the deliverable, and at a commit the checks the project says the change owes.",
             more=(
+                "A commit holds only the changes your session made, because another session's unfinished work swept into it ships half-done under your name.",
                 "Wrap each in time, stop when they pass, and never rerun what already passed.",
                 "Never run the full test suite on your own initiative.",
             ),
@@ -98,7 +104,7 @@ always = Section(
             more=(
                 "Then what locating the change took (files read, searches) against the change's size.",
                 "The claims you found false, and the rules you obeyed without finding their reason, with what they cost.",
-                "What this session taught that you wrote down, where it went, and every `provisional` or `Unknown` reason written so the user can confirm or correct it.",
+                "What this session taught that you wrote down, where it went, and every `provisional` requirement written so the user can confirm or correct it.",
                 "The briefing's size against its budget, when this change moved it.",
             ),
         ),

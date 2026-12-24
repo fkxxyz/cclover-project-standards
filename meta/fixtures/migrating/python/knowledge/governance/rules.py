@@ -11,13 +11,13 @@ guide = Document(
 every_doc = EveryFileIsDocument(
     summary="Every file under docs is named by an object",
     glob="docs/*.md",
-    because=(lambda: requirements.searches_miss,),
+    because=(lambda: requirements.searches_miss, lambda: requirements.order),
 )
 every_test = EveryTestIsReferenced(
     summary="Every test file is named by a claim",
     glob="tests/**/test_*.py",
     unmigrated=("tests/legacy",),
-    because=(lambda: requirements.searches_miss,),
+    because=(lambda: requirements.searches_miss, lambda: requirements.order),
 )
 runtime = Document(
     summary="How the parts interact",

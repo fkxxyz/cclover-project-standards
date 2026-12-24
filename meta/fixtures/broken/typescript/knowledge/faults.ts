@@ -43,7 +43,7 @@ export const debt = new Debt({
   summary: "Names an object nothing binds",
   concerns: [new Term({ summary: "Reachable only through the debt" })],
 });
-export const bare = new Bare({ summary: "A rule whose class gives no reason and which names none" });
+export const bare = new Bare({ summary: "A rule that names no reason" });
 export const idle = new Concept({
   summary: "No module follows it and it gives no reason",
   rule: "Nothing obeys this.",

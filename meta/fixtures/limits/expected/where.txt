@@ -18,13 +18,21 @@ src/soft.py belongs to limits.area
 ### Node (1)
 - limits.node: Workstation
 
+### Quality (1)
+- limits.fast: Checks stay fast
+
 ### Scenario (1)
 - limits.flow: Check runs
+
+### Story (1)
+- limits.bounded: Grow without bloat
+  wants: Be told of bloat
+  so that: Changes stay small
 
 ### Strategy (1)
 - limits.strategy: Enforce limits in the gate
 
-warning: this output is 0.5 KB (about 134 tokens), over the project's where budget of 100.
-  largest classes: Debt 0.1 KB (2), Concept 0.1 KB (1), Evidence 0.1 KB (1)
-  longest objects: limits.practice 0.1 KB, limits.measured 0.1 KB, limits.split_flat 0.1 KB
+warning: this output is 0.7 KB (about 173 tokens), over the project's where budget of 100.
+  largest classes: Debt 0.1 KB (2), Story 0.1 KB (1), Concept 0.1 KB (1)
+  longest objects: limits.bounded 0.1 KB, limits.practice 0.1 KB, limits.measured 0.1 KB
   A reader who cannot take all of this in should not edit here blind: shorten the longest objects your change touches, tell the user which remain, and do not raise the budget to silence this.

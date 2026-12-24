@@ -11,13 +11,13 @@ export const guide = new Document({
 export const every_doc = new EveryFileIsDocument({
   summary: "Every file under docs is named by an object",
   glob: "docs/*.md",
-  because: [() => requirements.searches_miss],
+  because: [() => requirements.searches_miss, () => requirements.order],
 });
 export const every_test = new EveryTestIsReferenced({
   summary: "Every test file is named by a claim",
   glob: "tests/**/test_*.py",
   unmigrated: ["tests/legacy"],
-  because: [() => requirements.searches_miss],
+  because: [() => requirements.searches_miss, () => requirements.order],
 });
 export const runtime = new Document({
   summary: "How the parts interact",

@@ -215,13 +215,3 @@ class Code(Element):
         for n, code in enumerate(run):
             out += ([""] if n else []) + [f"```{code.language}", *code.lines, "```"]
         return out
-
-
-@dataclasses.dataclass(frozen=True)
-class Unknown(Element):
-    """A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed."""
-
-    note: str = ""
-
-    def shown(self, names):
-        return f"unknown: {self.note}" if self.note else "unknown"

@@ -10,5 +10,5 @@ sell = Goal(
 )
 one_currency = Constraint(summary="Prices are in one currency", because=(sell,))
 shopper = Customer(summary="A person who buys")
-monolith = Strategy(summary="One deployable web application", because=(sell, one_currency))
+monolith = Strategy(summary="One deployable web application", because=(sell, one_currency, lambda: requirements.checkout))
 terms = Term(summary="Cart: the goods a shopper has chosen and not yet paid for")

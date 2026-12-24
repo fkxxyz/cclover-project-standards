@@ -7,7 +7,7 @@
 
 export { evaluate } from "./checks/evaluate.ts";
 export { importError, load, main } from "./cli.ts";
-export { Case, Code, Command, Measure, Point, Principle, Question, Rejected, Step, Unknown } from "./core/elements.ts";
+export { Case, Code, Command, Measure, Point, Principle, Question, Rejected, Step } from "./core/elements.ts";
 export { field, type FieldSpec, type SchemaRecord } from "./core/fields.ts";
 export { globMatch, isDir, isFile, pathExists, projectFiles, readText, relativePath } from "./core/files.ts";
 export {

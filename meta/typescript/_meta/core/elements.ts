@@ -311,24 +311,3 @@ export class Code extends Element {
     return out;
   }
 }
-const unknownFields = {
-  note: field<string>(""),
-};
-
-export interface Unknown extends InferProps<typeof unknownFields> {}
-export class Unknown extends Element {
-  static {
-    Element.register(this);
-  }
-  static override readonly doc =
-    "A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.";
-  static override readonly ownSchema = unknownFields;
-
-  constructor(note = "") {
-    super({ note });
-  }
-
-  override shown(_names: Names): string {
-    return this.note ? `unknown: ${this.note}` : "unknown";
-  }
-}

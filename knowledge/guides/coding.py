@@ -1,5 +1,6 @@
 from .._meta import Guide, Point, Section, Step
 from .. import guides, skill
+from ..requirements.features import engineering
 from ..requirements import product, users
 
 coding = Guide(
@@ -10,6 +11,7 @@ coding = Guide(
         product.rot,
         "Code is the last step of a change, not the first: each rule here stops a project from quietly becoming unmaintainable at a cost borne by users and later sessions.",
     ),
+    serves=(engineering.complexity,),
 )
 
 design_before_code = Section(
@@ -23,7 +25,7 @@ design_before_code = Section(
             more=(
                 "If the requested change is a symptom-level request rather than the right way to meet the need, propose the better way before implementing.",
                 "When the task conflicts with an existing requirement or constraint, or missing motivation would change the design, stop before editing and put the conflict or likely motives with concrete options to the user.",
-                "When an unstated motive can be inferred safely without conflict, proceed and mark the inferred requirement `provisional=True`; if no reason is given even after asking, never invent one and record `Unknown(note)` instead.",
+                "When an unstated motive can be inferred safely without conflict, proceed and mark the inferred requirement `provisional=True`, which keeps the check failing until the user confirms it, and never invent a reason the user has not given.",
                 "Find who consumes the interface you will change before you design it: `where <path>` prints the actors its module serves, and `requirements` the users and agents.",
                 "Design for a consumer an object records and for none you imagined, because an imagined consumer becomes a requirement nobody asked for.",
             ),

@@ -76,6 +76,7 @@ export function describeTypes(): string {
     if (cls.collect) flags.push("collect");
     if (cls.acyclic) flags.push("acyclic");
     if (cls.reasoned) flags.push(`reasoned by ${cls.reasoned}`);
+    if (cls.grounded) flags.push("grounded");
     if (cls.anywhere) flags.push("anywhere");
     if (!cls.cascades) flags.push("does not cascade");
     if (abstractMethodsOf(cls).length > 0) flags.push("abstract");

@@ -19,7 +19,7 @@ Update knowledge objects before editing code.
 
 ## Areas
 - architecture.modules.store (6): Keeps the catalogue
-- architecture.modules.web (8): Serves pages to shoppers
+- architecture.modules.web (10): Serves pages to shoppers
 - (whole system) (6): architectural objects that touch no module
 
 ## Ask further

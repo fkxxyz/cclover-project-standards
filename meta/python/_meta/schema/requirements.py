@@ -40,6 +40,7 @@ class Need(Premise):
 
 class Problem(Need):
     question = "What goes wrong without the product?"
+    collect = True  # a problem no goal solves leaves
 
 
 class Goal(Need):
@@ -244,8 +245,6 @@ class Criterion(Need):
         out = super().warn()
         if self.of is None and self.provisional:
             out.append("belongs to no story yet")
-        if not self.tests and not self.manual:
-            out.append("a gap: no test or manual check verifies it")
         return out
 
 

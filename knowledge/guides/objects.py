@@ -1,4 +1,5 @@
 from .._meta import Guide, Point, Question, Section
+from ..requirements.features import governance
 from ..requirements import product, users
 from .. import guides, skill
 
@@ -11,6 +12,7 @@ objects = Guide(
         "So what every session needs arrives from one command, printed from checked objects and measured against its budget on every run.",
         "Knowing what the model checks and queries saves rework when editing knowledge.",
     ),
+    serves=(governance.in_same_change,),
 )
 
 every_fact = Section(
@@ -196,7 +198,7 @@ requirements = Section(
     items=(
         Point(
             "A requirement states what users need, never its status, priority, or test results.",
-            why="Whether a criterion is met is derived from `tests` (`path::name`) or `manual`—one with neither warns as a gap in every briefing—and a known product defect is a `Debt`.",
+            why="Whether a criterion is met is derived from `tests` (`path::name`) or `manual`—one with neither fails the check—and a known product defect is a `Debt`.",
         ),
         Point(
             "Write requirements for everyone who uses the product, never for the person directing the session or for those who build or maintain it.",

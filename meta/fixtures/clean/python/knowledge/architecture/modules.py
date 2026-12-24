@@ -30,7 +30,7 @@ web = Directory(
     because=(server_side, cache),
     satisfies=(lambda: requirements.checkout,),
 )
-cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web)
+cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web, satisfies=(lambda: requirements.check_cart, lambda: requirements.view_order))
 price = Directory(summary="Prices a cart", directory="src/web", parent=cart, depends_on=(stock,))
 pay = Scenario(summary="A shopper pays", involves=(shopper, web, store), serves=(lambda: requirements.checkout,))
 host = Node(summary="The machine that runs the application", runs=(web,))

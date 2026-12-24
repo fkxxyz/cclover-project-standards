@@ -34,3 +34,6 @@
 ### Situation (2)
 - guides.facts.changing: An agent is about to change anything.
 - guides.facts.releasing: An agent is about to cut a release.
+
+### Story (1)
+- needs.ordered: A change is made in order

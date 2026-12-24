@@ -24,8 +24,8 @@ Third
 Keep one place.
 
 ## Areas
-- limits.area (8): Application code
-- limits.raising_warn (1): Broken warn hook
+- limits.area (10): Application code
+- limits.raising_warn (2): Broken warn hook
 - (whole system) (7): architectural objects that touch no module
 
 ## Ask further
@@ -34,23 +34,26 @@ Keep one place.
 - an object name: `python -m knowledge show <name>` prints every field and relation of one object in full
 - every object of a class: `python -m knowledge list <Class>`
 - what rests on a premise: `python -m knowledge chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)
+- what the product must do: `python -m knowledge requirements [situation]` prints features, stories and criteria, each with how it is verified
 - how this repository and its knowledge are governed: `python -m knowledge governance [kind]` prints standards, placements, rules and managed files
 - what to do at one moment of a task: `python -m knowledge guide <name>` reads the standards skill's guides (`coding` before you design or change code or recommend a change to an interface, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names
 - `help` describes every command; `check` runs every check; `types` lists the 31 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 397 of 2000 tokens
+first layer: 433 of 2000 tokens
 
 ## Health
 17 failing: limits.dir_entries (1), limits.docs_guarded (3), limits.file_lines (11), limits.paths_guarded (1), limits.raising_warn (1). Run `check` for the details.
 warning: limits.bloat: 4 objects name it as their reason (2 Concept, 1 Constraint, 1 Standard), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
+warning: limits.bounded: 8 objects name it as their reason (3 Decision, 1 Concept, 1 DirectoryFileLimit, 1 EveryFileIsDocument), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
 warning: limits.catch_all: 3 objects name it as their reason (3 Standard), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
 warning: limits.dir_entries: 1 Debt-whitelisted directory over 12 entries, worst: flat_indebted (15)
 warning: limits.dir_entries: 1 directory over 12 entries, worst: flat_soft (13)
 warning: limits.docs_guarded: 1 Debt-whitelisted document, first: docs/indebted.md
+warning: limits.fast: 3 objects name it as their reason (1 Concept, 1 Standard, 1 Strategy), more than the 2 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)
 warning: limits.file_lines: 4 Debt-whitelisted files over 500 lines, worst: src/indebted.py (850), src/grown.py (830), src/uncounted.py (815)
 warning: limits.goal: 3 objects name it as their reason (1 EveryFileIsDocument, 1 FileLineLimit, 1 Strategy), more than the 2 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: limits.one_file: 3 objects name it as their reason (3 Decision), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
 warning: limits.paths_guarded: 1 Debt-whitelisted unowned path, first: flat_indebted
-warning: structure: 1 module over the where budget of 100, worst: limits.area (125)
+warning: structure: 1 module over the where budget of 100, worst: limits.area (165)

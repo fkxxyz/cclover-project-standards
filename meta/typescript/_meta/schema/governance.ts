@@ -25,6 +25,7 @@ export abstract class Rule extends CodeObject.with(
 ) {
   static override question = "Which property of the whole project holds, and how is it checked?";
   static override reasoned = "because";
+  static override grounded = true;
   static override anywhere = true;
   static class_kind: GovernanceKind | null = null;
 
@@ -35,11 +36,6 @@ export abstract class Rule extends CodeObject.with(
   override tag(): string {
     const k = this.governanceKind();
     return k ? k.name : "";
-  }
-
-  override binding(): string[] {
-    const cr = (this.constructor as typeof KnowledgeObject).class_reason;
-    return cr ? [`Why: ${cr}`] : [];
   }
 }
 registerClass(Rule);
@@ -55,6 +51,7 @@ export class Standard extends KnowledgeObject.with(
   static override question = "What must every session know or do, whatever its task?";
   static override full = true;
   static override reasoned = "because";
+  static override grounded = true;
   static override anywhere = true;
 
   override governanceKind(): GovernanceKind | null {
@@ -82,6 +79,7 @@ export class Placement extends CodeObject.with(
 ) {
   static override question = "Where does a kind of file or artifact belong in this repository, and why?";
   static override reasoned = "because";
+  static override grounded = true;
   static override anywhere = true;
 
   override governanceKind(): GovernanceKind {

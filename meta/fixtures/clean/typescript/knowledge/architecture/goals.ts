@@ -12,6 +12,6 @@ export const one_currency = new Constraint({ summary: "Prices are in one currenc
 export const shopper = new Customer({ summary: "A person who buys" });
 export const monolith = new Strategy({
   summary: "One deployable web application",
-  because: [sell, one_currency],
+  because: [sell, one_currency, () => requirements.checkout],
 });
 export const terms = new Term({ summary: "Cart: the goods a shopper has chosen and not yet paid for" });

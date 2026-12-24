@@ -186,23 +186,6 @@ document_reason_is_its_own = Criterion(
     of=all_objects,
     tests=(F + "guides/expected/check.txt::hand-written prose whose reason",),
 )
-class_gives_the_reason = Criterion(
-    summary="A `Rule` whose class states why every instance exists needs no `because`, and one whose class and `because` both give none fails.",
-    of=all_objects,
-    tests=(
-        F + "limits/expected/check.txt::dir_entries",
-        F + "broken/expected/check.txt::faults.bare",
-    ),
-)
-unknown_reason_warns = Criterion(
-    summary="An object whose `because` holds an explicit `Unknown` reason passes `check` while warning in every briefing until replaced or removed, whereas `Unknown` does not satisfy `when`.",
-    of=all_objects,
-    tests=(
-        F + "reasons/expected/briefing.txt::reason unknown",
-        F + "reasons/expected/check.txt::reason unknown",
-        F + "reasons/expected/check.txt::reasons.bad_when",
-    ),
-)
 reason_carried_by_many_warns = Criterion(
     summary="Any object that more objects name as their reason than the project's `reason_limit` warns that it is probably several dimensions.",
     of=all_objects,
@@ -326,13 +309,40 @@ inferred_warned = Criterion(
     of=needs_below,
     tests=(F + "migrating/expected/briefing.txt::provisional",),
 )
-scenarios_serve = Criterion(
-    summary="Once a project has features, a runtime scenario that names no requirement in `serves`, or names a non-requirement there, fails the check.",
-    of=needs_below,
+traced = Story(
+    summary="Everything built traces to who needs it",
+    of=objects,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Every choice to lead back to a confirmed need and every need to be delivered and verified, the check failing where either direction breaks.",
+    so_that="Nothing is built for nobody and no requirement goes unseen and undelivered.",
+)
+grounded_choices = Criterion(
+    summary="A choice whose reasons reach no confirmed feature, story, criterion or quality fails the check.",
+    of=traced,
     tests=(
-        F + "broken/expected/check.txt::serves nothing",
+        F + "traceability/expected/check.txt::reaches no confirmed feature",
+        F + "traceability/expected/check.txt::reaches only unconfirmed requirements",
+        F + "traceability/expected/check.txt::gives no reason",
         F + "broken/expected/check.txt::a Scenario's `serves` names only",
     ),
+)
+needs_delivered = Criterion(
+    summary="A module behind no confirmed requirement, and a goal, problem, feature, story or quality nothing delivers, or a project with no confirmed story, fails the check.",
+    of=traced,
+    tests=(
+        F + "traceability/expected/check.txt::satisfies no confirmed requirement",
+        F + "traceability/expected/check.txt::has no story",
+        F + "traceability/expected/check.txt::no module satisfies it",
+        F + "traceability/expected/check.txt::no feature serves it",
+        F + "traceability/expected/check.txt::nothing references it",
+        F + "unrenderable/expected/check.txt::no confirmed story",
+    ),
+)
+criteria_verified = Criterion(
+    summary="A criterion with no test or manual check fails the check.",
+    of=traced,
+    tests=(F + "traceability/expected/check.txt::no test or manual check verifies it",),
 )
 intermediary_agents = Story(
     summary="Agent intermediaries distinct from end users",

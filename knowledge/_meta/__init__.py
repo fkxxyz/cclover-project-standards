@@ -16,7 +16,6 @@ from .core.elements import (
     Question,
     Rejected,
     Step,
-    Unknown,
 )
 from .core.files import glob_match, project_files, relative_path
 from .core.model import (
@@ -150,7 +149,6 @@ __all__ = [
     "TRACE",
     "Term",
     "USE",
-    "Unknown",
     "User",
     "VERIFY",
     "current_graph",

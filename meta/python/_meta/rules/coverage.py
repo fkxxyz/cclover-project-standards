@@ -43,8 +43,6 @@ class EveryFileIsDocument(Rule):
     """Every tracked or unignored file matching `glob` is a `Generated` or `Document` object unless whitelisted
     with a `Decision` or `Debt`."""
 
-    class_reason = "A Markdown file no object names is prose nothing checks, so it drifts from the code while later sessions trust it."
-
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     glob: "str | tuple[str, ...]" = DOCUMENT_GLOB
     whitelist: dict = dataclasses.field(default_factory=dict)
@@ -86,7 +84,6 @@ class EveryTestIsReferenced(Rule):
     verifiable claim object, and every `tests` path matches a declared test rule's `glob`.
     """
 
-    class_reason = "A test that proves no stated claim cannot leave with a claim, so tests only accumulate and nothing says what each one guards."
     class_kind = GovernanceKind.WORKFLOW
     glob: str
     unmigrated: (
@@ -152,7 +149,6 @@ class EveryTestIsReferenced(Rule):
 class EveryPathHasPart(Rule):
     """Every tracked top-level path belongs to a declared module unless excluded or whitelisted with a `Decision` or `Debt`."""
 
-    class_reason = "Every tracked top-level path belongs to a declared module or whitelisted exception so files cannot drift outside the map."
     class_kind = GovernanceKind.LAYOUT
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     exclude: tuple = ()

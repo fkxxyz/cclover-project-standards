@@ -1,5 +1,6 @@
 from .._meta import Case, Guide, Point, Section
 from .. import guides, skill
+from ..requirements.features import governance
 from ..requirements import facts, product, users
 from . import objects
 
@@ -12,6 +13,7 @@ recording = Guide(
         product.forgotten,
         "So every entry earns its reading cost, carries a reason a later reader can check, and lands in one place where later sessions find it.",
     ),
+    serves=(governance.written,),
 )
 
 what_stays = Section(
@@ -24,7 +26,7 @@ what_stays = Section(
             why="That covers decisions, findings and failed attempts with their boundaries, procedures, constraints, couplings, user preferences and authorization boundaries, external assets with how to obtain them, and recovery routes.",
             more=(
                 "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it; who decided and when is provenance beside the reason, never instead of it.",
-                "Record a user's decision as their trade-off with its reason; ask when none was given, use `Unknown(note)` if none follows, and never let maintainer decision stand for a reason.",
+                "Record a user's decision as their trade-off with its reason; ask when none was given, leave the check failing if none follows, and never let maintainer decision stand for a reason.",
                 "Never turn not found in this search into does not exist.",
             ),
         ),

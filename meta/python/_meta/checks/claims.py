@@ -1,9 +1,16 @@
-"""The claims: the requirement tree is whole, what is required is satisfied, and tests exist."""
+"""The claims: the requirement tree is whole, what is required is delivered and verified, and tests exist."""
 
-from ..core.model import SATISFY, tests_of
+from ..core.model import tests_of
 from ..graph import Graph
-from ..schema.architecture import Module, Scenario
-from ..schema.requirements import Criterion, Feature, Story, check_tests
+from ..schema.architecture import Module, above
+from ..schema.requirements import (
+    Criterion,
+    Feature,
+    Goal,
+    Quality,
+    Story,
+    check_tests,
+)
 
 
 def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
@@ -15,6 +22,8 @@ def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
             isinstance(o, Criterion) and o.of is obj for o in graph.inn[obj]
         ):
             found.append((name, "has no criterion: say how one observes it is met"))
+        if isinstance(obj, Criterion) and not obj.tests and not obj.manual:
+            found.append((name, "no test or manual check verifies it: name one"))
         if isinstance(obj, Criterion) and obj.of is None and not obj.provisional:
             found.append(
                 (
@@ -27,45 +36,80 @@ def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
     return found
 
 
-def unsatisfied(graph: Graph) -> list[tuple[str, str]]:
-    """Once a project has features, every area is responsible for one, every feature has a module responsible for it,
-    its stories or its sub-features, and every scenario names the requirements it serves.
+def undelivered(graph: Graph) -> list[tuple[str, str]]:
+    """Every requirement is delivered: every module answers for a confirmed one, itself, through its whole or through a
+    part, the project says who uses it, and no feature, story, quality or goal is left without what delivers it.
     """
-    if not any(isinstance(o, Feature) for o in graph.objs):
-        return []
-    met = {t for o in graph.objs for _, r, t in graph.edges[o] if r is SATISFY}
-    modules = [o for o in graph.objs if isinstance(o, Module)]
 
-    def feature_met(f) -> bool:
-        return f in met or any(
-            (isinstance(o, Story) and o.of is f and o in met)
-            or (isinstance(o, Feature) and o.parent is f and feature_met(o))
-            for o in graph.inn[f]
+    def held(obj, field: str) -> list:
+        return [t for f, _, t in graph.edges[obj] if f == field]
+
+    def of(cls) -> list:
+        return [o for o in graph.objs if isinstance(o, cls)]
+
+    modules, features, stories = of(Module), of(Feature), of(Story)
+    qualities = of(Quality)
+    met = {t for m in modules for t in held(m, "satisfies")}
+
+    def answers(m) -> bool:
+        return any(
+            isinstance(t, (Feature, Story, Quality)) and not t.provisional
+            for t in held(m, "satisfies")
         )
+
+    def delivered(quality) -> bool:
+        seen, queue = {quality}, [quality]
+        while queue:
+            need = queue.pop()
+            if need in met:
+                return True
+            for q in qualities:
+                if q not in seen and need in held(q, "refines"):
+                    seen.add(q)
+                    queue.append(q)
+        return False
 
     found = [
         (
-            graph.name_of[a],
-            "satisfies nothing: name in `satisfies` the features or qualities it, or a part of it, is responsible for",
+            graph.name_of[m],
+            "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for",
         )
-        for a in modules
-        if a.parent is None and not any(m.satisfies for m in graph.within(a))
+        for m in modules
+        if not any(map(answers, [*above(m), *graph.within(m)]))
     ]
-    found += [
-        (
-            graph.name_of[f],
-            "no module satisfies it, one of its stories, or a sub-feature",
+    if all(s.provisional for s in stories):
+        found.append(
+            (
+                "structure",
+                "no confirmed story: name who uses the project and what they want to get done",
+            )
         )
-        for f in graph.objs
-        if isinstance(f, Feature) and not feature_met(f)
+    parts = {t for f in features for t in held(f, "parent")}
+    told = {t for s in stories for t in held(s, "of")}
+    found += [
+        (graph.name_of[f], "has no story: say who wants what from it")
+        for f in features
+        if f not in parts and f not in told
     ]
     found += [
         (
             graph.name_of[s],
-            "serves nothing: name in `serves` the stories, qualities or features this scenario exists for",
+            "no module satisfies it: name it in the `satisfies` of the module that delivers it",
         )
-        for s in graph.objs
-        if isinstance(s, Scenario) and not s.serves
+        for s in stories
+        if s not in met
+    ]
+    found += [
+        (graph.name_of[q], "no module satisfies it or a quality that refines it")
+        for q in qualities
+        if not delivered(q)
+    ]
+    reached = {t for f in features for t in held(f, "serves")}
+    reached |= {t for q in qualities for t in held(q, "refines")}
+    found += [
+        (graph.name_of[g], "no feature serves it and no quality refines it")
+        for g in of(Goal)
+        if g not in reached
     ]
     return found
 

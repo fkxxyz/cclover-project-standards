@@ -1,4 +1,5 @@
 from .._meta import Code, Guide, Point, Section
+from ..requirements.features import knowledge_system
 from ..requirements import facts, users
 from .. import guides, skill
 
@@ -10,6 +11,7 @@ schema = Guide(
         "The meta-code enforces class contracts, relations, code checks and rendering, so knowing its hooks prevents failed runs and duplicated checks.",
         "Keeping schema, rules and rendering separate from everyday object guidance keeps routine knowledge edits lean.",
     ),
+    serves=(knowledge_system.abstract_check,),
 )
 
 package = Section(
@@ -112,16 +114,16 @@ classes = Section(
             see=(lambda: guides.objects.lifecycles, lambda: guides.objects.layers),
         ),
         Point(
-            "`reasoned` names the field requiring an object reference (`because` or `when`), and `class_reason` gives a rule class one sentence explaining why every instance exists.",
-            why="Without `class_reason`, projects write one catch-all reason for every built-in rule instance; a class setting `class_reason` frees instances from needing `because` while still allowing an instance-specific one.",
+            "`reasoned` names the field requiring an object reference, and on a `grounded` class that field must lead to a confirmed feature, story, criterion or quality.",
+            why="A goal, fact or unconfirmed requirement grounds nothing, so a choice nobody needs fails instead of passing on whatever object it names.",
             more=(
-                "An inferred reason is a `provisional` premise warned until confirmed; when no reason is known even after asking, pass `Unknown(note)` in `because` (never `when`).",
+                "An inferred requirement is `provisional`, warned and grounding nothing until the user confirms it, and a missing reason is asked for, never invented.",
             ),
         ),
         Point(
             "A `Module` follows a `Concept` by naming it in `because`, and a `Situation` is a user or agent moment distinct from a runtime `Scenario`.",
             more=(
-                "A `Scenario` names modules or actors in `involves` and, once features exist, the stories, qualities, features, or goals it exists for in `serves`.",
+                "A `Scenario` names modules or actors in `involves` and the features, stories, criteria or qualities it exists for in `serves`.",
             ),
         ),
     ),
@@ -137,7 +139,7 @@ relations = Section(
         ),
         Point(
             "`SATISFY` (`satisfies`) names the module responsible for a feature, story, or quality before it is built, while `VERIFY` (`evidence`, and path-based `tests` on verifiable claims) proves a claim holds.",
-            why="Once a project has features, every area satisfies one and every feature is satisfied directly, through a story, or through a sub-feature.",
+            why="Every module needs a confirmed feature, story or quality that it, its whole or a part satisfies, every story a module, and every quality a module for it or for a quality refining it.",
         ),
         Point(
             "`APPLIES_TO` (`when`, `acts_for`, `user`, `agent`) scopes an object to the situation, user, or agent it serves.",

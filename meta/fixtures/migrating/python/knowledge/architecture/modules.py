@@ -14,9 +14,9 @@ cache = Concept(
     rule="A module reads the catalogue only through the cache.",
     because=(lambda: requirements.fast,),
 )
-web = Directory(summary="Serves pages to shoppers", directory="src/web", because=(server_side, cache))
+web = Directory(summary="Serves pages to shoppers", directory="src/web", because=(server_side, cache), satisfies=(lambda: requirements.order,))
 shopper = Customer(summary="A person who buys", uses=(web,))
 cart = Directory(summary="Keeps a shopper's cart", directory="src/web", parent=web)
-store = Directory(summary="Keeps the catalogue", directory="src/store", because=(cache,))
+store = Directory(summary="Keeps the catalogue", directory="src/store", because=(cache,), satisfies=(lambda: requirements.fast,))
 host = Node(summary="The machine that runs the application", runs=(web,))
 migration_debt = Debt(summary="Migrate legacy arc42 prose to knowledge objects", concerns=(web,))

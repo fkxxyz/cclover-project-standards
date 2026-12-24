@@ -24,6 +24,7 @@ import { ROOT, currentGraph, runnerCommand } from "../core/runtime.ts";
 import { escapeRegExp } from "../core/text.ts";
 import { Debt, Decision, type ReasonItem } from "./architecture.ts";
 import { Placement, Rule, Standard } from "./governance.ts";
+import { Agent, Situation, User } from "./requirements.ts";
 
 /** The one sentence every project's AGENTS.md carries beside the briefing command. */
 export const BRIEFING_RULE =
@@ -162,11 +163,13 @@ export class Guide extends KnowledgeObject.with(
     title: field<string>(),
     when: field<OneOrMany<string | Ref<KnowledgeObject>>>(),
     why: field<readonly (string | Ref<KnowledgeObject>)[]>([]),
+    serves: field<readonly Ref<KnowledgeObject>[]>([]),
   },
-  { relations: { when: APPLIES_TO, why: RESTS_ON } },
+  { relations: { when: APPLIES_TO, why: RESTS_ON, serves: RESTS_ON } },
 ) {
   static override question = "What must an agent do at one moment of a task, and why?";
-  static override reasoned = "when";
+  static override reasoned = "serves";
+  static override grounded = true;
   static override anywhere = true;
 
   markdown(): string {
@@ -186,7 +189,12 @@ export class Guide extends KnowledgeObject.with(
   }
 
   override check(): string[] {
-    return saidProblems(this);
+    const found = saidProblems(this);
+    const named = many(this.when).map(resolve);
+    if (!named.some((w) => w instanceof Situation || w instanceof User || w instanceof Agent)) {
+      found.push("`when` names no situation, user or agent");
+    }
+    return found;
   }
 }
 registerClass(Guide);

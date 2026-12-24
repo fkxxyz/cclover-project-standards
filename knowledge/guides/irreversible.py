@@ -1,4 +1,5 @@
 from .._meta import Guide, Point, Section
+from ..requirements.features import engineering
 from ..requirements import users
 
 irreversible = Guide(
@@ -9,6 +10,7 @@ irreversible = Guide(
         "Such an operation has one undo: the backup made first, because a mistake found afterwards costs what it destroyed and the user pays.",
         "Most of the work is therefore before the operation, so that it changes exactly what it was meant to and you can show both halves: what is gone, and that what must stay is identical.",
     ),
+    serves=(engineering.backup_and_invariant,),
 )
 
 boundaries = Section(

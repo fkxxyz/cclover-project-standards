@@ -1,5 +1,6 @@
 from .._meta import Guide, Point, Section, Step
 from .. import guides
+from ..requirements.features import governance
 from ..requirements import users
 
 environment = Guide(
@@ -11,6 +12,7 @@ environment = Guide(
         "Tracked files hold requirements and roles, untracked files hold local bindings, and a mechanism rather than memory keeps them apart because a rule only agents read is broken by the next session.",
         "The outcome: a clone carries nothing of any machine, while on the machine a fresh session finds what this place provides, checks each fact with one command, and runs deploy scripts without being told a host.",
     ),
+    serves=(governance.routed_outside,),
 )
 
 what_is_machines = Section(

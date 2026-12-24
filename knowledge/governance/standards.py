@@ -6,7 +6,7 @@ from ..requirements.features import engineering, governance, knowledge_system
 english = Standard(
     summary="English only",
     rule="Write everything in English, every string included.",
-    because=(facts.english_cheapest,),
+    because=(product.briefing_read_whole, facts.english_cheapest),
     kind=GovernanceKind.WORKFLOW,
 )
 router_stays_router = Standard(
@@ -24,7 +24,7 @@ by_moment = Standard(
 one_home = Standard(
     summary="One home per rule",
     rule="A rule has one home, and another guide cites it with `see` instead of restating it.",
-    because=(product.rot, facts.context_cost),
+    because=(product.rot, facts.context_cost, governance.affected),
     kind=GovernanceKind.KNOWLEDGE,
 )
 edit_objects = Standard(
@@ -36,13 +36,13 @@ edit_objects = Standard(
 costs_not_exhortation = Standard(
     summary="Costs, not exhortation",
     rule="Phrase a rule as a cost made visible or as part of the work, because the reader serves only its instruction.",
-    because=(users.instruction_only,),
+    because=(users.instruction_only, governance.reasons),
     kind=GovernanceKind.KNOWLEDGE,
 )
 merge_first = Standard(
     summary="Merge before adding",
     rule="For each added item, name the existing item it was tried against for a merge; an item beside an unchanged neighbour is a missed merge.",
-    because=(product.rot, product.knowledge_rot),
+    because=(product.rot, product.knowledge_rot, engineering.complexity),
     kind=GovernanceKind.KNOWLEDGE,
 )
 verify = Standard(

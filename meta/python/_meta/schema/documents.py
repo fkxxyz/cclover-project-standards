@@ -21,6 +21,7 @@ from ..core.model import (
 from ..core.runtime import ROOT, current_graph, objects, runner_command
 from .architecture import Debt, Decision
 from .governance import Placement, Rule, Standard
+from .requirements import Agent, Situation, User
 
 BRIEFING_RULE = (
     "Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed`, `awk`, `cut`, `less` or any partial read: "
@@ -143,12 +144,14 @@ class Guide(KnowledgeObject):
     the Section objects whose `of` is this guide."""
 
     question = "What must an agent do at one moment of a task, and why?"
-    reasoned = "when"  # a guide exists for the situations it serves
+    reasoned = "serves"  # a guide exists for the need it serves
+    grounded = True
     anywhere = True
-    relations = {"when": APPLIES_TO, "why": RESTS_ON}
+    relations = {"when": APPLIES_TO, "why": RESTS_ON, "serves": RESTS_ON}
     title: str
     when: object  # one Situation or a tuple of them
     why: tuple = ()  # why the guidance exists, printed under the title
+    serves: tuple = ()  # who needs the guidance, never printed
 
     def cite(self, whole):
         return f"`guide {guide_name(self)}`"
@@ -160,7 +163,12 @@ class Guide(KnowledgeObject):
         return _entries("when", many(self.when)) + _entries("why", self.why)
 
     def check(self):
-        return _said_problems(self)
+        found = _said_problems(self)
+        if not any(
+            isinstance(resolve(w), (Situation, User, Agent)) for w in many(self.when)
+        ):
+            found.append("`when` names no situation, user or agent")
+        return found
 
     def markdown(self) -> str:
         return compose(self)

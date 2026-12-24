@@ -245,6 +245,7 @@ A `guide <name>` is read by running `python3 -m knowledge guide <name>` in this 
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `guide environment` |
 | An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system. | `guide irreversible` |
 | An agent is about to report to the user, including when it believes the task is complete. | `guide reporting` |
+| An agent is about to commit or push. | `guide reporting` |
 
 ## Done means documents and code are coherent
 

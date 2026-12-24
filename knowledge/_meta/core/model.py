@@ -72,14 +72,14 @@ class KnowledgeObject(ABC):
     reasoned: ClassVar[str] = (
         ""  # the field holding a rule's or a choice's reason: one that references no object is a failure
     )
+    grounded: ClassVar[bool] = (
+        False  # its reasons must lead, reason by reason, to a confirmed requirement
+    )
     anywhere: ClassVar[bool] = (
         False  # may belong to no module: system-wide by nature, or a pointer its own check guards
     )
     cascades: ClassVar[bool] = (
         True  # whether attaching this object to a whole also binds its parts in `where`
-    )
-    class_reason: ClassVar[str] = (
-        ""  # one sentence: why every object of the class exists, so an instance need not name a reason of its own
     )
     relations: ClassVar[dict] = (
         {}

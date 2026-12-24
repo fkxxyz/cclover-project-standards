@@ -27,8 +27,6 @@ export class FileLineLimit extends Rule.with(
   },
   {
     relations: { whitelist: RESTS_ON },
-    class_reason:
-      "A long file loads unrelated code into every change that touches it, so its size is capped and an exception names its own reason, and a size carried as debt never grows.",
   },
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
@@ -73,8 +71,6 @@ export class DirectoryFileLimit extends Rule.with(
   },
   {
     relations: { whitelist: RESTS_ON },
-    class_reason:
-      "A flat directory hides module boundaries and forces broad scans, so its entries are capped and an exception names its own reason.",
   },
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;

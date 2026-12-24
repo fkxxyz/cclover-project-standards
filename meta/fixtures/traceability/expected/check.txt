@@ -1,0 +1,35 @@
+trace.unverified: no test or manual check verifies it: name one
+trace.guess: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
+trace.shelf: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for
+trace.empty: has no story: say who wants what from it
+trace.unmet: no module satisfies it: name it in the `satisfies` of the module that delivers it
+trace.unsat: no module satisfies it or a quality that refines it
+trace.dream: no feature serves it and no quality refines it
+trace.bare_limit: gives no reason: `because` references no requirement, fact or other object
+trace.d_fact: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.d_goal: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.d_guess: `because` reaches only unconfirmed requirements (trace.maybe, trace.maybe_seen): ask the user to confirm them
+trace.d_module: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.d_none: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.d_over_guess: `because` reaches only unconfirmed requirements (trace.maybe, trace.maybe_seen): ask the user to confirm them
+trace.g_none: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.g_when: `when` names no situation, user or agent
+trace.orphan: nothing references it, so it leaves (Git keeps it)
+trace.place: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.rendered: gives no reason: `when` references no requirement, fact or other object
+trace.ring_a: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.ring_b: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.s_goal: serves trace.sells: a Scenario's `serves` names only a Feature, Story, Criterion or Quality
+trace.s_goal: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.s_none: `serves` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.std: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.strategy: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+trace.unkept: `because` reaches no confirmed feature, story, criterion or quality: name who needs this
+structure: arc42 chapter 3 has no object
+structure: arc42 chapter 7 has no object
+structure: arc42 chapter 11 has no object
+structure: arc42 chapter 12 has no object
+structure: governance kind workflow has no object
+structure: governance kind knowledge has no object
+warning: trace.maybe: provisional: inferred by an agent, not yet confirmed by the user
+warning: trace.maybe_seen: provisional: inferred by an agent, not yet confirmed by the user

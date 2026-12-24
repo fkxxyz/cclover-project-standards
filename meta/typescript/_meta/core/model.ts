@@ -123,9 +123,9 @@ export abstract class KnowledgeObject {
   static collect = false;
   static acyclic = false;
   static reasoned = "";
+  static grounded = false; // its reasons must lead, reason by reason, to a confirmed requirement
   static anywhere = false;
   static cascades = true;
-  static class_reason = "";
   static relations: Record<string, Relation> = {};
   static abstractMethods: readonly string[] = [];
   static ownSchema: SchemaRecord = {
@@ -240,7 +240,6 @@ export abstract class KnowledgeObject {
     ownSchema: S,
     options?: {
       relations?: Partial<Record<keyof S & string, Relation>>;
-      class_reason?: string;
     },
   ): (abstract new (
     init: Simplify<ConstructorParameters<TBase>[0] & InferInit<S>>,
@@ -258,9 +257,6 @@ export abstract class KnowledgeObject {
       static _synthetic = true;
       static ownSchema = ownSchema;
       static relations = options?.relations ? { ...options.relations } : {};
-    }
-    if (options?.class_reason !== undefined) {
-      (Extended as unknown as { class_reason: string }).class_reason = options.class_reason;
     }
     return Extended as any;
   }

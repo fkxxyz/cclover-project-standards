@@ -5,13 +5,13 @@ import { sell } from "../architecture/goals.ts";
 export const commit_rule = new Standard({
   summary: "Commits",
   rule: "A commit message is one line in English.",
-  because: [() => requirements.one_line],
+  because: [() => requirements.one_line, () => requirements.order],
   kind: GovernanceKind.WORKFLOW,
 });
 export const knowledge_rule = new Standard({
   summary: "Knowledge objects",
   rule: "Update knowledge objects before editing code.",
-  because: [() => requirements.searches_miss],
+  because: [() => requirements.searches_miss, () => requirements.order],
   kind: GovernanceKind.KNOWLEDGE,
 });
-export const src_layout = new Placement({ summary: "Application source modules", path: "src", because: [sell] });
+export const src_layout = new Placement({ summary: "Application source modules", path: "src", because: [sell, () => requirements.order] });

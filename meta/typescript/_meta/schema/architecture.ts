@@ -15,12 +15,12 @@ import {
   resolve,
   type Ref,
 } from "../core/model.ts";
-import { Rejected, Unknown } from "../core/elements.ts";
+import { Rejected } from "../core/elements.ts";
 import { pathMod } from "../core/node.ts";
 import { currentGraph } from "../core/runtime.ts";
-import { Feature, Goal, Quality, Story } from "./requirements.ts";
+import { Criterion, Feature, Quality, Story } from "./requirements.ts";
 
-export type ReasonItem = Ref<KnowledgeObject | Unknown>;
+export type ReasonItem = Ref<KnowledgeObject>;
 
 export class Constraint extends KnowledgeObject.with(
   {
@@ -59,6 +59,7 @@ export class Strategy extends KnowledgeObject.with(
   static override chapter = [4];
   static override collect = true;
   static override reasoned = "because";
+  static override grounded = true;
   static override anywhere = true;
 }
 registerClass(Strategy);
@@ -99,14 +100,16 @@ export class Scenario extends KnowledgeObject.with(
 ) {
   static override question = "How do the parts interact at runtime in an important case?";
   static override chapter = [6];
+  static override reasoned = "serves";
+  static override grounded = true;
 
   override check(): string[] {
     const names = currentGraph().nameOf;
     return many(this.serves)
       .map(resolve)
       .filter((t): t is KnowledgeObject => t instanceof KnowledgeObject)
-      .filter((t) => !(t instanceof Goal || t instanceof Feature || t instanceof Story || t instanceof Quality))
-      .map((t) => `serves ${names.get(t)}: a Scenario's \`serves\` names only a Goal, Feature, Story or Quality`);
+      .filter((t) => !(t instanceof Feature || t instanceof Story || t instanceof Criterion || t instanceof Quality))
+      .map((t) => `serves ${names.get(t)}: a Scenario's \`serves\` names only a Feature, Story, Criterion or Quality`);
   }
 }
 registerClass(Scenario);
@@ -134,6 +137,7 @@ export class Concept extends KnowledgeObject.with(
   static override chapter = [8];
   static override collect = true;
   static override reasoned = "because";
+  static override grounded = true;
 
   override prose(): string[] {
     return [this.rule, ...super.prose()];
@@ -158,6 +162,7 @@ export class Decision extends KnowledgeObject.with(
   static override collect = true;
   static override acyclic = true;
   static override reasoned = "because";
+  static override grounded = true;
 
   override binding(): string[] {
     const rejected = this.options.map((raw) => {

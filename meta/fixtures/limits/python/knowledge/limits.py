@@ -2,6 +2,7 @@ from ._meta import (
     Actor,
     Concept,
     Constraint,
+    Criterion,
     Debt,
     Decision,
     DirectoryFileLimit,
@@ -9,6 +10,7 @@ from ._meta import (
     EveryPathHasPart,
     Evidence,
     Fact,
+    Feature,
     FileLineLimit,
     Goal,
     GovernanceKind,
@@ -21,8 +23,10 @@ from ._meta import (
     Scenario,
     Situation,
     Standard,
+    Story,
     Strategy,
     Term,
+    User,
 )
 
 
@@ -54,21 +58,25 @@ measured = Evidence(summary="A measurement and the notes beside it", material="d
 one_file = Fact(summary="One file keeps distribution simple")
 no_deps = Constraint(summary="Standard library only", because=(bloat,))
 goal = Goal(summary="Keep structure bounded", solves=(bloat,))
-rule = Standard(summary="Bounded", rule="Run checks before commit.", because=(bloat,), kind=GovernanceKind.KNOWLEDGE)
+developer = User(summary="A person who grows the code")
+bounding = Feature(summary="Bounding the structure", serves=(goal,))
+bounded = Story(summary="Grow without bloat", of=bounding, user=developer, want="Be told of bloat", so_that="Changes stay small")
+told = Criterion(summary="Bloat fails the check", of=bounded, manual="Grow a file past the limit")
+rule = Standard(summary="Bounded", rule="Run checks before commit.", because=(bloat, fast), kind=GovernanceKind.KNOWLEDGE)
 user = UserActor(summary="Developer")
-strategy = Strategy(summary="Enforce limits in the gate", because=(goal, no_deps))
-practice = Concept(summary="Keep modules small", rule="Split large modules.", because=(bloat,))
-catch_all = Concept(summary="Everything is kept in one place", rule="Keep one place.", because=(bloat,))
+strategy = Strategy(summary="Enforce limits in the gate", because=(goal, no_deps, fast))
+practice = Concept(summary="Keep modules small", rule="Split large modules.", because=(bloat, fast))
+catch_all = Concept(summary="Everything is kept in one place", rule="Keep one place.", because=(bloat, bounded))
 first_rule = Standard(summary="First", rule="Keep one place.", because=(catch_all,))
 second_rule = Standard(summary="Second", rule="Keep one place.", because=(catch_all,))
 third_rule = Standard(summary="Third", rule="Keep one place.", because=(catch_all,))
-area = CodeDir(summary="Application code", because=(practice, strategy, measured))
-raising_warn = BrokenWarn(summary="Broken warn hook")
-flow = Scenario(summary="Check runs", involves=(user, area))
+area = CodeDir(summary="Application code", because=(practice, strategy, measured), satisfies=(fast, bounded))
+raising_warn = BrokenWarn(summary="Broken warn hook", satisfies=(bounded,))
+flow = Scenario(summary="Check runs", involves=(user, area), serves=(told,))
 node = Node(summary="Workstation", runs=(area,))
-decided_long = Decision(summary="Single file kept for packaging", because=(one_file,), options=("Split",))
-stale_decision = Decision(summary="Old exemption", because=(one_file,), options=("None",))
-decided_flat = Decision(summary="Flat plugin folder by convention", because=(one_file,), options=("Nested",))
+decided_long = Decision(summary="Single file kept for packaging", because=(one_file, bounded), options=("Split",))
+stale_decision = Decision(summary="Old exemption", because=(one_file, bounded), options=("None",))
+decided_flat = Decision(summary="Flat plugin folder by convention", because=(one_file, bounded), options=("Nested",))
 split_indebted = Debt(summary="Split src/indebted.py", concerns=(area,))
 split_flat = Debt(summary="Group flat_indebted by domain", concerns=(area,))
 term = Term(summary="Entry: a direct child file or directory")
@@ -76,7 +84,7 @@ readme = Page(path="README.md", when=used, title="Limits", summary="Fixture read
 
 file_lines = FileLineLimit(
     summary="Python files stay bounded",
-    because=(goal,),
+    because=(goal, bounded),
     globs=("src/**/*.py",),
     whitelist={
         "src/decided.py": decided_long,
@@ -93,6 +101,7 @@ file_lines = FileLineLimit(
 )
 dir_entries = DirectoryFileLimit(
     summary="Directories stay bounded",
+    because=(bounded,),
     exclude=("knowledge/**",),
     whitelist={
         "flat_decided": decided_flat,
@@ -101,7 +110,7 @@ dir_entries = DirectoryFileLimit(
 )
 docs_guarded = EveryFileIsDocument(
     summary="Markdown files stay registered unless whitelisted with a reason",
-    because=(goal,),
+    because=(goal, bounded),
     whitelist={
         "excluded/**": decided_flat,
         "docs/decided.md": decided_long,
@@ -112,6 +121,7 @@ docs_guarded = EveryFileIsDocument(
 )
 paths_guarded = EveryPathHasPart(
     summary="Tracked top-level paths belong to a module",
+    because=(bounded,),
     exclude=("knowledge/**", "README.md", "docs/**", "excluded/**", "flat_soft/**"),
     whitelist={
         "flat_decided": decided_flat,

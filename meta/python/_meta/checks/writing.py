@@ -25,7 +25,6 @@ def writing_problems(obj) -> list[str]:
     """Every string of an object that is not one sentence short enough to hold."""
     found = []
     values = [(f.name, getattr(obj, f.name)) for f in dataclasses.fields(obj)]
-    values.append(("class_reason", type(obj).class_reason))
     for name, value in values:
         for field, text in _sentences(value, name):
             problem = sentence_problem(text)

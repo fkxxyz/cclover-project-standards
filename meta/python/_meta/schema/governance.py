@@ -16,11 +16,12 @@ class GovernanceKind(Kind):
 class Rule(CodeObject):
     question = "Which property of the whole project holds, and how is it checked?"
     reasoned = "because"
+    grounded = True
     anywhere = True
     class_kind: ClassVar["GovernanceKind | None"] = None
     relations = {"because": RESTS_ON}
     kind: "GovernanceKind | None" = None
-    because: tuple = ()  # empty when the class gives the reason
+    because: tuple = ()
     tests: tuple = ()
 
     def tag(self) -> str:
@@ -30,14 +31,12 @@ class Rule(CodeObject):
     def governance_kind(self):
         return self.kind or type(self).class_kind
 
-    def binding(self):
-        return [f"Why: {self.class_reason}"] if self.class_reason else []
-
 
 class Standard(KnowledgeObject):
     question = "What must every session know or do, whatever its task?"
     full = True
     reasoned = "because"
+    grounded = True
     anywhere = True
     relations = {"because": RESTS_ON}
     rule: str
@@ -59,6 +58,7 @@ class Placement(CodeObject):
         "Where does a kind of file or artifact belong in this repository, and why?"
     )
     reasoned = "because"
+    grounded = True
     anywhere = True
     relations = {"because": RESTS_ON}
     path: str

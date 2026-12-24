@@ -1,5 +1,6 @@
 import { Module, Standard, field, pathExists } from "./_meta/index.ts";
 import * as facts from "./guides/facts.ts";
+import { ordered } from "./needs.ts";
 
 export class Part extends Module.with({
   paths: field<readonly string[]>(),
@@ -19,11 +20,11 @@ export class Part extends Module.with({
   }
 }
 
-const pkg = new Part({ summary: "Holds the knowledge package", paths: ["knowledge"] });
+const pkg = new Part({ summary: "Holds the knowledge package", paths: ["knowledge"], satisfies: [ordered] });
 export { pkg as package };
-export const guidance = new Part({ summary: "Writes the guides", paths: ["knowledge/guides", "docs"] });
+export const guidance = new Part({ summary: "Writes the guides", paths: ["knowledge/guides", "docs"], satisfies: [ordered] });
 export const first = new Standard({
   summary: "Briefing first",
   rule: "Read the briefing before anything else.",
-  because: [facts.memory],
+  because: [facts.memory, ordered],
 });

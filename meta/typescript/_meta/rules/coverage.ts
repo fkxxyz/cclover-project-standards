@@ -37,8 +37,6 @@ export class EveryFileIsDocument extends Rule.with(
   },
   {
     relations: { whitelist: RESTS_ON },
-    class_reason:
-      "A Markdown file no object names is prose nothing checks, so it drifts from the code while later sessions trust it.",
   },
 ) {
   private _candidates(): string[] {
@@ -77,8 +75,6 @@ export class EveryTestIsReferenced extends Rule.with(
     unmigrated: field<readonly string[]>([]),
   },
   {
-    class_reason:
-      "A test that proves no stated claim cannot leave with a claim, so tests only accumulate and nothing says what each one guards.",
   },
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
@@ -140,8 +136,6 @@ export class EveryPathHasPart extends Rule.with(
   },
   {
     relations: { whitelist: RESTS_ON },
-    class_reason:
-      "Every tracked top-level path belongs to a declared module or whitelisted exception so files cannot drift outside the map.",
   },
 ) {
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;

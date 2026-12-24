@@ -21,5 +21,7 @@ Depends on: architecture.modules.store
 ### Scenario (1)
 - architecture.modules.pay: A shopper pays
 
-### Story (1)
+### Story (3)
+- requirements.check_cart: Inspect cart totals in JSON
 - requirements.checkout: Pay for the cart in one page
+- requirements.view_order: Check order status from CLI or page

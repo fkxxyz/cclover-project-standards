@@ -1,4 +1,4 @@
-from ._meta import Anchor, Document, Guide, Page, Point, Section, Situation, Step, Unknown
+from ._meta import Anchor, Document, Guide, Page, Point, Section, Situation, Step
 
 drifting = Situation(summary="A rendered file may have drifted from its objects.")
 stale = Page(summary="Read when the file has drifted.", title="Stale", path="docs/stale.md", when=drifting)
@@ -28,8 +28,8 @@ broken_items = Section(
     summary="Broken items",
     items=(
         drifting,
-        Unknown(),
+        5,
         Point("Cites a sentence.", see="the other guide"),
-        Step("Explain it.", how=Unknown()),
+        Step("Explain it.", how=5),
     ),
 )

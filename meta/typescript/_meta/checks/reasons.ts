@@ -1,13 +1,12 @@
-/** Reasons: missing, unknown and over-carried ones. */
+/** Reasons: missing, ungrounded and over-carried ones. */
 
 import { KnowledgeObject, REFINE, RESTS_ON, many, resolve } from "../core/model.ts";
 import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
-import { Unknown } from "../core/elements.ts";
 import { Graph } from "../graph.ts";
 import { Debt, Decision } from "../schema/architecture.ts";
 import { Document } from "../schema/documents.ts";
-import { Goal, Quality } from "../schema/requirements.ts";
+import { Criterion, Feature, Goal, Quality, Story } from "../schema/requirements.ts";
 
 export function reasonStructure(
   graph: Graph,
@@ -92,19 +91,46 @@ export function reasonStructure(
   return [failed, warned];
 }
 
-/** Whether one object gives a reason: [failures, warnings]. */
-export function ownReason(graph: Graph, obj: KnowledgeObject): [Array<[string, string]>, Array<[string, string]>] {
+/** Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object. */
+export function ownReason(graph: Graph, obj: KnowledgeObject): Array<[string, string]> {
   const cls = obj.constructor as typeof KnowledgeObject;
-  if (!cls.reasoned) return [[], []];
+  if (!cls.reasoned) return [];
   const name = graph.nameOf.get(obj)!;
-  const given = many((obj as unknown as Record<string, unknown>)[cls.reasoned]).map((v) => resolve(v));
-  const unknowns = cls.reasoned === "because" ? given.filter((v): v is Unknown => v instanceof Unknown) : [];
-  const warned: Array<[string, string]> = unknowns.map((u) => [name, u.note ? `reason unknown: ${u.note}` : "reason unknown"]);
-  if (cls.class_reason || unknowns.length || given.some((v) => v instanceof KnowledgeObject)) return [[], warned];
-  return [
-    [[name, `gives no reason: \`${cls.reasoned}\` references no requirement, fact or other object, and its class gives none`]],
-    warned,
-  ];
+  if (!cls.grounded) {
+    const given = many((obj as unknown as Record<string, unknown>)[cls.reasoned]).map((v) => resolve(v));
+    if (given.some((v) => v instanceof KnowledgeObject)) return [];
+    return [[name, `gives no reason: \`${cls.reasoned}\` references no requirement, fact or other object`]];
+  }
+  const reached = needsReached(graph, obj);
+  if (reached.some((need) => !need.provisional)) return [];
+  if (reached.length) {
+    const names = reached.map((need) => graph.nameOf.get(need)!).sort(cmpStr).join(", ");
+    return [[name, `\`${cls.reasoned}\` reaches only unconfirmed requirements (${names}): ask the user to confirm them`]];
+  }
+  return [[name, `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: name who needs this`]];
+}
+
+/** The requirements that chains of reason fields, and no other relation, lead to from an object. */
+function needsReached(graph: Graph, obj: KnowledgeObject): Array<Feature | Story | Criterion | Quality> {
+  const needs: Array<Feature | Story | Criterion | Quality> = [];
+  const seen = new Set([obj]);
+  for (const current of seen) {
+    const reasoned = (current.constructor as typeof KnowledgeObject).reasoned;
+    for (const [field, , target] of graph.edges.get(current) ?? []) {
+      if (field !== reasoned || seen.has(target)) continue;
+      if (
+        target instanceof Feature ||
+        target instanceof Story ||
+        target instanceof Criterion ||
+        target instanceof Quality
+      ) {
+        if (!needs.includes(target)) needs.push(target);
+      } else {
+        seen.add(target);
+      }
+    }
+  }
+  return needs;
 }
 
 /** Hand-written prose is a standing exception: a document warns until a Decision that only it rests on says why.

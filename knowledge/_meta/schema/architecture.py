@@ -16,7 +16,7 @@ from ..core.model import (
     resolve,
 )
 from ..core.runtime import current_graph
-from .requirements import Feature, Goal, Quality, Story
+from .requirements import Criterion, Feature, Quality, Story
 
 
 class Constraint(KnowledgeObject):
@@ -42,6 +42,7 @@ class Strategy(KnowledgeObject):
     chapter = (4,)
     collect = True  # a strategy nothing rests on shapes nothing
     reasoned = "because"
+    grounded = True
     anywhere = True
     relations = {"because": RESTS_ON}
     because: tuple
@@ -78,20 +79,22 @@ class Module(CodeObject):
 class Scenario(KnowledgeObject):
     question = "How do the parts interact at runtime in an important case?"
     chapter = (6,)
+    reasoned = "serves"
+    grounded = True
     relations = {"involves": RESTS_ON, "serves": RESTS_ON}
     involves: tuple
     serves: (
         tuple
-    ) = ()  # goals, features, stories, or qualities this runtime interaction exists for
+    ) = ()  # the features, stories, criteria or qualities this runtime interaction exists for
     tests: tuple = ()
 
     def check(self):
         names = current_graph().name_of
         return [
-            f"serves {names[t]}: a Scenario's `serves` names only a Goal, Feature, Story or Quality"
+            f"serves {names[t]}: a Scenario's `serves` names only a Feature, Story, Criterion or Quality"
             for t in map(resolve, many(self.serves))
             if isinstance(t, KnowledgeObject)
-            and not isinstance(t, (Goal, Feature, Story, Quality))
+            and not isinstance(t, (Feature, Story, Criterion, Quality))
         ]
 
 
@@ -107,6 +110,7 @@ class Concept(KnowledgeObject):
     chapter = (8,)
     collect = True  # a rule no module follows leaves; a module follows one by naming it in `because`
     reasoned = "because"
+    grounded = True
     relations = {"because": RESTS_ON}
     rule: str
     because: tuple
@@ -125,6 +129,7 @@ class Decision(KnowledgeObject):
     collect = True
     acyclic = True
     reasoned = "because"
+    grounded = True
     relations = {"because": RESTS_ON, "options": TRACE}
     because: tuple
     options: tuple

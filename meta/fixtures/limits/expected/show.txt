@@ -3,6 +3,7 @@ Python files stay bounded
 tag: WORKFLOW
 because:
   - limits.goal: Keep structure bounded
+  - limits.bounded: Grow without bloat
 globs:
   - src/**/*.py
 warn_lines: 500

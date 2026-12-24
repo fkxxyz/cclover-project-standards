@@ -11,5 +11,5 @@ guide = Document(
 every_doc = EveryFileIsDocument(
     summary="Every file under docs is named by an object",
     glob="docs/*.md",
-    because=(lambda: requirements.unnamed_unread,),
+    because=(lambda: requirements.unnamed_unread, lambda: requirements.checkout),
 )

@@ -1,12 +1,11 @@
-"""Reasons: missing, unknown and over-carried ones."""
+"""Reasons: missing, ungrounded and over-carried ones."""
 
-from ..core.elements import Unknown
 from ..core.model import REFINE, RESTS_ON, KnowledgeObject, many, resolve
 from ..core.runtime import Project
 from ..graph import Graph
 from ..schema.architecture import Debt, Decision
 from ..schema.documents import Document
-from ..schema.requirements import Goal, Quality
+from ..schema.requirements import Criterion, Feature, Goal, Quality, Story
 
 
 def reason_structure(
@@ -79,35 +78,54 @@ def reason_structure(
     return failed, warned
 
 
-def own_reason(
-    graph: Graph, obj
-) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
-    """Whether one object gives a reason: (failures, warnings)."""
+def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
+    """Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object."""
     if not obj.reasoned:
-        return [], []
+        return []
     name = graph.name_of[obj]
-    given = [resolve(b) for b in many(getattr(obj, obj.reasoned))]
-    unknowns = (
-        [v for v in given if isinstance(v, Unknown)]
-        if obj.reasoned == "because"
-        else []
-    )
-    warned = [
-        (name, f"reason unknown: {u.note}" if u.note else "reason unknown")
-        for u in unknowns
-    ]
-    if (
-        type(obj).class_reason
-        or unknowns
-        or any(isinstance(v, KnowledgeObject) for v in given)
-    ):
-        return [], warned
+    if not obj.grounded:
+        given = [resolve(b) for b in many(getattr(obj, obj.reasoned))]
+        if any(isinstance(v, KnowledgeObject) for v in given):
+            return []
+        return [
+            (
+                name,
+                f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object",
+            )
+        ]
+    reached = _needs_reached(graph, obj)
+    if any(not need.provisional for need in reached):
+        return []
+    if reached:
+        names = ", ".join(sorted(graph.name_of[need] for need in reached))
+        return [
+            (
+                name,
+                f"`{obj.reasoned}` reaches only unconfirmed requirements ({names}): ask the user to confirm them",
+            )
+        ]
     return [
         (
             name,
-            f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object, and its class gives none",
+            f"`{obj.reasoned}` reaches no confirmed feature, story, criterion or quality: name who needs this",
         )
-    ], warned
+    ]
+
+
+def _needs_reached(graph: Graph, obj) -> set:
+    """The requirements that chains of reason fields, and no other relation, lead to from an object."""
+    needs, seen, queue = set(), {obj}, [obj]
+    while queue:
+        current = queue.pop()
+        for field, _, target in graph.edges[current]:
+            if field != current.reasoned or target in seen:
+                continue
+            seen.add(target)
+            if isinstance(target, (Feature, Story, Criterion, Quality)):
+                needs.add(target)
+            else:
+                queue.append(target)
+    return needs
 
 
 def shared_reasons(graph: Graph) -> list[tuple[str, str]]:

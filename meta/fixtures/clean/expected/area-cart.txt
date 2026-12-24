@@ -6,3 +6,7 @@
 ### Directory (2)
 - architecture.modules.cart [src/web]: Keeps a shopper's cart
 - architecture.modules.price [src/web]: Prices a cart
+
+### Story (2)
+- requirements.check_cart: Inspect cart totals in JSON
+- requirements.view_order: Check order status from CLI or page

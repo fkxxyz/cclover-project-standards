@@ -1,4 +1,5 @@
 import { Case, Code, Guide, Measure, Point, Question, Rejected, Section, Step } from "../_meta/index.ts";
+import { ordered } from "../needs.ts";
 import * as facts from "./facts.ts";
 import * as hand from "./hand.ts";
 import * as reporting from "./reporting.ts";
@@ -8,6 +9,7 @@ export const working = new Guide({
   when: facts.changing,
   title: "Working",
   why: ["A change made in the wrong order is redone.", facts.memory],
+  serves: [ordered],
 });
 
 export const order = new Section({

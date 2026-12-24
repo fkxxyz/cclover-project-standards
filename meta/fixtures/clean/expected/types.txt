@@ -16,7 +16,7 @@ Circumstance [arc42 1]
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
-Concept [arc42 8] (collect, reasoned by because)
+Concept [arc42 8] (collect, reasoned by because, grounded)
   Which practice do many modules follow, and what does it require?
   parameters: summary, text?, rule, because, tests?  (? = optional)
   relations: because (rests on)
@@ -36,7 +36,7 @@ Debt [arc42 11] (does not cascade)
   What known cost is carried, and when is it worth paying?
   parameters: summary, text?, concerns  (? = optional)
   relations: concerns (rests on)
-Decision [arc42 9] (collect, acyclic, reasoned by because)
+Decision [arc42 9] (collect, acyclic, reasoned by because, grounded)
   What was chosen, among which options, and because of which premises?
   parameters: summary, text?, because, options, tests?  (? = optional)
   relations: because (rests on), options (trace)
@@ -44,7 +44,7 @@ Directory [arc42 5] (acyclic)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?, satisfies?, directory  (? = optional)
   relations: parent (composition), depends_on (use), because (rests on), satisfies (satisfy)
-DirectoryFileLimit (reasoned by because, anywhere)
+DirectoryFileLimit (reasoned by because, grounded, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?, warn_files?, max_files?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
@@ -52,15 +52,15 @@ Document (anywhere)
   What prose lives in a file, and when should it be read?
   parameters: summary, text?, path, when, because?, unmigrated?  (? = optional)
   relations: when (applies to), because (rests on)
-EveryFileIsDocument (reasoned by because, anywhere)
+EveryFileIsDocument (reasoned by because, grounded, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?, glob?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
-EveryPathHasPart (reasoned by because, anywhere)
+EveryPathHasPart (reasoned by because, grounded, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
-EveryTestIsReferenced (reasoned by because, anywhere)
+EveryTestIsReferenced (reasoned by because, grounded, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?, glob, unmigrated?  (? = optional)
   relations: because (rests on)
@@ -75,7 +75,7 @@ Feature [arc42 1] (acyclic)
   Which capability does the product offer, and where does it stop?
   parameters: summary, text?, provisional?, parent?, serves?, qualities?, excludes?  (? = optional)
   relations: parent (composition), serves (rests on), qualities (rests on)
-FileLineLimit (reasoned by because, anywhere)
+FileLineLimit (reasoned by because, grounded, anywhere)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?, globs, warn_lines?, max_lines?, exclude?, whitelist?  (? = optional)
   relations: because (rests on), whitelist (rests on)
@@ -87,10 +87,10 @@ Goal [arc42 1] (full)
   What must the product achieve, and for whom?
   parameters: summary, text?, provisional?, solves?, metrics?  (? = optional)
   relations: solves (rests on)
-Guide (reasoned by when, anywhere)
+Guide (reasoned by serves, grounded, anywhere)
   What must an agent do at one moment of a task, and why?
-  parameters: summary, text?, title, when, why?  (? = optional)
-  relations: when (applies to), why (rests on)
+  parameters: summary, text?, title, when, why?, serves?  (? = optional)
+  relations: when (applies to), why (rests on), serves (rests on)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?, satisfies?  (? = optional)
@@ -106,25 +106,25 @@ Page (reasoned by when, anywhere)
   Which file does a framework load or a person read, and what does it say?
   parameters: summary, text?, path, when, title, why?, front?  (? = optional)
   relations: when (applies to), why (rests on)
-Placement (reasoned by because, anywhere)
+Placement (reasoned by because, grounded, anywhere)
   Where does a kind of file or artifact belong in this repository, and why?
   parameters: summary, text?, path, because, rule?, optional?  (? = optional)
   relations: because (rests on)
 Premise
   
   parameters: summary, text?, provisional?  (? = optional)
-Problem [arc42 1]
+Problem [arc42 1] (collect)
   What goes wrong without the product?
   parameters: summary, text?, provisional?  (? = optional)
 Quality [arc42 1, 10] (acyclic)
   Which quality is required, and by what measurable target?
   parameters: summary, text?, provisional?, kind?, target?, tests?, refines?  (? = optional)
   relations: refines (refine)
-Rule (reasoned by because, anywhere, abstract)
+Rule (reasoned by because, grounded, anywhere, abstract)
   Which property of the whole project holds, and how is it checked?
   parameters: summary, text?, kind?, because?, tests?  (? = optional)
   relations: because (rests on)
-Scenario [arc42 6]
+Scenario [arc42 6] (reasoned by serves, grounded)
   How do the parts interact at runtime in an important case?
   parameters: summary, text?, involves, serves?, tests?  (? = optional)
   relations: involves (rests on), serves (rests on)
@@ -135,7 +135,7 @@ Section
 Situation [arc42 1] (collect)
   In which situation does a user come to the product?
   parameters: summary, text?, provisional?  (? = optional)
-Standard (full, reasoned by because, anywhere)
+Standard (full, reasoned by because, grounded, anywhere)
   What must every session know or do, whatever its task?
   parameters: summary, text?, rule, because, kind?  (? = optional)
   relations: because (rests on)
@@ -143,7 +143,7 @@ Story [arc42 1]
   Which user or agent, in which situation, wants to do what, and why?
   parameters: summary, text?, provisional?, of, want, so_that, user?, agent?, situation?  (? = optional)
   relations: of (composition), user (applies to), agent (applies to), situation (applies to)
-Strategy [arc42 4] (collect, reasoned by because, anywhere)
+Strategy [arc42 4] (collect, reasoned by because, grounded, anywhere)
   Which fundamental approach shapes the system, and what does it rest on?
   parameters: summary, text?, because  (? = optional)
   relations: because (rests on)
@@ -187,9 +187,6 @@ Command (element)
 Code (element)
   A block of code in its own language, written as the reader would write it: each element is one fenced block.
   parameters: language, lines  (? = optional)
-Unknown (element)
-  A reason not yet known: satisfies `because` while warning in every briefing until replaced or removed.
-  parameters: note?  (? = optional)
 Oversize (element)
   A file's size debt: the Debt that carries it, and the exact line count carried.
   parameters: debt, lines  (? = optional)

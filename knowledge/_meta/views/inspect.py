@@ -74,6 +74,7 @@ def describe_types() -> str:
             + ["collect"] * cls.collect
             + ["acyclic"] * cls.acyclic
             + [f"reasoned by {cls.reasoned}"] * bool(cls.reasoned)
+            + ["grounded"] * cls.grounded
             + ["anywhere"] * cls.anywhere
             + ["does not cascade"] * (not cls.cascades)
             + ["abstract"] * bool(cls.__abstractmethods__)

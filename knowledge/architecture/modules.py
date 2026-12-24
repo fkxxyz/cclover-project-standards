@@ -1,5 +1,5 @@
 from .._meta import ROOT, Concept, Module
-from ..requirements import facts
+from ..requirements import facts, product
 from ..requirements.features import engineering, governance, knowledge_system
 from . import constraints, decisions, strategies
 
@@ -28,7 +28,7 @@ class Layer(Part):
 one_moment_per_guide = Concept(
     summary="A guide serves one moment of a task",
     rule="A guide says which moment of a task it serves and runs in the order the task meets its steps.",
-    because=(facts.context_cost,),
+    because=(facts.context_cost, strategies.routed_guidance),
 )
 
 meta = Part(
@@ -70,11 +70,18 @@ schema = Layer(
         decisions.builders_are_qualities_not_roles,
         decisions.tests_on_claims_only,
         decisions.derived_status,
-        decisions.unknown_reason_element,
+        decisions.requirements_ground,
         decisions.binding_and_show,
-        decisions.a_class_may_give_its_instances_reason,
         decisions.document_warns_until_its_reason_is_its_own,
         decisions.three_pillar_governance,
+    ),
+    satisfies=(
+        knowledge_system.all_objects,
+        knowledge_system.arc42,
+        knowledge_system.connected,
+        knowledge_system.intermediary_agents,
+        knowledge_system.needs_below,
+        knowledge_system.repository_governance,
     ),
 )
 rules = Layer(
@@ -87,6 +94,11 @@ rules = Layer(
         decisions.size_ratchet,
         decisions.lightweight_test_guard,
         decisions.default_document_guard,
+    ),
+    satisfies=(
+        engineering.bounded_structure,
+        engineering.anchored_tests,
+        knowledge_system.repository_governance,
     ),
 )
 graph = Layer(
@@ -111,6 +123,7 @@ views = Layer(
         decisions.warnings_listed,
         decisions.token_estimate,
     ),
+    satisfies=(knowledge_system.one_command, product.briefing_read_whole),
 )
 checks = Layer(
     summary="What fails or warns across the whole graph, beyond what each object checks about itself.",
@@ -124,6 +137,12 @@ checks = Layer(
         decisions.warnings_listed,
         decisions.default_document_guard,
         decisions.three_pillar_governance,
+        decisions.requirements_ground,
+    ),
+    satisfies=(
+        knowledge_system.collected,
+        knowledge_system.extensible_warnings,
+        knowledge_system.traced,
     ),
 )
 runner = Layer(
@@ -160,6 +179,7 @@ updater = Part(
     parent=meta,
     depends_on=(runner,),
     because=(decisions.plain_overwrite,),
+    satisfies=(knowledge_system.own_language,),
 )
 
 guides = Part(
@@ -173,13 +193,19 @@ guides = Part(
         strategies.routed_guidance,
     ),
     satisfies=(
-        engineering.coding,
-        engineering.verification,
-        governance.upkeep,
-        engineering.repair,
-        engineering.defects,
-        governance.reports,
-        engineering.operations,
+        engineering.design_first,
+        engineering.fast_checks,
+        engineering.anchored_tests,
+        engineering.fixed_at_cause,
+        engineering.incremental,
+        engineering.reversible_before_run,
+        engineering.others_work,
+        governance.affected,
+        governance.capture,
+        governance.debts_reported,
+        governance.environment,
+        knowledge_system.build,
+        product.fast_gate,
     ),
 )
 
@@ -188,7 +214,14 @@ router = Part(
     paths=("SKILL.md", "knowledge/skill.py"),
     depends_on=(guides,),
     because=(constraints.installed_by_name, decisions.record_before_acting_only),
-    satisfies=(governance.always_loaded, governance.ownership),
+    satisfies=(
+        governance.always_loaded,
+        governance.judgment,
+        governance.stop_for_control,
+        governance.capture,
+        knowledge_system.no_briefing,
+        product.briefing_read_whole,
+    ),
 )
 
 front_page = Part(

@@ -1,5 +1,6 @@
 from .._meta import Case, Guide, Point, Section, Step
 from .. import guides, skill
+from ..requirements.features import engineering
 from ..requirements import product, users
 from . import objects, recording
 
@@ -11,6 +12,7 @@ refactoring = Guide(
         product.lost_control,
         "A repair, refactor or hunt for problems is authorized by the user's instruction, committed apart from feature work, and follows the design-before-code order.",
     ),
+    serves=(engineering.stoppable,),
 )
 
 diagnosing = Section(

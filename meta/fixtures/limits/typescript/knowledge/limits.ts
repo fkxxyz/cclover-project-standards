@@ -2,6 +2,7 @@ import {
   Actor,
   Concept,
   Constraint,
+  Criterion,
   Debt,
   Decision,
   DirectoryFileLimit,
@@ -9,6 +10,7 @@ import {
   EveryPathHasPart,
   Evidence,
   Fact,
+  Feature,
   FileLineLimit,
   Goal,
   GovernanceKind,
@@ -21,8 +23,10 @@ import {
   Scenario,
   Situation,
   Standard,
+  Story,
   Strategy,
   Term,
+  User,
 } from "./_meta/index.ts";
 
 class ValueError extends Error {}
@@ -63,23 +67,37 @@ export const measured = new Evidence({
 export const one_file = new Fact({ summary: "One file keeps distribution simple" });
 export const no_deps = new Constraint({ summary: "Standard library only", because: [bloat] });
 export const goal = new Goal({ summary: "Keep structure bounded", solves: [bloat] });
+export const developer = new User({ summary: "A person who grows the code" });
+export const bounding = new Feature({ summary: "Bounding the structure", serves: [goal] });
+export const bounded = new Story({
+  summary: "Grow without bloat",
+  of: bounding,
+  user: developer,
+  want: "Be told of bloat",
+  so_that: "Changes stay small",
+});
+export const told = new Criterion({
+  summary: "Bloat fails the check",
+  of: bounded,
+  manual: "Grow a file past the limit",
+});
 export const rule = new Standard({
   summary: "Bounded",
   rule: "Run checks before commit.",
-  because: [bloat],
+  because: [bloat, fast],
   kind: GovernanceKind.KNOWLEDGE,
 });
 export const user = new UserActor({ summary: "Developer" });
-export const strategy = new Strategy({ summary: "Enforce limits in the gate", because: [goal, no_deps] });
+export const strategy = new Strategy({ summary: "Enforce limits in the gate", because: [goal, no_deps, fast] });
 export const practice = new Concept({
   summary: "Keep modules small",
   rule: "Split large modules.",
-  because: [bloat],
+  because: [bloat, fast],
 });
 export const catch_all = new Concept({
   summary: "Everything is kept in one place",
   rule: "Keep one place.",
-  because: [bloat],
+  because: [bloat, bounded],
 });
 export const first_rule = new Standard({ summary: "First", rule: "Keep one place.", because: [catch_all] });
 export const second_rule = new Standard({ summary: "Second", rule: "Keep one place.", because: [catch_all] });
@@ -87,23 +105,24 @@ export const third_rule = new Standard({ summary: "Third", rule: "Keep one place
 export const area = new CodeDir({
   summary: "Application code",
   because: [practice, strategy, measured],
+  satisfies: [fast, bounded],
 });
-export const raising_warn = new BrokenWarn({ summary: "Broken warn hook" });
-export const flow = new Scenario({ summary: "Check runs", involves: [user, area] });
+export const raising_warn = new BrokenWarn({ summary: "Broken warn hook", satisfies: [bounded] });
+export const flow = new Scenario({ summary: "Check runs", involves: [user, area], serves: [told] });
 export const node = new Node({ summary: "Workstation", runs: [area] });
 export const decided_long = new Decision({
   summary: "Single file kept for packaging",
-  because: [one_file],
+  because: [one_file, bounded],
   options: ["Split"],
 });
 export const stale_decision = new Decision({
   summary: "Old exemption",
-  because: [one_file],
+  because: [one_file, bounded],
   options: ["None"],
 });
 export const decided_flat = new Decision({
   summary: "Flat plugin folder by convention",
-  because: [one_file],
+  because: [one_file, bounded],
   options: ["Nested"],
 });
 export const split_indebted = new Debt({ summary: "Split src/indebted.py", concerns: [area] });
@@ -118,7 +137,7 @@ export const readme = new Page({
 
 export const file_lines = new FileLineLimit({
   summary: "Python files stay bounded",
-  because: [goal],
+  because: [goal, bounded],
   globs: ["src/**/*.py"],
   whitelist: {
     "src/decided.py": decided_long,
@@ -135,6 +154,7 @@ export const file_lines = new FileLineLimit({
 });
 export const dir_entries = new DirectoryFileLimit({
   summary: "Directories stay bounded",
+  because: [bounded],
   exclude: ["knowledge/**"],
   whitelist: {
     flat_decided: decided_flat,
@@ -143,7 +163,7 @@ export const dir_entries = new DirectoryFileLimit({
 });
 export const docs_guarded = new EveryFileIsDocument({
   summary: "Markdown files stay registered unless whitelisted with a reason",
-  because: [goal],
+  because: [goal, bounded],
   whitelist: {
     "excluded/**": decided_flat,
     "docs/decided.md": decided_long,
@@ -154,6 +174,7 @@ export const docs_guarded = new EveryFileIsDocument({
 });
 export const paths_guarded = new EveryPathHasPart({
   summary: "Tracked top-level paths belong to a module",
+  because: [bounded],
   exclude: ["knowledge/**", "README.md", "docs/**", "excluded/**", "flat_soft/**"],
   whitelist: {
     flat_decided: decided_flat,

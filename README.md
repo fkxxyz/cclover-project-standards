@@ -34,6 +34,7 @@ A project's own `guide <name>` command finds these guides under `~/.agents/skill
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `guide environment` |
 | An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system. | `guide irreversible` |
 | An agent is about to report to the user, including when it believes the task is complete. | `guide reporting` |
+| An agent is about to commit or push. | `guide reporting` |
 
 `meta/` holds the briefing tool every project copies, and `knowledge/` this project's own knowledge, its guides included.
 

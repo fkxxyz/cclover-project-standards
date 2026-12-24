@@ -11,5 +11,5 @@ export const guide = new Document({
 export const every_doc = new EveryFileIsDocument({
   summary: "Every file under docs is named by an object",
   glob: "docs/*.md",
-  because: [() => requirements.unnamed_unread],
+  because: [() => requirements.unnamed_unread, () => requirements.checkout],
 });

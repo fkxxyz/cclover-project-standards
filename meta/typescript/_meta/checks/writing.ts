@@ -29,7 +29,6 @@ export function writingProblems(obj: KnowledgeObject): string[] {
     name,
     (obj as unknown as Record<string, unknown>)[name],
   ]);
-  values.push(["class_reason", cls.class_reason]);
   for (const [name, val] of values) {
     for (const [fieldPath, text] of sentences(val, name)) {
       const problem = sentenceProblem(text);

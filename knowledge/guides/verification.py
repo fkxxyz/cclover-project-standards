@@ -1,5 +1,6 @@
 from .._meta import Case, Guide, Point, Section, Step
 from .. import guides, skill
+from ..requirements.features import engineering
 from ..requirements import product, users
 
 verification = Guide(
@@ -14,6 +15,7 @@ verification = Guide(
         "Verification lets an owner know the project still holds without rereading it, where each proof answers for one invariant so control survives growth.",
         "Its real cost is repetition across parallel sessions and worktrees: rechecking unchanged content, rerunning everything after one fix, chasing another's failure, or keeping a one-off check forever.",
     ),
+    serves=(engineering.smallest,),
 )
 
 coverage = Section(

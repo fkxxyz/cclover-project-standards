@@ -1,6 +1,8 @@
 from ._meta import (
     Concept,
+    Criterion,
     Fact,
+    Feature,
     Goal,
     Guide,
     Module,
@@ -9,7 +11,8 @@ from ._meta import (
     Quality,
     QualityKind,
     Situation,
-    Unknown,
+    Story,
+    User,
 )
 
 
@@ -48,6 +51,10 @@ broad = Quality(
     target="Unmeasured",
 )
 mechanism = Fact(summary="A typed name cannot be misspelt")
+developer = User(summary="A person who changes the shop")
+changing = Feature(summary="Changing the shop", serves=(change,))
+edit = Story(summary="Change the shop", of=changing, user=developer, want="Change it", so_that="Shoppers get it")
+edited = Criterion(summary="A change reaches the shop", of=edit, manual="Make a change and load the shop")
 
 typed = Concept(
     summary="Names are typed", rule="Type every name.", because=(safe, mechanism)
@@ -84,28 +91,19 @@ pleasant_four = Concept(
     summary="A fourth pleasant thing", rule="Be pleasant.", because=(broad,)
 )
 shared_fact = Concept(
-    summary="One mechanism, second user", rule="Use it.", because=(mechanism,)
+    summary="One mechanism, second user", rule="Use it.", because=(mechanism, edit)
 )
 third_user = Concept(
-    summary="One mechanism, third user", rule="Use it.", because=(mechanism,)
+    summary="One mechanism, third user", rule="Use it.", because=(mechanism, edit)
 )
 fourth_user = Concept(
-    summary="One mechanism, fourth user", rule="Use it.", because=(mechanism,)
-)
-mystery = Concept(
-    summary="An unexplained practice",
-    rule="Follow it.",
-    because=(Unknown("Asked user; no reason given yet"),),
-)
-bare_mystery = Concept(
-    summary="An unexplained practice without a note",
-    rule="Follow it too.",
-    because=(Unknown(),),
+    summary="One mechanism, fourth user", rule="Use it.", because=(mechanism, edit)
 )
 bad_when = Guide(
     title="Bad when",
-    summary="Unknown does not satisfy when",
-    when=(Unknown("No situation"),),
+    summary="A number is no situation",
+    when=(5,),
+    serves=(rerun,),
 )
 area = Area(
     summary="Application code",
@@ -125,8 +123,7 @@ area = Area(
         shared_fact,
         third_user,
         fourth_user,
-        mystery,
-        bare_mystery,
     ),
+    satisfies=(safe, rerun, cheap, broad, edit),
 )
 readme = Page(path="README.md", when=used, title="Reasons", summary="Fixture readme")

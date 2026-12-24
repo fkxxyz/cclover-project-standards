@@ -42,6 +42,7 @@ export const cart = new Directory({
   summary: "Keeps a shopper's cart",
   directory: "src/web",
   parent: web,
+  satisfies: [() => requirements.check_cart, () => requirements.view_order],
 });
 export const price = new Directory({
   summary: "Prices a cart",

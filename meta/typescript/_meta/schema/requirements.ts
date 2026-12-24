@@ -34,6 +34,7 @@ registerClass(Need);
 
 export class Problem extends Need {
   static override question = "What goes wrong without the product?";
+  static override collect = true;
 }
 registerClass(Problem);
 
@@ -286,9 +287,6 @@ export class Criterion extends Need.with(
     const out = super.warn();
     if (resolve(this.of) === null && this.provisional) {
       out.push("belongs to no story yet");
-    }
-    if (!this.tests.length && !this.manual) {
-      out.push("a gap: no test or manual check verifies it");
     }
     return out;
   }

@@ -21,6 +21,7 @@ export const web = new Directory({
   summary: "Serves pages to shoppers",
   directory: "src/web",
   because: [server_side, cache],
+  satisfies: [() => requirements.order],
 });
 export const shopper = new Customer({ summary: "A person who buys", uses: [web] });
 export const cart = new Directory({
@@ -32,6 +33,7 @@ export const store = new Directory({
   summary: "Keeps the catalogue",
   directory: "src/store",
   because: [cache],
+  satisfies: [() => requirements.fast],
 });
 export const host = new Node({ summary: "The machine that runs the application", runs: [web] });
 export const migration_debt = new Debt({

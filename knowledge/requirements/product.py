@@ -47,7 +47,8 @@ maintainable = Goal(
 )
 
 briefing_read_whole = Quality(
-    summary="A session reads a project's briefing in full before acting.",
+    summary="A session reads the knowledge it needs in full, and what matters is not buried, so it judges correctly.",
+    text="Fewer tokens serve this, and where saving words conflicts with saying it clearly, clarity wins.",
     kind=QualityKind.UX,
     target="The first layer stays within the project's budget, measured on every run.",
 )

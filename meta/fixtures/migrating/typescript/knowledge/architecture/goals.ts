@@ -8,5 +8,5 @@ export const sell = new Goal({
 export const one_currency = new Constraint({ summary: "Prices are in one currency", because: [sell] });
 export const monolith = new Strategy({
   summary: "One deployable web application",
-  because: [sell, one_currency, () => requirements.searches_miss, () => requirements.one_minute],
+  because: [sell, one_currency, () => requirements.searches_miss, () => requirements.one_minute, () => requirements.order],
 });

@@ -1,6 +1,8 @@
 import {
   Concept,
+  Criterion,
   Fact,
+  Feature,
   Goal,
   Guide,
   Module,
@@ -9,7 +11,8 @@ import {
   Quality,
   QualityKind,
   Situation,
-  Unknown,
+  Story,
+  User,
 } from "./_meta/index.ts";
 
 export class Area extends Module {
@@ -50,6 +53,21 @@ export const broad = new Quality({
   target: "Unmeasured",
 });
 export const mechanism = new Fact({ summary: "A typed name cannot be misspelt" });
+
+export const developer = new User({ summary: "A person who changes the shop" });
+export const changing = new Feature({ summary: "Changing the shop", serves: [change] });
+export const edit = new Story({
+  summary: "Change the shop",
+  of: changing,
+  user: developer,
+  want: "Change it",
+  so_that: "Shoppers get it",
+});
+export const edited = new Criterion({
+  summary: "A change reaches the shop",
+  of: edit,
+  manual: "Make a change and load the shop",
+});
 
 export const typed = new Concept({
   summary: "Names are typed",
@@ -110,32 +128,23 @@ export const pleasant_four = new Concept({
 export const shared_fact = new Concept({
   summary: "One mechanism, second user",
   rule: "Use it.",
-  because: [mechanism],
+  because: [mechanism, edit],
 });
 export const third_user = new Concept({
   summary: "One mechanism, third user",
   rule: "Use it.",
-  because: [mechanism],
+  because: [mechanism, edit],
 });
 export const fourth_user = new Concept({
   summary: "One mechanism, fourth user",
   rule: "Use it.",
-  because: [mechanism],
-});
-export const mystery = new Concept({
-  summary: "An unexplained practice",
-  rule: "Follow it.",
-  because: [new Unknown("Asked user; no reason given yet")],
-});
-export const bare_mystery = new Concept({
-  summary: "An unexplained practice without a note",
-  rule: "Follow it too.",
-  because: [new Unknown()],
+  because: [mechanism, edit],
 });
 export const bad_when = new Guide({
   title: "Bad when",
-  summary: "Unknown does not satisfy when",
-  when: [new Unknown("No situation")] as any,
+  summary: "A number is no situation",
+  when: [5] as any,
+  serves: [rerun],
 });
 export const area = new Area({
   summary: "Application code",
@@ -155,9 +164,8 @@ export const area = new Area({
     shared_fact,
     third_user,
     fourth_user,
-    mystery,
-    bare_mystery,
   ],
+  satisfies: [safe, rerun, cheap, broad, edit],
 });
 export const readme = new Page({
   path: "README.md",

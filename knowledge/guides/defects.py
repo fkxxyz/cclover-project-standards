@@ -1,5 +1,6 @@
 from .._meta import Guide, Point, Section
 from .. import guides
+from ..requirements.features import engineering
 from ..requirements import users
 
 defects = Guide(
@@ -10,6 +11,7 @@ defects = Guide(
         "A fix that makes the symptom or the test go away is where most defect work wrongly stops, leaving the weak constraint, hidden assumption, or split source that allowed it.",
         "Treat each defect as evidence about the system, not only about one line.",
     ),
+    serves=(engineering.cause_named,),
 )
 
 before_you_start = Section(

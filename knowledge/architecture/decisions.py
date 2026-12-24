@@ -356,26 +356,6 @@ a_reason_is_one_dimension = Decision(
         F + "reasons/expected/check.txt::name the part it rests on",
     ),
 )
-a_class_may_give_its_instances_reason = Decision(
-    summary="A class sets `class_reason`, one sentence saying why every instance exists, and an instance of it needs no `because`.",
-    because=(
-        knowledge_system.class_gives_the_reason,
-        knowledge_system.reason_carried_by_many_warns,
-    ),
-    options=(
-        "Every project writing one reason object for each rule the skill ships, which becomes a catch-all that fails to say anything",
-        "A reason object inside the skill that projects reference, which the copied meta-code cannot carry",
-        "Dropping the reason requirement for the skill's rules, which would let a project's own rule go unexplained as well",
-    ),
-    text=(
-        "The skill owns what its rule classes check, so it also owns why, and a project writes a reason only for what is its own.",
-        "A project's own rule class sets `class_reason` the same way, and an instance can still add a `because` for a reason of its own.",
-    ),
-    tests=(
-        F + "limits/expected/check.txt::dir_entries",
-        F + "broken/expected/check.txt::faults.bare",
-    ),
-)
 default_document_guard = Decision(
     summary="Every tracked or unignored Markdown file outside `Generated` fails unless covered by a `Document` or `EveryFileIsDocument` whitelist entry backed by a `Decision` or `Debt`.",
     because=(
@@ -400,26 +380,18 @@ default_document_guard = Decision(
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )
-unknown_reason_element = Decision(
-    summary="An explicit `Unknown(note)` element satisfies `because` on reasoned objects while warning in every briefing, instead of failing the gate or creating a placeholder premise object.",
-    because=(
-        knowledge_system.unknown_reason_warns,
-        governance.reasons,
-        facts.postponed,
-    ),
+requirements_ground = Decision(
+    summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in.",
+    because=(knowledge_system.traced, governance.reasons),
     options=(
-        "Leaving missing reasons to fail `check`, which pressures agents into inventing fake premises or attaching broad goals",
-        "Creating a separate `Premise(provisional=True)` object per unknown reason, which mislabels unknown as agent-inferred and risks leftover objects",
-        "Accepting plain strings or empty `because`, which lets missing reasons pass silently without deliberate marking",
+        "Accepting any object, or an explicit `Unknown`, as a reason, which let work be built for nobody and pass",
+        "Letting an unconfirmed requirement ground a choice, which invites an agent facing a failing check to invent one",
+        "A rule class giving its instances one reason, which grounds every instance without naming who needs it",
     ),
     text=(
-        "A known gap is a warning, never silence, and failing the gate teaches agents to hide it behind fabricated reasons.",
-        "Making `Unknown` an element inside `because` binds it to its owner so deleting the object removes it, checks its note as one sentence, and rejects it on `when`.",
+        "A goal or a fact says why something could matter, not who wants what, so a chain ends only at a requirement someone confirmed.",
     ),
-    tests=(
-        F + "reasons/expected/briefing.txt",
-        F + "reasons/expected/check.txt",
-    ),
+    tests=(F + "traceability/expected/check.txt",),
 )
 record_before_acting_only = Decision(
     summary="Durable needs, decisions, preferences and governance rules from a conversation are written into requirements, architecture and governance objects when an authorized change begins, never during unacted discussion.",
