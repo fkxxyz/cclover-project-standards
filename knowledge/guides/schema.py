@@ -63,6 +63,15 @@ connected = Section(
             ),
         ),
         Point(
+            "Every command an agent is told to run is a `Command` subclass instance naming its module in `of` and its `line`, placeholders written `<name>`.",
+            why="A command written as free text stays in every guide after it is renamed or loses a flag, and nothing fails.",
+            more=(
+                "Its `check()` may return `help_problems(self)`, which runs the leading words with `--help`, so use it only where `--help` prints and does nothing else.",
+                "A guide or page places the object, or cites it with `see`, where it would write the command, and one that none cites fails.",
+                "A span or code line running a declared program of the project, or a declared family of an outside one, must match a command and its flags.",
+            ),
+        ),
+        Point(
             "A whole-project invariant is a `Rule` subclass whose `check()` scans what it governs; override `warn()` on a `CodeObject` or `Rule` for non-blocking pressures.",
             why="Warnings keep structural debt and migration gaps visible in every briefing's health line without halting unrelated commits.",
             more=(
@@ -174,7 +183,7 @@ rendering = Section(
             "Sections render in creation order, and consecutive items of one kind form a single block.",
             more=(
                 "Sentences form a paragraph, points and questions a list, steps a numbered list, and principles a bold claim with numbered premises and `so`.",
-                "Commands form a bash block, `Code` a fenced block in its language, `Case`/`Rejected`/`Measure` tables, and guides or documents a situation routing table.",
+                "`Command` objects form a bash block, `Code` a fenced block in its language, `Case`/`Rejected`/`Measure` tables, and guides or documents a situation routing table.",
             ),
         ),
         Point(

@@ -185,20 +185,6 @@ class Principle(Element):
 
 
 @dataclasses.dataclass(frozen=True)
-class Command(Element):
-    """A shell command, written as it is run: a run of them is one code block."""
-
-    line: str
-
-    def shown(self, names):
-        return f"`{self.line}`"
-
-    @classmethod
-    def render_run(cls, run, whole):
-        return ["```bash", *(c.line for c in run), "```"]
-
-
-@dataclasses.dataclass(frozen=True)
 class Code(Element):
     """A block of code in its own language, written as the reader would write it: each element is one fenced block."""
 

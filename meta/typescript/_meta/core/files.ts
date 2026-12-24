@@ -51,6 +51,17 @@ export function isFile(relPath: string): boolean {
   }
 }
 
+/** Whether a word of a command line names a file inside the project. */
+export function isProjectFile(path: string): boolean {
+  return !pathMod.isAbsolute(path) && !path.split("/").includes("..") && isFile(path);
+}
+
+/** Whether a dotted Python module name is a module or package inside the project. */
+export function isProjectModule(name: string): boolean {
+  const path = name.replaceAll(".", "/");
+  return isProjectFile(`${path}.py`) || isDir(path);
+}
+
 /** Reads `relPath` under `ROOT` as UTF-8 text. */
 export function readText(relPath: string): string {
   return fs.readFileSync(pathMod.join(ROOT, relPath), "utf-8");

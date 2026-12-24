@@ -1,4 +1,4 @@
-from .._meta import ROOT, Concept, Module
+from .._meta import ROOT, Command, Concept, Module, help_problems
 from ..requirements import facts, product
 from ..requirements.features import engineering, governance, knowledge_system
 from . import constraints, decisions, strategies
@@ -19,6 +19,13 @@ class Part(Module):
             (len(p) for p in self.paths if path == p or path.startswith(p + "/")),
             default=0,
         )
+
+
+class Script(Command):
+    """A command of this repository, verified through its help."""
+
+    def check(self):
+        return help_problems(self)
 
 
 class Layer(Part):
@@ -74,6 +81,7 @@ schema = Layer(
         decisions.binding_and_show,
         decisions.document_warns_until_its_reason_is_its_own,
         decisions.three_pillar_governance,
+        decisions.commands_are_objects,
     ),
     satisfies=(
         knowledge_system.all_objects,
@@ -174,6 +182,11 @@ test_runner = Part(
         "`meta/test --write` records the current Python output, so read its diff: the expected files define the behaviour.",
     ),
 )
+meta_test = Script(
+    summary="Compares each implementation's output on the fixtures with the expected files.",
+    of=test_runner,
+    line="meta/test [--write] [--lang <language>] [<fixture>[/<case>]...]",
+)
 updater = Part(
     summary="Copies the current meta-code in each project's language into the projects named, runs their check, and says what changed.",
     paths=("meta/update",),
@@ -181,6 +194,12 @@ updater = Part(
     depends_on=(runner,),
     because=(decisions.plain_overwrite,),
     satisfies=(knowledge_system.own_language,),
+)
+
+meta_update = Script(
+    summary="Copies the meta-code into projects and runs their check.",
+    of=updater,
+    line="meta/update <project-root>...",
 )
 
 guides = Part(

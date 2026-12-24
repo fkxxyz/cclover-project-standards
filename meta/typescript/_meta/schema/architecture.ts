@@ -14,10 +14,11 @@ import {
   registerClass,
   resolve,
   type Ref,
+  type RunKind,
 } from "../core/model.ts";
 import { Rejected } from "../core/elements.ts";
-import { pathMod } from "../core/node.ts";
-import { currentGraph } from "../core/runtime.ts";
+import { cpMod, pathMod } from "../core/node.ts";
+import { ROOT, currentGraph, scanned } from "../core/runtime.ts";
 import { Criterion, Feature, Quality, Story } from "./requirements.ts";
 
 export type ReasonItem = Ref<KnowledgeObject>;
@@ -89,6 +90,85 @@ export abstract class Module extends CodeObject.with(
   }
 }
 registerClass(Module);
+
+/** What renders a run of commands among a section's items: one code block. */
+const COMMAND_BLOCK: RunKind = {
+  renderRun: (run) => ["```bash", ...(run as Command[]).map((c) => c.line), "```"],
+};
+
+/** What a module provides to be run. A guide or page cites it where it would write the command. */
+export abstract class Command extends CodeObject.with(
+  {
+    of: field<Ref<Module>>(),
+    line: field<string>(), // as it is typed, each placeholder written `<name>`
+  },
+  { relations: { of: COMPOSITION } },
+) {
+  static override question = "Which command does a module provide, and how is it typed?";
+  static override chapter = [5];
+
+  override tag(): string {
+    return this.line;
+  }
+
+  override cite(_whole: KnowledgeObject): string {
+    return `\`${this.line}\``;
+  }
+
+  override runKind(): RunKind {
+    return COMMAND_BLOCK;
+  }
+}
+registerClass(Command);
+
+/** The `--flag` names a command line carries, each once. */
+export function flagsOf(text: string): string[] {
+  return [...new Set(text.match(/(?<![\p{L}\p{N}_-])--[A-Za-z0-9][A-Za-z0-9_-]*/gu) ?? [])];
+}
+
+/** A command line's words up to its first flag, placeholder or optional part: what every use of it starts with.
+ * The `-m` that gives Python its module is part of the program, not a flag. */
+export function leadingWords(line: string): string[] {
+  const words = line.split(/\s+/).filter(Boolean);
+  const isModule = (w: string, i: number) => i === 1 && w === "-m" && /^python3?$/.test(words[0]!);
+  const end = words.findIndex((w, i) => !isModule(w, i) && (w.startsWith("-") || w.startsWith("[") || w.includes("<")));
+  return end < 0 ? words : words.slice(0, end);
+}
+
+/** [exit status, output] of the words run with `--help` in the project's root, or why there is none. */
+function helpOf(words: readonly string[]): [number | null, string] | string {
+  const done = cpMod.spawnSync(words[0]!, [...words.slice(1), "--help"], {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf-8",
+    timeout: 10_000,
+  });
+  if (done.error) return done.error.code === "ETIMEDOUT" ? "did not end within 10 s" : "cannot run";
+  return [done.status, done.stdout + done.stderr];
+}
+
+/** Why the command's help does not show the command as written, for a `Command` subclass's `check`.
+ *
+ * It runs the line's leading words with `--help`, so call it only for a program that answers `--help` by printing:
+ * one that ignores the flag would really run.
+ */
+export function helpProblems(command: Command): string[] {
+  const line = command.line;
+  const words = leadingWords(line);
+  if (!words.length) return [`\`${line}\` starts with no program to run`];
+  const found = scanned(`help\0${words.join("\0")}`, () => helpOf(words));
+  const asked = `\`${words.join(" ")} --help\``;
+  if (typeof found === "string") return [`${asked} ${found}, so \`${line}\` is not verified`];
+  const [status, output] = found;
+  if (status !== 0) {
+    const ended = status === null ? "was killed" : `exits ${status}`;
+    return [`${asked} ${ended}, so \`${line}\` is not verified`];
+  }
+  const shown = flagsOf(output);
+  return flagsOf(line)
+    .filter((flag) => !shown.includes(flag))
+    .map((flag) => `${asked} names no \`${flag}\`, which \`${line}\` uses`);
+}
 
 export class Scenario extends KnowledgeObject.with(
   {

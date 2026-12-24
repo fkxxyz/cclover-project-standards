@@ -1,0 +1,54 @@
+# Stocking
+
+Read when: An agent is about to count stock.
+
+How to count stock.
+
+## Counting
+
+```bash
+bin/shop list [--json] <shelf>
+bin/shop list --page <n>
+```
+
+```bash
+git status
+bin/shop list --json top
+bin/shop count all
+```
+
+- **Drop a shelf with `bin/shop delete <shelf>`.** (`bin/shop remove <shelf>`)
+- **Never add with `bin/shop list --all`.**
+- **Check with `python -m knowledge check --strict` or `python3 -m knowledge rendr`.**
+- **Read `python -m knowledge guide <name>` and `bin/shop add` first.**
+
+```bash
+bin/shop add --force <item>
+bin/absent run
+```
+
+## Elsewhere
+
+```bash
+npm run build
+python -m tool sync
+node bin/job.js sync
+git filter-repo
+python -m pip install <package>
+python -m tool stats --wide
+```
+
+```bash
+npm install
+npm run tset
+git status
+git filter-branch --all
+python -m pip freeze
+python -m tool gone
+node bin/job.js gone
+bin/shop list top | grep --color a
+bin/shop list top && echo --done
+bin/shop list top; rm --force a
+bin/shop list top  # --old
+cd bin && bin/shop gone
+```

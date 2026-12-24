@@ -72,6 +72,20 @@ def _scan_files() -> list[str]:
     return files
 
 
+def is_project_file(path: str) -> bool:
+    """Whether a word of a command line names a file inside the project."""
+    parts = Path(path).parts
+    return (
+        not Path(path).is_absolute() and ".." not in parts and (ROOT / path).is_file()
+    )
+
+
+def is_project_module(name: str) -> bool:
+    """Whether a dotted Python module name is a module or package inside the project."""
+    path = name.replace(".", "/")
+    return is_project_file(f"{path}.py") or (ROOT / path).is_dir()
+
+
 def relative_path(filename: str) -> str:
     try:
         return Path(filename).resolve().relative_to(ROOT).as_posix()

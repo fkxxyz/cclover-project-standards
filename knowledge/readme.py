@@ -1,6 +1,6 @@
 """README.md, the public repository's front page: a page, because a person reads it without an agent session."""
 
-from ._meta import Command, Page, Section
+from ._meta import Code, Page, Section
 from . import skill
 from .requirements import users
 
@@ -29,9 +29,12 @@ install = Section(
     summary="Install",
     items=(
         "Any agent that discovers skills as `<skills-dir>/<name>/SKILL.md` can use it, and reading its guides needs Python 3.11 or later:",
-        Command("git clone https://github.com/fkxxyz/cclover-project-standards"),
-        Command(
-            'ln -s "$PWD/cclover-project-standards" ~/.agents/skills/cclover-project-standards'
+        Code(
+            "bash",
+            (
+                "git clone https://github.com/fkxxyz/cclover-project-standards",
+                'ln -s "$PWD/cclover-project-standards" ~/.agents/skills/cclover-project-standards',
+            ),
         ),
         "A project's own `guide <name>` command finds these guides under `~/.agents/skills` or `~/.claude/skills`, or where `CCLOVER_STANDARDS` points.",
         "A session then loads it whenever a task touches a project.",

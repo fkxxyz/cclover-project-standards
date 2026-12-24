@@ -23,6 +23,12 @@ TARGETS = (
     ("typescript", "index.ts", ["node", "knowledge/main.ts", "check"]),
 )
 
+if "--help" in sys.argv[1:]:
+    print(__doc__, end="")
+    sys.exit(0)
+if any(arg.startswith("-") for arg in sys.argv[1:]):
+    sys.exit(f"unknown option\n{__doc__}")
+
 for root in map(Path, sys.argv[1:] or sys.exit(__doc__)):
     matched = False
     for language, entry, cmd in TARGETS:

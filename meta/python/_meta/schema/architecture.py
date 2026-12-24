@@ -1,5 +1,7 @@
 """The software architecture: constraints, actors, strategies, modules and what else arc42 asks for."""
 
+import re
+import subprocess
 from pathlib import Path
 
 from ..core.elements import Rejected
@@ -15,7 +17,7 @@ from ..core.model import (
     many,
     resolve,
 )
-from ..core.runtime import current_graph
+from ..core.runtime import ROOT, current_graph, scanned
 from .requirements import Criterion, Feature, Quality, Story
 
 
@@ -74,6 +76,98 @@ class Module(CodeObject):
         specific. A class that names paths overrides this; `where` answers with the module that claims a path most.
         """
         return 0
+
+
+class _CommandBlock:
+    """What renders a run of commands among a section's items: one code block."""
+
+    @staticmethod
+    def render_run(run, whole):
+        return ["```bash", *(c.line for c in run), "```"]
+
+
+class Command(CodeObject):
+    """What a module provides to be run. A guide or page cites it where it would write the command."""
+
+    question = "Which command does a module provide, and how is it typed?"
+    chapter = (5,)
+    relations = {"of": COMPOSITION}
+    of: "Module"
+    line: str  # as it is typed, each placeholder written `<name>`
+
+    def tag(self):
+        return self.line
+
+    def cite(self, whole):
+        return f"`{self.line}`"
+
+    def run_kind(self):
+        return _CommandBlock
+
+
+def flags_of(text: str) -> list[str]:
+    """The `--flag` names a command line carries, each once."""
+    return list(
+        dict.fromkeys(re.findall(r"(?<![\w-])--[A-Za-z0-9][\w-]*", text, re.ASCII))
+    )
+
+
+def leading_words(line: str) -> list[str]:
+    """A command line's words up to its first flag, placeholder or optional part: what every use of it starts with.
+    The `-m` that gives Python its module is part of the program, not a flag.
+    """
+    words = []
+    for word in line.split():
+        module = word == "-m" and words in (["python"], ["python3"])
+        if not module and word.startswith(("-", "[")) or "<" in word:
+            break
+        words.append(word)
+    return words
+
+
+def _help_of(words: tuple):
+    """(exit status, output) of the words run with `--help` in the project's root, or why there is none."""
+    try:
+        done = subprocess.run(
+            [*words, "--help"],
+            cwd=ROOT,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=10,
+        )
+    except subprocess.TimeoutExpired:
+        return "did not end within 10 s"
+    except OSError:
+        return "cannot run"
+    return done.returncode, done.stdout + done.stderr
+
+
+def help_problems(command: Command) -> list[str]:
+    """Why the command's help does not show the command as written, for a `Command` subclass's `check`.
+
+    It runs the line's leading words with `--help`, so call it only for a program that answers `--help` by printing:
+    one that ignores the flag would really run.
+    """
+    line = command.line
+    words = tuple(leading_words(line))
+    if not words:
+        return [f"`{line}` starts with no program to run"]
+    found = scanned(("help", words), lambda: _help_of(words))
+    asked = f"`{' '.join(words)} --help`"
+    if isinstance(found, str):
+        return [f"{asked} {found}, so `{line}` is not verified"]
+    status, output = found
+    if status != 0:
+        ended = f"exits {status}" if status > 0 else "was killed"
+        return [f"{asked} {ended}, so `{line}` is not verified"]
+    shown = flags_of(output)
+    return [
+        f"{asked} names no `{flag}`, which `{line}` uses"
+        for flag in flags_of(line)
+        if flag not in shown
+    ]
 
 
 class Scenario(KnowledgeObject):

@@ -24,6 +24,10 @@ write = False
 chosen_langs: list[str] = []
 selectors: list[str] = []
 
+if "--help" in raw_args:
+    print(__doc__, end="")
+    sys.exit(0)
+
 i = 0
 while i < len(raw_args):
     arg = raw_args[i]

@@ -1,4 +1,4 @@
-import { Code, Command, Document, Page, Point, Principle, Section } from "../_meta/index.ts";
+import { Code, Document, Page, Point, Principle, Section } from "../_meta/index.ts";
 import { told_read } from "../needs.ts";
 import * as facts from "./facts.ts";
 import * as working from "./working.ts";
@@ -37,8 +37,7 @@ export const read = new Section({
   items: [
     () => working.working,
     notes,
-    new Command("git clone https://example.com/project"),
-    new Command("python -m knowledge guide working"),
+    new Code("bash", ["git clone https://example.com/project", "python -m knowledge guide working"]),
     new Code("python", ["import knowledge", "knowledge.render()"]),
   ],
 });

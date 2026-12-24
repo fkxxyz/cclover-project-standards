@@ -7,7 +7,7 @@
 
 export { evaluate } from "./checks/evaluate.ts";
 export { importError, load, main } from "./cli.ts";
-export { Case, Code, Command, Measure, Point, Principle, Question, Rejected, Step } from "./core/elements.ts";
+export { Case, Code, Measure, Point, Principle, Question, Rejected, Step } from "./core/elements.ts";
 export { field, type FieldSpec, type SchemaRecord } from "./core/fields.ts";
 export { globMatch, isDir, isFile, pathExists, projectFiles, readText, relativePath } from "./core/files.ts";
 export {
@@ -38,6 +38,7 @@ export { DirectoryFileLimit, FileLineLimit } from "./rules/limits.ts";
 export { Oversize } from "./rules/whitelist.ts";
 export {
   Actor,
+  Command,
   Concept,
   Constraint,
   Debt,
@@ -49,6 +50,7 @@ export {
   Scenario,
   Strategy,
   Term,
+  helpProblems,
 } from "./schema/architecture.ts";
 export { BRIEFING_RULE, Anchor, Document, Generated, Guide, Page, Section, guideName } from "./schema/documents.ts";
 export { GovernanceKind, Placement, Rule, Standard } from "./schema/governance.ts";

@@ -13,7 +13,7 @@ from typing import cast
 from .checks.evaluate import evaluate
 from .core.files import relative_path
 from .core.model import KnowledgeObject, classes, estimate_tokens
-from .core.runtime import META, PACKAGE, ROOT, Project, activate
+from .core.runtime import COMMANDS, META, PACKAGE, ROOT, Project, activate
 from .graph import Graph
 from .schema.documents import (
     Generated,
@@ -104,14 +104,11 @@ def _standards_dir() -> Path | None:
     )
 
 
-_COMMANDS: dict = {}
-
-
 def _command(usage: str, does: str, arity: tuple = (0, 0)):
     """Registers a command: its usage, what it does in one sentence, and how many arguments it takes, beside its code."""
 
     def register(fn):
-        _COMMANDS[usage.split()[0] if usage else ""] = (usage, does, arity, fn)
+        COMMANDS[usage.split()[0] if usage else ""] = (usage, does, arity, fn)
         return fn
 
     return register
@@ -119,7 +116,7 @@ def _command(usage: str, does: str, arity: tuple = (0, 0)):
 
 def _help() -> str:
     return "\n".join(
-        f"{usage or '(none)'}: {does}" for usage, does, _, _ in _COMMANDS.values()
+        f"{usage or '(none)'}: {does}" for usage, does, _, _ in COMMANDS.values()
     )
 
 
@@ -324,7 +321,7 @@ def main(argv=None):
     cast(io.TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8")
     argv = sys.argv[1:] if argv is None else argv
     command, args = (argv[0] if argv else ""), argv[1:]
-    usage, _, (least, most), run = _COMMANDS.get(command, ("", "", (-1, -1), None))
+    usage, _, (least, most), run = COMMANDS.get(command, ("", "", (-1, -1), None))
     if run is None or not least <= len(args) <= most:
         raise SystemExit(f"unknown command or arguments; the commands are:\n{_help()}")
     try:

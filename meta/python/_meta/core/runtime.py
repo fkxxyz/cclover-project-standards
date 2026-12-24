@@ -52,6 +52,10 @@ class _Run:
 
 _run = _Run()
 
+COMMANDS: dict = (
+    {}
+)  # the knowledge system's own commands by name, each (usage, does, arity, function)
+
 
 def created() -> list:
     return _run.created

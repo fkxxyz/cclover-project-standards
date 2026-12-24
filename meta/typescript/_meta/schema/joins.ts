@@ -14,6 +14,7 @@ import {
 } from "../core/model.ts";
 import {
   Actor,
+  Command,
   Concept,
   Constraint,
   Debt,
@@ -71,6 +72,7 @@ export const JOINS: ReadonlyMap<Relation, ReadonlyArray<readonly [JoinSide, Join
       [Story, Feature],
       [Criterion, Story],
       [Section, [Guide, Page, Section]],
+      [Command, Module],
     ],
   ],
   [USE, [[Module, Module]]],

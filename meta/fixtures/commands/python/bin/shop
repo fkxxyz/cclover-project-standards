@@ -1,0 +1,11 @@
+#!/bin/sh
+# Prints help only. A second `list --help` from the same process fails, which shows identical invocations run once.
+case "$*" in
+  "list --help")
+    [ "$(cat list-seen 2>/dev/null)" = "$PPID" ] && exit 1
+    echo "$PPID" > list-seen
+    echo "usage: shop list [--json] [--page <n>] <shelf>" ;;
+  "add --help") echo "usage: shop add [--force-all] <item>" ;;
+  "version --help") echo "usage: shop version" ;;
+  *) exit 2 ;;
+esac

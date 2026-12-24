@@ -246,8 +246,8 @@ connected = Story(
     of=objects,
     user=users.user,
     situation=users.code_change,
-    want="The objects that describe code checked against the code that builds and runs, in the gate, each project deciding how.",
-    so_that="An agent that edits code after a search cannot leave knowledge describing a system that no longer exists.",
+    want="The objects that describe code, and every command an agent is told to run as part of its module, checked against what builds and runs, in the gate, each project deciding how.",
+    so_that="No knowledge is left describing a system that no longer exists, and no guide silently names a command that is gone.",
 )
 abstract_check = Criterion(
     summary="A class that describes code cannot be instantiated until the project implements its check.",
@@ -258,6 +258,24 @@ clean_passes = Criterion(
     summary="A knowledge package whose objects agree with the code passes check with exit zero.",
     of=connected,
     tests=(F + "clean/cases::check 0 check",),
+)
+commands_owned = Criterion(
+    summary="A command belongs to one module, which `where` and `area` list it under, is checked by the project, and fails when no guide or page cites it.",
+    of=connected,
+    tests=(
+        F + "commands/expected/check.txt::no guide or page cites it",
+        F + "commands/expected/area.txt::### Script",
+        F + "commands/expected/where.txt::bin/shop belongs to modules.shop",
+    ),
+)
+commands_current = Criterion(
+    summary="A written run of the project's programs or of a declared command family that no command matches, or with a flag it lacks, fails the check.",
+    of=connected,
+    tests=(
+        F + "commands/expected/check.txt::starts like no Command declared for it",
+        F + "commands/expected/check.txt::names no knowledge command",
+        F + "commands/cases::guide",
+    ),
 )
 extensible_warnings = Story(
     summary="Custom checks that warn without blocking",

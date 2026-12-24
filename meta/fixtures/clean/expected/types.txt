@@ -16,6 +16,10 @@ Circumstance [arc42 1]
 CodeObject (abstract)
   
   parameters: summary, text?  (? = optional)
+Command [arc42 5] (abstract)
+  Which command does a module provide, and how is it typed?
+  parameters: summary, text?, of, line  (? = optional)
+  relations: of (composition)
 Concept [arc42 8] (collect, reasoned by because, grounded)
   Which practice do many modules follow, and what does it require?
   parameters: summary, text?, rule, because, tests?  (? = optional)
@@ -181,9 +185,6 @@ Principle (element)
   A claim argued, not listed: `because` is the chain of premises that makes it hold, each following from the ones before, and `so` is what follows from it for the reader's action.
   parameters: claim, because?, so?, see?  (? = optional)
   relations: because (rests on), see (trace)
-Command (element)
-  A shell command, written as it is run: a run of them is one code block.
-  parameters: line  (? = optional)
 Code (element)
   A block of code in its own language, written as the reader would write it: each element is one fenced block.
   parameters: language, lines  (? = optional)
@@ -197,6 +198,7 @@ composition (relation)
   Story -> Feature
   Criterion -> Story
   Section -> Guide, Page, Section
+  Command -> Module
 use (relation)
   Module -> Module
 satisfy (relation)

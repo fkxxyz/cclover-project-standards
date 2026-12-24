@@ -134,10 +134,14 @@ elements = Section(
         ),
         Case(when="An option that was weighed and not taken", do="A `Rejected`"),
         Case(when="A measured value", do="A `Measure`, with its unit and method"),
-        Case(when="A command the reader runs as written", do="A `Command`"),
+        Case(
+            when="A command of the project that the reader runs",
+            do="A `Command` object of the module that provides it, placed or cited where it was written",
+            see=lambda: guides.schema.connected,
+        ),
         Case(
             when="A block of code in its own language, which the reader runs or reads",
-            do="A `Code`, with its language and its lines",
+            do="A `Code`, with its language and its lines; shell that is no command of the project is `bash`",
         ),
         Case(
             when="A list of what to read when",

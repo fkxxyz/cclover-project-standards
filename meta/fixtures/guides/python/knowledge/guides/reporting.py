@@ -1,6 +1,6 @@
 """A page: a file for a reader that cannot run a command. It cites the guide `working`, and is cited by it."""
 
-from .._meta import Code, Command, Document, Page, Point, Principle, Section
+from .._meta import Code, Document, Page, Point, Principle, Section
 from ..needs import told_read
 from . import facts, working
 
@@ -35,8 +35,7 @@ read = Section(
     items=(
         lambda: working.working,
         notes,
-        Command("git clone https://example.com/project"),
-        Command("python -m knowledge guide working"),
+        Code("bash", ("git clone https://example.com/project", "python -m knowledge guide working")),
         Code("python", ("import knowledge", "knowledge.render()")),
     ),
 )

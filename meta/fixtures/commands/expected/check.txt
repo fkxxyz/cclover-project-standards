@@ -1,0 +1,25 @@
+guides.counting: items[2].lines[2]: `bin/shop count all` runs `bin/shop` but starts like no Command declared for it: correct it, or declare it
+guides.counting: items[3].claim: `bin/shop delete <shelf>` runs `bin/shop` but starts like no Command declared for it: correct it, or declare it
+guides.counting: items[4].claim: `bin/shop list --all` uses `--all`, which no Command it matches has
+guides.counting: items[5].claim: `python -m knowledge check --strict` uses `--strict`, which no knowledge command takes
+guides.counting: items[5].claim: `python3 -m knowledge rendr` names no knowledge command `rendr`: `help` lists them
+guides.others: items[6].lines[1]: `npm run tset` runs `npm` but starts like no Command declared for it: correct it, or declare it
+guides.others: items[6].lines[5]: `python -m tool gone` runs `python -m tool` but starts like no Command declared for it: correct it, or declare it
+guides.others: items[6].lines[6]: `node bin/job.js gone` runs `node bin/job.js` but starts like no Command declared for it: correct it, or declare it
+modules.absent: `bin/absent run --help` cannot run, so `bin/absent run` is not verified
+modules.added: `bin/shop add --help` names no `--force`, which `bin/shop add --force <item>` uses
+modules.removed: `bin/shop remove --help` exits 2, so `bin/shop remove <shelf>` is not verified
+modules.version: no guide or page cites it: place it where the command is written, or delete it
+structure: arc42 chapter 2 has no object
+structure: arc42 chapter 3 has no object
+structure: arc42 chapter 4 has no object
+structure: arc42 chapter 6 has no object
+structure: arc42 chapter 7 has no object
+structure: arc42 chapter 8 has no object
+structure: arc42 chapter 9 has no object
+structure: arc42 chapter 10 has no object
+structure: arc42 chapter 11 has no object
+structure: arc42 chapter 12 has no object
+structure: governance kind layout has no object
+structure: governance kind workflow has no object
+structure: governance kind knowledge has no object

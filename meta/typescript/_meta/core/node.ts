@@ -25,6 +25,7 @@ interface MiniPath {
   readonly sep: string;
   dirname(p: string): string;
   basename(p: string, ext?: string): string;
+  isAbsolute(p: string): boolean;
   extname(p: string): string;
   join(...paths: string[]): string;
   relative(from: string, to: string): string;
@@ -40,13 +41,14 @@ interface MiniSpawnResult {
   readonly status: number | null;
   readonly stdout: string;
   readonly stderr: string;
+  readonly error?: { readonly code?: string };
 }
 
 interface MiniChildProcess {
   spawnSync(
     cmd: string,
     args: readonly string[],
-    opts: { cwd: string; encoding: "utf-8" },
+    opts: { cwd: string; encoding: "utf-8"; stdio?: readonly ("ignore" | "pipe")[]; timeout?: number },
   ): MiniSpawnResult;
 }
 

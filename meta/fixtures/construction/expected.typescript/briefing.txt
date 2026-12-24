@@ -1,2 +1,2 @@
 IMPORT ERROR, fix this first
-knowledge/commands.ts:3: TypeError: Command takes (line) positionally and the rest in one options object: 'line' is missing
+knowledge/snippets.ts:3: TypeError: Code takes (language, lines) positionally and the rest in one options object: 'language' is missing

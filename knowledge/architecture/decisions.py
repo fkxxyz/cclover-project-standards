@@ -83,7 +83,7 @@ code_in_its_language = Decision(
     summary="A guide or rendered page states a block of code in its own language as a `Code` element holding the language and the lines, rendered as one fenced block.",
     because=(knowledge_system.all_objects, facts.context_cost),
     options=(
-        "Writing code samples as `Command` lines, whose fence is always bash",
+        "Writing code samples as command lines, whose fence is always bash",
         "Keeping code samples only in hand-written documents",
     ),
     text=(
@@ -151,6 +151,19 @@ commands_beside_code = Decision(
     options=("A table of commands in the guide",),
     text=("A table beside the code is a copy that a change to a command forgets.",),
     tests=(F + "clean/expected/help.txt", F + "clean/expected/unknown.txt"),
+)
+commands_are_objects = Decision(
+    summary="A project command is a `Command` object of the module that provides it, and knowledge that writes a command differently fails the check.",
+    because=(knowledge_system.commands_owned, knowledge_system.commands_current),
+    options=(
+        "Free text in guides, which stays green after a command is renamed or a flag removed",
+        "The meta-code running every command with `--help` itself, where a program that ignores the flag would really run",
+    ),
+    text=(
+        "A project's `check` chooses `help_problems` for a program known to answer `--help`, or any other proof.",
+        "The knowledge system's own subcommands are read from the meta-code's registry, so they need no object.",
+    ),
+    tests=(F + "commands/expected/check.txt", F + "commands/expected/guide.txt"),
 )
 plain_overwrite = Decision(
     summary="Updating a project's meta-code is a plain overwrite, because the project's own classes and settings live in its own files.",

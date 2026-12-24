@@ -9,7 +9,6 @@ from .cli import import_error, load, main
 from .core.elements import (
     Case,
     Code,
-    Command,
     Measure,
     Point,
     Principle,
@@ -43,6 +42,7 @@ from .rules.limits import DirectoryFileLimit, FileLineLimit
 from .rules.whitelist import Oversize
 from .schema.architecture import (
     Actor,
+    Command,
     Concept,
     Constraint,
     Debt,
@@ -53,6 +53,7 @@ from .schema.architecture import (
     Scenario,
     Strategy,
     Term,
+    help_problems,
 )
 from .schema.documents import (
     BRIEFING_RULE,
@@ -157,6 +158,7 @@ __all__ = [
     "glob_match",
     "guide_name",
     "health",
+    "help_problems",
     "import_error",
     "load",
     "main",

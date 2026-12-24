@@ -61,6 +61,16 @@ interface Run {
 
 const run: Run = { graph: null, project: null, cache: null, created: [], classes: new Set() };
 
+/** The knowledge system's own commands by name; `cli.ts` fills it. */
+export const COMMANDS = new Map<string, CommandEntry>();
+
+export interface CommandEntry {
+  readonly usage: string;
+  readonly does: string;
+  readonly arity: readonly [number, number];
+  readonly run: (graph: any, project: Project, args: readonly string[]) => Promise<void> | void;
+}
+
 export function created(): any[] {
   return run.created;
 }

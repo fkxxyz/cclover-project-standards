@@ -14,6 +14,7 @@ from ..core.model import (
 )
 from .architecture import (
     Actor,
+    Command,
     Concept,
     Constraint,
     Debt,
@@ -62,6 +63,7 @@ JOINS: dict = {
         (Story, Feature),
         (Criterion, Story),
         (Section, (Guide, Page, Section)),
+        (Command, Module),
     ),
     USE: ((Module, Module),),
     SATISFY: ((Module, (Feature, Story, Quality)),),

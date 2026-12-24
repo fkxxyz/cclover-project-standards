@@ -1,2 +1,2 @@
 IMPORT ERROR, fix this first
-knowledge/commands.py:3: TypeError: Command.__init__() got an unexpected keyword argument 'shell'
+knowledge/snippets.py:3: TypeError: Code.__init__() got an unexpected keyword argument 'shell'

@@ -5,6 +5,7 @@ import threading
 from ..core.runtime import Project, evaluating
 from ..graph import Graph
 from .claims import claim_problems, requirement_problems, undelivered
+from .commands import command_problems
 from .completeness import completeness, where_budget_warnings
 from .reasons import own_reason, reason_structure, shared_reasons
 from .shape import (
@@ -35,7 +36,7 @@ def evaluate(
         found += reason_failed
         warned += shared_reasons(graph)
         for obj in graph.objs:
-            failed, noted = _object_problems(graph, obj, limit)
+            failed, noted = _object_problems(graph, project, obj, limit)
             found += failed
             warned += noted
         found += cycles(graph) + completeness(graph, project, size)
@@ -44,7 +45,7 @@ def evaluate(
 
 
 def _object_problems(
-    graph: Graph, obj, limit
+    graph: Graph, project: Project, obj, limit
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     name = graph.name_of[obj]
     found = [(name, p) for p in writing_problems(obj)]
@@ -57,6 +58,7 @@ def _object_problems(
         warned += [(name, w) for w in items]
     found += claim_problems(graph, obj)
     found += own_reason(graph, obj)
+    found += [(name, p) for p in command_problems(graph, project, obj)]
     if obj.collect and not graph.inn[obj]:
         found.append((name, "nothing references it, so it leaves (Git keeps it)"))
     return found, warned

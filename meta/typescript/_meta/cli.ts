@@ -5,7 +5,7 @@ import { pathExists, readText, relativePath, safeRealpath, toPosix } from "./cor
 import { Element } from "./core/element.ts";
 import { KnowledgeObject, classes, estimateTokens, registerClassChain } from "./core/model.ts";
 import { cpMod, fail, fs, osMod, pathMod, printLine, proc, urlMod } from "./core/node.ts";
-import { PACKAGE, Project, ROOT, activate, isMeta } from "./core/runtime.ts";
+import { COMMANDS, PACKAGE, Project, ROOT, activate, isMeta } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Graph } from "./graph.ts";
 import { Generated, Guide, guideName, unprintable } from "./schema/documents.ts";
@@ -103,15 +103,6 @@ function standardsDir(): string | null {
   }
   return null;
 }
-
-interface CommandEntry {
-  readonly usage: string;
-  readonly does: string;
-  readonly arity: readonly [number, number];
-  readonly run: (graph: Graph, project: Project, args: readonly string[]) => Promise<void> | void;
-}
-
-const COMMANDS = new Map<string, CommandEntry>();
 
 function registerCommand(
   usage: string,

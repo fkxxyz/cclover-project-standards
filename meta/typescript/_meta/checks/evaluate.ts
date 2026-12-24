@@ -1,6 +1,7 @@
 /** Runs every check, each object's own under a time limit. */
 
 import { claimProblems, requirementProblems, undelivered } from "./claims.ts";
+import { commandProblems } from "./commands.ts";
 import { completeness, whereBudgetWarnings } from "./completeness.ts";
 import { ownReason, reasonStructure, sharedReasons } from "./reasons.ts";
 import { cycles, dependencyProblems, joinProblems, namingProblems, unattached } from "./shape.ts";
@@ -31,7 +32,7 @@ export async function evaluate(
     found.push(...reasonFailed);
     warned.push(...sharedReasons(graph));
     for (const obj of graph.objs) {
-      const [failed, noted] = await objectProblems(graph, obj, limitSeconds);
+      const [failed, noted] = await objectProblems(graph, project, obj, limitSeconds);
       found.push(...failed);
       warned.push(...noted);
     }
@@ -44,6 +45,7 @@ export async function evaluate(
 
 async function objectProblems(
   graph: Graph,
+  project: Project,
   obj: KnowledgeObject,
   limitSeconds: number | null,
 ): Promise<[Array<[string, string]>, Array<[string, string]>]> {
@@ -56,6 +58,7 @@ async function objectProblems(
   for (const p of items) (raised ? found : warned).push([name, p]);
   found.push(...claimProblems(graph, obj));
   found.push(...ownReason(graph, obj));
+  for (const p of commandProblems(graph, project, obj)) found.push([name, p]);
   if ((obj.constructor as typeof KnowledgeObject).collect && !graph.inn.get(obj)?.length) {
     found.push([name, "nothing references it, so it leaves (Git keeps it)"]);
   }

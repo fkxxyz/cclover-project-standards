@@ -1,5 +1,6 @@
 from .._meta import Case, Guide, Point, Section, Step
 from .. import guides, skill
+from ..architecture import modules
 from ..requirements.features import engineering
 from ..requirements import product, users
 from . import objects, recording
@@ -105,6 +106,7 @@ briefing_breaks = Section(
         Case(
             when="It fails to run",
             do="Repair it as the first step of your task, fixing any meta-code fault in this skill and running its `meta/update` rather than patching the project's copy, or stop and put it to the user if that is not cheap",
+            see=(modules.meta_test, modules.meta_update),
         ),
         Case(
             when="It is false: it says what the code does not",

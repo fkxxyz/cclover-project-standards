@@ -1,0 +1,118 @@
+"""Commands stay owned and named truly: each is cited by a guide or page, and no knowledge string runs one differently."""
+
+import dataclasses
+import re
+
+from ..core.elements import Code
+from ..core.files import is_project_file, is_project_module
+from ..core.model import KnowledgeObject
+from ..core.runtime import COMMANDS, Project
+from ..graph import Graph
+from ..schema.architecture import Command, flags_of, leading_words
+from ..schema.documents import Guide, Page, Section
+
+_SPAN = re.compile(r"`([^`]+)`")
+_SEPARATOR = re.compile(r"\||&&|;|\s#")  # where a shell ends one command
+
+
+def command_problems(graph: Graph, project: Project, obj) -> list[str]:
+    """What is wrong with an object as a command, and with the commands its strings write."""
+    found = []
+    if isinstance(obj, Command) and not any(
+        isinstance(o, (Guide, Page, Section)) for o in graph.inn[obj]
+    ):
+        found.append(
+            "no guide or page cites it: place it where the command is written, or delete it"
+        )
+    declared = [o.line for o in graph.objs if isinstance(o, Command)]
+    for field in dataclasses.fields(obj):
+        for where, text, is_code in _written(getattr(obj, field.name), field.name):
+            for run in ([text.strip()] if is_code else []) + _SPAN.findall(text):
+                first = _SEPARATOR.split(run)[0].strip()
+                found += [
+                    f"{where}: {p}" for p in _run_problems(first, declared, project)
+                ]
+    return found
+
+
+def _written(value, field: str, code: bool = False):
+    """(path, string, whether it is a line of code) of every string in a field, skipping the objects it references."""
+    if isinstance(value, str):
+        yield field, value, code
+    elif isinstance(value, (list, tuple)):
+        for i, item in enumerate(value):
+            yield from _written(item, f"{field}[{i}]", code)
+    elif dataclasses.is_dataclass(value) and not isinstance(
+        value, (type, KnowledgeObject)
+    ):
+        for f in dataclasses.fields(value):
+            inner = isinstance(value, Code) and f.name == "lines"
+            yield from _written(getattr(value, f.name), f"{field}.{f.name}", inner)
+
+
+def _words(text: str) -> list[str]:
+    words = text.split()
+    if words and words[0] == "python3":
+        words[0] = "python"
+    return words
+
+
+def _program(words: list[str]) -> list[str]:
+    """What a command line runs: its first word, with the module or file an interpreter is given."""
+    if words[:2] == ["python", "-m"]:
+        return words[:3]
+    return words[:2] if words[0] == "node" else words[:1]
+
+
+def _is_own(program: list[str]) -> bool:
+    """Whether the program is the project's: its file, or a module or script of its own that an interpreter is given."""
+    if program[:2] == ["python", "-m"]:
+        return len(program) == 3 and is_project_module(program[2])
+    return is_project_file(program[-1])
+
+
+def _guarded(words: list[str], line: str) -> bool:
+    """Whether a run that matches no declared command must be one because of this one. Every run of the project's own
+    program must; of a program from outside, only one of the family the command names below the program itself.
+    """
+    declared = _words(line)
+    if not declared:
+        return False
+    program = _program(declared)
+    if _is_own(program):
+        return _program(words) == program
+    family = _words(" ".join(leading_words(line)))[:-1]
+    return len(family) > len(program) and words[: len(family)] == family
+
+
+def _run_problems(run: str, declared: list[str], project: Project) -> list[str]:
+    words = _words(run)
+    if not words:
+        return []
+    matching = [
+        line
+        for line in declared
+        if (lead := _words(" ".join(leading_words(line))))
+        and words[: len(lead)] == lead
+    ]
+    if matching:
+        known = {f for line in matching for f in flags_of(line)}
+        return [
+            f"`{run}` uses `{flag}`, which no Command it matches has"
+            for flag in flags_of(run)
+            if flag not in known
+        ]
+    own = _words(project.command)
+    if words[: len(own)] == own:
+        name = next(iter(words[len(own) :]), "")
+        if name and not name.startswith(("-", "<", "[")) and name not in COMMANDS:
+            return [f"`{run}` names no knowledge command `{name}`: `help` lists them"]
+        return [
+            f"`{run}` uses `{flag}`, which no knowledge command takes"
+            for flag in flags_of(run)
+        ]
+    if any(_guarded(words, line) for line in declared):
+        return [
+            f"`{run}` runs `{' '.join(_program(words))}` but starts like no Command declared for it: correct it, or declare it"
+        ]
+    return []

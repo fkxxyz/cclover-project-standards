@@ -254,31 +254,6 @@ export class Principle extends Element {
   }
 }
 
-const commandFields = {
-  line: field<string>(),
-};
-
-export interface Command extends InferProps<typeof commandFields> {}
-export class Command extends Element {
-  static {
-    Element.register(this);
-  }
-  static override readonly doc = "A shell command, written as it is run: a run of them is one code block.";
-  static override readonly ownSchema = commandFields;
-
-  constructor(line: string) {
-    super(line);
-  }
-
-  override shown(_names: Names): string {
-    return `\`${this.line}\``;
-  }
-
-  static renderRun(run: readonly unknown[], _whole: KnowledgeObject): string[] {
-    return ["```bash", ...(run as Command[]).map((c) => c.line), "```"];
-  }
-}
-
 const codeFields = {
   language: field<string>(),
   lines: field<readonly string[]>(),
