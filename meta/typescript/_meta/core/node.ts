@@ -44,7 +44,22 @@ interface MiniSpawnResult {
   readonly error?: { readonly code?: string };
 }
 
+interface MiniStream {
+  setEncoding(encoding: "utf-8"): MiniStream;
+  on(event: "data", listener: (chunk: string) => void): void;
+  destroy(): void;
+}
+
+interface MiniChild {
+  readonly stdout: MiniStream;
+  readonly stderr: MiniStream;
+  on(event: "error", listener: () => void): void;
+  on(event: "close", listener: (status: number | null) => void): void;
+  kill(signal: "SIGKILL"): void;
+}
+
 interface MiniChildProcess {
+  spawn(cmd: string, args: readonly string[], opts: { cwd: string; stdio: readonly ("ignore" | "pipe")[] }): MiniChild;
   spawnSync(
     cmd: string,
     args: readonly string[],

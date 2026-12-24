@@ -1,4 +1,4 @@
-from ._meta import Command, Module, help_problems
+from ._meta import Command, HelpCommand, Module
 from .needs import count
 
 
@@ -12,9 +12,10 @@ class Part(Module):
         return max((len(p) for p in self.paths if path == p or path.startswith(p + "/")), default=0)
 
 
-class Script(Command):
+class Script(HelpCommand):
     def check(self):
-        return help_problems(self)
+        own = ["removes without asking"] if " remove " in self.line else []
+        return super().check() + own
 
 
 shop = Part(summary="Runs the shop", paths=("bin",), satisfies=(count,))
@@ -23,7 +24,7 @@ listed = Script(summary="Lists a shelf", of=stock, line="bin/shop list [--json] 
 paged = Script(summary="Lists one page of stock", of=stock, line="bin/shop list --page <n>")
 removed = Script(summary="Removes a shelf", of=shop, line="bin/shop remove <shelf>")
 added = Script(summary="Adds stock", of=shop, line="bin/shop add --force <item>")
-version = Script(summary="Prints the version", of=shop, line="bin/shop version")
+version = HelpCommand(summary="Prints the version", of=shop, line="bin/shop version")
 absent = Script(summary="Runs what is not there", of=shop, line="bin/absent run")
 
 

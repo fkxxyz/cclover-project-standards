@@ -379,6 +379,14 @@ needs_delivered = Criterion(
         F + "unrenderable/expected/check.txt::no confirmed story",
     ),
 )
+builtin_reasons = Criterion(
+    summary="A project declares a rule of the meta-code with its parameters and exceptions alone and is not failed for giving no reason, while its own rule still needs one.",
+    of=traced,
+    tests=(
+        F + "reasons/expected/check.txt::own_lines",
+        F + "reasons/expected/show.txt::carried reason",
+    ),
+)
 criteria_verified = Criterion(
     summary="A criterion with no test or manual check fails the check.",
     of=traced,

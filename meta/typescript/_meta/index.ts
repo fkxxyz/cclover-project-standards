@@ -54,7 +54,7 @@ export {
   Scenario,
   Strategy,
   Term,
-  helpProblems,
+  HelpCommand,
 } from "./schema/architecture.ts";
 export { BRIEFING_RULE, Anchor, Document, Generated, Guide, Page, Section, guideName } from "./schema/documents.ts";
 export { GovernanceKind, Placement, Rule, Standard } from "./schema/governance.ts";

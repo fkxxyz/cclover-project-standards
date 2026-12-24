@@ -1,6 +1,12 @@
 import {
   Concept,
   Criterion,
+  DirectoryFileLimit,
+  EveryFileIsDocument,
+  EveryFileIsUsed,
+  EveryPathHasPart,
+  EveryTestIsReferenced,
+  FileLineLimit,
   Fact,
   Feature,
   Goal,
@@ -14,6 +20,8 @@ import {
   Story,
   User,
 } from "./_meta/index.ts";
+
+export class OwnLines extends FileLineLimit {}
 
 export class Area extends Module {
   override check() {
@@ -173,3 +181,10 @@ export const readme = new Page({
   title: "Reasons",
   summary: "Fixture readme",
 });
+export const lines = new FileLineLimit({ summary: "Code stays short", globs: ["**/*.py"] });
+export const entries = new DirectoryFileLimit({ summary: "Directories stay small" });
+export const documents = new EveryFileIsDocument({ summary: "Documents stay registered" });
+export const used_files = new EveryFileIsUsed({ summary: "Code stays used" });
+export const tests_named = new EveryTestIsReferenced({ summary: "Tests stay claimed", glob: "tests/**" });
+export const paths = new EveryPathHasPart({ summary: "Paths stay owned", exclude: ["README.md", "knowledge/**"] });
+export const own_lines = new OwnLines({ summary: "A project's own rule", globs: ["**/*.py"] });

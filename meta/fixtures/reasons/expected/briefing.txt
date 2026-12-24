@@ -24,6 +24,6 @@ Changing the shop stays cheap
 first layer: 375 of 2000 tokens
 
 ## Health
-18 failing: reasons.bad_when (2), reasons.doubled (1), reasons.loose (1), reasons.vague (1), structure (13). Run `check` for the details.
+15 failing: reasons.bad_when (2), reasons.doubled (1), reasons.loose (1), reasons.own_lines (1), reasons.vague (1), structure (9). Run `check` for the details.
 warning: reasons.broad: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: reasons.mechanism: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on

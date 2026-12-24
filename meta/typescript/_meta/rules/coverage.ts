@@ -65,6 +65,7 @@ export class EveryFileIsUsed extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
+  static carried_reason = "Code nothing reaches is still read, searched and maintained.";
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
 
   override check(): string[] {
@@ -92,6 +93,7 @@ export class EveryFileIsDocument extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
+  static carried_reason = "A document the knowledge does not name goes stale unnoticed and is still believed.";
   private _candidates(): string[] {
     return unregistered(many(this.glob));
   }
@@ -130,6 +132,7 @@ export class EveryTestIsReferenced extends Rule.with(
   {
   },
 ) {
+  static carried_reason = "A test no claim names proves nothing anyone can retire it by, so the suite only grows.";
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   _matches(): Set<string> {
     return new Set(projectFiles().filter((p) => globMatch(p, this.glob)));
@@ -197,6 +200,7 @@ export class EveryPathHasPart extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
+  static carried_reason = "A path no module owns is found by no one who asks what binds a change there.";
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
 
   override check(): string[] {

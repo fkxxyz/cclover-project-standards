@@ -29,6 +29,7 @@ export class FileLineLimit extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
+  static carried_reason = "A file that only grows costs every later reader more, until no one changes it safely.";
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   private _scan(): Array<[string, number]> {
     return scanned(this, () => this._count());
@@ -73,6 +74,7 @@ export class DirectoryFileLimit extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
+  static carried_reason = "A flat directory hides module boundaries and forces every reader to scan it all.";
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
   private _scan(): Array<[string, number]> {
     return scanned(this, () => this._count());

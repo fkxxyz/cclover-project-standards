@@ -14,6 +14,8 @@ def show(graph: Graph, obj: KnowledgeObject) -> list[str]:
     out = [f"## {graph.name_of[obj]} ({cls.__name__}{chapter})", obj.summary]
     if obj.tag():
         out.append(f"tag: {obj.tag()}")
+    if "carried_reason" in vars(cls):
+        out.append(f"carried reason: {vars(cls)['carried_reason']}")
     for f in dataclasses.fields(obj):
         if f.name == "summary":
             continue

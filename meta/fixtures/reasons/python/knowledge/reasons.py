@@ -1,6 +1,12 @@
 from ._meta import (
     Concept,
     Criterion,
+    DirectoryFileLimit,
+    EveryFileIsDocument,
+    EveryFileIsUsed,
+    EveryPathHasPart,
+    EveryTestIsReferenced,
+    FileLineLimit,
     Fact,
     Feature,
     Goal,
@@ -14,6 +20,10 @@ from ._meta import (
     Story,
     User,
 )
+
+
+class OwnLines(FileLineLimit):
+    pass
 
 
 class Area(Module):
@@ -127,3 +137,10 @@ area = Area(
     satisfies=(safe, rerun, cheap, broad, edit),
 )
 readme = Page(path="README.md", when=used, title="Reasons", summary="Fixture readme")
+lines = FileLineLimit(summary="Code stays short", globs=("**/*.py",))
+entries = DirectoryFileLimit(summary="Directories stay small")
+documents = EveryFileIsDocument(summary="Documents stay registered")
+used_files = EveryFileIsUsed(summary="Code stays used")
+tests_named = EveryTestIsReferenced(summary="Tests stay claimed", glob="tests/**")
+paths = EveryPathHasPart(summary="Paths stay owned", exclude=("README.md", "knowledge/**"))
+own_lines = OwnLines(summary="A project's own rule", globs=("**/*.py",))

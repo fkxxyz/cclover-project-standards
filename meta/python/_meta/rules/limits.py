@@ -16,6 +16,7 @@ class FileLineLimit(Rule):
     `Decision` says the size is right, and `Oversize(debt, lines)` carries a wrong size that may only shrink.
     """
 
+    carried_reason = "A file that only grows costs every later reader more, until no one changes it safely."
     class_kind = GovernanceKind.WORKFLOW
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     globs: tuple
@@ -67,6 +68,7 @@ class DirectoryFileLimit(Rule):
     """Tracked directories stay within `warn_files` direct entries warned and `max_files` maximum unless whitelisted
     with a `Decision` or `Debt`."""
 
+    carried_reason = "A flat directory hides module boundaries and forces every reader to scan it all."
     class_kind = GovernanceKind.LAYOUT
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     warn_files: int = 12

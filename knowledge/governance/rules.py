@@ -15,7 +15,7 @@ from .._meta import (
     tests_of,
 )
 from ..architecture import decisions, strategies
-from ..requirements.features import engineering, governance, knowledge_system
+from ..requirements.features import engineering, governance
 
 
 def _tree(directory: Path) -> dict:
@@ -126,7 +126,6 @@ copy_is_current = CopyIsCurrent(
 )
 every_path_has_part = EveryPathHasPart(
     summary="Every tracked top-level path belongs to a declared module.",
-    because=(knowledge_system.one_command,),
 )
 routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",
@@ -138,17 +137,14 @@ every_test_is_referenced = EveryFixtureCaseIsReferenced(
 )
 file_lines = FileLineLimit(
     summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
-    because=(engineering.file_lines_guarded, decisions.size_ratchet),
     globs=("**/*.py", "**/*.ts", "meta/test", "meta/update"),
     exclude=("knowledge/_meta/**", "meta/fixtures/**"),
 )
 directory_entries = DirectoryFileLimit(
     summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless whitelisted with a reason.",
-    because=(engineering.directory_entries_guarded, decisions.reasoned_whitelist),
     exclude=("meta/fixtures/**",),
 )
 every_doc = EveryFileIsDocument(
     summary="Every tracked or unignored Markdown file outside `Generated` is covered by a `Decision`- or `Debt`-backed `Document` or whitelist entry.",
-    because=(knowledge_system.unregistered_docs_fail, decisions.default_document_guard),
     whitelist={"meta/fixtures/**": decisions.fixtures_define},
 )

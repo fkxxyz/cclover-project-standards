@@ -9,6 +9,7 @@ guides.others: items[6].lines[6]: `node bin/job.js gone` runs `node bin/job.js` 
 modules.absent: `bin/absent run --help` cannot run, so `bin/absent run` is not verified
 modules.added: `bin/shop add --help` names no `--force`, which `bin/shop add --force <item>` uses
 modules.removed: `bin/shop remove --help` exits 2, so `bin/shop remove <shelf>` is not verified
+modules.removed: removes without asking
 modules.version: no guide or page cites it: place it where the command is written, or delete it
 structure: no module owns knowledge
 structure: no module owns list-seen

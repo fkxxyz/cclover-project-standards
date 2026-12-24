@@ -84,7 +84,6 @@ readme = Page(path="README.md", when=used, title="Limits", summary="Fixture read
 
 file_lines = FileLineLimit(
     summary="Python files stay bounded",
-    because=(goal, bounded),
     globs=("src/**/*.py",),
     whitelist={
         "src/decided.py": decided_long,
@@ -101,7 +100,6 @@ file_lines = FileLineLimit(
 )
 dir_entries = DirectoryFileLimit(
     summary="Directories stay bounded",
-    because=(bounded,),
     exclude=("knowledge/**",),
     whitelist={
         "flat_decided": decided_flat,
@@ -110,7 +108,6 @@ dir_entries = DirectoryFileLimit(
 )
 docs_guarded = EveryFileIsDocument(
     summary="Markdown files stay registered unless whitelisted with a reason",
-    because=(goal, bounded),
     whitelist={
         "excluded/**": decided_flat,
         "docs/decided.md": decided_long,
@@ -121,7 +118,6 @@ docs_guarded = EveryFileIsDocument(
 )
 paths_guarded = EveryPathHasPart(
     summary="Tracked top-level paths belong to a module",
-    because=(bounded,),
     exclude=("knowledge/**", "README.md", "docs/**", "excluded/**", "flat_soft/**"),
     whitelist={
         "flat_decided": decided_flat,

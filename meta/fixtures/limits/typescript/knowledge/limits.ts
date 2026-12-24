@@ -138,7 +138,6 @@ export const readme = new Page({
 
 export const file_lines = new FileLineLimit({
   summary: "Python files stay bounded",
-  because: [goal, bounded],
   globs: ["src/**/*.py"],
   whitelist: {
     "src/decided.py": decided_long,
@@ -155,7 +154,6 @@ export const file_lines = new FileLineLimit({
 });
 export const dir_entries = new DirectoryFileLimit({
   summary: "Directories stay bounded",
-  because: [bounded],
   exclude: ["knowledge/**"],
   whitelist: {
     flat_decided: decided_flat,
@@ -164,7 +162,6 @@ export const dir_entries = new DirectoryFileLimit({
 });
 export const docs_guarded = new EveryFileIsDocument({
   summary: "Markdown files stay registered unless whitelisted with a reason",
-  because: [goal, bounded],
   whitelist: {
     "excluded/**": decided_flat,
     "docs/decided.md": decided_long,
@@ -175,7 +172,6 @@ export const docs_guarded = new EveryFileIsDocument({
 });
 export const paths_guarded = new EveryPathHasPart({
   summary: "Tracked top-level paths belong to a module",
-  because: [bounded],
   exclude: ["knowledge/**", "README.md", "docs/**", "excluded/**", "flat_soft/**"],
   whitelist: {
     flat_decided: decided_flat,

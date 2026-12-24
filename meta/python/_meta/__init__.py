@@ -58,7 +58,7 @@ from .schema.architecture import (
     Scenario,
     Strategy,
     Term,
-    help_problems,
+    HelpCommand,
 )
 from .schema.documents import (
     BRIEFING_RULE,
@@ -93,6 +93,7 @@ from .views.inspect import show
 report_import_errors()
 
 __all__ = [
+    "HelpCommand",
     "APPLIES_TO",
     "Actor",
     "Agent",
@@ -166,7 +167,6 @@ __all__ = [
     "glob_match",
     "guide_name",
     "health",
-    "help_problems",
     "import_error",
     "load",
     "main",

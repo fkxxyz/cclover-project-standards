@@ -10,6 +10,7 @@ import { KnowledgeObject } from "../core/model.ts";
 import { Project, evaluating } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
+import { HelpCommand, runHelpTogether } from "../schema/architecture.ts";
 
 /** [failures, sorted warnings] of the whole graph, giving each `check()` and `warn()` `limitSeconds`. */
 export async function evaluate(
@@ -30,6 +31,7 @@ export async function evaluate(
     ];
     const [reasonFailed, warned] = reasonStructure(graph, project);
     found.push(...reasonFailed, ...sharedReasons(graph));
+    await runHelpTogether(graph.objs.filter((o): o is HelpCommand => o instanceof HelpCommand), limitSeconds);
     for (const obj of graph.objs) {
       const [failed, noted] = await objectProblems(graph, project, obj, limitSeconds);
       found.push(...failed);

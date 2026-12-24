@@ -4,6 +4,7 @@ import threading
 
 from ..core.runtime import Project, evaluating
 from ..graph import Graph
+from ..schema.architecture import HelpCommand, run_help_together
 from .claims import claim_problems, requirement_problems, undelivered
 from .commands import command_problems
 from .completeness import completeness, where_budget_warnings
@@ -34,6 +35,7 @@ def evaluate(
         )
         reason_failed, warned = reason_structure(graph, project)
         found += reason_failed + shared_reasons(graph)
+        run_help_together([o for o in graph.objs if isinstance(o, HelpCommand)], limit)
         for obj in graph.objs:
             failed, noted = _object_problems(graph, project, obj, limit)
             found += failed
@@ -64,6 +66,7 @@ def _object_problems(
 
 
 def _call_within(obj, method: str, limit) -> tuple[list[str], bool]:
+
     def call():
         try:
             return list(getattr(obj, method)()), False

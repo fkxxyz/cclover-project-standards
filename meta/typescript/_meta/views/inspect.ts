@@ -12,6 +12,9 @@ export function show(graph: Graph, obj: KnowledgeObject): string[] {
   const chapter = cls.chapter.length ? `, arc42 ${cls.chapter.join(", ")}` : "";
   const out: string[] = [`## ${graph.nameOf.get(obj)} (${cls.name}${chapter})`, obj.summary];
   if (obj.tag()) out.push(`tag: ${obj.tag()}`);
+  if (Object.hasOwn(obj.constructor, "carried_reason")) {
+    out.push(`carried reason: ${(obj.constructor as unknown as { carried_reason: string }).carried_reason}`);
+  }
   const schema = schemaOf(cls);
   const rec = obj as unknown as Record<string, unknown>;
   for (const fieldName of Object.keys(schema)) {

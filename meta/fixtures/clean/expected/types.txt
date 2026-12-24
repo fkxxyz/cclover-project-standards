@@ -99,6 +99,10 @@ Guide (reasoned by serves, grounded, anywhere)
   What must an agent do at one moment of a task, and why?
   parameters: summary, text?, title, when, why?, serves?  (? = optional)
   relations: when (applies to), why (rests on), serves (rests on)
+HelpCommand [arc42 5]
+  Which command does a module provide, and how is it typed?
+  parameters: summary, text?, of, line  (? = optional)
+  relations: of (composition)
 Module [arc42 5] (acyclic, abstract)
   What is this part of the system responsible for? (the summary)
   parameters: summary, text?, parent?, depends_on?, because?, satisfies?, entries?  (? = optional)

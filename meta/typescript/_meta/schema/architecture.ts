@@ -158,27 +158,67 @@ function helpOf(words: readonly string[]): [number | null, string] | string {
   return [done.status, done.stdout + done.stderr];
 }
 
-/** Why the command's help does not show the command as written, for a `Command` subclass's `check`.
- *
- * It runs the line's leading words with `--help`, so call it only for a program that answers `--help` by printing:
- * one that ignores the flag would really run.
- */
-export function helpProblems(command: Command): string[] {
-  const line = command.line;
-  const words = leadingWords(line);
-  if (!words.length) return [`\`${line}\` starts with no program to run`];
-  const found = scanned(`help\0${words.join("\0")}`, () => helpOf(words));
-  const asked = `\`${words.join(" ")} --help\``;
-  if (typeof found === "string") return [`${asked} ${found}, so \`${line}\` is not verified`];
-  const [status, output] = found;
-  if (status !== 0) {
-    const ended = status === null ? "was killed" : `exits ${status}`;
-    return [`${asked} ${ended}, so \`${line}\` is not verified`];
+/** `helpOf` without blocking: [exit status, output] of a run that succeeds within the timeout, or else null. */
+function helpAside(words: readonly string[], timeout: number): Promise<[number, string] | null> {
+  return new Promise((done) => {
+    const child = cpMod.spawn(words[0]!, [...words.slice(1), "--help"], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    let err = "";
+    const end = (found: [number, string] | null) => {
+      clearTimeout(timer);
+      done(found);
+    };
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      child.stdout.destroy();
+      child.stderr.destroy();
+      end(null);
+    }, timeout);
+    child.stdout.setEncoding("utf-8").on("data", (chunk) => (out += chunk));
+    child.stderr.setEncoding("utf-8").on("data", (chunk) => (err += chunk));
+    child.on("error", () => end(null));
+    child.on("close", (status) => end(status === 0 ? [0, out + err] : null));
+  });
+}
+
+/** A command verified through its help: the line's leading words run with `--help`, so declare one only for a program
+ * that answers `--help` by printing, as one that ignores the flag would really run. A subclass may check more. */
+export class HelpCommand extends Command {
+  override check(): string[] {
+    const line = this.line;
+    const words = leadingWords(line);
+    if (!words.length) return [`\`${line}\` starts with no program to run`];
+    const found = scanned(`help\0${words.join("\0")}`, () => helpOf(words));
+    const asked = `\`${words.join(" ")} --help\``;
+    if (typeof found === "string") return [`${asked} ${found}, so \`${line}\` is not verified`];
+    const [status, output] = found;
+    if (status !== 0) {
+      const ended = status === null ? "was killed" : `exits ${status}`;
+      return [`${asked} ${ended}, so \`${line}\` is not verified`];
+    }
+    const shown = flagsOf(output);
+    return flagsOf(line)
+      .filter((flag) => !shown.includes(flag))
+      .map((flag) => `${asked} names no \`${flag}\`, which \`${line}\` uses`);
   }
-  const shown = flagsOf(output);
-  return flagsOf(line)
-    .filter((flag) => !shown.includes(flag))
-    .map((flag) => `${asked} names no \`${flag}\`, which \`${line}\` uses`);
+}
+registerClass(HelpCommand);
+
+/** A head start on their checks: runs the helps at once and keeps only those that succeeded within the limit. Any other
+ * runs again inside its check, alone, so that load fails no slow help. */
+export async function runHelpTogether(commands: readonly HelpCommand[], limitSeconds: number | null): Promise<void> {
+  const timeout = Math.min(10, limitSeconds ?? 10) * 1000;
+  const asked = new Map(commands.map((c) => leadingWords(c.line)).map((words) => [words.join("\0"), words]));
+  asked.delete("");
+  const queue = [...asked];
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [key, words] = next;
+      const found = await helpAside(words, timeout);
+      if (found) scanned(`help\0${key}`, () => found);
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
 }
 
 export class Scenario extends KnowledgeObject.with(

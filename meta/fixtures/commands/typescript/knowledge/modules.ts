@@ -1,4 +1,4 @@
-import { Command, Module, field, helpProblems } from "./_meta/index.ts";
+import { Command, HelpCommand, Module, field } from "./_meta/index.ts";
 import { count } from "./needs.ts";
 
 export class Part extends Module.with({
@@ -17,9 +17,10 @@ export class Part extends Module.with({
   }
 }
 
-export class Script extends Command {
+export class Script extends HelpCommand {
   override check() {
-    return helpProblems(this);
+    const own = this.line.includes(" remove ") ? ["removes without asking"] : [];
+    return [...super.check(), ...own];
   }
 }
 
@@ -29,7 +30,7 @@ export const listed = new Script({ summary: "Lists a shelf", of: stock, line: "b
 export const paged = new Script({ summary: "Lists one page of stock", of: stock, line: "bin/shop list --page <n>" });
 export const removed = new Script({ summary: "Removes a shelf", of: shop, line: "bin/shop remove <shelf>" });
 export const added = new Script({ summary: "Adds stock", of: shop, line: "bin/shop add --force <item>" });
-export const version = new Script({ summary: "Prints the version", of: shop, line: "bin/shop version" });
+export const version = new HelpCommand({ summary: "Prints the version", of: shop, line: "bin/shop version" });
 export const absent = new Script({ summary: "Runs what is not there", of: shop, line: "bin/absent run" });
 
 export class Tool extends Command {

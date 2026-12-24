@@ -162,7 +162,7 @@ commands_are_objects = Decision(
         "The meta-code running every command with `--help` itself, where a program that ignores the flag would really run",
     ),
     text=(
-        "A project's `check` chooses `help_problems` for a program known to answer `--help`, or any other proof.",
+        "A project declares a `HelpCommand` for a program known to answer `--help`, or checks a `Command` otherwise; declared helps run at once, and all but a timely success runs again alone.",
         "The knowledge system's own subcommands are read from the meta-code's registry, so they need no object.",
     ),
     tests=(F + "commands/expected/check.txt", F + "commands/expected/guide.txt"),
@@ -423,12 +423,12 @@ used_from_declared_entries = Decision(
     ),
 )
 requirements_ground = Decision(
-    summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in.",
-    because=(knowledge_system.traced, governance.reasons),
+    summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in, save what a meta-code rule class carries for itself.",
+    because=(knowledge_system.builtin_reasons, governance.reasons),
     options=(
         "Accepting any object, or an explicit `Unknown`, as a reason, which let work be built for nobody and pass",
         "Letting an unconfirmed requirement ground a choice, which invites an agent facing a failing check to invent one",
-        "A rule class giving its instances one reason, which grounds every instance without naming who needs it",
+        "A project's rule class giving its instances one reason, which grounds every instance without naming who needs it",
     ),
     text=(
         "A goal or a fact says why something could matter, not who wants what, so a chain ends only at a requirement someone confirmed.",

@@ -3,8 +3,7 @@ reasons.loose: names reasons.fast and its part reasons.safe: drop reasons.fast
 reasons.vague: names reasons.fast, which is refined into reasons.rerun, reasons.safe: name the part it rests on
 reasons.bad_when: when[0]: holds a plain value, which prints as no sentence: write a string or name an object
 reasons.bad_when: `when` names no situation, user or agent
-structure: no module owns README.md
-structure: no module owns knowledge
+reasons.own_lines: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object
@@ -13,8 +12,6 @@ structure: arc42 chapter 7 has no object
 structure: arc42 chapter 9 has no object
 structure: arc42 chapter 11 has no object
 structure: arc42 chapter 12 has no object
-structure: governance kind layout has no object
-structure: governance kind workflow has no object
 structure: governance kind knowledge has no object
 warning: reasons.broad: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: reasons.mechanism: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on

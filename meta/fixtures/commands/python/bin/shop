@@ -1,11 +1,29 @@
 #!/bin/sh
 # Prints help only. A second `list --help` from the same process fails, which shows identical invocations run once.
+# `add --help` and `version --help` succeed only while both run, which shows they run at the same time, and
+# `list --help` fails until both have, as a help that fails under load: it passes only when run again alone.
+meet() {
+  here=$(dirname "$0")
+  wait_for() {
+    n=0
+    while [ ! -e "$1" ]; do
+      n=$((n + 1))
+      [ "$n" -gt 100 ] && exit 1
+      sleep 0.02
+    done
+  }
+  : > "$here/.met-$1"
+  wait_for "$here/.met-$2"
+  : > "$here/.saw-$1"
+  wait_for "$here/.saw-$2"
+}
 case "$*" in
   "list --help")
+    [ -e "$(dirname "$0")/.saw-add" ] && [ -e "$(dirname "$0")/.saw-version" ] || exit 1
     [ "$(cat list-seen 2>/dev/null)" = "$PPID" ] && exit 1
     echo "$PPID" > list-seen
     echo "usage: shop list [--json] [--page <n>] <shelf>" ;;
-  "add --help") echo "usage: shop add [--force-all] <item>" ;;
-  "version --help") echo "usage: shop version" ;;
+  "add --help") meet add version; echo "usage: shop add [--force-all] <item>" ;;
+  "version --help") meet version add; echo "usage: shop version" ;;
   *) exit 2 ;;
 esac
