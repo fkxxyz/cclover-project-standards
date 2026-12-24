@@ -87,6 +87,7 @@ upkeep = Feature(
         control.knowledge_true,
         control.reasons_given,
         control.learning_kept,
+        control.knowledge_lean,
         control.machine_apart,
     ),
 )
@@ -163,7 +164,7 @@ own_check = Criterion(
 reports = Feature(
     summary="Reports that show loss of control as it happens",
     serves=(product.maintainable,),
-    qualities=(control.choices_surfaced,),
+    qualities=(control.losses_seen,),
 )
 debts_reported = Story(
     summary="Debt and knowledge problems in every report",

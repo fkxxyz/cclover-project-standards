@@ -14,6 +14,7 @@ briefing = Feature(
         product.briefing_read_whole,
         product.fast_briefing,
         control.found_directly,
+        control.agents_guided,
     ),
     excludes=(
         "Listing every object: the first layer names the dimensions to look objects up by.",

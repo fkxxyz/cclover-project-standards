@@ -10,7 +10,7 @@ F = "meta/fixtures/"
 coding = Feature(
     summary="Design before code",
     serves=(product.maintainable,),
-    qualities=(control.designed_first, control.bounded),
+    qualities=(control.designed_first, control.usable_through, control.bounded),
 )
 design_first = Story(
     summary="Designed as its architect",
@@ -152,6 +152,7 @@ three_layers_covered = Criterion(
 repair = Feature(
     summary="Regaining control of a project",
     serves=(product.maintainable,),
+    qualities=(control.repaired_in_slices,),
     excludes=(
         "A detailed plan of the later slices: plans do not survive the changes they meet.",
     ),
