@@ -6,8 +6,8 @@ from pathlib import Path
 from .core.model import TRACE, KnowledgeObject, relations_of
 from .core.runtime import ROOT, LoadedGraph, created
 from .schema.architecture import Module, above, root_of
-from .schema.documents import GOVERNANCE_CLASSES
-from .schema.requirements import Premise
+from .schema.documents import GOVERNANCE_CLASSES, Guide, Page
+from .schema.requirements import Criterion, Premise, Story
 
 
 def _links(value, relation):
@@ -127,6 +127,18 @@ class Graph(LoadedGraph):
         claims = [(m.owns(path), m) for m in self.modules]
         score, module = max(claims, key=lambda c: c[0], default=(0, None))
         return module if score else None
+
+    def guides_of(self, story: Story) -> list:
+        """The guides and pages whose `serves` names the story or one of its criteria."""
+        named = {story} | {
+            o for o in self.inn[story] if isinstance(o, Criterion) and o.of is story
+        }
+        return [
+            o
+            for o in self.objs
+            if isinstance(o, (Guide, Page))
+            and any(f == "serves" and t in named for f, _, t in self.edges[o])
+        ]
 
     def system_members(self) -> list:
         """The architectural objects that touch no module, which belong to the whole system."""

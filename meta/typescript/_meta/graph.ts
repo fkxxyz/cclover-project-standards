@@ -7,8 +7,8 @@ import { fail, pathMod } from "./core/node.ts";
 import { ROOT, created, type LoadedGraph } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Module, above, rootOf } from "./schema/architecture.ts";
-import { isGovernanceObject } from "./schema/documents.ts";
-import { Premise } from "./schema/requirements.ts";
+import { Guide, Page, isGovernanceObject } from "./schema/documents.ts";
+import { Criterion, Premise, Story } from "./schema/requirements.ts";
 
 function* walkLinks(
   value: unknown,
@@ -162,6 +162,19 @@ export class Graph implements LoadedGraph {
   }
 
   /** The architectural objects that touch no module, which belong to the whole system. */
+  /** The guides and pages whose `serves` names the story or one of its criteria. */
+  guidesOf(story: Story): Array<Guide | Page> {
+    const named = new Set<KnowledgeObject>([
+      story,
+      ...(this.inn.get(story) ?? []).filter((o) => o instanceof Criterion && resolve(o.of) === story),
+    ]);
+    return this.objs.filter(
+      (o): o is Guide | Page =>
+        (o instanceof Guide || o instanceof Page) &&
+        (this.edges.get(o) ?? []).some(([f, , t]) => f === "serves" && named.has(t)),
+    );
+  }
+
   systemMembers(): KnowledgeObject[] {
     return this.objs.filter((o) => !this.areas(o).length && !(o instanceof Premise) && !isGovernanceObject(o));
   }

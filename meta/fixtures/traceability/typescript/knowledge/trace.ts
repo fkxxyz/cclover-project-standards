@@ -1,4 +1,5 @@
 import {
+  Agent,
   Concept,
   Constraint,
   Criterion,
@@ -9,6 +10,7 @@ import {
   Goal,
   Guide,
   Module,
+  Page,
   Placement,
   Problem,
   Quality,
@@ -56,6 +58,15 @@ export const unmet: Story = new Story({ summary: "Refund, which only the feature
 export const unmet_seen: Criterion = new Criterion({ summary: "The refund shows", of: unmet, manual: "Look at it" });
 export const maybe: Story = new Story({ summary: "A story an agent guessed", provisional: true, of: paying, user: who, want: "Something", so_that: "A reason" });
 export const maybe_seen: Criterion = new Criterion({ summary: "The guess shows", provisional: true, of: maybe, manual: "Look at it" });
+export const helper: Agent = new Agent({ summary: "An assistant for someone", acts_for: who });
+export const guided: Story = new Story({ summary: "A guide leads the agent to it", of: paying, agent: helper, want: "Something", so_that: "A reason" });
+export const guided_seen: Criterion = new Criterion({ summary: "The guided one shows", of: guided, manual: "Look at it" });
+export const paged: Story = new Story({ summary: "A page leads the agent to it through a criterion", of: paying, agent: helper, want: "Something", so_that: "A reason" });
+export const paged_seen: Criterion = new Criterion({ summary: "The paged one shows", of: paged, manual: "Look at it" });
+export const unguided: Story = new Story({ summary: "Nothing leads the agent to it", of: paying, agent: helper, want: "Something", so_that: "A reason" });
+export const unguided_seen: Criterion = new Criterion({ summary: "The unguided one shows", of: unguided, manual: "Look at it" });
+export const unguided_guess: Story = new Story({ summary: "Nothing leads the agent to this guess", provisional: true, of: paying, agent: helper, want: "Something", so_that: "A reason" });
+export const unguided_guess_seen: Criterion = new Criterion({ summary: "The unguided guess shows", provisional: true, of: unguided_guess, manual: "Look at it" });
 export const speed: Quality = new Quality({ summary: "Answers are quick", target: "Under 1 second" });
 export const broad: Quality = new Quality({ summary: "Changes are safe", target: "No surprise", refines: refined });
 export const narrow: Quality = new Quality({ summary: "Names are safe", target: "No typo ships", refines: broad });
@@ -91,7 +102,7 @@ export const bare_limit: Constraint = new Constraint({ summary: "A constraint wi
 
 // modules: covered by a part, by a whole, or not at all
 export const shop: Part = new Part({ summary: "Covered by its part" });
-export const till: Part = new Part({ summary: "Delivers paying", parent: shop, satisfies: [pay] });
+export const till: Part = new Part({ summary: "Delivers paying", parent: shop, satisfies: [pay, guided, paged, unguided, unguided_guess] });
 export const drawer: Part = new Part({ summary: "Covered by its whole", parent: till });
 export const shelf: Part = new Part({ summary: "A sibling nothing covers", parent: shop });
 export const quick: Part = new Part({ summary: "Delivers the qualities", satisfies: [speed, narrower, paying] });
@@ -107,6 +118,8 @@ export const moment: Situation = new Situation({ summary: "Someone comes to the 
 export const g_pay: Guide = new Guide({ summary: "A guide someone needs", title: "Needed", when: moment, serves: [pay] });
 export const g_when: Guide = new Guide({ summary: "A guide nobody knows when to read", title: "Unread", when: "Always.", serves: [pay] });
 export const g_none: Guide = new Guide({ summary: "A guide nobody needs", title: "Unneeded", when: moment, why: ["It seemed useful."] });
+export const g_helper: Guide = new Guide({ summary: "A guide the helper needs", title: "Helping", when: moment, serves: [guided] });
+export const entry: Page = new Page({ summary: "An entry the helper is given", title: "Entry", path: "entry.txt", when: moment, serves: [paged_seen] });
 export const std: Standard = new Standard({ summary: "A standard for a fact alone", rule: "Keep it.", because: [fact] });
 export const place: Placement = new Placement({ summary: "A placement for a fact alone", path: "nowhere", optional: true, because: [fact] });
 export const kept: Kept = new Kept({ summary: "A rule someone needs", because: [d_story] });

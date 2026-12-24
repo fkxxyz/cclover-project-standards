@@ -5,7 +5,7 @@ import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { Module } from "../schema/architecture.ts";
-import { isGovernanceObject } from "../schema/documents.ts";
+import { Guide, Page, guideName, isGovernanceObject } from "../schema/documents.ts";
 import { Criterion, Feature, Goal, Story } from "../schema/requirements.ts";
 import { NAMELESS } from "./areas.ts";
 
@@ -53,6 +53,7 @@ export function firstLayer(graph: Graph, project: Project): string {
   }
 
   const cmd = project.command;
+  out.push(...agentGuides(graph, cmd));
   out.push(
     "",
     "## Ask further",
@@ -83,6 +84,32 @@ export function firstLayer(graph: Graph, project: Project): string {
     `- what to do at one moment of a task: \`${cmd} guide <name>\` reads the standards skill's guides (\`coding\` before you design or change code or recommend a change to an interface, \`defects\` when behaviour differs from what is expected, \`reporting\` before you report) and this project's own, which \`list Guide\` names`,
   );
   return out.join("\n");
+}
+
+/** For each agent with stories, what a fresh session of it reads, so it can pick the right one. */
+function agentGuides(graph: Graph, cmd: string): string[] {
+  const byName = (a: KnowledgeObject, b: KnowledgeObject): number =>
+    cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!);
+  const led = new Map<KnowledgeObject, Set<Guide | Page>>();
+  for (const story of graph.objs) {
+    if (!(story instanceof Story)) continue;
+    for (const [field, , agent] of graph.edges.get(story) ?? []) {
+      if (field !== "agent") continue;
+      const guides = led.get(agent) ?? new Set();
+      for (const g of graph.guidesOf(story)) guides.add(g);
+      led.set(agent, guides);
+    }
+  }
+  const out: string[] = [];
+  for (const agent of [...led.keys()].sort(byName)) {
+    const guides = [...led.get(agent)!].sort(byName);
+    if (guides.length) out.push(`### ${graph.nameOf.get(agent)}`);
+    for (const g of guides) {
+      const read = g instanceof Guide ? `${cmd} guide ${guideName(g)}` : g.path;
+      out.push(`- \`${read}\`: ${g.summary}`);
+    }
+  }
+  return out.length ? ["", "## Agent guides", ...out] : [];
 }
 
 function tally(found: ReadonlyArray<readonly [string, string]>, label: string): string {

@@ -1,4 +1,5 @@
 from ._meta import (
+    Agent,
     Concept,
     Constraint,
     Criterion,
@@ -9,6 +10,7 @@ from ._meta import (
     Goal,
     Guide,
     Module,
+    Page,
     Placement,
     Problem,
     Quality,
@@ -54,6 +56,15 @@ unmet = Story(summary="Refund, which only the feature's module answers for", of=
 unmet_seen = Criterion(summary="The refund shows", of=unmet, manual="Look at it")
 maybe = Story(summary="A story an agent guessed", provisional=True, of=paying, user=who, want="Something", so_that="A reason")
 maybe_seen = Criterion(summary="The guess shows", provisional=True, of=maybe, manual="Look at it")
+helper = Agent(summary="An assistant for someone", acts_for=who)
+guided = Story(summary="A guide leads the agent to it", of=paying, agent=helper, want="Something", so_that="A reason")
+guided_seen = Criterion(summary="The guided one shows", of=guided, manual="Look at it")
+paged = Story(summary="A page leads the agent to it through a criterion", of=paying, agent=helper, want="Something", so_that="A reason")
+paged_seen = Criterion(summary="The paged one shows", of=paged, manual="Look at it")
+unguided = Story(summary="Nothing leads the agent to it", of=paying, agent=helper, want="Something", so_that="A reason")
+unguided_seen = Criterion(summary="The unguided one shows", of=unguided, manual="Look at it")
+unguided_guess = Story(summary="Nothing leads the agent to this guess", provisional=True, of=paying, agent=helper, want="Something", so_that="A reason")
+unguided_guess_seen = Criterion(summary="The unguided guess shows", provisional=True, of=unguided_guess, manual="Look at it")
 speed = Quality(summary="Answers are quick", target="Under 1 second")
 broad = Quality(summary="Changes are safe", target="No surprise", refines=refined)
 narrow = Quality(summary="Names are safe", target="No typo ships", refines=broad)
@@ -89,7 +100,7 @@ bare_limit = Constraint(summary="A constraint with no object", because=())
 
 # modules: covered by a part, by a whole, or not at all
 shop = Part(summary="Covered by its part")
-till = Part(summary="Delivers paying", parent=shop, satisfies=(pay,))
+till = Part(summary="Delivers paying", parent=shop, satisfies=(pay, guided, paged, unguided, unguided_guess))
 drawer = Part(summary="Covered by its whole", parent=till)
 shelf = Part(summary="A sibling nothing covers", parent=shop)
 quick = Part(summary="Delivers the qualities", satisfies=(speed, narrower, paying))
@@ -105,6 +116,8 @@ moment = Situation(summary="Someone comes to the product")
 g_pay = Guide(summary="A guide someone needs", title="Needed", when=moment, serves=(pay,))
 g_when = Guide(summary="A guide nobody knows when to read", title="Unread", when="Always.", serves=(pay,))
 g_none = Guide(summary="A guide nobody needs", title="Unneeded", when=moment, why=("It seemed useful.",))
+g_helper = Guide(summary="A guide the helper needs", title="Helping", when=moment, serves=(guided,))
+entry = Page(summary="An entry the helper is given", title="Entry", path="entry.txt", when=moment, serves=(paged_seen,))
 std = Standard(summary="A standard for a fact alone", rule="Keep it.", because=(fact,))
 place = Placement(summary="A placement for a fact alone", path="nowhere", optional=True, because=(fact,))
 kept = Kept(summary="A rule someone needs", because=(d_story,))

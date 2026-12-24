@@ -16,6 +16,7 @@ reporting = Guide(
     serves=(
         governance.never_none,
         engineering.own_files,
+        engineering.walked,
     ),
 )
 
@@ -63,6 +64,17 @@ finish = Section(
         Step(
             "Check the net.",
             how="Knowledge, code, and tests grow only when information or capability grew, and an addition beside an unchanged neighbour is a missed merge.",
+        ),
+        Step(
+            "Use what you changed as its user would.",
+            how="When the change alters what someone sees or does, finish each story it touches through the real interface, because passing tests show the code does what you meant, not that its user can get their task done.",
+            more=(
+                "Prefer a fresh sub-agent given only the story and the way in, because you know where everything is and cannot notice what is hard to find.",
+                "For an agent's story, give the walker only what the real one starts with, so it has to find the right guide itself, and repair the guide or its route where it stalls.",
+                "Walk on a test instance or a dry run, never where a step would move money or change live data.",
+                "A story that cannot be finished means the task is not done, and one you could not walk is reported as unverified.",
+            ),
+            see=lambda: guides.irreversible.irreversible,
         ),
         Step(
             "Verify minimally.",

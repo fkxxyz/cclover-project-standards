@@ -1,11 +1,13 @@
 """A page: a file for a reader that cannot run a command. It cites the guide `working`, and is cited by it."""
 
 from .._meta import Code, Command, Document, Page, Point, Principle, Section
+from ..needs import told_read
 from . import facts, working
 
 reporting = Page(
     summary="How to report, for a person.",
     title="Reporting",
+    serves=(told_read,),
     path="docs/reporting.md",
     when=facts.releasing,
     front=(("name", "reporting"), ("description", "Use before each report.")),

@@ -142,6 +142,7 @@ checks = Layer(
     satisfies=(
         knowledge_system.collected,
         knowledge_system.extensible_warnings,
+        knowledge_system.led_by_guides,
         knowledge_system.traced,
     ),
 )
@@ -200,6 +201,7 @@ guides = Part(
         engineering.incremental,
         engineering.reversible_before_run,
         engineering.others_work,
+        engineering.usable,
         governance.affected,
         governance.capture,
         governance.debts_reported,

@@ -3,7 +3,7 @@
 from ..core.model import classes
 from ..core.runtime import Project
 from ..graph import Graph
-from ..schema.documents import GOVERNANCE_CLASSES
+from ..schema.documents import GOVERNANCE_CLASSES, Guide, guide_name
 from ..schema.requirements import Criterion, Feature, Goal, Story
 from .areas import NAMELESS
 
@@ -38,6 +38,7 @@ def first_layer(graph: Graph, project: Project) -> str:
             f"- {NAMELESS} ({len(system)}): architectural objects that touch no module"
         )
     cmd = project.command
+    out += _agent_guides(graph, cmd)
     out += [
         "",
         "## Ask further",
@@ -63,6 +64,24 @@ def first_layer(graph: Graph, project: Project) -> str:
         f"- what to do at one moment of a task: `{cmd} guide <name>` reads the standards skill's guides (`coding` before you design or change code or recommend a change to an interface, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names",
     )
     return "\n".join(out)
+
+
+def _agent_guides(graph: Graph, cmd: str) -> list[str]:
+    """For each agent with stories, what a fresh session of it reads, so it can pick the right one."""
+    led: dict = {}
+    for story in graph.objs:
+        if isinstance(story, Story):
+            for field, _, agent in graph.edges[story]:
+                if field == "agent":
+                    led.setdefault(agent, set()).update(graph.guides_of(story))
+    out = []
+    for agent in sorted(led, key=graph.name_of.__getitem__):
+        if led[agent]:
+            out.append(f"### {graph.name_of[agent]}")
+        for g in sorted(led[agent], key=graph.name_of.__getitem__):
+            read = f"{cmd} guide {guide_name(g)}" if isinstance(g, Guide) else g.path
+            out.append(f"- `{read}`: {g.summary}")
+    return ["", "## Agent guides", *out] if out else []
 
 
 def tally(found, label: str) -> str:

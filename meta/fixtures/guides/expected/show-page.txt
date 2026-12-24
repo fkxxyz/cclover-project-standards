@@ -6,4 +6,6 @@ title: Reporting
 front:
   - name: reporting
   - description: Use before each report.
+serves:
+  - needs.told_read: The report is read once
 referenced by (3): guides.reporting.form, guides.reporting.read, guides.reporting.why

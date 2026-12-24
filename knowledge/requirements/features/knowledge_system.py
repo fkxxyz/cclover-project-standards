@@ -18,7 +18,7 @@ briefing = Feature(
 one_command = Story(
     summary="Everything every session needs from one command",
     of=briefing,
-    user=users.agent,
+    agent=users.agent,
     situation=users.session_start,
     want="The project's goals, standards, structure and health from one command, in every project however small.",
     so_that="I find where to edit without exploring and never act on a picture I assembled from searches.",
@@ -122,6 +122,28 @@ shape_shown = Criterion(
     summary="Before writing any object, the agent shows the user the architecture modules, placement and repository rules, knowledge-maintenance standards, budget and first area to migrate.",
     of=build,
     manual="Order a briefing built and read the agent's proposal before its first write.",
+)
+
+led_by_guides = Story(
+    summary="What is built for an agent is reached through a guide",
+    of=briefing,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Whatever is built for an agent to be reachable by a fresh session through a guide.",
+    so_that="A capability an agent cannot remember is not lost to every later session.",
+)
+unguided_fails = Criterion(
+    summary="An agent's story that no guide or page serves, itself or through a criterion, fails the check.",
+    of=led_by_guides,
+    tests=(F + "traceability/expected/check.txt::no guide serves it",),
+)
+guides_listed = Criterion(
+    summary="The briefing lists for every agent with stories the guides and pages that serve them, so a fresh session picks the right one.",
+    of=led_by_guides,
+    tests=(
+        F + "guides/expected/briefing.txt::## Agent guides",
+        F + "clean/expected/briefing.txt::## Agent guides",
+    ),
 )
 
 # --- Knowledge as objects -------------------------------------------------------------------------------------------

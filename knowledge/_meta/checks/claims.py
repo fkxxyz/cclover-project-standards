@@ -100,6 +100,14 @@ def undelivered(graph: Graph) -> list[tuple[str, str]]:
         if s not in met
     ]
     found += [
+        (
+            graph.name_of[s],
+            "no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it",
+        )
+        for s in stories
+        if held(s, "agent") and not graph.guides_of(s)
+    ]
+    found += [
         (graph.name_of[q], "no module satisfies it or a quality that refines it")
         for q in qualities
         if not delivered(q)

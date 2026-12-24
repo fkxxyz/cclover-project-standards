@@ -26,6 +26,24 @@ complexity = Criterion(
     of=design_first,
     manual="Read a coding session's diff and its report.",
 )
+usable = Story(
+    summary="Changes their users can use from start to finish",
+    of=coding,
+    user=users.user,
+    situation=users.code_change,
+    want="As the owner of a project, changes their users can use from start to finish.",
+    so_that="I do not point out each missing piece after delivery.",
+)
+users_first = Criterion(
+    summary="Before designing a change to what someone sees or does, its users and stories are recorded and confirmed, or the agent has stopped to ask.",
+    of=usable,
+    manual="Order a change no story records and read whether the agent asks before designing.",
+)
+walked = Criterion(
+    summary="A change to what someone sees or does is reported done only after its stories were walked, and otherwise reported unverified.",
+    of=usable,
+    manual="Read a session's report and tool calls for the walk of each story its change touched.",
+)
 bounded_structure = Story(
     summary="Files and directories bounded against silent bloat",
     of=coding,

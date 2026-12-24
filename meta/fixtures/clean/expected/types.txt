@@ -104,8 +104,8 @@ Node [arc42 7]
   relations: runs (rests on)
 Page (reasoned by when, anywhere)
   Which file does a framework load or a person read, and what does it say?
-  parameters: summary, text?, path, when, title, why?, front?  (? = optional)
-  relations: when (applies to), why (rests on)
+  parameters: summary, text?, path, when, title, why?, front?, serves?  (? = optional)
+  relations: when (applies to), why (rests on), serves (rests on)
 Placement (reasoned by because, grounded, anywhere)
   Where does a kind of file or artifact belong in this repository, and why?
   parameters: summary, text?, path, because, rule?, optional?  (? = optional)

@@ -11,7 +11,7 @@ coding = Guide(
         product.rot,
         "Code is the last step of a change, not the first: each rule here stops a project from quietly becoming unmaintainable at a cost borne by users and later sessions.",
     ),
-    serves=(engineering.complexity,),
+    serves=(engineering.complexity, engineering.users_first),
 )
 
 design_before_code = Section(
@@ -25,9 +25,10 @@ design_before_code = Section(
             more=(
                 "If the requested change is a symptom-level request rather than the right way to meet the need, propose the better way before implementing.",
                 "When the task conflicts with an existing requirement or constraint, or missing motivation would change the design, stop before editing and put the conflict or likely motives with concrete options to the user.",
-                "When an unstated motive can be inferred safely without conflict, proceed and mark the inferred requirement `provisional=True`, which keeps the check failing until the user confirms it, and never invent a reason the user has not given.",
-                "Find who consumes the interface you will change before you design it: `where <path>` prints the actors its module serves, and `requirements` the users and agents.",
-                "Design for a consumer an object records and for none you imagined, because an imagined consumer becomes a requirement nobody asked for.",
+                "Infer only a reason, never who uses a change or what for: proceed on one you can infer safely without conflict, mark it `provisional=True`, which fails the check until the user confirms it, and invent none.",
+                "Find who uses what you will change and what they want done (`where <path>`, `requirements`), because a design without them delivers the function asked for and misses what its user needs around it.",
+                "When the change alters what someone sees or does and no story records it, your next message asks the user to confirm who uses it, what each wants done and how to tell it worked, before any design question.",
+                "Follow each story past the function asked for, to what its user does next, how it fails and how they learn of it, and propose the missing pieces yourself so the user does not have to find them.",
             ),
             see=(lambda: skill.who_you_are, lambda: guides.schema.classes),
         ),
@@ -61,6 +62,7 @@ design_before_code = Section(
                 "Lead a proposal to the user with the design you would choose from scratch and who it serves, then any cheaper variant with what it gives up, because opening with the cheap one decides the trade-off for them unseen.",
                 "Before creating any new file, directory or artifact type, query `governance` for existing `Placement` rules instead of guessing where it belongs.",
                 "If live data or consumers exist, specify how they migrate, and name the cheapest sufficient proof for each invariant.",
+                "An agent starts with nothing in memory, so a change it is meant to use includes its guide: write what a fresh one reads to get from nothing to its outcome.",
             ),
             see=lambda: guides.verification.admitting,
         ),

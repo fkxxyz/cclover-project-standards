@@ -1,10 +1,12 @@
 import { Code, Command, Document, Page, Point, Principle, Section } from "../_meta/index.ts";
+import { told_read } from "../needs.ts";
 import * as facts from "./facts.ts";
 import * as working from "./working.ts";
 
 export const reporting = new Page({
   summary: "How to report, for a person.",
   title: "Reporting",
+  serves: [told_read],
   path: "docs/reporting.md",
   when: facts.releasing,
   front: [

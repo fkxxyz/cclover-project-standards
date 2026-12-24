@@ -1,4 +1,5 @@
 import { BRIEFING_RULE, Command, Page, Section, Situation } from "./_meta/index.ts";
+import { check_cart, view_order } from "./requirements.ts";
 
 export const starting = new Situation({ summary: "An agent session starts in this repository." });
 export const agents = new Page({
@@ -6,6 +7,7 @@ export const agents = new Page({
   path: "AGENTS.md",
   when: starting,
   title: "Shop",
+  serves: [check_cart, view_order],
 });
 export const start = new Section({
   summary: "Start here",

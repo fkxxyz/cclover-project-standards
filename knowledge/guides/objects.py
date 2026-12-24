@@ -112,7 +112,7 @@ layers = Section(
     summary="Two layers",
     items=(
         Point(
-            "The first layer is the briefing, printed by the one command `AGENTS.md` names: goals and session-wide standards in full, the areas to go down into, how to ask further, its size against budget, and its health.",
+            "The first layer is the briefing, printed by the one command `AGENTS.md` names: goals and session-wide standards in full, the areas to go down into, each agent's guides, how to ask further, its size against budget, and its health.",
             why="It never lists objects, because objects multiply and every session would pay for all of them.",
             more=(
                 "Areas lists each top-level module with its responsibility, and `types` prints classes and their questions on demand.",

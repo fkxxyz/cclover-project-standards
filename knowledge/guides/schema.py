@@ -167,6 +167,10 @@ rendering = Section(
             see=lambda: guides.objectifying.files,
         ),
         Point(
+            "An agent's story is named, itself or through a criterion, in the `serves` of a `Guide` or `Page`, or the check fails.",
+            why="An agent remembers nothing, so what no guide takes a fresh one through does not exist for it, and the briefing lists each agent's guides from this relation.",
+        ),
+        Point(
             "Sections render in creation order, and consecutive items of one kind form a single block.",
             more=(
                 "Sentences form a paragraph, points and questions a list, steps a numbered list, and principles a bold claim with numbered premises and `so`.",

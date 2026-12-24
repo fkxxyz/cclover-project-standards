@@ -204,8 +204,9 @@ export class Page extends Generated.with(
     title: field<string>(),
     why: field<readonly (string | Ref<KnowledgeObject>)[]>([]),
     front: field<readonly (readonly [string, string])[]>([]),
+    serves: field<readonly Ref<KnowledgeObject>[]>([]), // what an agent given this file is taken through, never printed
   },
-  { relations: { why: RESTS_ON } },
+  { relations: { why: RESTS_ON, serves: RESTS_ON } },
 ) {
   static override question = "Which file does a framework load or a person read, and what does it say?";
 

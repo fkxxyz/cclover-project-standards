@@ -7,9 +7,10 @@ from . import modules
 class Party(Actor):
     """What crosses the boundary, checked by the file it crosses through; who it is, is the user it names."""
 
-    relations = {"user": APPLIES_TO}
+    relations = {"user": APPLIES_TO, "agent": APPLIES_TO}
     via: str
     user: "users.User | None" = None
+    agent: "users.Agent | None" = None
 
     def check(self):
         return (
@@ -20,7 +21,7 @@ class Party(Actor):
 agent = Party(
     summary="Loads SKILL.md and prints the guides it routes to.",
     via="SKILL.md",
-    user=users.agent,
+    agent=users.agent,
     uses=(modules.router, modules.guides),
 )
 copying_project = Party(

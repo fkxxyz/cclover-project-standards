@@ -76,6 +76,10 @@ export function undelivered(graph: Graph): Array<[string, string]> {
     "no module satisfies it: name it in the `satisfies` of the module that delivers it",
   );
   fail(
+    stories.filter((s) => held(s, "agent").length && !graph.guidesOf(s).length),
+    "no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it",
+  );
+  fail(
     qualities.filter((q) => !delivered(q)),
     "no module satisfies it or a quality that refines it",
   );

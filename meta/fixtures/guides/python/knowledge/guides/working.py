@@ -2,7 +2,7 @@
 citation is a lambda."""
 
 from .._meta import Case, Code, Guide, Measure, Point, Question, Rejected, Section, Step
-from ..needs import ordered
+from ..needs import helped, ordered
 from . import facts, hand, reporting
 
 working = Guide(
@@ -10,7 +10,7 @@ working = Guide(
     when=facts.changing,
     title="Working",
     why=("A change made in the wrong order is redone.", facts.memory),
-    serves=(ordered,),
+    serves=(ordered, helped),
 )
 
 order = Section(

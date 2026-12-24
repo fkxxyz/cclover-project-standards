@@ -2,6 +2,7 @@
 
 from ._meta import Case, Page, Point, Principle, Section
 from .requirements import facts, product, users
+from .requirements.features import knowledge_system
 from .guides import (
     coding,
     defects,
@@ -21,6 +22,7 @@ skill = Page(
     title="Project Standards",
     path="SKILL.md",
     when=users.session_start,
+    serves=(knowledge_system.one_command,),
     front=(
         ("name", "cclover-project-standards"),
         (

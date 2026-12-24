@@ -183,10 +183,11 @@ class Page(Generated):
     )
     title: str
     why: tuple = ()
-    relations = {"why": RESTS_ON}
+    relations = {"why": RESTS_ON, "serves": RESTS_ON}
     front: (
         tuple
     ) = ()  # (key, value) pairs written as YAML front matter, such as a skill's name and description
+    serves: tuple = ()  # what an agent given this file is taken through, never printed
 
     def said(self):
         return _entries("why", self.why)

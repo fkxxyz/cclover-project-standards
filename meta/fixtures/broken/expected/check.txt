@@ -29,6 +29,7 @@ faults.whole: satisfies no confirmed requirement: name in `satisfies` the featur
 needs.bare: no module satisfies it: name it in the `satisfies` of the module that delivers it
 needs.mismatch: no module satisfies it: name it in the `satisfies` of the module that delivers it
 needs.nobody: no module satisfies it: name it in the `satisfies` of the module that delivers it
+needs.mismatch: no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it
 faults.all_tests: 1 test files match tests/**/test_*.py and no claim names them, first: tests/test_orphan.py
 faults.all_tests: test HAND.md does not match any EveryTestIsReferenced glob
 faults.all_tests: `because` reaches no confirmed feature, story, criterion or quality: name who needs this

@@ -1,12 +1,13 @@
 """Who uses the skill, what holds of them, and the situations they come to it in."""
 
-from .._meta import Circumstance, Situation, User
+from .._meta import Agent, Circumstance, Situation, User
 
 user = User(
     summary="A person who directs agents in their software projects with this skill."
 )
-agent = User(
-    summary="An agent that loads the skill in a session and works in one of the user's projects."
+agent = Agent(
+    summary="An agent that loads the skill in a session and works in one of the user's projects.",
+    acts_for=user,
 )
 
 by_outcome = Circumstance(
@@ -32,23 +33,23 @@ agents_operate = Circumstance(
 
 no_memory = Circumstance(
     summary="An agent starts every session with no memory, so its only map of a project is what earlier sessions left in it.",
-    user=agent,
+    agent=agent,
 )
 instruction_only = Circumstance(
     summary="An agent serves only the instruction it was given and holds no values of its own about the project's long-term state.",
-    user=agent,
+    agent=agent,
 )
 search_reflex = Circumstance(
     summary="An agent's first reflex is to search the code, and it skips a route that takes several steps to follow.",
-    user=agent,
+    agent=agent,
 )
 no_time_sense = Circumstance(
     summary="An agent does not feel how long a tool call takes, because the waiting is borne by the user.",
-    user=agent,
+    agent=agent,
 )
 over_checks = Circumstance(
     summary="An agent leans toward running more checks than its change needs, because a run looks diligent and shifts blame, while the waiting and the machine it takes are not its own.",
-    user=agent,
+    agent=agent,
 )
 blocking_costs_more_than_bugs = Circumstance(
     summary="A bug that slips through is small to the user, found and fixed whenever it shows, while a blocked machine or session costs power, time and patience at once.",
@@ -56,19 +57,19 @@ blocking_costs_more_than_bugs = Circumstance(
 )
 salience = Circumstance(
     summary="Whatever has just entered an agent's context looks important to it, so it cannot tell what will last from what will not.",
-    user=agent,
+    agent=agent,
 )
 code_not_prose = Circumstance(
     summary="An agent writes and maintains code well and documents poorly, padding prose with special cases and detail.",
-    user=agent,
+    agent=agent,
 )
 obeys_rules = Circumstance(
     summary="An agent obeys a written rule as authority and will not take a cheaper way that the rule's unstated reason would allow.",
-    user=agent,
+    agent=agent,
 )
 stuffs_arc42 = Circumstance(
     summary="An agent knows arc42 yet puts everything into it unless reminded of what each chapter is for.",
-    user=agent,
+    agent=agent,
 )
 
 on_github = Situation(
