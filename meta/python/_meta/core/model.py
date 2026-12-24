@@ -8,7 +8,7 @@ import re
 import sys
 import types
 from abc import ABC, abstractmethod
-from typing import ClassVar, cast, dataclass_transform
+from typing import ClassVar, Self, cast, dataclass_transform
 
 from .runtime import META, created, current_graph
 
@@ -114,7 +114,20 @@ class KnowledgeObject(ABC):
             frame.f_globals.get("__file__", "") if frame else ""
         )  # the file that created it
         self._order = len(created())
+        self._carried = False
         created().append(self)
+        # only the class itself names the need it protects: a project's subclass is a rule of its own and gives its reason
+        need = vars(type(self)).get("own_need")
+        if need is not None and not getattr(self, self.reasoned):
+            setattr(self, self.reasoned, (need,))
+
+    def carried_by(self, file: str) -> Self:
+        """Marks an object the meta-code carries into every project, made in `file`."""
+        self._home, self._carried = file, True
+        return self
+
+    def is_carried(self) -> bool:
+        return self._carried
 
     def defined_in(self) -> str:
         """The file that created the object."""

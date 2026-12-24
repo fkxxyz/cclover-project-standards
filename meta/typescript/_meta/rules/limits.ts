@@ -8,6 +8,7 @@ import { Oversize, checkLimit, checkRatchet, warnOverLimit } from "./whitelist.t
 import { type ReasonItem } from "../schema/architecture.ts";
 import { Generated } from "../schema/documents.ts";
 import { GovernanceKind, Rule } from "../schema/governance.ts";
+import * as control from "../schema/control.ts";
 
 function countPythonSplitlines(text: string): number {
   if (text.length === 0) return 0;
@@ -29,7 +30,7 @@ export class FileLineLimit extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
-  static carried_reason = "A file that only grows costs every later reader more, until no one changes it safely.";
+  static own_need = control.bounded;
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   private _scan(): Array<[string, number]> {
     return scanned(this, () => this._count());
@@ -74,7 +75,7 @@ export class DirectoryFileLimit extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
-  static carried_reason = "A flat directory hides module boundaries and forces every reader to scan it all.";
+  static own_need = control.bounded;
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
   private _scan(): Array<[string, number]> {
     return scanned(this, () => this._count());

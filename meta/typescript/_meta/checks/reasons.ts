@@ -95,8 +95,6 @@ export function reasonStructure(
 export function ownReason(graph: Graph, obj: KnowledgeObject): Array<[string, string]> {
   const cls = obj.constructor as typeof KnowledgeObject;
   if (!cls.reasoned) return [];
-  // only the class itself carries its reason: a project's subclass is a rule of its own and gives one
-  if (Object.hasOwn(cls, "carried_reason") && !many((obj as unknown as Record<string, unknown>)[cls.reasoned]).length) return [];
   const name = graph.nameOf.get(obj)!;
   if (!cls.grounded) {
     const given = many((obj as unknown as Record<string, unknown>)[cls.reasoned]).map((v) => resolve(v));
@@ -109,7 +107,7 @@ export function ownReason(graph: Graph, obj: KnowledgeObject): Array<[string, st
     const names = reached.map((need) => graph.nameOf.get(need)!).sort(cmpStr).join(", ");
     return [[name, `\`${cls.reasoned}\` reaches only unconfirmed requirements (${names}): ask the user to confirm them`]];
   }
-  return [[name, `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement`]];
+  return [[name, `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in \`control.*\` quality (\`list Quality\`), and ask the user only for product behaviour none of them covers`]];
 }
 
 /** The requirements that chains of reason fields, and no other relation, lead to from an object. */

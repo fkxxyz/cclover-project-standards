@@ -135,8 +135,9 @@ export abstract class KnowledgeObject {
 
   readonly summary!: string;
   readonly text!: string | readonly string[];
-  private readonly _homeFile: string;
+  private _homeFile: string;
   private readonly _order: number;
+  private _carried = false;
 
   constructor(init: BaseInit) {
     const cls = new.target;
@@ -170,6 +171,21 @@ export abstract class KnowledgeObject {
     this._homeFile = captureCallerFile();
     this._order = created().length;
     created().push(this);
+    // only the class itself names the need it protects: a project's subclass is a rule of its own and gives its reason
+    if (Object.hasOwn(cls, "own_need") && !many(selfRec[cls.reasoned]).length) {
+      selfRec[cls.reasoned] = [(cls as unknown as { own_need: KnowledgeObject }).own_need];
+    }
+  }
+
+  /** Marks an object the meta-code carries into every project, made in `file`. */
+  carriedBy(file: string): this {
+    this._homeFile = file;
+    this._carried = true;
+    return this;
+  }
+
+  isCarried(): boolean {
+    return this._carried;
   }
 
   /** The file that created the object. */

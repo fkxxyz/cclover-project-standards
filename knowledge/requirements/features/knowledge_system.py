@@ -1,6 +1,6 @@
 """Features for the briefing and checked knowledge objects."""
 
-from ..._meta import Criterion, Feature, Story
+from ..._meta import Criterion, Feature, Story, control
 from .. import product, users
 
 F = "meta/fixtures/"
@@ -10,7 +10,11 @@ F = "meta/fixtures/"
 briefing = Feature(
     summary="The briefing: one command that prints what every session needs, from objects checked against the code",
     serves=(product.maintainable,),
-    qualities=(product.briefing_read_whole, product.fast_briefing),
+    qualities=(
+        product.briefing_read_whole,
+        product.fast_briefing,
+        control.found_directly,
+    ),
     excludes=(
         "Listing every object: the first layer names the dimensions to look objects up by.",
     ),
@@ -151,6 +155,13 @@ guides_listed = Criterion(
 objects = Feature(
     summary="Knowledge as objects in the project's own language, from which every tracked file is rendered",
     serves=(product.maintainable,),
+    qualities=(
+        control.knowledge_true,
+        control.need_traced,
+        control.nothing_unused,
+        control.boundary_stated,
+        control.goals_approached,
+    ),
     excludes=(
         "A record of one event, such as an incident analysis, which stays prose.",
         "Code comments that cite knowledge objects or documents: the objects already reach the code.",
@@ -380,11 +391,19 @@ needs_delivered = Criterion(
     ),
 )
 builtin_reasons = Criterion(
-    summary="A project declares a rule of the meta-code with its parameters and exceptions alone and is not failed for giving no reason, while its own rule still needs one.",
+    summary="A project declares a rule of the meta-code with its parameters and exceptions alone and finds it resting on the quality it protects, while its own rule still needs a reason.",
     of=traced,
     tests=(
         F + "reasons/expected/check.txt::own_lines",
-        F + "reasons/expected/show.txt::carried reason",
+        F + "reasons/expected/show.txt::control.bounded",
+    ),
+)
+carried_needs = Criterion(
+    summary="Every project's requirements hold what this skill requires of any project, one quality for each, so a rule rests on one without the project restating it or asking its user.",
+    of=traced,
+    tests=(
+        F + "reasons/expected/qualities.txt::control.machine_apart",
+        F + "reasons/expected/check.txt::names control.under_control",
     ),
 )
 criteria_verified = Criterion(

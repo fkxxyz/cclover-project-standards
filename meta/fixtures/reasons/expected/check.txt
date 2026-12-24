@@ -1,9 +1,10 @@
+reasons.catch_all: names control.under_control, which is refined into control.boundary_stated, control.bounded, control.checked_cheaply, control.choices_surfaced, control.designed_first, control.fixed_at_cause, control.found_directly, control.goals_approached, control.knowledge_true, control.learning_kept, control.machine_apart, control.need_traced, control.nothing_unused, control.others_work_kept, control.proofs_anchored, control.reasons_given, control.recoverable: name the part it rests on
 reasons.doubled: names reasons.change and its part reasons.rerun: drop reasons.change
 reasons.loose: names reasons.fast and its part reasons.safe: drop reasons.fast
 reasons.vague: names reasons.fast, which is refined into reasons.rerun, reasons.safe: name the part it rests on
 reasons.bad_when: when[0]: holds a plain value, which prints as no sentence: write a string or name an object
 reasons.bad_when: `when` names no situation, user or agent
-reasons.own_lines: `because` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement
+reasons.own_lines: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

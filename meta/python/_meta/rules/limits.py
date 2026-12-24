@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from ..core.files import glob_match, project_files
 from ..core.model import RESTS_ON
 from ..core.runtime import ROOT, objects, scanned
+from ..schema import control
 from ..schema.documents import Generated
 from ..schema.governance import GovernanceKind, Rule
 from .whitelist import Oversize, check_limit, check_ratchet, warn_over_limit
@@ -16,7 +17,7 @@ class FileLineLimit(Rule):
     `Decision` says the size is right, and `Oversize(debt, lines)` carries a wrong size that may only shrink.
     """
 
-    carried_reason = "A file that only grows costs every later reader more, until no one changes it safely."
+    own_need = control.bounded
     class_kind = GovernanceKind.WORKFLOW
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     globs: tuple
@@ -68,7 +69,7 @@ class DirectoryFileLimit(Rule):
     """Tracked directories stay within `warn_files` direct entries warned and `max_files` maximum unless whitelisted
     with a `Decision` or `Debt`."""
 
-    carried_reason = "A flat directory hides module boundaries and forces every reader to scan it all."
+    own_need = control.bounded
     class_kind = GovernanceKind.LAYOUT
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     warn_files: int = 12

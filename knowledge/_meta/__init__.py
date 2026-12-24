@@ -37,6 +37,7 @@ from .core.model import (
 )
 from .core.runtime import ROOT, Project, current_graph, objects
 from .graph import Graph
+from .schema import control
 from .rules.coverage import (
     EveryFileIsDocument,
     EveryFileIsUsed,
@@ -161,6 +162,7 @@ __all__ = [
     "USE",
     "User",
     "VERIFY",
+    "control",
     "current_graph",
     "evaluate",
     "first_layer",

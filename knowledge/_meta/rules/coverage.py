@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from ..core.files import glob_match, project_files
 from ..core.model import RESTS_ON, many, resolve, tests_of
 from ..core.runtime import ROOT, current_graph, objects
+from ..schema import control
 from ..schema.architecture import Debt
 from ..schema.governance import GovernanceKind, Rule
 from .whitelist import validate_whitelist, whitelist_hit
@@ -72,7 +73,7 @@ class EveryFileIsUsed(Rule):
     """The exceptions to every code file being reached from an entry, which is checked without this rule: a project
     declares it to whitelist a file with a `Decision` or `Debt`."""
 
-    carried_reason = "Code nothing reaches is still read, searched and maintained."
+    own_need = control.nothing_unused
     class_kind = GovernanceKind.WORKFLOW
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     whitelist: dict = dataclasses.field(default_factory=dict)
@@ -101,7 +102,7 @@ class EveryFileIsDocument(Rule):
     """Every tracked or unignored file matching `glob` is a `Generated` or `Document` object unless whitelisted
     with a `Decision` or `Debt`."""
 
-    carried_reason = "A document the knowledge does not name goes stale unnoticed and is still believed."
+    own_need = control.knowledge_true
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     glob: "str | tuple[str, ...]" = DOCUMENT_GLOB
     whitelist: dict = dataclasses.field(default_factory=dict)
@@ -143,7 +144,7 @@ class EveryTestIsReferenced(Rule):
     verifiable claim object, and every `tests` path matches a declared test rule's `glob`.
     """
 
-    carried_reason = "A test no claim names proves nothing anyone can retire it by, so the suite only grows."
+    own_need = control.proofs_anchored
     class_kind = GovernanceKind.WORKFLOW
     glob: str
     unmigrated: (
@@ -215,9 +216,7 @@ class EveryPathHasPart(Rule):
     """The exceptions to every top-level path belonging to a module, which is checked without this rule: a project
     declares it to exclude paths or to whitelist one with a `Decision` or `Debt`."""
 
-    carried_reason = (
-        "A path no module owns is found by no one who asks what binds a change there."
-    )
+    own_need = control.found_directly
     class_kind = GovernanceKind.LAYOUT
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
     exclude: tuple = ()

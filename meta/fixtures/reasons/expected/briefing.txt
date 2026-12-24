@@ -5,6 +5,16 @@
 ### reasons.change
 Changing the shop stays cheap
 
+## Standard
+
+### reasons.catch_all
+Cite staying under control as a whole
+Stay under control.
+
+### reasons.host_free
+No host in the repository
+Bind every host outside Git.
+
 ## Areas
 - reasons.area (21): Application code
 - (whole system) (1): architectural objects that touch no module
@@ -21,9 +31,9 @@ Changing the shop stays cheap
 - `help` describes every command; `check` runs every check; `types` lists the 32 classes of object, each with its question, its object count and its fields
 
 ## Size
-first layer: 375 of 2000 tokens
+first layer: 418 of 2000 tokens
 
 ## Health
-15 failing: reasons.bad_when (2), reasons.doubled (1), reasons.loose (1), reasons.own_lines (1), reasons.vague (1), structure (9). Run `check` for the details.
+16 failing: reasons.bad_when (2), reasons.catch_all (1), reasons.doubled (1), reasons.loose (1), reasons.own_lines (1), reasons.vague (1), structure (9). Run `check` for the details.
 warning: reasons.broad: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
 warning: reasons.mechanism: 4 objects name it as their reason (4 Concept), more than the 3 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on

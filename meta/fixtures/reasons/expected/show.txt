@@ -1,7 +1,8 @@
 ## reasons.lines (FileLineLimit)
 Code stays short
 tag: WORKFLOW
-carried reason: A file that only grows costs every later reader more, until no one changes it safely.
+because:
+  - control.bounded: Files and directories stay small, because what only grows costs every reader until no one changes it safely.
 globs:
   - **/*.py
 warn_lines: 500

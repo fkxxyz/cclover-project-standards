@@ -17,8 +17,10 @@ import {
   Quality,
   QualityKind,
   Situation,
+  Standard,
   Story,
   User,
+  control,
 } from "./_meta/index.ts";
 
 export class OwnLines extends FileLineLimit {}
@@ -188,3 +190,13 @@ export const used_files = new EveryFileIsUsed({ summary: "Code stays used" });
 export const tests_named = new EveryTestIsReferenced({ summary: "Tests stay claimed", glob: "tests/**" });
 export const paths = new EveryPathHasPart({ summary: "Paths stay owned", exclude: ["README.md", "knowledge/**"] });
 export const own_lines = new OwnLines({ summary: "A project's own rule", globs: ["**/*.py"] });
+export const host_free = new Standard({
+  summary: "No host in the repository",
+  rule: "Bind every host outside Git.",
+  because: [control.machine_apart],
+});
+export const catch_all = new Standard({
+  summary: "Cite staying under control as a whole",
+  rule: "Stay under control.",
+  because: [control.under_control],
+});

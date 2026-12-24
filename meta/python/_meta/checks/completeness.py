@@ -81,7 +81,8 @@ def _reading_rule() -> list[tuple[str, str]]:
 
 
 def _empty_chapters(graph: Graph) -> list[tuple[str, str]]:
-    answered = {c for o in graph.objs for c in o.chapter}
+    # what the meta-code carries is every project's alike, so it answers no chapter for one of them
+    answered = {c for o in graph.objs if not o.is_carried() for c in o.chapter}
     covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
     return [
         ("structure", f"arc42 chapter {n} has no object")

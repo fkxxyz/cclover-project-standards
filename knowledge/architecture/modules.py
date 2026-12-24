@@ -61,7 +61,7 @@ core = Layer(
     ),
 )
 schema = Layer(
-    summary="The built-in classes: their fields, how each checks and renders itself, and which relations join them.",
+    summary="The built-in classes and the needs every project carries: their fields, how each checks and renders itself, and which relations join them.",
     paths=("meta/python/_meta/schema", "meta/typescript/_meta/schema"),
     parent=meta,
     depends_on=(core,),
@@ -72,6 +72,7 @@ schema = Layer(
         decisions.tests_on_claims_only,
         decisions.derived_status,
         decisions.requirements_ground,
+        decisions.needs_carried_with_meta,
         decisions.binding_and_show,
         decisions.document_fails_until_its_reason_is_its_own,
         decisions.three_pillar_governance,

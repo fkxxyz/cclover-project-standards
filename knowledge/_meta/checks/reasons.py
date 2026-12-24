@@ -82,9 +82,6 @@ def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
     """Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object."""
     if not obj.reasoned:
         return []
-    # only the class itself carries its reason: a project's subclass is a rule of its own and gives one
-    if "carried_reason" in vars(type(obj)) and not many(getattr(obj, obj.reasoned)):
-        return []
     name = graph.name_of[obj]
     if not obj.grounded:
         given = [resolve(b) for b in many(getattr(obj, obj.reasoned))]
@@ -110,7 +107,7 @@ def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
     return [
         (
             name,
-            f"`{obj.reasoned}` reaches no confirmed feature, story, criterion or quality: ask the user who needs this, as only they confirm a requirement",
+            f"`{obj.reasoned}` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers",
         )
     ]
 

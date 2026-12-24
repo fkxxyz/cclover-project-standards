@@ -1,7 +1,8 @@
 ## limits.file_lines (FileLineLimit)
 Python files stay bounded
 tag: WORKFLOW
-carried reason: A file that only grows costs every later reader more, until no one changes it safely.
+because:
+  - control.bounded: Files and directories stay small, because what only grows costs every reader until no one changes it safely.
 globs:
   - src/**/*.py
 warn_lines: 500

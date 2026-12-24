@@ -114,7 +114,7 @@ briefing_breaks = Section(
         ),
         Case(
             when="The check asks for a confirmed requirement",
-            do="Ask the user who needs it and record what they confirm, never inventing one",
+            do="Name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers, as who does what and when",
         ),
         Case(
             when="It is false: it says what the code does not",

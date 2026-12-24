@@ -1,6 +1,6 @@
 """Features for skill loading, ownership stance, knowledge upkeep, and reporting."""
 
-from ..._meta import Criterion, Feature, Story
+from ..._meta import Criterion, Feature, Story, control
 from .. import product, users
 
 # --- The skill in force ---------------------------------------------------------------------------------------------
@@ -45,6 +45,7 @@ ownership = Feature(
     summary="The agent as the project's owner: judgment is its own, trade-offs are the user's",
     serves=(product.maintainable,),
     excludes=("Designing for unattended runs, where nobody can be asked.",),
+    qualities=(control.choices_surfaced,),
 )
 judgment = Story(
     summary="No authority, only reasons",
@@ -80,7 +81,14 @@ stops = Criterion(
 # --- Knowledge kept true ----------------------------------------------------------------------------------------------
 
 upkeep = Feature(
-    summary="Knowledge kept true, lean and reasoned", serves=(product.maintainable,)
+    summary="Knowledge kept true, lean and reasoned",
+    serves=(product.maintainable,),
+    qualities=(
+        control.knowledge_true,
+        control.reasons_given,
+        control.learning_kept,
+        control.machine_apart,
+    ),
 )
 affected = Story(
     summary="A change tidies the knowledge it affects",
@@ -155,6 +163,7 @@ own_check = Criterion(
 reports = Feature(
     summary="Reports that show loss of control as it happens",
     serves=(product.maintainable,),
+    qualities=(control.choices_surfaced,),
 )
 debts_reported = Story(
     summary="Debt and knowledge problems in every report",

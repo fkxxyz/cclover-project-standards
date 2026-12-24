@@ -72,7 +72,7 @@ def undelivered(graph: Graph) -> list[tuple[str, str]]:
     found = [
         (
             graph.name_of[m],
-            "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement",
+            "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, a built-in `control.*` quality included, and ask the user only for product behaviour none of them covers",
         )
         for m in modules
         if not any(map(answers, [*above(m), *graph.within(m)]))
@@ -110,7 +110,7 @@ def undelivered(graph: Graph) -> list[tuple[str, str]]:
     found += [
         (graph.name_of[q], "no module satisfies it or a quality that refines it")
         for q in qualities
-        if not delivered(q)
+        if not q.is_carried() and not delivered(q)  # the skill delivers what it carries
     ]
     reached = {t for f in features for t in held(f, "serves")}
     reached |= {t for q in qualities for t in held(q, "refines")}

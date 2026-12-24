@@ -15,6 +15,7 @@ from .core.files import relative_path
 from .core.model import KnowledgeObject, classes, estimate_tokens
 from .core.runtime import COMMANDS, META, PACKAGE, ROOT, Project, activate
 from .graph import Graph
+from .schema import control
 from .schema.documents import (
     Generated,
     Guide,
@@ -86,8 +87,13 @@ def _is_meta(name: str) -> bool:
 
 
 def _bound_names(package: str) -> dict:
-    """The names each object is bound to in the module that created it, relative to the package."""
-    bound: dict = {}
+    """The names each object is bound to in the module that created it, relative to the package, and the names of what the
+    meta-code carries into every package."""
+    bound: dict = {
+        val: [f"control.{key}"]
+        for key, val in vars(control).items()
+        if isinstance(val, KnowledgeObject)
+    }
     for modname, mod in list(sys.modules.items()):
         if mod is None or not modname.startswith(package + ".") or _is_meta(modname):
             continue

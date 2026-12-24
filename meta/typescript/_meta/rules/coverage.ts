@@ -8,6 +8,7 @@ import { cmpStr } from "../core/text.ts";
 import { validateWhitelist, whitelistHit } from "./whitelist.ts";
 import { Debt, type ReasonItem } from "../schema/architecture.ts";
 import { GovernanceKind, Rule } from "../schema/governance.ts";
+import * as control from "../schema/control.ts";
 
 /** What must be registered even when no rule of the project asks for more. */
 export const DOCUMENT_GLOB = "**/*.md";
@@ -65,7 +66,7 @@ export class EveryFileIsUsed extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
-  static carried_reason = "Code nothing reaches is still read, searched and maintained.";
+  static own_need = control.nothing_unused;
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
 
   override check(): string[] {
@@ -93,7 +94,7 @@ export class EveryFileIsDocument extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
-  static carried_reason = "A document the knowledge does not name goes stale unnoticed and is still believed.";
+  static own_need = control.knowledge_true;
   private _candidates(): string[] {
     return unregistered(many(this.glob));
   }
@@ -132,7 +133,7 @@ export class EveryTestIsReferenced extends Rule.with(
   {
   },
 ) {
-  static carried_reason = "A test no claim names proves nothing anyone can retire it by, so the suite only grows.";
+  static own_need = control.proofs_anchored;
   static override class_kind: GovernanceKind | null = GovernanceKind.WORKFLOW;
   _matches(): Set<string> {
     return new Set(projectFiles().filter((p) => globMatch(p, this.glob)));
@@ -200,7 +201,7 @@ export class EveryPathHasPart extends Rule.with(
     relations: { whitelist: RESTS_ON },
   },
 ) {
-  static carried_reason = "A path no module owns is found by no one who asks what binds a change there.";
+  static own_need = control.found_directly;
   static override class_kind: GovernanceKind | null = GovernanceKind.LAYOUT;
 
   override check(): string[] {

@@ -217,6 +217,13 @@ requirements = Section(
             see=(lambda: skill.who_you_are, lambda: guides.recording.what_stays),
         ),
         Point(
+            "What this skill requires of every project is already that project's requirement: the built-in `control.*` qualities (`list Quality`).",
+            why="Staying under control is every project's non-functional need, so restating it or asking the user to confirm it repeats one question in every project.",
+            more=(
+                "A rule, standard or choice about keeping the project sound rests on the part it protects, since naming the refined root fails.",
+            ),
+        ),
+        Point(
             "Requirements rest only on requirements and facts, and facts only on facts.",
             why="Architecture and guides reference requirements and facts downward so their wording derives from user needs.",
             more=(

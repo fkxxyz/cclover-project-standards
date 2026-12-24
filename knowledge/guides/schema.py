@@ -91,7 +91,7 @@ connected = Section(
                 "A workspace package's name and a `#` import are followed through `package.json`, only to files the project has.",
                 "`where` names the entry that reaches a file, and `EveryFileIsUsed.whitelist` carries an exception with a `Decision` or `Debt`.",
                 "`EveryFileIsDocument` and `EveryPathHasPart` add reasoned whitelists to the first two, and the latter `exclude` globs.",
-                "The meta-code's rule classes carry their own reason, so declare them with parameters and exceptions only; a project's own `Rule` subclass, of one of them too, needs `because`.",
+                "A meta-code rule class rests on the `control.*` quality it protects, so declare it with parameters and exceptions only; a project's own `Rule` subclass, of one of them too, needs `because`.",
                 "Use `EveryTestIsReferenced(glob, unmigrated)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
                 "Every project must cover all three `GovernanceKind` pillars (`layout`, `workflow`, `knowledge`) via `Placement`, `Standard`, or `Rule`, or `check` fails just like an unanswered arc42 chapter.",
             ),
@@ -137,7 +137,7 @@ classes = Section(
             "`reasoned` names the field requiring an object reference, and on a `grounded` class that field must lead to a confirmed feature, story, criterion or quality.",
             why="A goal, fact or unconfirmed requirement grounds nothing, so a choice nobody needs fails instead of passing on whatever object it names.",
             more=(
-                "An inferred requirement is `provisional`, warned and grounding nothing until the user confirms it, and a missing reason is asked for, never invented.",
+                "An inferred requirement is `provisional`, warned and grounding nothing until the user confirms it, and a product need that no requirement states is asked for, never invented.",
             ),
         ),
         Point(

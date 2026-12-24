@@ -423,7 +423,7 @@ used_from_declared_entries = Decision(
     ),
 )
 requirements_ground = Decision(
-    summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in, save what a meta-code rule class carries for itself.",
+    summary="Only a confirmed feature, story, criterion or quality grounds a choice, never a goal, fact or unconfirmed requirement, and no `Unknown` or class-wide reason stands in.",
     because=(knowledge_system.builtin_reasons, governance.reasons),
     options=(
         "Accepting any object, or an explicit `Unknown`, as a reason, which let work be built for nobody and pass",
@@ -434,6 +434,22 @@ requirements_ground = Decision(
         "A goal or a fact says why something could matter, not who wants what, so a chain ends only at a requirement someone confirmed.",
     ),
     tests=(F + "traceability/expected/check.txt",),
+)
+needs_carried_with_meta = Decision(
+    summary="What the skill requires of every project ships in the meta-code as confirmed qualities under one refined root, and a meta-code rule rests on the one it protects.",
+    because=(knowledge_system.carried_needs, knowledge_system.builtin_reasons),
+    options=(
+        "Asking only any object of a rule or standard as its reason, which drops the proof that someone needs it",
+        "Each project restating these needs and asking its user to confirm them, which repeats one question in every project",
+        "One quality for staying under control, which every choice could name, so it would ground anything",
+        "A reason as a sentence on each rule class, which no other object can rest on",
+    ),
+    text=(
+        "A project's graph does not load the skill's own knowledge, so what travels with the meta-code is the only requirement every project shares.",
+        "The root is refined, so naming it fails and a dependent has to say which part it rests on.",
+        "The skill delivers them and none answers an arc42 chapter, so they neither add work to a project nor spare it any.",
+    ),
+    tests=(F + "reasons/expected/qualities.txt", F + "reasons/expected/check.txt"),
 )
 record_before_acting_only = Decision(
     summary="Durable needs, decisions, preferences and governance rules from a conversation are written into requirements, architecture and governance objects when an authorized change begins, never during unacted discussion.",

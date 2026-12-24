@@ -60,7 +60,7 @@ export function undelivered(graph: Graph): Array<[string, string]> {
   };
   fail(
     modules.filter((m) => ![...above(m), ...graph.within(m)].some(answers)),
-    "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, asking the user, as only they confirm a requirement",
+    "satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, a built-in `control.*` quality included, and ask the user only for product behaviour none of them covers",
   );
   if (stories.every((s) => s.provisional)) {
     found.push(["structure", "no confirmed story: ask the user who uses the project and what they want to get done, as only they confirm a requirement"]);
@@ -80,7 +80,7 @@ export function undelivered(graph: Graph): Array<[string, string]> {
     "no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it",
   );
   fail(
-    qualities.filter((q) => !delivered(q)),
+    qualities.filter((q) => !q.isCarried() && !delivered(q)), // the skill delivers what it carries
     "no module satisfies it or a quality that refines it",
   );
   const reached = new Set([

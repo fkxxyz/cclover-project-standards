@@ -1,13 +1,17 @@
 """Features for design-first coding, verification, repair, defects, and shared operations."""
 
-from ..._meta import Criterion, Feature, Story
+from ..._meta import Criterion, Feature, Story, control
 from .. import product, users
 
 F = "meta/fixtures/"
 
 # --- Design before code ---------------------------------------------------------------------------------------------
 
-coding = Feature(summary="Design before code", serves=(product.maintainable,))
+coding = Feature(
+    summary="Design before code",
+    serves=(product.maintainable,),
+    qualities=(control.designed_first, control.bounded),
+)
 design_first = Story(
     summary="Designed as its architect",
     of=coding,
@@ -94,7 +98,7 @@ reasoned_whitelist = Criterion(
 verification = Feature(
     summary="Minimal verification",
     serves=(product.maintainable,),
-    qualities=(product.fast_gate,),
+    qualities=(product.fast_gate, control.checked_cheaply, control.proofs_anchored),
     excludes=("Running the full test suite.",),
 )
 fast_checks = Story(
@@ -174,7 +178,9 @@ stoppable = Criterion(
 # --- Defects --------------------------------------------------------------------------------------------------------
 
 defects = Feature(
-    summary="Handling a behaviour discrepancy", serves=(product.maintainable,)
+    summary="Handling a behaviour discrepancy",
+    serves=(product.maintainable,),
+    qualities=(control.fixed_at_cause,),
 )
 fixed_at_cause = Story(
     summary="Fixed at the structure that allowed it",
@@ -193,7 +199,9 @@ cause_named = Criterion(
 # --- Shared operations ----------------------------------------------------------------------------------------------
 
 operations = Feature(
-    summary="Operations that reach beyond the session", serves=(product.maintainable,)
+    summary="Operations that reach beyond the session",
+    serves=(product.maintainable,),
+    qualities=(control.recoverable, control.others_work_kept),
 )
 others_work = Story(
     summary="Other sessions' work left alone",

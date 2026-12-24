@@ -8,6 +8,7 @@ import { cpMod, fail, fs, osMod, pathMod, printLine, proc, urlMod } from "./core
 import { COMMANDS, PACKAGE, Project, ROOT, activate, isMeta } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Graph } from "./graph.ts";
+import * as control from "./schema/control.ts";
 import { Generated, Guide, guideName, unprintable } from "./schema/documents.ts";
 import { GOVERNANCE_KIND_LIST, GovernanceKind } from "./schema/governance.ts";
 import { areaListing, whereReport } from "./views/areas.ts";
@@ -80,7 +81,9 @@ export async function load(project: Project): Promise<Graph> {
   const pkgDir = PACKAGE;
   const mainFile = safeRealpath(pathMod.join(pkgDir, "main.ts"));
   const files = walkKnowledgeModules(pkgDir).filter((f) => !isMeta(f) && f !== mainFile);
-  const bound = new Map<KnowledgeObject, string[]>();
+  const bound = new Map<KnowledgeObject, string[]>(
+    Object.entries(control).map(([key, val]) => [val, [`control.${key}`]]),
+  );
 
   for (const file of files) {
     const rel = toPosix(pathMod.relative(pkgDir, file)).replace(/\.ts$/, "");

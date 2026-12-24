@@ -17,8 +17,10 @@ from ._meta import (
     Quality,
     QualityKind,
     Situation,
+    Standard,
     Story,
     User,
+    control,
 )
 
 
@@ -144,3 +146,13 @@ used_files = EveryFileIsUsed(summary="Code stays used")
 tests_named = EveryTestIsReferenced(summary="Tests stay claimed", glob="tests/**")
 paths = EveryPathHasPart(summary="Paths stay owned", exclude=("README.md", "knowledge/**"))
 own_lines = OwnLines(summary="A project's own rule", globs=("**/*.py",))
+host_free = Standard(
+    summary="No host in the repository",
+    rule="Bind every host outside Git.",
+    because=(control.machine_apart,),
+)
+catch_all = Standard(
+    summary="Cite staying under control as a whole",
+    rule="Stay under control.",
+    because=(control.under_control,),
+)

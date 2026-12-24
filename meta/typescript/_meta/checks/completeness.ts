@@ -71,7 +71,8 @@ function readingRule(): Array<[string, string]> {
 function emptyChapters(graph: Graph): Array<[string, string]> {
   const answered = new Set<number>();
   for (const o of graph.objs) {
-    for (const c of (o.constructor as typeof KnowledgeObject).chapter) answered.add(c);
+    // what the meta-code carries is every project's alike, so it answers no chapter for one of them
+    for (const c of o.isCarried() ? [] : (o.constructor as typeof KnowledgeObject).chapter) answered.add(c);
     if (o instanceof Document) {
       for (const c of o.unmigrated) answered.add(c);
     }
