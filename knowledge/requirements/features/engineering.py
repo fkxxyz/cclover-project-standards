@@ -222,11 +222,16 @@ reversible_before_run = Story(
     of=operations,
     user=users.user,
     situation=users.irreversible,
-    want="An irreversible operation backed up, checked against a named invariant, and published only after the result is verified.",
-    so_that="A mistake cannot destroy work or production state without a verified way back.",
+    want="An irreversible operation backed up, checked against a named invariant, run on a system whose health was read first, and published only after the result is verified.",
+    so_that="A mistake cannot destroy work or production state without a verified way back, and a fault already present is not mistaken for the operation's.",
 )
 backup_and_invariant = Criterion(
     summary="An irreversible operation records its verified backup, its before-and-after invariant comparison, and what stayed out of reach.",
     of=reversible_before_run,
     manual="Read the report of a history rewrite, data migration, or production change.",
+)
+health_baseline = Criterion(
+    summary="A change to a running system records its health before and after, and reports a fault already there before changing anything.",
+    of=reversible_before_run,
+    manual="Read the report of a deployment to a running system.",
 )
