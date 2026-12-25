@@ -13,6 +13,7 @@ from .guides import (
     recording,
     refactoring,
     reporting,
+    requirements as requirement_work,
     schema,
     verification,
 )  # the guides cite this page back, so they are cited lazily
@@ -35,6 +36,7 @@ skill = Page(
 # The guidance a task loads; the table has a row per situation, in the order a task usually reaches it, so the order here
 # is the order their situations first appear. README.md lists the same.
 routes = (
+    lambda: requirement_work.requirements,
     lambda: coding.coding,
     lambda: refactoring.refactoring,
     lambda: defects.defects,

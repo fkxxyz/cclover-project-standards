@@ -12,6 +12,19 @@ coding = Feature(
     serves=(product.maintainable,),
     qualities=(control.designed_first, control.usable_through, control.bounded),
 )
+what_apart_from_how = Story(
+    summary="What is wanted settled apart from how to build it",
+    of=coding,
+    user=users.user,
+    situation=users.shaping,
+    want="The agent to work out what I want the product to be, and the purpose behind it, without mixing in how to build it.",
+    so_that="I correct its picture once rather than item by item, and am not asked to decide engineering I did not raise.",
+)
+wish_kept_clean = Criterion(
+    summary="A discussion of what a product should be, and the requirements recorded from it, state no mechanism, cost or progress.",
+    of=what_apart_from_how,
+    manual="Read such a discussion and the requirement objects it left.",
+)
 design_first = Story(
     summary="Designed as its architect",
     of=coding,

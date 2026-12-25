@@ -213,6 +213,7 @@ guides = Part(
     ),
     satisfies=(
         engineering.design_first,
+        engineering.what_apart_from_how,
         engineering.fast_checks,
         engineering.anchored_tests,
         engineering.fixed_at_cause,

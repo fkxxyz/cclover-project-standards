@@ -23,6 +23,7 @@ A project's own `guide <name>` command finds these guides under `~/.agents/skill
 
 | When | Read |
 | --- | --- |
+| The user says what a product should be or corrects the agent's picture of it, or the agent is about to record a requirement. | `guide requirements` |
 | An agent is about to design or change code, or to recommend a change to an interface, as an investigation does. | `guide coding` |
 | An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems. | `guide refactoring` |
 | Behaviour differs from what is expected: a bug report, a failing test, or any error. | `guide defects` |

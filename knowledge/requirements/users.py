@@ -76,6 +76,9 @@ on_github = Situation(
     summary="A user meets the skill's repository on GitHub before installing it."
 )
 session_start = Situation(summary="An agent begins a session in a project.")
+shaping = Situation(
+    summary="The user says what a product should be or corrects the agent's picture of it, or the agent is about to record a requirement."
+)
 migration = Situation(
     summary="The user orders a project's knowledge built or migrated."
 )
