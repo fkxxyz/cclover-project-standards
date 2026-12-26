@@ -452,7 +452,7 @@ needs_carried_with_meta = Decision(
     tests=(F + "reasons/expected/qualities.txt", F + "reasons/expected/check.txt"),
 )
 record_before_acting_only = Decision(
-    summary="Durable needs, decisions, preferences and governance rules from a conversation are written into requirements, architecture and governance objects when an authorized change begins, never during unacted discussion.",
+    summary="Authorized changes save durable rules before edits and reusable scripts or costly methods with the change; read-only investigations propose them and account for temp scripts; unacted discussion stays unrecorded and unprompted.",
     because=(
         governance.written,
         engineering.objects_first,
@@ -460,11 +460,12 @@ record_before_acting_only = Decision(
     ),
     options=(
         "Auto-writing preferences into objects or a staging inbox during discussion, which commits unformed ideas and breaks strict graph checks",
-        "Ending every unacted discussion with a proposed-writes list asking the user to approve recording, which taxes the user's attention",
+        "Ending unacted discussion with a proposed-writes list for still-forming decisions, which taxes the user's attention",
     ),
     text=(
         "Recording before code turns writing requirements into an understanding check: conflicts or missing motivation stop the agent with concrete options before code is touched.",
         "Unacted discussion stays out of the repository because decisions not yet put to work are cheap to drop and expensive to tidy.",
+        "A read-only investigation is different: a verified mechanism or working script already exists, so proposing it and accounting for temp scripts avoids making the next session rebuild it.",
     ),
 )
 binding_and_show = Decision(

@@ -30,6 +30,7 @@ finish = Section(
             how="Say what the change made newly true, false, or obsolete, and what a fresh session would otherwise redo or get wrong.",
             more=(
                 "Start from your notes of the moments knowledge was born, then findings, procedures, and facts about the machine or deployment.",
+                "Account for every script created outside the repo or in a temp directory—promoted, proposed if read-only, or confirmed one-off or generic—because an unaccounted script means the task is not finished.",
             ),
             see=lambda: skill.knowledge_born,
         ),
@@ -208,9 +209,9 @@ knowledge_introduced = Section(
             "Which claim did I leave as prose that a module, decision, or debt would name if it were an object?"
         ),
         Question(
-            "What did I learn that a later session would redo or get wrong, and where did I put it?",
+            "Which scripts did I create outside the repo and which non-generic methods or facts costly to redo did I validate, and is each accounted for (saved, proposed if read-only, or confirmed one-off)?",
             more=(
-                "Only what still holds a month later went into the repository, and the rest is in this report.",
+                "Only non-generic items costly to redo that still hold a month later belong in the repository, and the rest stays in this report.",
             ),
         ),
         Question(

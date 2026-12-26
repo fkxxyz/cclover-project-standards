@@ -294,13 +294,17 @@ knowledge_born = Section(
             ),
             so=(
                 "Note as you go what was learned and where it belongs, at the moments it is born.",
-                "Before a note goes into the repository, ask whether it still holds a month later: progress, plans, next steps and what this session did never do.",
+                "Before keeping anything, exclude generic knowledge, progress, plans, next steps and what this session did; keep what still holds a month later and is costly to redo, including reusable scripts and non-generic methods.",
                 "What fails that test goes into your report and nowhere else.",
             ),
         ),
         Case(
             when="You abandon an approach: a proof of concept fails, a library cannot, a proposal is rejected",
             do="Note the attempt and the boundary within which it fails",
+        ),
+        Case(
+            when="You write a script outside the repo (debugging, repro, check, PoC) or validate a non-generic method costly to redo that still holds a month later",
+            do="Record its path, purpose and assumptions right away instead of relying on memory at the end: save it when acting, or propose saving it after a read-only investigation",
         ),
         Case(
             when='The user corrects you beyond a one-off, as in "not like that, we always…"',
@@ -328,8 +332,8 @@ knowledge_born = Section(
             see=lambda: recording.placing,
         ),
         Point(
-            "In a session with no authorized change, write nothing and do not ask to record it.",
-            why="Unacted discussion holds decisions still forming and stays out of the repository.",
+            "In a session with no authorized change, never write to the repository: stay silent in unacted discussion, and after a read-only investigation MUST propose saving any reusable script or verified non-generic finding costly to redo.",
+            why="Unacted discussion holds decisions still forming, while leaving a working script in a temp directory or dropping a verified finding forces the next session to rebuild it.",
         ),
         Point(
             "The report names what you wrote and where.",

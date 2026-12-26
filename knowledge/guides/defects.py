@@ -75,6 +75,10 @@ localize = Section(
         Point(
             "First try to turn the discrepancy into an executable target: a failing test, script, or command.",
             why="An exact reproduction narrows more than reading does.",
+            more=(
+                "Each time you create a repro or diagnostic script outside the repo, note its path immediately so it is not forgotten in a temp directory when the session ends.",
+            ),
+            see=lambda: guides.recording.placing,
         ),
         Point(
             "Choose each next action by how much its outcomes would change what you do next, at acceptable cost, with no fixed order of tools.",
@@ -231,6 +235,7 @@ report = Section(
                 "State the upstream findings by layer, with anchors.",
                 "State what you fixed and where.",
                 "State unresolved links, residual risk, and findings left for the user to authorize.",
+                "Account for every script created outside the repo: promoted to a `Command`, test or `Rule`, confirmed one-off, or—when read-only—MUST be proposed for saving alongside any verified non-generic finding costly to redo.",
             ),
             see=lambda: guides.reporting.reporting,
         ),

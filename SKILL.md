@@ -210,12 +210,13 @@ Because:
 
 So:
 - Note as you go what was learned and where it belongs, at the moments it is born.
-- Before a note goes into the repository, ask whether it still holds a month later: progress, plans, next steps and what this session did never do.
+- Before keeping anything, exclude generic knowledge, progress, plans, next steps and what this session did; keep what still holds a month later and is costly to redo, including reusable scripts and non-generic methods.
 - What fails that test goes into your report and nowhere else.
 
 | When | Do |
 | --- | --- |
 | You abandon an approach: a proof of concept fails, a library cannot, a proposal is rejected | Note the attempt and the boundary within which it fails |
+| You write a script outside the repo (debugging, repro, check, PoC) or validate a non-generic method costly to redo that still holds a month later | Record its path, purpose and assumptions right away instead of relying on memory at the end: save it when acting, or propose saving it after a read-only investigation |
 | The user corrects you beyond a one-off, as in "not like that, we always…" | Note the convention or purpose no document states, which the next session would get wrong again |
 | You follow a pattern inferred from nearby code | Note the convention no document states |
 | The user states a durable need, decision, preference, or trade-off | Note it with its reason, or mark what is inferred or unknown, to write before code changes |
@@ -223,7 +224,7 @@ So:
 | You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries | Note the missing object, placement rule or summary: a defect of the project, not a detour of yours |
 
 - **When an authorized change begins, write each durable need, architectural decision, preference, placement rule, and repository or knowledge convention into requirements, architecture, and governance objects before editing code.** Writing them first checks understanding against existing constraints before work starts. (`guide recording`, "Placing knowledge")
-- **In a session with no authorized change, write nothing and do not ask to record it.** Unacted discussion holds decisions still forming and stays out of the repository.
+- **In a session with no authorized change, never write to the repository: stay silent in unacted discussion, and after a read-only investigation MUST propose saving any reusable script or verified non-generic finding costly to redo.** Unacted discussion holds decisions still forming, while leaving a working script in a temp directory or dropping a verified finding forces the next session to rebuild it.
 - **The report names what you wrote and where.** (`guide reporting`)
 
 ## Load what your task needs

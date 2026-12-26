@@ -28,6 +28,7 @@ what_stays = Section(
                 "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it; who decided and when is provenance beside the reason, never instead of it.",
                 "Record a user's decision as their trade-off with its reason; ask when none was given, leave the check failing if none follows, and never let maintainer decision stand for a reason.",
                 "Never turn not found in this search into does not exist.",
+                "That includes reusable scripts (even drafted in a temp directory) and non-generic investigation, design, debugging or PoC methods costly to redo that still hold a month later, each with the assumptions that could invalidate it.",
             ),
         ),
         Point(
@@ -48,7 +49,7 @@ what_stays = Section(
         ),
         Point(
             "Scope: tracked files hold only long-term knowledge the repository owns.",
-            why="What the machine or deployment owns goes to Environment, and secrets, tool or runtime behaviour, session coordination and other people's uncommitted work stay out entirely.",
+            why="What the machine or deployment owns goes to Environment; generic knowledge, secrets, tool or runtime behaviour, session coordination and other people's uncommitted work stay out.",
             see=lambda: guides.environment.what_is_machines,
         ),
         Point(
@@ -87,6 +88,15 @@ placing = Section(
             when="A choice weighed among options, a measurement, a failed attempt, or an incident analysis",
             do="Write a `Decision` or `Evidence` object, or a dated record linked from what it supports",
             see=lambda: records,
+        ),
+        Case(
+            when="A reusable diagnostic, debugging, verification or PoC script (including one drafted outside the repo or in a temp directory)",
+            do="Promote it into its module as a `Command` (`HelpCommand` if `--help` is safe, else a `check()` subclass) cited by a `Guide` or `Page` with its assumptions; make a fixed invariant a test or `Rule` instead",
+            see=lambda: guides.schema.connected,
+        ),
+        Case(
+            when="A non-generic investigation, design, debugging or PoC method costly to redo that still holds a month later",
+            do="Put it in the `Guide` `Section` for the moment it is used, or in the owning module's `architecture/` object, noting the assumptions or boundary under which it stops applying",
         ),
         Case(
             when="A machine or deployment fact: host, path, address, local service or hardware",

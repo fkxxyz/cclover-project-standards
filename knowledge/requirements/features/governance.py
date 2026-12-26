@@ -119,13 +119,13 @@ capture = Story(
     of=upkeep,
     user=users.user,
     situation=users.learned,
-    want="Durable needs, architecture decisions, repository layout and engineering conventions, and knowledge-maintenance rules written into knowledge objects before code changes begin, with nothing written during unacted discussion.",
+    want="Durable needs, decisions, rules, reusable scripts and non-generic methods costly to redo saved when acting, proposed whenever read-only investigation produces them, and kept out of unacted discussion.",
     so_that="I no longer have to order each one written down.",
 )
 written = Criterion(
-    summary="A session acting on a change proactively records durable needs, architecture decisions, placement rules, repo norms and knowledge-maintenance rules before editing code, while unacted discussion writes nothing.",
+    summary="An acting session writes rules before edits and durable scripts or costly non-generic methods with the change, read-only investigation MUST propose them and account for temp scripts, and unacted discussion writes nothing.",
     of=capture,
-    manual="Correct a convention, add a file layout or state a preference: verify it is written before code edits when acting, and omitted without prompting when only discussing.",
+    manual="Check that acting sessions save rules before edits and account for scripts or methods with the change, read-only investigations propose them, and pure discussion omits them without prompting.",
 )
 no_home = Criterion(
     summary="Long-term knowledge with no stated home is recorded in the closest class, marked provisional, not asked about.",
