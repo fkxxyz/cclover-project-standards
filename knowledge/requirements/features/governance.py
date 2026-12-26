@@ -105,9 +105,9 @@ in_same_change = Criterion(
     manual="Read a session's diff for statements its change made false.",
 )
 reasons = Criterion(
-    summary="Every rule carries its reason, and maintainer decision never stands in for one.",
+    summary="Every rule carries its reason, and no record names who said, chose or accepted it.",
     of=affected,
-    manual="Read the rules a session wrote for their reasons.",
+    manual="Read what a session wrote for each rule's reason, and for names or quotations of people.",
 )
 not_derivable = Criterion(
     summary="Nothing is written that one cheap read of the code would tell.",

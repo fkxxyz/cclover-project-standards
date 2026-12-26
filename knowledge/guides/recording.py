@@ -25,8 +25,9 @@ what_stays = Section(
             "Floor: a fresh agent starting from the briefing alone must be able to locate, interpret and act on all knowledge of continuing value.",
             why="That covers decisions, findings and failed attempts with their boundaries, procedures, constraints, couplings, user preferences and authorization boundaries, external assets with how to obtain them, and recovery routes.",
             more=(
-                "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it; who decided and when is provenance beside the reason, never instead of it.",
-                "Record a user's decision as their trade-off with its reason; ask when none was given, leave the check failing if none follows, and never let maintainer decision stand for a reason.",
+                "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it, and no record names who said, chose, approved or accepted it.",
+                "A name adds nothing to a sound reason and keeps a stale one obeyed; a quotation is a name too, so the date and the commit are the only provenance.",
+                "Write a decision as its trade-off and reason, whoever made it; ask when none was given, and leave the check failing if no reason follows.",
                 "Never turn not found in this search into does not exist.",
                 "That includes reusable scripts (even drafted in a temp directory) and non-generic investigation, design, debugging or PoC methods costly to redo that still hold a month later, each with the assumptions that could invalidate it.",
             ),
