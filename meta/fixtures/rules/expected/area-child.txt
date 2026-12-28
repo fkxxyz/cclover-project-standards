@@ -1,9 +1,7 @@
 ## Area views.child: The child page
 
-### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
-- views.parent: 9 rules
-  - 1. Serving pages
-  - 2. Keep the app fast
+### Above (1), open each with `python -m knowledge area <name>`
+- views.parent (9 rules, 2 requirements)
 
 ### Requirements (2), open each with `python -m knowledge area views.child <n>`
 1. Serving pages (0 rules, 1 story)

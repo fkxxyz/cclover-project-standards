@@ -3,9 +3,8 @@
 from ..core.model import REFINE, RESTS_ON, KnowledgeObject, many, resolve
 from ..core.runtime import Project, runner_command
 from ..graph import Graph
-from ..schema.architecture import Constraint, Concept, Debt, Decision, Strategy
+from ..schema.architecture import Debt, Decision, Strategy
 from ..schema.documents import Document, Guide, Page, Section
-from ..schema.governance import Placement, Rule, Standard
 from ..schema.requirements import (
     Criterion,
     Feature,
@@ -19,8 +18,6 @@ from ..schema.requirements import (
 BROAD = (Goal, Feature, Story, Problem)
 # the documents whose reasons name the need they are for, not a rule kept true
 DOCUMENTS = (Document, Guide, Page, Section)
-# what says in `why` how the requirement it names would fail without it
-SAID_WHY = (Constraint, Strategy, Concept, Decision, Standard, Placement, Rule)
 
 
 def reason_structure(
@@ -119,20 +116,9 @@ def _specific_reason(graph: Graph, obj) -> list[str]:
     return found
 
 
-def _says_why(obj) -> list[str]:
-    """A rule or choice says how the requirement it names would fail without it; a rule of the meta-code carries its own."""
-    if not isinstance(obj, SAID_WHY):
-        return []
-    if isinstance(obj, Rule) and vars(type(obj)).get("own_need") is not None:
-        return []  # the built-in rules carry the quality they protect
-    if obj.why.strip():
-        return []
-    return ["says no why: say how the requirement it names would fail without it"]
-
-
 def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
     """Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object,
-    the reason names the criterion or measurable quality it keeps true, and a rule or choice says its `why`.
+    and the reason names the criterion or measurable quality it keeps true.
     """
     if not obj.reasoned:
         return []
@@ -140,7 +126,6 @@ def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
     found = []
     if not isinstance(obj, DOCUMENTS):
         found += [(name, p) for p in _specific_reason(graph, obj)]
-    found += [(name, p) for p in _says_why(obj)]
     if not obj.grounded:
         given = [resolve(b) for b in many(getattr(obj, obj.reasoned))]
         if not any(isinstance(v, KnowledgeObject) for v in given):

@@ -193,6 +193,26 @@ a_reason_is_one_dimension = Decision(
     ),
 )
 
+why_where_it_surprises = Decision(
+    summary="A rule's or choice's `why` is optional and written only where a reader would otherwise think the rule wrong, while the criterion or measurable quality it keeps true stays required.",
+    because=(
+        knowledge_system.specific_reason,
+        control.knowledge_lean,
+        governance.reasons,
+    ),
+    options=(
+        Rejected(
+            "Requiring a `why` on every rule and choice, which lengthened the material by a third",
+            why="A test with zero-memory small models judging 16 real rules showed adding every why changed almost no judgment while lengthening the material by a third.",
+        ),
+    ),
+    why="A why that changes no reader's judgment costs every reader who loads the rule, while the criterion it names is what lets a reader judge whether a change still meets it.",
+    text=(
+        "A why that is written is still shown in `show`, in a rule's one-line summary and in its full entry.",
+    ),
+    tests=(F + "reasons/expected/check.txt", F + "clean/expected/check.txt"),
+)
+
 default_document_guard = Decision(
     summary="Unowned by default fails: Markdown that no `Generated`, `Document` or `Evidence` names, and a top-level path no module owns, excused only by a `Decision` or `Debt`.",
     because=(

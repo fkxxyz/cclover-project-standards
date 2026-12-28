@@ -4,7 +4,6 @@ reasons.loose: names reasons.fast and its part reasons.safe: drop reasons.fast
 reasons.vague: names reasons.fast, which is refined into reasons.rerun, reasons.safe: name the part it rests on
 reasons.bad_when: when[0]: holds a plain value, which prints as no sentence: write a string or name an object
 reasons.bad_when: `when` names no situation, user or agent
-reasons.own_lines: says no why: say how the requirement it names would fail without it
 reasons.own_lines: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object

@@ -1,17 +1,9 @@
 src/child.py belongs to views.child, part of views.parent
 used: no, nothing uses it
-## Area views.child: The child page
-
-### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
-- views.parent: 9 rules
-  - 1. Serving pages
-  - 2. Keep the app fast
-
-### Requirements (2), open each with `python -m knowledge area views.child <n>`
-1. Serving pages (0 rules, 1 story)
-  1.1. Open a page (0 rules, 1 criterion)
-2. Keep the app fast (1 rule, 1 need)
-  2.1. Answers stay under a second (1 rule, 0 criteria)
+## Modules (2), open each with `python -m knowledge area <name>`
+- views.child: The child page (1 rule, 2 requirements)
+- views.parent: The whole app (9 rules, 2 requirements)
+Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.
 
 ### Rules naming src/child.py (1)
 - Answers stay under a second

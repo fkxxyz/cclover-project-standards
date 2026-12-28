@@ -93,7 +93,7 @@ knowledge_lean = _part(
 )
 reasons_given = _part(
     "Every rule and choice carries its reason, so it can be questioned and retired when the reason ends.",
-    "A rule or choice that gives no reason, or says no why, fails the check.",
+    "A rule or choice that gives no reason fails the check.",
 )
 learning_kept = _part(
     "What a session learns that still holds a month later is written where the next session finds it.",

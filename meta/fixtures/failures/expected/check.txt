@@ -1,12 +1,11 @@
-1095 failing in 10 kinds; `python -m knowledge check <n>` opens one.
+735 failing in 9 kinds; `python -m knowledge check <n>` opens one.
 1. 360 belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object (first: g0.rule_00, g0.rule_01, g0.rule_02)
 2. 360 nothing references it, so it leaves (Git keeps it) (first: g0.rule_00, g0.rule_01, g0.rule_02)
-3. 360 says no why: say how the requirement it names would fail without it (first: g0.rule_00, g0.rule_01, g0.rule_02)
-4. 9 arc42 chapter <n> has no object (first: structure)
-5. governance kind knowledge has no object (structure)
-6. governance kind layout has no object (structure)
-7. governance kind workflow has no object (structure)
-8. no confirmed story: ask the user who uses the project and what they want to get done, as only they confirm a requirement (structure)
-9. no module owns knowledge (structure)
-10. no module satisfies it or a quality that refines it (views.fast)
+3. 9 arc42 chapter <n> has no object (first: structure)
+4. governance kind knowledge has no object (structure)
+5. governance kind layout has no object (structure)
+6. governance kind workflow has no object (structure)
+7. no confirmed story: ask the user who uses the project and what they want to get done, as only they confirm a requirement (structure)
+8. no module owns knowledge (structure)
+9. no module satisfies it or a quality that refines it (views.fast)
 warning: views.fast: 360 objects name it as their reason (360 Concept), more than the 20 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on

@@ -10,10 +10,5 @@ serves:
   - needs.told_read: The report is read once
 referenced by (3): guides.reporting.form, guides.reporting.read, guides.reporting.why
 
-## needs.told (Story)
-The assistant reports a change
-of: needs.guiding: Guiding a change
-want: Report a change
-so_that: It is understood once
-agent: needs.assistant: An assistant changing the project for them
-referenced by (2): modules.package, needs.told_read
+### Serves (1), open each with `python -m knowledge show <name>`
+- needs.told: Report a change

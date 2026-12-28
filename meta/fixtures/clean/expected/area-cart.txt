@@ -1,10 +1,7 @@
 ## Area architecture.modules.cart: Keeps a shopper's cart
 
-### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
-- architecture.modules.web: 4 rules
-  - 1. Sell goods to shoppers
-  - 2. Buying what is in the cart
-  - 3. A page answers quickly
+### Above (1), open each with `python -m knowledge area <name>`
+- architecture.modules.web (4 rules, 3 requirements)
 
 ### Requirements (1), open each with `python -m knowledge area architecture.modules.cart <n>`
 1. Buying what is in the cart (0 rules, 3 stories)

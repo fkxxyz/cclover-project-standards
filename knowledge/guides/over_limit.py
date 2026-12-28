@@ -50,7 +50,7 @@ by_kind = Section(
         ),
         Case(
             when="A `where` node",
-            do="Fix its module's node, and keep at a parent module only the rules every part of it needs",
+            do="Split the file by what it does and move each rule naming it to the module that owns it, so one file is named by fewer rules",
         ),
         Case(
             when="A requirement opened from a module",
@@ -65,7 +65,7 @@ by_kind = Section(
             do="Split it by the situation that needs each part, give each an `opens` saying when, and leave unfolded only what every reader of the guide needs",
         ),
         Case(
-            when="One object in full",
+            when="One object in full, or one of its fields",
             do="A decision records one choice and a rule states one requirement, so split it into the ones it holds",
         ),
         Case(

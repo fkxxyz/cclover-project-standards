@@ -12,4 +12,4 @@ Before designing a change, read `python -m knowledge requirements` for what bind
 - `python -m knowledge help`: every command
 
 ## Health
-1095 failing, 1 warning: `python -m knowledge check` lists them
+735 failing, 1 warning: `python -m knowledge check` lists them

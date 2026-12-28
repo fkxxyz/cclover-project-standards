@@ -20,4 +20,4 @@ Before designing a change, read `python -m knowledge requirements` for what bind
 - `python -m knowledge help`: every command
 
 ## Health
-94 failing: `python -m knowledge check` lists them
+88 failing: `python -m knowledge check` lists them

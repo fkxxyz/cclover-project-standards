@@ -58,19 +58,20 @@ measured = Criterion(
     ),
 )
 where_measured = Criterion(
-    summary="`where` decides its folding on what it prints: dependency lists first, then the file's rules to one line each, then the `used` chain to its first and last hop with the count.",
+    summary="`where` prints no requirement tree and decides its folding on what it prints: the file's rules to one line each, then the `used` chain to its first and last hop with the count.",
     of=one_command,
     text=(
         "An opened requirement folds its rule entries to one line each when it would not fit the limit.",
-        "A `where` is over the limit only when its module node with everything foldable already folded cannot fit together with the path lines.",
+        "A module node folds its `Depends on:` and `Used by:` lists into counts by parent module when it would not fit the limit.",
+        "A `where` is over the limit only when its path lines, one line per module of the chain and one line per rule naming the file cannot fit together.",
     ),
     tests=(
         F + "limits/expected/where.txt::src/soft.py belongs to limits.area",
         F + "clean/expected/where-roomy.txt::belongs to",
         F + "wide/cases::where-hub",
         F + "wide/expected/where-hub.txt::Rules naming src/hub.py, open each with",
-        F + "wide/cases::where-narrow",
-        F + "wide/expected/where-narrow.txt::Depends on: parts.chained.chained",
+        F + "wide/cases::area-narrow",
+        F + "wide/expected/area-narrow.txt::Depends on: parts.chained.chained",
         F + "wide/cases::where-chain",
         F + "wide/expected/where-chain.txt::(40 hops)",
         F + "wide/cases::area-narrow-child",
@@ -128,20 +129,30 @@ types_tree = Criterion(
     ),
 )
 object_inspection = Criterion(
-    summary="`show` prints an object's full fields and relations, and name-taking queries also accept a unique phrase from an object's summary or rule when no name matches.",
+    summary="`show` prints an object's full fields and relations, lists each requirement it serves on one line, collapses a list field the node would not fit, and every name-taking query accepts a unique phrase when no name matches.",
     of=one_command,
     text=(
-        "It also lists each requirement the object serves whose sentence the fields above did not already print.",
+        "Each requirement the object serves whose sentence the fields above did not already print is one line of its name and sentence, opened with its own `show`.",
+        "A list field the node would not fit beside prints as one line with its count and the `show <name> <field>` command that lists its items one per line.",
+        "That child node is printed whole, so a field too long for one node fails the check rather than paging or cutting a sentence.",
         "The heading names the object and its class only, because the arc42 chapters a class answers are the writer's and `types` prints them.",
         "The object's kind prints once, as its readable value, and the `tag:` line only when it says something the kind does not.",
     ),
     tests=(
         F + "clean/expected/show.txt::## architecture.modules.server_side",
-        F + "clean/expected/show.txt::## requirements.checkout (Story)",
+        F + "clean/expected/show.txt::### Serves (2), open each with",
+        F
+        + "clean/expected/show.txt::- requirements.checkout: Pay without creating an account",
         F + "rules/cases::show-rule",
-        F + "rules/expected/show-rule.txt::## views.fast (Quality)",
+        F + "rules/expected/show-rule.txt::- views.fast: Answers stay under a second",
         F + "rules/cases::show-decision",
-        F + "rules/expected/show-decision.txt::## views.fast (Quality)",
+        F
+        + "rules/expected/show-decision.txt::- views.fast: Answers stay under a second",
+        F + "wide/cases::show-hub",
+        F
+        + "wide/expected/show-hub.txt::depends_on (40), listed by `python -m knowledge show parts.hub.hub depends_on`",
+        F + "wide/cases::show-hub-field",
+        F + "wide/expected/show-hub-field.txt::## parts.hub.hub depends_on (40)",
         F + "rules/cases::show-child",
         F + "rules/expected/show-child.txt::## views.child (Part)",
         F + "guides/cases::show-order",
@@ -169,21 +180,23 @@ mapped = Criterion(
     tests=(F + "guides/expected/area-guidance.txt::Rules that reach no requirement",),
 )
 second_layer = Criterion(
-    summary="`where` and `area` show actors and a module's requirements as a numbered tree, while non-cascading objects and parts are counted, and every section heading states its child-opening command once.",
+    summary="`area` shows a module's actors and requirements as a numbered tree, `where` shows the module chain and the file's rules instead of that tree, non-cascading objects and parts are counted, and every heading states its command once.",
     of=one_command,
     text=(
-        "A feature the module itself satisfies is expanded into its sub-features and stories, while below a top line a goal or other requirement prints a nested line only when a rule of the module rests on it or beneath it.",
+        "A feature the module itself satisfies is expanded into its sub-features and stories.",
+        "Below a top line a goal or other requirement prints a nested line when the module claims it or a rule of the module rests on it or beneath it, with every line above it printed too.",
         "A quality reached by `refines` to a goal is nested under that goal, and a story a rule rests on is nested under its feature.",
-        "An intermediate line no rule rests on with one printed child gives way to that child, which keeps its own number and still opens it.",
+        "Every requirement line between a root and a requirement shown is printed too and every number the node opens is contiguous; only over the limit are the deepest levels left out, each remaining line counting what lies beneath.",
         "A need nested under a goal is numbered and counted like a story under a feature, opening the goal shows it and its nested needs, and needs under no goal stay top-level.",
         "Numbering runs `1.`, `1.1`, `1.2` in one fixed order, so a nested line keeps the number it has when its parent is opened.",
         "A feature line shows its rule total and story count, a refined need shows its rule total and need count, and a story line its rule and criterion counts.",
         "Opening a number shows a feature's children and own rules or a story's want, reason, criteria and rules.",
         "A child module's node holds its own rules, requirements and actors.",
-        "Each module above has a line with its name and rule count, over one line for each requirement it claims, numbered as it opens there.",
-        "Each rule line states the rule and why.",
+        "Each module above has one line with its name and its rule and requirement counts, because repeating its requirements in every part below fills each part's node with text `area` of that module prints.",
+        "Each rule line states the rule, with its `why` when it writes one.",
         "Rules listed outside a requirement's node are each printed once, below the summaries of the requirements they keep true, with no requirement's internal name.",
-        "`where` prints that same node plus the path lines and the rules of the module or of the wholes above whose strings name the file, folding as before.",
+        "`where` prints the path lines, one line per module of the chain with its counts under the `area` command, the rules naming the file, and one line saying requirements are read at design time with `requirements <topic>` and `area`.",
+        "No requirement tree and no line of a module above prints in `where`, because a file's edit bounds are its module and the rules that name it.",
         "Every section heading states the command that opens its children once, never on each child line.",
         "The check measures every number a node opens.",
     ),
@@ -191,6 +204,10 @@ second_layer = Criterion(
         F + "clean/expected/list-decision.txt::## Decision",
         F
         + "clean/expected/where.txt::src/web/cart.py belongs to architecture.modules.cart",
+        F
+        + "clean/expected/where.txt::- architecture.modules.web: Serves pages to shoppers (4 rules, 3 requirements)",
+        F
+        + "clean/expected/where.txt::Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.",
         F + "clean/cases::where-none 1 where docs/readme.md",
         F + "clean/cases::area-class",
         F + "clean/cases::area-system-class",
@@ -219,8 +236,7 @@ second_layer = Criterion(
         F + "nesting/cases::area-part",
         F
         + "nesting/expected/area-part.txt::### Above (1), open each with `python -m knowledge area <name>`",
-        F + "nesting/expected/area-part.txt::views.root: 1 rule",
-        F + "nesting/expected/area-part.txt::  - 2.",
+        F + "nesting/expected/area-part.txt::views.root (1 rule, 2 requirements)",
         F + "nesting/expected/area-part.txt::Sell goods (1 rule, 3 needs)",
         F
         + "nesting/expected/area-part.txt::The first page loads quickly (1 rule, 0 criteria)",
@@ -232,24 +248,25 @@ second_layer = Criterion(
         F + "nesting/cases::area-skipped",
         F + "nesting/cases::area-quick",
         F + "nesting/cases::where-part",
-        F + "nesting/expected/where-part.txt::views.root: 1 rule",
+        F
+        + "nesting/expected/where-part.txt::views.root: The shop root (1 rule, 2 requirements)",
         F
         + "nesting/expected/where-part.txt::Every part reads src/part.py once before it answers.",
         F
         + "nesting/expected/where-part.txt::The part answers src/part.py queries from memory.",
         F + "rules/cases::area-child",
-        F + "rules/expected/area-child.txt::views.parent: 9 rules",
-        F + "rules/expected/area-child.txt::  - 1.",
+        F + "rules/expected/area-child.txt::views.parent (9 rules, 2 requirements)",
         F + "rules/cases::area-leaf",
-        F + "rules/expected/area-leaf.txt::views.bare: 1 rule",
+        F + "rules/expected/area-leaf.txt::views.bare (1 rule, 0 requirements)",
         F + "rules/cases::area-parent",
         F + "rules/expected/area-parent.txt::### Sub-features and stories (1)",
         F + "rules/cases::where-app",
         F + "rules/expected/where-app.txt::### Rules naming src/app.py (6)",
         F + "rules/expected/where-app.txt::- Answers stay under a second",
         F + "rules/expected/where-app.txt::- Answers stay under a second; Open a page",
-        F
-        + "rules/expected/area-child.txt::a number with `python -m knowledge area <name> <n>`",
+        F + "deep/cases::area-folded",
+        F + "deep/expected/area-folded.txt::(0 rules, 15 needs)",
+        F + "deep/cases::area-opened",
         F + "rules/expected/where-app.txt::The app reads src/app.py once.",
         F
         + "rules/expected/where-app.txt::why: Reading it twice would miss the one-second target.",
@@ -308,7 +325,7 @@ failures_grouped = Criterion(
         F + "failures/expected/briefing.txt::failing",
         F + "failures/expected/briefing.txt::check` lists them",
         F + "failures/cases::check 1 check",
-        F + "failures/expected/check.txt::failing in 10 kinds",
+        F + "failures/expected/check.txt::failing in 9 kinds",
         F + "failures/cases::check-kind 1 check 1",
         F
         + "failures/expected/check-kind.txt::open each with `python -m knowledge check 1 <group>`",

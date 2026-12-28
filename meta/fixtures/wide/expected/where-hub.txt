@@ -1,13 +1,9 @@
 src/hub.py belongs to parts.hub.hub
 used: src/hub.py (`entries` of parts.hub.hub)
-## Area parts.hub.hub: The hub every shop instance reports to.
-Depends on 40 modules: parts.live (20), parts.live_server (20); `python -m knowledge show <module>` lists them
-Used by 40 modules: parts.live (20), parts.live_server (20); `python -m knowledge chain <module>` lists them
+## Modules (1), open each with `python -m knowledge area <name>`
+- parts.hub.hub: The hub every shop instance reports to. (30 rules, 2 requirements)
+Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.
 
-### Requirements (2), open each with `python -m knowledge area parts.hub.hub <n>`
-1. Serving buyers from every shop instance (0 rules, 1 story)
-  1.1. Open the shop in one step (0 rules, 1 criterion)
-2. The shop stays open for its buyers (30 rules, 0 criteria)
 ### Rules naming src/hub.py, open each with `python -m knowledge show <name>`
 - The shop stays open for its buyers
   - rules.concept_01: The hub reports what its instances serve, case 01. — Every reader would otherwise see a different shelf on each call.

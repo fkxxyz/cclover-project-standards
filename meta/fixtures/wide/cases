@@ -1,6 +1,8 @@
 area-hub 0 area parts.hub.hub
 area-instance 0 area parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_01
 where-hub 0 where src/hub.py
-where-narrow 0 where src/narrow.py
+area-narrow 0 area parts.narrow.narrow
 where-chain 0 where src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py
 area-narrow-child 0 area parts.narrow.narrow 1
+show-hub 0 show parts.hub.hub
+show-hub-field 0 show parts.hub.hub depends_on

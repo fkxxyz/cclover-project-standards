@@ -2,5 +2,5 @@ area-root 0 area views.root
 area-part 0 area views.part
 where-part 0 where src/part.py
 area-goal 0 area views.part 1
-area-skipped 1 area views.part 1.1
+area-skipped 1 area views.part 1.3
 area-quick 0 area views.part 1.1.1

@@ -1,6 +1,7 @@
 /**
  * A module as one node: its header, its actors, its requirements as a numbered tree, its counted objects and parts;
- * `where` adds the file and the rules that name it, and `area` and `where` open each numbered requirement.
+ * `where` names the file, the modules of its chain and the rules that name it, and `area` and `where` open each
+ * numbered requirement.
  */
 
 import { KnowledgeObject, classes, resolve } from "../core/model.ts";
@@ -85,9 +86,9 @@ class Item {
 
 /**
  * A module's node. Its requirements form a tree: a feature the module itself satisfies expanded into its sub-features
- * and stories, a goal reached by `refines` with its refined needs beneath it, and the requirements its rules rest on,
- * a story nested under its feature. `items` are the numbered top-level requirements, those rules resting on none last
- * (as null).
+ * and stories, a goal reached by `refines` with its refined needs beneath it, and every requirement the module claims
+ * or its rules rest on together with the lines above them; `items` are the numbered top-level requirements, those
+ * rules resting on none last (as null).
  */
 export class Node {
   readonly graph: Graph;
@@ -101,7 +102,7 @@ export class Node {
   readonly loose: KnowledgeObject[];
   readonly shown: Set<KnowledgeObject>;
   readonly items: Item[];
-  private readonly _lines = new Map<boolean, string[]>();
+  private _lines: string[] | null = null;
   private readonly _childrenText = new Map<string, string[]>();
 
   constructor(graph: Graph, area: Module) {
@@ -136,27 +137,30 @@ export class Node {
     return items;
   }
 
-  /** Whether the module itself satisfies the feature or something beneath it: all its children are shown. */
-  private expanded(req: KnowledgeObject): boolean {
-    if (this.own.has(req)) return true;
-    return childrenOf(this.graph, req).some((child) => this.own.has(child) || this.expanded(child));
+  /** Whether the module claims `req` or a requirement beneath it. */
+  private claims(req: KnowledgeObject): boolean {
+    return this.own.has(req) || childrenOf(this.graph, req).some((child) => this.claims(child));
   }
 
-  /** A requirement's line; a nested line no rule rests on with one printed child gives way to that child. */
-  private item(req: KnowledgeObject, number: string, nested = false): Item {
+  /** A requirement's line and the requirements shown beneath it. */
+  private item(req: KnowledgeObject, number: string): Item {
     const item = new Item(req, number);
     const kids = childrenOf(this.graph, req);
-    const expanded = req instanceof Feature && this.expanded(req);
+    const expanded = req instanceof Feature && this.claims(req);
     kids.forEach((child, i) => {
-      if (expanded || this.contains(child)) item.children.push(this.item(child, `${number}.${i + 1}`, !expanded));
+      if (expanded || this.contains(child)) item.children.push(this.item(child, `${number}.${i + 1}`));
     });
-    if (nested && !this.rested.has(req) && item.children.length === 1) return item.children[0];
     return item;
   }
 
-  /** Whether a rule of this module rests on `req` or on a need beneath it. */
+  /** Whether the module claims `req` or a rule of this module rests on it or on a need beneath it. */
   private contains(req: KnowledgeObject): boolean {
-    return this.rulesUnder(req).length > 0;
+    return this.claims(req) || this.rulesUnder(req).length > 0;
+  }
+
+  /** How many numbered requirements the node's tree holds. */
+  numbered(): number {
+    return this.items.filter((item) => item.req !== null).length;
   }
 
   /** Every number the node opens, a feature's children's included, in the order they are printed. */
@@ -226,14 +230,22 @@ export class Node {
     return out;
   }
 
-  /** The node's lines; with `folded` undefined its dependency lists fold only when the node alone would not fit. */
-  lines(folded?: boolean): string[] {
-    const use = folded ?? !fits(this.lines(false));
-    if (!this._lines.has(use)) this._lines.set(use, this.body(use));
-    return this._lines.get(use)!;
+  /** The node's lines; only while it would not fit, its dependency lists fold, then the deepest levels of its
+   * requirement tree, each remaining line counting what lies beneath. */
+  lines(): string[] {
+    if (this._lines === null) {
+      const deepest = Math.max(1, ...this.numbers().map((n) => n.split(".").length));
+      const tries: Array<[boolean, number]> = [[false, deepest]];
+      for (let d = deepest; d > 0; d--) tries.push([true, d]);
+      for (const [folded, levels] of tries) {
+        this._lines = this.body(folded, levels);
+        if (fits(this._lines)) break;
+      }
+    }
+    return this._lines!;
   }
 
-  private body(folded: boolean): string[] {
+  private body(folded: boolean, levels: number): string[] {
     const { graph, area } = this;
     const name = graph.nameOf.get(area)!;
     const cmd = runnerCommand();
@@ -242,33 +254,31 @@ export class Node {
     );
     const deps = area.depends_on.map((d) => resolve(d) as Module);
     const out: string[] = [];
-    const aboveEntries: Array<[Module, number, Item[]]> = [];
+    const aboveEntries: Array<[Module, number, number]> = [];
     for (const whole of above(area)) {
       const other = nodeOf(graph, whole);
-      const reqs = other.items.filter((item) => item.req !== null);
-      if (other.rules.length || reqs.length) aboveEntries.push([whole, other.rules.length, reqs]);
+      if (other.rules.length || other.numbered()) aboveEntries.push([whole, other.rules.length, other.numbered()]);
     }
     if (aboveEntries.length) {
       out.push(
         "",
-        `### Above (${aboveEntries.length}), open each with \`${cmd} area <name>\`, a number with \`${cmd} area <name> <n>\``,
+        `### Above (${aboveEntries.length}), open each with \`${cmd} area <name>\``,
       );
       for (const [whole, rules, reqs] of aboveEntries) {
-        out.push(`- ${graph.nameOf.get(whole)}: ${count(rules, "rule")}`);
-        for (const item of reqs) out.push(`  - ${item.number}. ${text(item.req!)}`);
+        out.push(`- ${graph.nameOf.get(whole)} (${count(rules, "rule")}, ${count(reqs, "requirement")})`);
       }
     }
     for (const [cls, group] of byClass(this.actors)) {
       out.push("", `### ${cls} (${group.length})`);
       out.push(...group.map((o) => `- ${graph.nameOf.get(o)}: ${o.summary}`));
     }
-    const numbered = this.items.filter((item) => item.req !== null).length;
+    const numbered = this.numbered();
     out.push("", `### Requirements (${numbered}), open each with \`${cmd} area ${name} <n>\``);
     if (!this.items.length) out.push("No requirement is bound to this module.");
     const emit = (items: readonly Item[], depth: number) => {
       for (const item of items) {
         out.push(this.itemLine(item, depth));
-        emit(item.children, depth + 1);
+        if (depth + 1 < levels) emit(item.children, depth + 1);
       }
     };
     emit(this.items, 0);
@@ -416,6 +426,25 @@ function whereHead(graph: Graph, path: string, part: Module, folded: boolean): s
   ];
 }
 
+/**
+ * One line per module of the file's chain: its counts and the command that opens its node, then where requirements are
+ * read, because a file's edit bounds are its module and the rules that name it.
+ */
+function chainLines(graph: Graph, part: Module): string[] {
+  const cmd = runnerCommand();
+  const modules = [part, ...above(part)];
+  const out = [`## Modules (${modules.length}), open each with \`${cmd} area <name>\``];
+  for (const module of modules) {
+    const node = nodeOf(graph, module);
+    out.push(
+      `- ${graph.nameOf.get(module)}: ${module.summary} ` +
+        `(${count(node.rules.length, "rule")}, ${count(node.numbered(), "requirement")})`,
+    );
+  }
+  out.push(`Requirements are read at design time with \`${cmd} requirements <topic>\` and \`${cmd} area <name>\`.`);
+  return out;
+}
+
 /** The owning module, its node, the rules of it or of the wholes above whose strings name the file, and the header
  * lines. */
 export function whereParts(graph: Graph, path: string, folded = false) {
@@ -434,31 +463,28 @@ export function whereParts(graph: Graph, path: string, folded = false) {
 }
 
 /**
- * What `where <path>` prints: the owning module's node with the rules that name the file, or one of its requirements.
- *
- * What it prints decides the folding: dependency lists first, then the rules to one line each, then the `used` chain,
- * each only while the whole output would not fit the limit.
+ * What `where <path>` prints: the path lines, one line per module of the chain with its counts, and the rules naming
+ * the file; folding takes the rules to one line each, then the `used` chain, while it would not fit the limit.
  */
 export function whereLines(graph: Graph, path: string, arg: string | null = null): string[] {
   const { node, matched, head } = whereParts(graph, path);
   if (arg !== null && NUMBER.test(arg)) return childLines(node, arg);
   if (arg !== null) return rulesLines(graph, path, matched, true, arg);
   const shortHead = whereHead(graph, path, graph.owner(path) as Module, true);
-  const printed = (used: string[], foldDeps: boolean, foldRules: boolean): string[] => {
-    const out = [...used, ...node.lines(foldDeps)];
-    if (matched.length && foldRules) out.push(...rulesLines(graph, path, matched, true));
-    else if (matched.length) out.push("", ...rulesLines(graph, path, matched));
+  const chain = chainLines(graph, node.area);
+  const printed = (used: string[], foldRules: boolean): string[] => {
+    const out = [...used, ...chain];
+    if (matched.length) out.push("", ...rulesLines(graph, path, matched, foldRules));
     return out;
   };
-  const steps: Array<[string[], boolean, boolean]> = [
-    [head, false, false],
-    [head, true, false],
-    [head, true, true],
-    [shortHead, true, true],
+  const steps: Array<[string[], boolean]> = [
+    [head, false],
+    [head, true],
+    [shortHead, true],
   ];
   let out: string[] = [];
-  for (const [used, foldDeps, foldRules] of steps) {
-    out = printed(used, foldDeps, foldRules);
+  for (const [used, foldRules] of steps) {
+    out = printed(used, foldRules);
     if (fits(out)) return out;
   }
   return out;

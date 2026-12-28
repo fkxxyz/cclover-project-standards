@@ -15,7 +15,7 @@ import { GOVERNANCE_KIND_LIST } from "./schema/governance.ts";
 import { areaLines, whereLines } from "./views/areas.ts";
 import { briefingText, firstLayer } from "./views/briefing.ts";
 import { checkText, failureGroups, kindLines } from "./views/failures.ts";
-import { describeTypes, show } from "./views/inspect.ts";
+import { describeTypes, show, showField } from "./views/inspect.ts";
 import * as queries from "./views/queries.ts";
 import { listing } from "./views/tree.ts";
 
@@ -321,7 +321,7 @@ registerCommand(
 
 registerCommand(
   "where <path> [n|prefix]",
-  "Names the owning module and prints its node with the rules naming the file in full, or opens a numbered requirement or the rules under a prefix.",
+  "Names the module chain of a file with each module's counts, and prints the rules naming it in full, or opens a numbered requirement or the rules under a prefix.",
   [1, 2],
   (graph, _project, args) => {
     const cleanPath = relativePath(args[0]!).replace(/^\.\//, "").replace(/\/+$/, "");
@@ -330,11 +330,13 @@ registerCommand(
 );
 
 registerCommand(
-  "show <name>",
-  "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase.",
-  [1, 1],
+  "show <name> [field]",
+  "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, folding a list field the node would not fit; with a field name, lists its items one line each.",
+  [1, 2],
   (graph, _project, args) => {
-    printLine(show(graph, graph.find(args[0]!)).join("\n"));
+    const obj = graph.find(args[0]!);
+    const lines = args.length > 1 ? showField(graph, obj, args[1]!) : show(graph, obj);
+    printLine(lines.join("\n"));
   },
 );
 

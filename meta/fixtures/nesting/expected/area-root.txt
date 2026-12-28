@@ -4,7 +4,8 @@
 1. Buying goods (0 rules, 1 story)
   1.1. Pay in one page (0 rules, 1 criterion)
 2. Sell goods (1 rule, 3 needs)
-  2.1.1. The first page loads quickly (1 rule, 0 criteria)
+  2.1. Checkout stays quick (1 rule, 1 need)
+    2.1.1. The first page loads quickly (1 rule, 0 criteria)
 
 ### Parts (1), open each with `python -m knowledge area <name>`
 - views.part: The quick part (1 rule, 0 debts)

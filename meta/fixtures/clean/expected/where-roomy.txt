@@ -1,13 +1,6 @@
 src/store/catalogue.py belongs to architecture.modules.stock, part of architecture.modules.store
 used: src/store/catalogue.py (`entries` of architecture.modules.store)
-## Area architecture.modules.stock: Counts what is on the shelves
-Used by: architecture.modules.price
-
-### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
-- architecture.modules.store: 2 rules
-  - 1. Buying what is in the cart
-  - 2. A page answers quickly
-  - 3. The history says what each change did
-
-### Requirements (0), open each with `python -m knowledge area architecture.modules.stock <n>`
-No requirement is bound to this module.
+## Modules (2), open each with `python -m knowledge area <name>`
+- architecture.modules.stock: Counts what is on the shelves (0 rules, 0 requirements)
+- architecture.modules.store: Keeps the catalogue (2 rules, 3 requirements)
+Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.

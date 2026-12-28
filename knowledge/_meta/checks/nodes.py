@@ -12,7 +12,13 @@ from ..schema.documents import Guide, compose, guide_name, section_numbers, unpr
 from ..schema.governance import GovernanceKind
 from ..schema.requirements import Feature, Situation, Story
 from ..views import areas, queries
-from ..views.inspect import RELATIONS, describe_types, show, type_groups
+from ..views.inspect import (
+    RELATIONS,
+    describe_types,
+    show_field,
+    show_view,
+    type_groups,
+)
 from ..views.tree import node as tree_node
 
 
@@ -43,27 +49,19 @@ def _module_nodes(graph: Graph):
 
 def _where_nodes(graph: Graph):
     cmd = runner_command()
-    first: dict = {}
     for path in project_files():
-        part = graph.owner(path)
-        if part is None:
+        if graph.owner(path) is None:
             continue
-        first.setdefault(part, path)
         _, matched, _ = areas.where_parts(graph, path)
         yield "where", f"{cmd} where {path}", "\n".join(areas.where_lines(graph, path))
-        if matched:
-            yield "where", f"{cmd} where {path} rules", "\n".join(
-                areas.rules_lines(graph, path, matched, True)
-            )
-            for rule in matched:
-                yield "show", f"{cmd} show {graph.name_of[rule]}", "\n".join(
-                    show(graph, rule)
+        for rule in matched:
+            name = graph.name_of[rule]
+            lines, folded = show_view(graph, rule)
+            yield "show", f"{cmd} show {name}", "\n".join(lines)
+            for field in folded:
+                yield "show", f"{cmd} show {name} {field}", "\n".join(
+                    show_field(graph, rule, field)
                 )
-    for part, path in first.items():
-        for number in areas.node_of(graph, part).numbers():
-            yield "where", f"{cmd} where {path} {number}", "\n".join(
-                areas.where_lines(graph, path, number)
-            )
 
 
 def _listing_nodes(graph: Graph):

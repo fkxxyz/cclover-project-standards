@@ -1,0 +1,5 @@
+## Area parts.narrow.narrow: A narrow part whose rules name one file.
+Depends on: parts.chained.chained
+
+### Requirements (1), open each with `python -m knowledge area parts.narrow.narrow <n>`
+1. The shop stays open for its buyers (30 rules, 0 criteria)

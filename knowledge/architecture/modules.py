@@ -143,6 +143,7 @@ checks = Layer(
         decisions.default_document_guard,
         decisions.three_pillar_governance,
         decisions.requirements_ground,
+        decisions.why_where_it_surprises,
     ),
     satisfies=(
         knowledge_system.collected,

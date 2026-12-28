@@ -11,20 +11,6 @@ options:
 why: Rendering in the browser waits on each shopper's device, so pages would miss their 300 ms target.
 referenced by (2): architecture.modules.web, governance.rules.guide
 
-## architecture.goals.sell (Goal)
-Sell goods to shoppers
-text: Revenue comes from completed checkouts.
-solves:
-  - requirements.abandoned: Shoppers leave when paying takes more than one page
-metrics:
-  - Nine in ten carts that reach payment are paid
-referenced by (2): architecture.goals.monolith, requirements.buying
-
-## requirements.checkout (Story)
-Pay for the cart in one page
-of: requirements.paying: Paying for the cart
-want: Pay without creating an account
-so_that: Leaving costs nothing more than the goods
-user: requirements.shopper: A person buying from a phone
-situation: requirements.leaving: The shopper has chosen goods and is about to leave the site
-referenced by (4): architecture.modules.web, requirements.emptied, requirements.one_total, requirements.thumb
+### Serves (2), open each with `python -m knowledge show <name>`
+- architecture.goals.sell: Sell goods to shoppers
+- requirements.checkout: Pay without creating an account

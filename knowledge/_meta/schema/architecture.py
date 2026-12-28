@@ -32,7 +32,7 @@ class Constraint(KnowledgeObject):
     anywhere = True
     relations = {"because": RESTS_ON}
     because: tuple
-    why: str = ""  # one sentence: how the requirement it names would fail without it
+    why: str = ""  # optional: how the requirement it names would fail without it
     tests: tuple = ()
 
 
@@ -130,7 +130,7 @@ class Command(CodeObject):
     def tag(self):
         return self.line
 
-    def entry_files(self):
+    def entry_files(self) -> tuple[str, list[str]]:
         return "the line of", command_files(self.line)
 
     def cite(self, whole):

@@ -1,0 +1,6 @@
+## Area views.shop: The shop
+
+### Requirements (1), open each with `python -m knowledge area views.shop <n>`
+1. Sell goods (0 rules, 32 needs)
+  1.1. A buyer paying for an order is answered quickly (0 rules, 15 needs)
+  1.2. A buyer searching the catalogue is answered quickly (0 rules, 15 needs)

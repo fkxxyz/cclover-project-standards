@@ -1,0 +1,14 @@
+## parts.hub.hub (Part)
+The hub every shop instance reports to.
+depends_on (40), listed by `python -m knowledge show parts.hub.hub depends_on`
+satisfies:
+  - needs.open_shop: Open the shop in one step
+entries:
+  - src/hub.py
+paths:
+  - src/hub.py
+  - knowledge/hub.py
+  - knowledge/hub.ts
+  - knowledge/rules.py
+  - knowledge/rules.ts
+referenced by (40): parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_01, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_02, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_03, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_04, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_05, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_06, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_07, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_08, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_09, parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_10, +30 more

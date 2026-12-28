@@ -62,6 +62,7 @@ specific_reason = Criterion(
     of=traced,
     text=(
         "Its reason is the criterion or measurable quality it keeps true; where none exists, the failure says to add one and have the user confirm it, or to delete the rule.",
+        "A `why` sentence is optional and written only where a reader would otherwise think the rule wrong, while one that is written is still shown wherever rules are shown.",
         "A criterion or quality that too many rules name is warned, never failed, because a failure is silenced by moving references around.",
     ),
     tests=(
@@ -76,19 +77,7 @@ specific_reason = Criterion(
         F
         + "traceability/expected/check.txt::or add one and have the user confirm it, or delete the rule",
         F + "traceability/cases::check",
-    ),
-)
-why_said = Criterion(
-    summary="A rule or choice that says in no sentence why it holds fails the check, except a rule of the meta-code, which carries its own.",
-    of=traced,
-    tests=(
-        F
-        + "traceability/expected/check.txt::says no why: say how the requirement it names would fail without it",
-        F + "traceability/expected/check.txt::25 says no why",
-        F + "reasons/expected/check.txt::reasons.own_lines: says no why",
-        F + "reasons/expected/show.txt::control.bounded",
         F + "reasons/cases::check",
-        F + "clean/cases::check 0 check",
     ),
 )
 rejected_reasoned = Criterion(

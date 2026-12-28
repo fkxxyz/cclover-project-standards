@@ -10,12 +10,11 @@ import { NODE_LIMIT, Project, runnerCommand } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { Guide, guideName, sectionNumbers, unprintable } from "../schema/documents.ts";
-import { Module, Topic } from "../schema/architecture.ts";
+import { Topic } from "../schema/architecture.ts";
 import { GOVERNANCE_KIND_LIST, GovernanceKind } from "../schema/governance.ts";
 import { Feature, Situation, Story } from "../schema/requirements.ts";
 import * as areas from "../views/areas.ts";
-import { rulesLines } from "../views/rules.ts";
-import { RELATIONS, describeTypes, show, typeGroups } from "../views/inspect.ts";
+import { RELATIONS, describeTypes, showField, showView, typeGroups } from "../views/inspect.ts";
 import * as queries from "../views/queries.ts";
 import { node as treeNode } from "../views/tree.ts";
 
@@ -48,23 +47,17 @@ function* moduleNodes(graph: Graph): Generator<Measured> {
 
 function* whereNodes(graph: Graph): Generator<Measured> {
   const cmd = runnerCommand();
-  const first = new Map<Module, string>();
   for (const path of projectFiles()) {
-    const part = graph.owner(path);
-    if (part === null) continue;
-    if (!first.has(part)) first.set(part, path);
+    if (graph.owner(path) === null) continue;
     const { matched } = areas.whereParts(graph, path);
     yield ["where", `${cmd} where ${path}`, areas.whereLines(graph, path).join("\n")];
-    if (matched.length) {
-      yield ["where", `${cmd} where ${path} rules`, rulesLines(graph, path, matched, true).join("\n")];
-      for (const rule of matched) {
-        yield ["show", `${cmd} show ${graph.nameOf.get(rule)}`, show(graph, rule).join("\n")];
+    for (const rule of matched) {
+      const name = graph.nameOf.get(rule)!;
+      const [lines, folded] = showView(graph, rule);
+      yield ["show", `${cmd} show ${name}`, lines.join("\n")];
+      for (const field of folded) {
+        yield ["show", `${cmd} show ${name} ${field}`, showField(graph, rule, field).join("\n")];
       }
-    }
-  }
-  for (const [part, path] of first) {
-    for (const number of areas.nodeOf(graph, part).numbers()) {
-      yield ["where", `${cmd} where ${path} ${number}`, areas.whereLines(graph, path, number).join("\n")];
     }
   }
 }

@@ -22,7 +22,7 @@ from .schema.governance import GovernanceKind
 from .views.areas import area_lines, where_lines
 from .views.briefing import briefing_text, first_layer
 from .views.failures import check_text, failure_groups, kind_lines
-from .views.inspect import describe_types, show
+from .views.inspect import describe_types, show, show_field
 from .views.queries import (
     chain_spec,
     class_listing,
@@ -362,7 +362,7 @@ def _area_command(graph, project, args):
 
 @_command(
     "where <path> [n|prefix]",
-    "Names the owning module and prints its node with the rules naming the file in full, or opens a numbered requirement or the rules under a prefix.",
+    "Names the module chain of a file with each module's counts, and prints the rules naming it in full, or opens a numbered requirement or the rules under a prefix.",
     (1, 2),
 )
 def _where(graph, project, args):
@@ -371,12 +371,14 @@ def _where(graph, project, args):
 
 
 @_command(
-    "show <name>",
-    "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase.",
-    (1, 1),
+    "show <name> [field]",
+    "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, folding a list field the node would not fit; with a field name, lists its items one line each.",
+    (1, 2),
 )
 def _show_command(graph, project, args):
-    print("\n".join(show(graph, graph.find(args[0]))))
+    obj = graph.find(args[0])
+    lines = show_field(graph, obj, args[1]) if len(args) > 1 else show(graph, obj)
+    print("\n".join(lines))
 
 
 @_command(

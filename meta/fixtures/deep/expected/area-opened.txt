@@ -1,0 +1,20 @@
+## views.search: A buyer searching the catalogue is answered quickly
+
+### Needs (15), open each with `python -m knowledge area views.shop <n.m>`
+1.2.1. A buyer searching the catalogue from shelf A is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.2. A buyer searching the catalogue from shelf B is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.3. A buyer searching the catalogue from shelf C is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.4. A buyer searching the catalogue from shelf D is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.5. A buyer searching the catalogue from shelf E is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.6. A buyer searching the catalogue from shelf F is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.7. A buyer searching the catalogue from shelf G is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.8. A buyer searching the catalogue from shelf H is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.9. A buyer searching the catalogue from shelf I is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.10. A buyer searching the catalogue from shelf J is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.11. A buyer searching the catalogue from shelf K is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.12. A buyer searching the catalogue from shelf L is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.13. A buyer searching the catalogue from shelf M is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.14. A buyer searching the catalogue from shelf N is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+1.2.15. A buyer searching the catalogue from shelf O is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
+
+### Rules (0)

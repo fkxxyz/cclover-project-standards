@@ -1,13 +1,7 @@
 bin/shop belongs to modules.shop
-## Area modules.shop: Runs the shop
-
-### Requirements (1), open each with `python -m knowledge area modules.shop <n>`
-1. Counting stock (0 rules, 1 story)
-  1.1. Count (0 rules, 1 criterion)
-2. Rules that reach no requirement (10)
-
-### Parts (1), open each with `python -m knowledge area <name>`
-- modules.stock: Counts stock (2 rules, 0 debts)
+## Modules (1), open each with `python -m knowledge area <name>`
+- modules.shop: Runs the shop (10 rules, 1 requirement)
+Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.
 
 ### Rules naming bin/shop (3)
 - Rules that reach no requirement (3)

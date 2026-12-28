@@ -1,14 +1,5 @@
 src/soft.py belongs to limits.area
 used: src/soft.py (`entries` of limits.area)
-## Area limits.area: Application code
-
-### Requirements (3), open each with `python -m knowledge area limits.area <n>`
-1. Bounding the structure (1 rule, 1 story)
-  1.1. Be told of bloat (1 rule, 1 criterion)
-2. Checks stay fast (2 rules, 0 criteria)
-3. Keep structure bounded (1 rule, 0 criteria)
-4. Rules that reach no requirement (1)
-
-### Debt (2), open each with `python -m knowledge area limits.area Debt`
-
-### Evidence (1), open each with `python -m knowledge area limits.area Evidence`
+## Modules (1), open each with `python -m knowledge area <name>`
+- limits.area: Application code (4 rules, 3 requirements)
+Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.

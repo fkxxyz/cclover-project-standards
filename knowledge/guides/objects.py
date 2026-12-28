@@ -40,10 +40,13 @@ every_fact = Section(
             see=lambda: guides.schema.classes,
         ),
         Point(
-            "A rule or choice names the criterion or measurable quality it keeps true, and says in `why` how that would fail without it.",
+            "A rule or choice names the criterion or measurable quality it keeps true, and says in `why` how that would fail without it only where a reader would otherwise think the rule wrong.",
             why="A broad goal or story fits any rule, so a reader given one cannot judge whether a change still meets it.",
             more=(
                 "Where no criterion or quality fits, add one and have the user confirm it, or delete the rule.",
+                "A rule is one instruction in one sentence, not a description of the implementation the code already shows.",
+                "Before a rule says never, only or all, check what the code and requirements still allow and say it in the rule.",
+                "When shortening an existing rule, check every boundary of the old text survives.",
             ),
         ),
         Point(
@@ -199,7 +202,7 @@ writing = Section(
             ),
         ),
         Point(
-            "Keep each module's `where` node within 6000 characters, putting only edit-time constraints in `binding()` and leaving full records to `show <name>`.",
+            "Keep each module's node within 6000 characters, putting only edit-time constraints in `binding()` and leaving full records to `show <name>`.",
             why="When a node exceeds the limit, `check` fails, names the largest nodes and `guide over_limit`; classes set `cascades = False` to be counted rather than listed as rules.",
             see=lambda: guides.schema.package,
         ),
