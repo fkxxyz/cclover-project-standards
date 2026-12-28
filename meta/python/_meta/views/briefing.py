@@ -38,7 +38,7 @@ def first_layer(graph: Graph, project: Project) -> str:
     if system:
         out.append(f"- {NAMELESS}: architectural objects that touch no module")
     cmd = project.command
-    out += _agent_guides(graph)
+    out += _agent_guides(graph, cmd)
     out += _requirements_topics(graph, cmd)
     out += [
         "",
@@ -50,7 +50,7 @@ def first_layer(graph: Graph, project: Project) -> str:
     return "\n".join(out)
 
 
-def _agent_guides(graph: Graph) -> list[str]:
+def _agent_guides(graph: Graph, cmd: str) -> list[str]:
     """For each agent with stories, the names of the guides and pages a fresh session of it reads."""
     led: dict = {}
     for story in graph.objs:
@@ -68,7 +68,8 @@ def _agent_guides(graph: Graph) -> list[str]:
         ]
         if names:
             out.append(f"- {labels[agent]}: {', '.join(f'`{n}`' for n in names)}")
-    return ["", "## Agent guides", *out] if out else []
+    how = f"Open a name after a colon with `{cmd} guide <name>`; a path is a file to read."
+    return ["", "## Agent guides", how, *out] if out else []
 
 
 def _requirements_topics(graph: Graph, cmd: str) -> list[str]:

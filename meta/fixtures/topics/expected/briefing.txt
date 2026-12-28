@@ -18,6 +18,7 @@ Update knowledge objects before editing code.
 - (whole system): architectural objects that touch no module
 
 ## Agent guides
+Open a name after a colon with `python -m knowledge guide <name>`; a path is a file to read.
 - assistant: `AGENTS.md`
 
 ## Requirements

@@ -13,6 +13,7 @@ Read the briefing before anything else.
 - package: Holds the knowledge package
 
 ## Agent guides
+Open a name after a colon with `python -m knowledge guide <name>`; a path is a file to read.
 - assistant: `docs/reporting.md`, `working`
 
 ## Requirements

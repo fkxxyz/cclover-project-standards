@@ -51,7 +51,7 @@ export function firstLayer(graph: Graph, project: Project): string {
   }
 
   const cmd = project.command;
-  out.push(...agentGuides(graph));
+  out.push(...agentGuides(graph, cmd));
   out.push(...requirementsTopics(graph, cmd));
   out.push(
     "",
@@ -64,7 +64,7 @@ export function firstLayer(graph: Graph, project: Project): string {
 }
 
 /** For each agent with stories, the names of the guides and pages a fresh session of it reads. */
-function agentGuides(graph: Graph): string[] {
+function agentGuides(graph: Graph, cmd: string): string[] {
   const byName = (a: KnowledgeObject, b: KnowledgeObject): number => cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!);
   const led = new Map<KnowledgeObject, Set<Guide | Page>>();
   for (const story of graph.objs) {
@@ -85,7 +85,8 @@ function agentGuides(graph: Graph): string[] {
       .map((g) => (g instanceof Guide ? guideName(g) : g.path));
     if (names.length) out.push(`- ${labels.get(agent)}: ${names.map((n) => `\`${n}\``).join(", ")}`);
   }
-  return out.length ? ["", "## Agent guides", ...out] : [];
+  const how = `Open a name after a colon with \`${cmd} guide <name>\`; a path is a file to read.`;
+  return out.length ? ["", "## Agent guides", how, ...out] : [];
 }
 
 /** The short section naming the requirements to read before designing a change. */
