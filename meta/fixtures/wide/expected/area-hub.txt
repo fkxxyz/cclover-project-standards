@@ -1,0 +1,8 @@
+## Area parts.hub.hub: The hub every shop instance reports to.
+Depends on 40 modules: parts.live (20), parts.live_server (20); `python -m knowledge show <module>` lists them
+Used by 40 modules: parts.live (20), parts.live_server (20); `python -m knowledge chain <module>` lists them
+
+### Requirements (2), open each with `python -m knowledge area parts.hub.hub <n>`
+1. Serving buyers from every shop instance (0 rules, 1 story)
+  1.1. Open the shop in one step (0 rules, 1 criterion)
+2. The shop stays open for its buyers (30 rules, 0 criteria)

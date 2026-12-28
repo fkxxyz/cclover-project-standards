@@ -1,0 +1,27 @@
+## shopping: What a shopper buys and pays for, read when a change touches carts, prices or checkout.
+
+### Constraints
+- Prices are in one currency
+- Rule 00 keeps the checkout page within its measured response budget of 1 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 01 keeps the checkout page within its measured response budget of 2 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 02 keeps the checkout page within its measured response budget of 3 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 03 keeps the checkout page within its measured response budget of 4 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 04 keeps the checkout page within its measured response budget of 5 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 05 keeps the checkout page within its measured response budget of 6 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 06 keeps the checkout page within its measured response budget of 7 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 07 keeps the checkout page within its measured response budget of 8 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 08 keeps the checkout page within its measured response budget of 9 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+- Rule 09 keeps the checkout page within its measured response budget of 10 hundred milliseconds while every catalogue page and cart total is read from the same warm cache in one session
+
+### Qualities
+- A page answers quickly
+
+### Features
+- Buying what is in the cart
+  - Excludes: Gift wrapping
+  - Read cart totals as structured JSON
+  - See current order status
+- Paying for the cart
+  - Pay without creating an account
+
+`python -m knowledge show <a few words of a line>` opens one with its rules; `python -m knowledge dependents <words>` lists what rests on it.

@@ -1,0 +1,14 @@
+## Types in requirements (13), open each with `python -m knowledge types <Name>`
+- Agent [arc42 1]: Which agent role operates the product on a user's behalf, never one that builds or maintains it?
+- Circumstance [arc42 1]: What holds of a user's or agent's situation that the product must work within?
+- Criterion [arc42 1]: How does one observe that a story is met?
+- Fact: What holds of the world that the method rests on?
+- Feature [arc42 1]: Which capability does the product offer, and where does it stop?
+- Goal [arc42 1]: What must the product achieve, and for whom?
+- Need [arc42 1]
+- Premise
+- Problem [arc42 1]: What goes wrong without the product?
+- Quality [arc42 1, 10]: Which quality is required, and by what measurable target?
+- Situation [arc42 1]: In which situation does a user come to the product?
+- Story [arc42 1]: Which user or agent, in which situation, wants to do what, and why?
+- User [arc42 1]: Who uses the product from outside it, never someone who builds or maintains it?

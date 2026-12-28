@@ -1,8 +1,9 @@
-## Section
-- guides.reporting.form: Form
-- guides.reporting.read: Read
-- guides.reporting.why: Why
-- guides.working.doubts: Doubts
-- guides.working.order: Order
-- guides.working.restraint: Restraint
-- guides.working.weighed: Weighed
+## Section (names under guides)
+- reporting.form: Form
+- reporting.read: Read
+- reporting.why: Why
+- working.doubts: Doubts
+- working.optional: Optional
+- working.order: Order
+- working.restraint: Restraint
+- working.weighed: Weighed

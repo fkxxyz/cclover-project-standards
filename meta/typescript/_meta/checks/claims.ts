@@ -1,8 +1,11 @@
 /** The claims: the requirement tree is whole, what is required is delivered and verified, and tests exist. */
 
 import { KnowledgeObject, resolve, testsOf } from "../core/model.ts";
+import { NODE_LIMIT } from "../core/runtime.ts";
+import { charLength } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Module, above } from "../schema/architecture.ts";
+import { Constraint, Module, Topic, above } from "../schema/architecture.ts";
+import { listedRequirements, wholeRequirementsLines } from "../views/queries.ts";
 import { Criterion, Feature, Goal, Quality, Story, checkTests } from "../schema/requirements.ts";
 
 export function requirementProblems(graph: Graph): Array<[string, string]> {
@@ -25,7 +28,22 @@ export function requirementProblems(graph: Graph): Array<[string, string]> {
       found.push([name, "is a top-level feature serving no goal"]);
     }
   }
-  return found;
+  return [...found, ...topicProblems(graph)];
+}
+
+/** When the whole list exceeds one node, every listed constraint, quality and feature is held by a topic. */
+export function topicProblems(graph: Graph): Array<[string, string]> {
+  if (charLength(wholeRequirementsLines(graph).join("\n")) <= NODE_LIMIT) return [];
+  const held = new Set<KnowledgeObject>();
+  for (const topic of graph.objs) {
+    if (!(topic instanceof Topic)) continue;
+    for (const [field, , target] of graph.edges.get(topic) ?? []) {
+      if (field === "holds") held.add(target);
+    }
+  }
+  return listedRequirements(graph)
+    .filter((o) => (o instanceof Constraint || o instanceof Quality || o instanceof Feature) && !held.has(o))
+    .map((o) => [graph.nameOf.get(o)!, "no topic holds it: name it in the holds of a topic so a change finds it"]);
 }
 
 /** Every requirement is delivered: every module answers for a confirmed one, itself, through its whole or through a

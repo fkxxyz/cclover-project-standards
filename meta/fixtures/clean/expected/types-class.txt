@@ -1,0 +1,4 @@
+Decision [arc42 9] (collect, acyclic, reasoned by because, grounded)
+  What was chosen, among which options, and because of which premises?
+  parameters: summary, text?, because, options, why?, tests?  (? = optional)
+  relations: because (rests on), options (trace)

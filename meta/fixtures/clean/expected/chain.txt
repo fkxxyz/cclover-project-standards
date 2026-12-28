@@ -1,7 +1,2 @@
-architecture.modules.latency: A page renders in 120 ms on one core
-  because,options <- architecture.modules.server_side: Pages are rendered on the server
-    because <- architecture.modules.web: Serves pages to shoppers
-      parent <- architecture.modules.cart: Keeps a shopper's cart
-      runs <- architecture.modules.host: The machine that runs the application
-      involves <- architecture.modules.pay: A shopper pays
-    because <- governance.rules.guide: How to run the shop
+## architecture.modules.latency: A page renders in 120 ms on one core (names under architecture.modules)
+- server_side: Pages are rendered on the server (via because,options; 2 rest on it)

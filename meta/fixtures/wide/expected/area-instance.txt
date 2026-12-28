@@ -1,0 +1,5 @@
+## Area parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_01: Serves buyers from its own shelf.
+Depends on: parts.hub.hub
+
+### Requirements (0), open each with `python -m knowledge area parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_01 <n>`
+No requirement is bound to this module.

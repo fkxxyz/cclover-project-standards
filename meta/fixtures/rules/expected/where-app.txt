@@ -1,0 +1,31 @@
+src/app.py belongs to views.parent
+used: no, nothing uses it
+## Area views.parent: The whole app
+
+### Requirements (2), open each with `python -m knowledge area views.parent <n>`
+1. Serving pages (2 rules, 1 story)
+  1.1. Open a page (2 rules, 1 criterion)
+2. Keep the app fast (7 rules, 1 need)
+  2.1. Answers stay under a second (7 rules, 0 criteria)
+3. Rules that reach no requirement (2)
+
+### Parts (2), open each with `python -m knowledge area <name>`
+- views.bare: The bare part (1 rule, 0 debts)
+- views.child: The child page (1 rule, 0 debts)
+
+### Rules naming src/app.py (6)
+- Answers stay under a second
+  - The app reads src/app.py once.
+    why: Reading it twice would miss the one-second target.
+  - The app writes src/app.py once.
+    why: Two writers would disagree about what the app shows.
+  - The app verifies src/app.py.
+    why: The decision keeps the target even when the fact alone does not.
+- Answers stay under a second; Open a page
+  - The app checks src/app.py for the page.
+    why: The page and the target both decide how the check runs.
+  - The app serves src/app.py for the page.
+    why: The page and the target both decide what the app serves.
+- Rules that reach no requirement (1)
+  - The app logs src/app.py.
+    why: The fact holds without any requirement of its own.

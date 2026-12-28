@@ -1,0 +1,7 @@
+## architecture.modules.cache (Practice)
+Reads go through a cache
+rule: A module reads the catalogue only through the cache.
+because:
+  - requirements.fast: A page answers quickly
+why: Without the cache every page reads the catalogue, and a page would miss its 300 ms target.
+referenced by (2): architecture.modules.store, architecture.modules.web

@@ -1,0 +1,7 @@
+## views.sell: Sell goods
+
+### Needs (2), open each with `python -m knowledge area views.part <n.m>`
+1.1. Checkout stays quick (1 rule, 1 need)
+1.2. Checkout stays safe (0 rules, 0 criteria)
+
+### Rules (0)

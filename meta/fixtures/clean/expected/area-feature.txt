@@ -1,0 +1,9 @@
+## requirements.buying: Buying what is in the cart
+Excludes: Gift wrapping
+
+### Sub-features and stories (3), open each with `python -m knowledge area architecture.modules.web <n.m>`
+2.1. Read cart totals as structured JSON (0 rules, 1 criterion)
+2.2. Paying for the cart (2 rules, 1 story)
+2.3. See current order status (0 rules, 1 criterion)
+
+### Rules (0)

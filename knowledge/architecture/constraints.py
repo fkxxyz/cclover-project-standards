@@ -7,7 +7,8 @@ installed_by_name = Constraint(
         "The skill is installed as the symlink `~/.agents/skills/cclover-project-standards`.",
         "Pi's methodology extension `~/pi/extensions/code/methodology/project-standards.ts` names it, tested by `~/pi/tests/thinking-methodology.test.ts`.",
     ),
-    because=(governance.always_loaded,),
+    because=(governance.loaded_first,),
+    why="A session loads the skill from its installed path, so renaming or moving it would leave every session loading nothing.",
 )
 
 standard_library_only = Constraint(
@@ -15,5 +16,6 @@ standard_library_only = Constraint(
     text=(
         "A TypeScript project must not need Python, so each language gets its own copy.",
     ),
-    because=(knowledge_system.own_language,),
+    because=(knowledge_system.updated,),
+    why="A build step or a third-party package would have to be installed in every project that copies the meta-code.",
 )

@@ -59,6 +59,7 @@ from .schema.architecture import (
     Scenario,
     Strategy,
     Term,
+    Topic,
     HelpCommand,
 )
 from .schema.documents import (
@@ -159,6 +160,7 @@ __all__ = [
     "Strategy",
     "TRACE",
     "Term",
+    "Topic",
     "USE",
     "User",
     "VERIFY",

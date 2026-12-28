@@ -14,6 +14,7 @@ from ._meta import (
     Placement,
     Problem,
     Quality,
+    Rejected,
     Rule,
     Scenario,
     Situation,
@@ -70,6 +71,7 @@ broad = Quality(summary="Changes are safe", target="No surprise", refines=refine
 narrow = Quality(summary="Names are safe", target="No typo ships", refines=broad)
 narrower = Quality(summary="Fields are safe", target="No bad field ships", refines=narrow)
 unsat = Quality(summary="Nobody keeps it safe at rest", target="Encrypted")
+untargeted = Quality(summary="Something nobody measured")
 fact = Fact(summary="Water is wet")
 
 # choices grounded: directly, through a chain of decisions, through a constraint, past an unconfirmed reason, out of a cycle
@@ -106,7 +108,19 @@ shelf = Part(summary="A sibling nothing covers", parent=shop)
 quick = Part(summary="Delivers the qualities", satisfies=(speed, narrower, paying))
 guess = Part(summary="Delivers only a guess", satisfies=(maybe,))
 d_module = Decision(summary="Rests on a module, which gives no reason onward", because=(quick,), options=())
-shop.because = (d_chain, d_limit, d_criterion, d_quality, d_feature, d_mixed, exit_a, d_goal, d_fact, d_none, d_over_guess, ring_a, strategy, loose_limit, bare_limit, d_module)
+d_untargeted = Decision(
+    summary="Rests on a quality with no target",
+    because=(untargeted,),
+    options=(),
+    why="It was the nearest need to rest on.",
+)
+d_options = Decision(
+    summary="A decision whose options carry no why",
+    because=(pay_seen,),
+    options=("A plain option", Rejected("An empty why", "")),
+    why="It shows what an option with no why looks like.",
+)
+shop.because = (d_chain, d_limit, d_criterion, d_quality, d_feature, d_mixed, exit_a, d_goal, d_fact, d_none, d_over_guess, ring_a, strategy, loose_limit, bare_limit, d_module, d_untargeted, d_options)
 
 # the other grounded classes
 s_pay = Scenario(summary="Paying runs", involves=(shop,), serves=(pay_seen,))

@@ -1,20 +1,23 @@
 /** The commands, the loading of a project's package, and `main`. */
 
 import { evaluate } from "./checks/evaluate.ts";
+import { isSequenceProblem } from "./checks/shape.ts";
 import { pathExists, readText, relativePath, safeRealpath, toPosix } from "./core/files.ts";
 import { Element } from "./core/element.ts";
-import { KnowledgeObject, classes, estimateTokens, registerClassChain } from "./core/model.ts";
+import { KnowledgeObject, classes, registerClassChain } from "./core/model.ts";
 import { cpMod, fail, fs, osMod, pathMod, printLine, proc, urlMod } from "./core/node.ts";
 import { COMMANDS, PACKAGE, Project, ROOT, activate, isMeta } from "./core/runtime.ts";
 import { cmpStr } from "./core/text.ts";
 import { Graph } from "./graph.ts";
 import * as control from "./schema/control.ts";
-import { Generated, Guide, guideName, unprintable } from "./schema/documents.ts";
-import { GOVERNANCE_KIND_LIST, GovernanceKind } from "./schema/governance.ts";
-import { areaListing, whereReport } from "./views/areas.ts";
-import { firstLayer, health } from "./views/briefing.ts";
+import { Generated, Guide, guideName, sectionNumbers, unprintable } from "./schema/documents.ts";
+import { GOVERNANCE_KIND_LIST } from "./schema/governance.ts";
+import { areaLines, whereLines } from "./views/areas.ts";
+import { briefingText, firstLayer } from "./views/briefing.ts";
+import { checkText, failureGroups, kindLines } from "./views/failures.ts";
 import { describeTypes, show } from "./views/inspect.ts";
-import { chainTree, classListing, dependentsList, governanceView, requirementTree } from "./views/queries.ts";
+import * as queries from "./views/queries.ts";
+import { listing } from "./views/tree.ts";
 
 export function importError(err: unknown): string {
   const e = err as { constructor?: { name?: string }; message?: string; stack?: string };
@@ -143,37 +146,47 @@ function helpText(): string {
 
 registerCommand(
   "",
-  "Prints the first layer: goals and standards in full, the areas, how to ask further, the size against the budget, and the health line.",
+  "Prints the first layer: goals and standards in full, the areas, the agent guides, the requirements topics, how to ask further, and the health.",
   [0, 0],
   async (graph, project) => {
-    const layer = firstLayer(graph, project);
-    const size = estimateTokens(layer);
-    const [found, warned] = await evaluate(graph, project, project.check_timeout, size);
-    printLine(`${layer}\n\n## Size\nfirst layer: ${size} of ${project.budget} tokens\n\n## Health\n${health(found, warned)}`);
+    const [found, warned] = await evaluate(graph, project, project.check_timeout);
+    printLine(briefingText(graph, firstLayer(graph, project), found, warned, project.command));
   },
 );
 
 registerCommand(
-  "check",
-  "Lists every failure and then every warning, and exits non-zero when anything fails.",
-  [0, 0],
-  async (graph, project) => {
-    const [found, warned] = await evaluate(graph, project, null, estimateTokens(firstLayer(graph, project)));
-    const lines = [
-      ...found.map(([subject, problem]) => `${subject}: ${problem}`),
-      ...warned.map(([subject, note]) => `warning: ${subject}: ${note}`),
-    ];
-    printLine(lines.length ? lines.join("\n") : "clean");
+  "check [n] [prefix]",
+  "Lists every failure and then every warning, or opens one failure kind in full, and exits non-zero when anything fails.",
+  [0, 2],
+  async (graph, project, args) => {
+    const [found, warned] = await evaluate(graph, project, null);
+    if (args.length) {
+      const number = Number(args[0]);
+      if (!Number.isInteger(number)) fail(`not a failure kind number: ${args[0]}`);
+      const group = failureGroups(graph, found).find((g) => g.index === number);
+      if (!group) fail(`no failure kind ${number}`);
+      printLine(kindLines(graph, group, project.command, args[1] ?? "").join("\n"));
+      proc.exit(found.length ? 1 : 0);
+    }
+    printLine(checkText(graph, found, warned, project.command, closing(found, project.command)));
     proc.exit(found.length ? 1 : 0);
   },
 );
 
+/** What to do when every failure is a node over the limit or a name segment ending in a sequence number. */
+function closing(found: ReadonlyArray<readonly [string, string]>, cmd: string): string[] {
+  if (found.length && found.every(([subject, problem]) => subject.endsWith(" node") || isSequenceProblem(problem))) {
+    return [`What to do: \`${cmd} guide over_limit\``];
+  }
+  return [];
+}
+
 registerCommand(
-  "types",
-  "Lists every class in effect with its question, arc42 chapter, flags and parameters.",
-  [0, 0],
-  () => {
-    printLine(describeTypes());
+  "types [group|name]",
+  "Groups every class and element by the file that defines it, with the relations; a group lists its classes with their questions, a class, element or relation opens with its fields, flags and relations.",
+  [0, 1],
+  (_graph, _project, args) => {
+    printLine(describeTypes(args[0]));
   },
 );
 
@@ -212,28 +225,54 @@ function printed(project: Project, what: string, whole: Guide | Generated, compo
   return fail(`${hint}: ${broken[0]}`);
 }
 
+/** [guide name, section number] from `guide <name>[.<n>] [n]`: the dotted form is one argument, so an older
+ * meta-code's fallthrough forwards the section number too. */
+function guideArgs(args: readonly string[]): [string, number | null] {
+  const dot = args[0]!.lastIndexOf(".");
+  const base = dot > 0 ? args[0]!.slice(0, dot) : args[0]!;
+  const tail = dot > 0 ? args[0]!.slice(dot + 1) : "";
+  const dotted = base && /^\d+$/.test(tail) ? Number(tail) : null;
+  const name = dotted === null ? args[0]! : base;
+  if (args.length === 2) {
+    if (!/^\d+$/.test(args[1]!)) fail(`invalid section number: ${args[1]}`);
+    return [name, Number(args[1])];
+  }
+  return [name, dotted];
+}
+
 registerCommand(
-  "guide <name>",
-  "Prints a guide as Markdown, named by the last part of its object's name.",
-  [1, 1],
+  "guide <name> [n]",
+  "Prints a guide as Markdown, named by the last part of its object's name; with a section number, that section alone.",
+  [1, 2],
   (graph, project, args) => {
+    const [name, number] = guideArgs(args);
     const guides = graph.objs
       .filter((o): o is Guide => o instanceof Guide)
       .sort((a, b) => cmpStr(guideName(a), guideName(b)));
-    const hits = guides.filter((g) => guideName(g) === args[0]);
+    let hits = guides.filter((g) => guideName(g) === name);
+    if (!hits.length && graph.matches(name).some((obj) => obj instanceof Guide)) {
+      const obj = graph.find(name);
+      if (!(obj instanceof Guide)) fail(`not a guide: ${name}`);
+      hits = [obj];
+    }
     if (hits.length === 1) {
-      proc.stdout.write(printed(project, `guide ${args[0]}`, hits[0]!, () => hits[0]!.markdown()));
+      const guide = hits[0]!;
+      const sections = sectionNumbers(guide).size;
+      if (number !== null && !(number >= 1 && number <= sections)) {
+        fail(`no section ${number} in ${name}: it has ${sections}`);
+      }
+      proc.stdout.write(printed(project, `guide ${name}`, guide, () => guide.markdown(number)));
       return;
     }
     const own = guides.map(guideName).join(", ") || "none";
     const standards = standardsDir();
     if (standards === null) {
       fail(
-        `no guide ${args[0]}; guides: ${own}; the standards skill's guides were not found: install it under ` +
+        `no guide ${name}; guides: ${own}; the standards skill's guides were not found: install it under ` +
           "~/.agents/skills or ~/.claude/skills, or set CCLOVER_STANDARDS to its directory",
       );
     }
-    const found = cpMod.spawnSync("python3", ["-m", "knowledge", "guide", args[0]!], {
+    const found = cpMod.spawnSync("python3", ["-m", "knowledge", "guide", ...args], {
       cwd: standards,
       encoding: "utf-8",
     });
@@ -243,60 +282,56 @@ registerCommand(
     }
     const message = found.stderr.trim();
     const cut = message.lastIndexOf("guides: ");
-    fail(`no guide ${args[0]}; guides: ${own}; standards skill guides: ${(cut < 0 ? "" : message.slice(cut + 8)) || "none"}`);
+    fail(`no guide ${name}; guides: ${own}; standards skill guides: ${(cut < 0 ? "" : message.slice(cut + 8)) || "none"}`);
   },
 );
 
 registerCommand(
-  "requirements [situation]",
-  "Prints the features, their stories and the stories' criteria, each tagged with how it is verified; given a situation, only the stories in it.",
-  [0, 1],
+  "requirements [name] [prefix]",
+  "Prints every requirement and constraint that binds a change, or the topics to read them by when they do not fit; a topic opens what it holds, a feature its sub-features and stories, a story its criteria and modules, a situation the stories in it.",
+  [0, 2],
   (graph, _project, args) => {
-    printLine(requirementTree(graph, args.length ? graph.find(args[0]!) : null).join("\n"));
+    printLine(queries.requirementsView(graph, args).join("\n"));
   },
 );
 
 registerCommand(
-  "governance [kind]",
+  "governance [kind] [prefix]",
   "Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.",
-  [0, 1],
+  [0, 2],
   (graph, project, args) => {
-    let kind: GovernanceKind | null = null;
-    if (args.length) {
-      const hit = GOVERNANCE_KIND_LIST.find((k) => k.value === args[0]);
-      if (!hit) {
-        fail(
-          `unknown governance kind ${args[0]}; kinds: ${GOVERNANCE_KIND_LIST.map((k) => k.value).join(", ")}`,
-        );
-      }
-      kind = hit;
+    const hit = args.length ? GOVERNANCE_KIND_LIST.find((k) => k.value === args[0]) : undefined;
+    const kind = hit ?? null;
+    const prefix = (hit ? args[1] : args[0]) ?? "";
+    if (prefix && !graph.objs.some((o) => graph.nameOf.get(o)!.startsWith(prefix))) {
+      fail(`unknown governance kind or name ${prefix}; kinds: ${GOVERNANCE_KIND_LIST.map((k) => k.value).join(", ")}`);
     }
-    printLine(governanceView(graph, project, kind).join("\n"));
+    printLine(listing(...queries.governanceSpec(graph, project, kind), prefix).join("\n"));
   },
 );
 
 registerCommand(
-  "area <module|system>",
-  "Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints architectural objects that touch no module.",
-  [1, 1],
+  "area <module|system> [Class|n] [prefix]",
+  "Prints a module's node: its actors, its numbered requirements with counts, and its counted objects and parts; a number opens that requirement, a class lists its objects, `system` prints counts per class.",
+  [1, 3],
   (graph, _project, args) => {
-    printLine(areaListing(graph, args[0]!).join("\n"));
+    printLine(areaLines(graph, args[0]!, args[1] ?? null, args[2] ?? "").join("\n"));
   },
 );
 
 registerCommand(
-  "where <path>",
-  "Names the module that owns a file and prints its area with each object's binding lines, which is what binds a change to the file.",
-  [1, 1],
-  (graph, project, args) => {
+  "where <path> [n|prefix]",
+  "Names the owning module and prints its node with the rules naming the file in full, or opens a numbered requirement or the rules under a prefix.",
+  [1, 2],
+  (graph, _project, args) => {
     const cleanPath = relativePath(args[0]!).replace(/^\.\//, "").replace(/\/+$/, "");
-    printLine(whereReport(graph, cleanPath, project.where_budget).join("\n"));
+    printLine(whereLines(graph, cleanPath, args[1] ?? null).join("\n"));
   },
 );
 
 registerCommand(
   "show <name>",
-  "Prints every field, relation and dependent count of one object in full.",
+  "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase.",
   [1, 1],
   (graph, _project, args) => {
     printLine(show(graph, graph.find(args[0]!)).join("\n"));
@@ -304,36 +339,34 @@ registerCommand(
 );
 
 registerCommand(
-  "list <class>",
-  "Prints every object of a class, one line each.",
-  [1, 1],
+  "list <class> [prefix]",
+  "Prints the objects of a class by name, folded by name segments.",
+  [1, 2],
   (graph, _project, args) => {
     const known = classes();
     const cls = known.find((c) => c.name === args[0]);
     if (!cls) {
       fail(`no class ${args[0]}; classes: ${known.map((c) => c.name).sort(cmpStr).join(", ")}`);
     }
-    printLine(classListing(graph, cls).join("\n"));
+    printLine(listing(...queries.classSpec(graph, cls), args[1] ?? "").join("\n"));
   },
 );
 
 registerCommand(
-  "dependents <name>",
-  "Prints everything resting on an object, directly or not, each with its distance, for judging a change to a premise.",
-  [1, 1],
-  (graph, _project, args) => {
-    printLine(dependentsList(graph, graph.find(args[0]!)).join("\n"));
-  },
-);
-
-registerCommand(
-  "chain <name> [depth]",
-  "Prints what rests on an object as a tree, through the fields that link them, three levels deep by default.",
+  "dependents <name> [prefix]",
+  "Prints everything resting on an object named by name or unique summary or rule phrase, directly or not, each with its distance, for judging a change to a premise.",
   [1, 2],
   (graph, _project, args) => {
-    if (args.length === 2 && !/^\d+$/.test(args[1]!)) fail(`invalid depth: ${args[1]}`);
-    const depth = args.length === 2 ? Number(args[1]) : 3;
-    printLine(chainTree(graph, graph.find(args[0]!), depth).join("\n"));
+    printLine(listing(...queries.dependentsSpec(graph, graph.find(args[0]!)), args[1] ?? "").join("\n"));
+  },
+);
+
+registerCommand(
+  "chain <name> [prefix]",
+  "Prints what rests directly on an object, each with how many rest on it, so each is opened by its own `chain`.",
+  [1, 2],
+  (graph, _project, args) => {
+    printLine(listing(...queries.chainSpec(graph, graph.find(args[0]!)), args[1] ?? "").join("\n"));
   },
 );
 

@@ -1,12 +1,20 @@
 /** Reasons: missing, ungrounded and over-carried ones. */
 
 import { KnowledgeObject, REFINE, RESTS_ON, many, resolve } from "../core/model.ts";
-import { Project } from "../core/runtime.ts";
+import { Project, runnerCommand } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Debt, Decision } from "../schema/architecture.ts";
-import { Document } from "../schema/documents.ts";
-import { Criterion, Feature, Goal, Quality, Story } from "../schema/requirements.ts";
+import { Concept, Constraint, Debt, Decision, Strategy } from "../schema/architecture.ts";
+import { Document, Guide, Page, Section } from "../schema/documents.ts";
+import { Placement, Rule, Standard } from "../schema/governance.ts";
+import { Criterion, Feature, Goal, Problem, Quality, Story } from "../schema/requirements.ts";
+
+/** What a reason may not name: any rule could fit a goal, feature, story or problem. */
+const BROAD = [Goal, Feature, Story, Problem];
+/** The documents whose reasons name the need they are for, not a rule kept true. */
+const DOCUMENTS = [Document, Guide, Page, Section];
+/** What says in `why` how the requirement it names would fail without it. */
+const SAID_WHY = [Constraint, Strategy, Concept, Decision, Standard, Placement, Rule];
 
 export function reasonStructure(
   graph: Graph,
@@ -91,23 +99,71 @@ export function reasonStructure(
   return [failed, warned];
 }
 
-/** Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object. */
+/** What a reason names that any rule could fit: a goal, feature, story or problem, or a quality with no measurable
+ * target. A strategy may name the goal it approaches. */
+function specificReason(graph: Graph, obj: KnowledgeObject): string[] {
+  const cls = obj.constructor as typeof KnowledgeObject;
+  const field = cls.reasoned;
+  const cmd = runnerCommand();
+  const tail =
+    `name the criterion or measurable quality it keeps true (\`${cmd} list Criterion\`, \`${cmd} list Quality\`), ` +
+    "or add one and have the user confirm it, or delete the rule";
+  const found: string[] = [];
+  for (const [f, , target] of graph.edges.get(obj) ?? []) {
+    if (f !== field) continue;
+    if (BROAD.some((c) => target instanceof c) && !(obj instanceof Strategy && target instanceof Goal)) {
+      found.push(`\`${field}\` names ${graph.nameOf.get(target)}, a ${target.constructor.name}: ${tail}`);
+    } else if (target instanceof Quality && !target.target) {
+      found.push(
+        `\`${field}\` names ${graph.nameOf.get(target)}, a Quality with no measurable target: ${tail}`,
+      );
+    }
+  }
+  return found;
+}
+
+/** A rule or choice says how the requirement it names would fail without it; a rule of the meta-code carries its own. */
+function saysWhy(obj: KnowledgeObject): string[] {
+  if (!SAID_WHY.some((c) => obj instanceof c)) return [];
+  if (obj instanceof Rule && Object.hasOwn(obj.constructor, "own_need")) return [];
+  const why = (obj as unknown as { why: string }).why;
+  if (why.trim()) return [];
+  return ["says no why: say how the requirement it names would fail without it"];
+}
+
+/** Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object,
+ * the reason names the criterion or measurable quality it keeps true, and a rule or choice says its `why`. */
 export function ownReason(graph: Graph, obj: KnowledgeObject): Array<[string, string]> {
   const cls = obj.constructor as typeof KnowledgeObject;
   if (!cls.reasoned) return [];
   const name = graph.nameOf.get(obj)!;
+  const found: Array<[string, string]> = [];
+  if (!DOCUMENTS.some((c) => obj instanceof c)) {
+    for (const p of specificReason(graph, obj)) found.push([name, p]);
+  }
+  for (const p of saysWhy(obj)) found.push([name, p]);
   if (!cls.grounded) {
     const given = many((obj as unknown as Record<string, unknown>)[cls.reasoned]).map((v) => resolve(v));
-    if (given.some((v) => v instanceof KnowledgeObject)) return [];
-    return [[name, `gives no reason: \`${cls.reasoned}\` references no requirement, fact or other object`]];
+    if (!given.some((v) => v instanceof KnowledgeObject)) {
+      found.push([name, `gives no reason: \`${cls.reasoned}\` references no requirement, fact or other object`]);
+    }
+    return found;
   }
   const reached = needsReached(graph, obj);
-  if (reached.some((need) => !need.provisional)) return [];
+  if (reached.some((need) => !need.provisional)) return found;
   if (reached.length) {
     const names = reached.map((need) => graph.nameOf.get(need)!).sort(cmpStr).join(", ");
-    return [[name, `\`${cls.reasoned}\` reaches only unconfirmed requirements (${names}): ask the user to confirm them`]];
+    found.push([
+      name,
+      `\`${cls.reasoned}\` reaches only unconfirmed requirements (${names}): ask the user to confirm them`,
+    ]);
+    return found;
   }
-  return [[name, `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in \`control.*\` quality (\`list Quality\`), and ask the user only for product behaviour none of them covers`]];
+  found.push([
+    name,
+    `\`${cls.reasoned}\` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in \`control.*\` quality (\`list Quality\`), and ask the user only for product behaviour none of them covers`,
+  ]);
+  return found;
 }
 
 /** The requirements that chains of reason fields, and no other relation, lead to from an object. */

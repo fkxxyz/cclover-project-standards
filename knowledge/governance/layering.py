@@ -142,4 +142,5 @@ class MetaImportsFollowLayers(Rule):
 meta_imports_follow_layers = MetaImportsFollowLayers(
     summary="Each meta-code file belongs to one layer and reaches others only by relative imports downward along it.",
     because=(decisions.layered_meta,),
+    why="An import that climbs to a layer above its own makes a small change load the whole engine, and both languages drift apart.",
 )

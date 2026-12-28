@@ -1,18 +1,14 @@
-/** What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets. */
+/** What the project as a whole lacks or exceeds: documents, the reading rule, chapters and pillars. */
 
 import { globMatch, isFile, projectFiles, readText } from "../core/files.ts";
-import { KnowledgeObject, estimateTokens, resolve } from "../core/model.ts";
-import { Project } from "../core/runtime.ts";
-import { cmpStr } from "../core/text.ts";
+import { KnowledgeObject } from "../core/model.ts";
 import { Graph } from "../graph.ts";
 import { DOCUMENT_GLOB, unguardedDocuments, unguardedPaths, unusedCode } from "../rules/coverage.ts";
-import { Module } from "../schema/architecture.ts";
 import { BRIEFING_RULE, Document } from "../schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "../schema/governance.ts";
-import { whereFor } from "../views/areas.ts";
 
 /** What the project as a whole still lacks or exceeds. */
-export function completeness(graph: Graph, project: Project, size: number): Array<[string, string]> {
+export function completeness(graph: Graph): Array<[string, string]> {
   return [
     ...unregisteredDocuments(),
     ...unownedPaths(),
@@ -21,7 +17,6 @@ export function completeness(graph: Graph, project: Project, size: number): Arra
     ...unusedFiles(),
     ...emptyChapters(graph),
     ...emptyPillars(graph),
-    ...overFirstLayer(project, size),
   ];
 }
 
@@ -87,36 +82,4 @@ function emptyChapters(graph: Graph): Array<[string, string]> {
 function emptyPillars(graph: Graph): Array<[string, string]> {
   const covered = new Set(graph.objs.map((o) => o.governanceKind()));
   return GOVERNANCE_KIND_LIST.filter((k) => !covered.has(k)).map((k) => ["structure", `governance kind ${k.value} has no object`]);
-}
-
-function overFirstLayer(project: Project, size: number): Array<[string, string]> {
-  if (size <= project.budget) return [];
-  return [["structure", `first layer is ${size} tokens, over the budget of ${project.budget}`]];
-}
-
-/** Modules whose `where` prints more than the project's budget. */
-export function whereBudgetWarnings(graph: Graph, project: Project): Array<[string, string]> {
-  if (project.where_budget === null) return [];
-  const parents = new Set<unknown>();
-  for (const m of graph.objs) {
-    if (m instanceof Module && m.parent !== null) parents.add(resolve(m.parent));
-  }
-  const over: Array<[number, string]> = [];
-  for (const m of graph.objs) {
-    if (m instanceof Module && !parents.has(m)) {
-      const [printed] = whereFor(graph, m);
-      const tokens = estimateTokens(printed);
-      if (tokens > project.where_budget) over.push([tokens, graph.nameOf.get(m)!]);
-    }
-  }
-  if (!over.length) return [];
-  over.sort((a, b) => b[0] - a[0] || cmpStr(a[1], b[1]));
-  const [worstTokens, worstName] = over[0]!;
-  const noun = over.length === 1 ? "module" : "modules";
-  return [
-    [
-      "structure",
-      `${over.length} ${noun} over the where budget of ${project.where_budget.toLocaleString("en-US")}, worst: ${worstName} (${worstTokens.toLocaleString("en-US")})`,
-    ],
-  ];
 }

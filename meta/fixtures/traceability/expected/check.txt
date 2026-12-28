@@ -1,42 +1,35 @@
-trace.unverified: no test or manual check verifies it: name one
-trace.guess: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, a built-in `control.*` quality included, and ask the user only for product behaviour none of them covers
-trace.shelf: satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, a built-in `control.*` quality included, and ask the user only for product behaviour none of them covers
-trace.empty: has no story: say who wants what from it
-trace.unmet: no module satisfies it: name it in the `satisfies` of the module that delivers it
-trace.unguided: no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it
-trace.unguided_guess: no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it
-trace.unsat: no module satisfies it or a quality that refines it
-trace.dream: no feature serves it and no quality refines it
-trace.bare_limit: gives no reason: `because` references no requirement, fact or other object
-trace.d_fact: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.d_goal: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.d_guess: `because` reaches only unconfirmed requirements (trace.maybe, trace.maybe_seen): ask the user to confirm them
-trace.d_module: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.d_none: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.d_over_guess: `because` reaches only unconfirmed requirements (trace.maybe, trace.maybe_seen): ask the user to confirm them
-trace.g_none: `serves` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.g_when: `when` names no situation, user or agent
-trace.orphan: nothing references it, so it leaves (Git keeps it)
-trace.place: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.rendered: gives no reason: `when` references no requirement, fact or other object
-trace.ring_a: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.ring_b: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.s_goal: serves trace.sells: a Scenario's `serves` names only a Feature, Story, Criterion or Quality
-trace.s_goal: `serves` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.s_none: `serves` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.std: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.strategy: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-trace.unkept: `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers
-structure: no module owns entry.txt
-structure: no module owns knowledge
-structure: no module owns out.txt
-structure: arc42 chapter 3 has no object
-structure: arc42 chapter 7 has no object
-structure: arc42 chapter 11 has no object
-structure: arc42 chapter 12 has no object
-structure: governance kind workflow has no object
-structure: governance kind knowledge has no object
+78 failing in 29 kinds; `python -m knowledge check <n>` opens one.
+1. 25 says no why: say how the requirement it names would fail without it (first: trace.bare_limit, trace.d_chain, trace.d_criterion)
+2. 10 `because` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers (first: trace.d_fact, trace.d_goal, trace.d_module)
+3. 6 `because` names <name>, a Story: name the criterion or measurable quality it keeps true (`python -m knowledge list Criterion`, `python -m knowledge list Quality`), or add one and have the user confirm it, or delete the rule (first: trace.d_guess, trace.d_mixed, trace.d_story)
+4. 4 arc42 chapter <n> has no object (first: structure)
+5. 3 `serves` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers (first: trace.g_none, trace.s_goal, trace.s_none)
+6. 2 `because` names <name>, a Goal: name the criterion or measurable quality it keeps true (`python -m knowledge list Criterion`, `python -m knowledge list Quality`), or add one and have the user confirm it, or delete the rule (first: trace.d_goal, trace.loose_limit)
+7. 2 `because` reaches only unconfirmed requirements (<name>, <name>): ask the user to confirm them (first: trace.d_guess, trace.d_over_guess)
+8. 2 no guide serves it: an agent remembers nothing, so name it in the `serves` of the guide that takes a fresh one through it (first: trace.unguided, trace.unguided_guess)
+9. 2 no module owns <path> (first: structure)
+10. 2 no module satisfies it or a quality that refines it (first: trace.unsat, trace.untargeted)
+11. 2 satisfies no confirmed requirement: name in `satisfies` the feature, story or quality it, its whole or one of its parts is responsible for, a built-in `control.*` quality included, and ask the user only for product behaviour none of them covers (first: trace.guess, trace.shelf)
+12. `because` names trace.paying, a Feature: name the criterion or measurable quality it keeps true (`python -m knowledge list Criterion`, `python -m knowledge list Quality`), or add one and have the user confirm it, or delete the rule (trace.d_feature)
+13. `because` names trace.lost, a Problem: name the criterion or measurable quality it keeps true (`python -m knowledge list Criterion`, `python -m knowledge list Quality`), or add one and have the user confirm it, or delete the rule (trace.d_fact)
+14. `because` names trace.untargeted, a Quality with no measurable target: name the criterion or measurable quality it keeps true (`python -m knowledge list Criterion`, `python -m knowledge list Quality`), or add one and have the user confirm it, or delete the rule (trace.d_untargeted)
+15. `serves` names trace.sells, a Goal: name the criterion or measurable quality it keeps true (`python -m knowledge list Criterion`, `python -m knowledge list Quality`), or add one and have the user confirm it, or delete the rule (trace.s_goal)
+16. `when` names no situation, user or agent (trace.g_when)
+17. gives no reason: `because` references no requirement, fact or other object (trace.bare_limit)
+18. gives no reason: `when` references no requirement, fact or other object (trace.rendered)
+19. governance kind knowledge has no object (structure)
+20. governance kind workflow has no object (structure)
+21. has no story: say who wants what from it (trace.empty)
+22. no feature serves it and no quality refines it (trace.dream)
+23. no module owns knowledge (structure)
+24. no module satisfies it: name it in the `satisfies` of the module that delivers it (trace.unmet)
+25. no test or manual check verifies it: name one (trace.unverified)
+26. nothing references it, so it leaves (Git keeps it) (trace.orphan)
+27. options[1] is a Rejected with no why: say why it lost (trace.d_options)
+28. options[0] is a plain string: write Rejected(option, why) with why it lost, or reference the object (trace.d_options)
+29. serves trace.sells: a Scenario's `serves` names only a Criterion or Quality (trace.s_goal)
 warning: trace.maybe: provisional: inferred by an agent, not yet confirmed by the user
 warning: trace.maybe_seen: provisional: inferred by an agent, not yet confirmed by the user
 warning: trace.unguided_guess: provisional: inferred by an agent, not yet confirmed by the user
 warning: trace.unguided_guess_seen: provisional: inferred by an agent, not yet confirmed by the user
+warning: trace.untargeted: has no measurable target

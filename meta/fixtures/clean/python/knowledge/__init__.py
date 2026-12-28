@@ -1,3 +1,3 @@
 from ._meta import Project
 
-project = Project(name="Shop", budget=2000, where_budget=300)
+project = Project(name="Shop")

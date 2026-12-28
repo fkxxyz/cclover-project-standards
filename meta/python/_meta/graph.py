@@ -103,6 +103,9 @@ class Graph(LoadedGraph):
                     self.near[o].add(r)
                     self.near[r].add(o)
         self.modules = [o for o in self.objs if isinstance(o, Module)]
+        self._owners: dict = {}  # memoized queries: the graph is fixed once built
+        self._touching: dict = {}
+        self._members: dict = {}
         self.home = self._homes(entry_file)
 
     def _homes(self, entry_file: str) -> dict:
@@ -153,8 +156,10 @@ class Graph(LoadedGraph):
             reached = self._reached()
             return [p for p in code_files() if p not in reached]
 
-    def used_because(self, path: str) -> str | None:
-        """How an entry reaches a code file, or that none does; None for a file whose use is not checked."""
+    def used_because(self, path: str, folded: bool = False) -> str | None:
+        """How an entry reaches a code file, or that none does; None for a file whose use is not checked. `folded` keeps
+        the first and the last file of the chain, with how many hops it has.
+        """
         with caching():
             if path not in code_files():
                 return None
@@ -165,12 +170,16 @@ class Graph(LoadedGraph):
         while (before := reached[chain[0]][0]) is not None:
             chain.insert(0, before)
         chain[0] = f"{chain[0]} ({reached[chain[0]][1]})"
+        if folded and len(chain) > 2:
+            return f"used: {chain[0]} > {chain[-1]} ({len(chain) - 1} hops)"
         return f"used: {' > '.join(chain)}"
 
     def owner(self, path: str) -> Module | None:
-        claims = [(m.owns(path), m) for m in self.modules]
-        score, module = max(claims, key=lambda c: c[0], default=(0, None))
-        return module if score else None
+        if path not in self._owners:
+            claims = [(m.owns(path), m) for m in self.modules]
+            score, module = max(claims, key=lambda c: c[0], default=(0, None))
+            self._owners[path] = module if score else None
+        return self._owners[path]
 
     def guides_of(self, story: Story) -> list:
         """The guides and pages whose `serves` names the story or one of its criteria."""
@@ -194,6 +203,11 @@ class Graph(LoadedGraph):
 
     def touching(self, obj) -> list:
         """The modules an object belongs with: those linked to it by any relation but a trace, and the one owning its file."""
+        if obj not in self._touching:
+            self._touching[obj] = self._touched(obj)
+        return self._touching[obj]
+
+    def _touched(self, obj) -> list:
         near = sorted(
             (m for m in self.near[obj] if isinstance(m, Module)),
             key=self.name_of.__getitem__,
@@ -217,6 +231,11 @@ class Graph(LoadedGraph):
 
     def members(self, area: Module) -> list:
         """What belongs to the module: its parts, and the objects that reference or are referenced by any of them."""
+        if area not in self._members:
+            self._members[area] = self._member_list(area)
+        return self._members[area]
+
+    def _member_list(self, area: Module) -> list:
         inside = self.within(area)
 
         def belongs(o) -> bool:
@@ -226,10 +245,23 @@ class Graph(LoadedGraph):
 
         return [o for o in self.objs if belongs(o)]
 
-    def find(self, name: str):
+    def matches(self, name: str):
         hits = [o for o in self.objs if self.name_of[o] == name] or [
             o for o in self.objs if self.name_of[o].endswith("." + name)
         ]
+        if not hits:
+            hits = [
+                o
+                for o in self.objs
+                if name in o.summary
+                or isinstance(getattr(o, "rule", None), str)
+                and name in o.rule
+                or any(name in line for line in o.binding())
+            ]
+        return hits
+
+    def find(self, name: str):
+        hits = self.matches(name)
         if len(hits) != 1:
             raise SystemExit(
                 f"{'no object' if not hits else 'ambiguous name'}: {name}"

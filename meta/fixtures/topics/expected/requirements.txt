@@ -1,0 +1,9 @@
+## Requirements, open each with `python -m knowledge requirements <topic>`
+- extra_topics.shared: The second concern named shared, read when checking that colliding short names stay distinct.
+- checks: The checks a paid cart must pass, read when a change touches payment verification.
+- quality_late: The remaining response budgets of the shop, read when a change touches shared caches or cart totals.
+- quality_mid: The measured response budgets of the catalogue and checkout, read when a change touches what a page loads.
+- topics.shared: The first concern named shared, read when checking that colliding short names stay distinct.
+- shopping: What a shopper buys and pays for, read when a change touches carts, prices or checkout.
+
+`python -m knowledge show <a few words of a line>` opens one with its rules; `python -m knowledge dependents <words>` lists what rests on it.

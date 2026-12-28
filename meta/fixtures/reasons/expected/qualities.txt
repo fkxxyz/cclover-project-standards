@@ -1,29 +1,29 @@
 ## Quality
-- control.agents_guided [MAINT]: What is built for an agent is reached through a guide, because an agent remembers nothing from earlier sessions.
-- control.boundary_stated [MAINT]: Who uses the product from outside, and through what, is stated, so a change at that boundary knows whom it affects.
-- control.bounded [MAINT]: Files and directories stay small, because what only grows costs every reader until no one changes it safely.
-- control.checked_cheaply [MAINT]: A change is verified by the smallest check that proves it, so parallel sessions do not wait on each other's checks.
-- control.choices_surfaced [MAINT]: A trade-off of effort, priority or risk reaches the user instead of being taken unseen.
-- control.designed_first [MAINT]: A change is designed before it is written and leaves the project no more complex unless what it adds is worth it.
-- control.fixed_at_cause [MAINT]: A defect is fixed in the structure that allowed it, so the same fault does not return in another place.
-- control.found_directly [MAINT]: A session finds what binds a change from the briefing and a query, without exploring.
-- control.goals_approached [MAINT]: The design says how each goal is met, so no goal is left to chance and no approach outlives its purpose.
-- control.knowledge_lean [MAINT]: Knowledge holds each fact once and only what a reader cannot derive, because what bloats the context buries what matters.
-- control.knowledge_true [MAINT]: The project's knowledge states what is true now, because what is stale is still believed.
-- control.learning_kept [MAINT]: What a session learns that still holds a month later is written where the next session finds it.
-- control.losses_seen [MAINT]: The user sees the project losing control while it happens, not after.
-- control.machine_apart [MAINT]: The repository holds nothing of one machine or deployment, and a session still finds those facts without asking.
-- control.need_traced [MAINT]: Everything built traces to someone who needs it, so nothing is kept for nobody.
-- control.nothing_unused [MAINT]: Nothing stays that nothing uses, because dead code is still read, searched and maintained.
-- control.others_work_kept [MAINT]: Sessions working at once neither overwrite nor ship each other's unfinished work.
-- control.proofs_anchored [MAINT]: Every test proves a stated claim, so it leaves with the claim and the suite does not only grow.
-- control.reasons_given [MAINT]: Every rule and choice carries its reason, so it can be questioned and retired when the reason ends.
-- control.recoverable [MAINT]: An operation that cannot be undone is backed up and checked against an invariant before its result is published.
-- control.repaired_in_slices [MAINT]: A repair goes one slice at a time and leaves none half migrated, so the work can stop after any slice.
-- control.under_control [MAINT]: The project stays under control across sessions, in its code and in its knowledge.
-- control.usable_through [MAINT]: A change to what someone uses works from start to finish, so its user does not have to point out each missing piece.
-- reasons.broad [MAINT]: The shop is pleasant to work on
-- reasons.cheap [PERF]: Checks are cheap to run
-- reasons.fast [MAINT]: A change reaches a shopper quickly
-- reasons.rerun [PERF]: Running again computes only what changed
-- reasons.safe [MAINT]: A mistake fails where it is cheapest to see
+- control.agents_guided: What is built for an agent is reached through a guide, because an agent remembers nothing from earlier sessions.
+- control.boundary_stated: Who uses the product from outside, and through what, is stated, so a change at that boundary knows whom it affects.
+- control.bounded: Files and directories stay small, because what only grows costs every reader until no one changes it safely.
+- control.checked_cheaply: A change is verified by the smallest check that proves it, so parallel sessions do not wait on each other's checks.
+- control.choices_surfaced: A trade-off of effort, priority or risk reaches the user instead of being taken unseen.
+- control.designed_first: A change is designed before it is written and leaves the project no more complex unless what it adds is worth it.
+- control.fixed_at_cause: A defect is fixed in the structure that allowed it, so the same fault does not return in another place.
+- control.found_directly: A session finds what binds a change from the briefing and a query, without exploring.
+- control.goals_approached: The design says how each goal is met, so no goal is left to chance and no approach outlives its purpose.
+- control.knowledge_lean: Knowledge holds each fact once and only what a reader cannot derive, because what bloats the context buries what matters.
+- control.knowledge_true: The project's knowledge states what is true now, because what is stale is still believed.
+- control.learning_kept: What a session learns that still holds a month later is written where the next session finds it.
+- control.losses_seen: The user sees the project losing control while it happens, not after.
+- control.machine_apart: The repository holds nothing of one machine or deployment, and a session still finds those facts without asking.
+- control.need_traced: Everything built traces to someone who needs it, so nothing is kept for nobody.
+- control.nothing_unused: Nothing stays that nothing uses, because dead code is still read, searched and maintained.
+- control.others_work_kept: Sessions working at once neither overwrite nor ship each other's unfinished work.
+- control.proofs_anchored: Every test proves a stated claim, so it leaves with the claim and the suite does not only grow.
+- control.reasons_given: Every rule and choice carries its reason, so it can be questioned and retired when the reason ends.
+- control.recoverable: An operation that cannot be undone is backed up and checked against an invariant before its result is published.
+- control.repaired_in_slices: A repair goes one slice at a time and leaves none half migrated, so the work can stop after any slice.
+- control.under_control: The project stays under control across sessions, in its code and in its knowledge.
+- control.usable_through: A change to what someone uses works from start to finish, so its user does not have to point out each missing piece.
+- reasons.broad: The shop is pleasant to work on
+- reasons.cheap: Checks are cheap to run
+- reasons.fast: A change reaches a shopper quickly
+- reasons.rerun: Running again computes only what changed
+- reasons.safe: A mistake fails where it is cheapest to see

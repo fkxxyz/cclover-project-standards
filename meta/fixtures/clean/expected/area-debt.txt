@@ -1,0 +1,2 @@
+## Debt in area architecture.modules.store (names under architecture.modules)
+- slow_start: The catalogue loads on every start

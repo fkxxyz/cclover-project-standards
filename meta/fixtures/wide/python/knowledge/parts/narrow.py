@@ -1,0 +1,15 @@
+from ..part import Part
+from . import chained
+
+narrow = Part(
+    summary="A narrow part whose rules name one file.",
+    paths=(
+        "src/narrow.py",
+        "knowledge/narrow.py",
+        "knowledge/narrow.ts",
+        "knowledge/narrow_rules.py",
+        "knowledge/narrow_rules.ts",
+    ),
+    entries=("src/narrow.py",),
+    depends_on=(lambda: chained.chained,),
+)

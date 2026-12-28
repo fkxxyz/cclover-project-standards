@@ -1,0 +1,38 @@
+# Shop: briefing
+
+## Goal
+
+Sell goods to shoppers
+Revenue comes from completed checkouts.
+Achieved when: Nine in ten carts that reach payment are paid
+
+## Standard
+
+A commit message is one line in English.
+
+Update knowledge objects before editing code.
+
+## Areas
+- store: Keeps the catalogue
+- web: Serves pages to shoppers
+- (whole system): architectural objects that touch no module
+
+## Agent guides
+- assistant: `AGENTS.md`
+
+## Requirements
+Before designing a change, read `python -m knowledge requirements <topic>` for every topic it touches:
+- extra_topics.shared: The second concern named shared, read when checking that colliding short names stay distinct.
+- checks: The checks a paid cart must pass, read when a change touches payment verification.
+- quality_late: The remaining response budgets of the shop, read when a change touches shared caches or cart totals.
+- quality_mid: The measured response budgets of the catalogue and checkout, read when a change touches what a page loads.
+- topics.shared: The first concern named shared, read when checking that colliding short names stay distinct.
+- shopping: What a shopper buys and pays for, read when a change touches carts, prices or checkout.
+
+## Ask further
+- `python -m knowledge where <path>`: the module owning a file and its rules; `python -m knowledge area <module>`: a module's requirements and objects
+- `python -m knowledge show <name>`: one object in full; `python -m knowledge dependents <name>`: what rests on it
+- `python -m knowledge help`: every command
+
+## Health
+clean

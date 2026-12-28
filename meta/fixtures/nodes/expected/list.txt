@@ -1,0 +1,3 @@
+## Term, open each with `python -m knowledge list Term <group>`
+- live (30)
+- mirror (2)

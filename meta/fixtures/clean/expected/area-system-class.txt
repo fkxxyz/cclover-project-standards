@@ -1,0 +1,2 @@
+## Strategy in the whole system (names under architecture.goals)
+- monolith: One deployable web application

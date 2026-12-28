@@ -20,6 +20,7 @@ import {
   Page,
   Problem,
   Quality,
+  Rejected,
   Scenario,
   Situation,
   Standard,
@@ -65,7 +66,11 @@ export const measured = new Evidence({
   material: "docs/measured.md",
 });
 export const one_file = new Fact({ summary: "One file keeps distribution simple" });
-export const no_deps = new Constraint({ summary: "Standard library only", because: [bloat] });
+export const no_deps = new Constraint({
+  summary: "Standard library only",
+  because: [fast],
+  why: "A dependency outside the standard library would slow every check and ship with the product.",
+});
 export const goal = new Goal({ summary: "Keep structure bounded", solves: [bloat] });
 export const developer = new User({ summary: "A person who grows the code" });
 export const bounding = new Feature({ summary: "Bounding the structure", serves: [goal] });
@@ -84,24 +89,46 @@ export const told = new Criterion({
 export const rule = new Standard({
   summary: "Bounded",
   rule: "Run checks before commit.",
-  because: [bloat, fast],
+  because: [fast],
+  why: "A check before commit finds growth before a later session has to hold it all.",
   kind: GovernanceKind.KNOWLEDGE,
 });
 export const user = new UserActor({ summary: "Developer" });
-export const strategy = new Strategy({ summary: "Enforce limits in the gate", because: [goal, no_deps, fast] });
+export const strategy = new Strategy({
+  summary: "Enforce limits in the gate",
+  because: [goal, no_deps, fast],
+  why: "The gate enforces the limits so no change waits for a reviewer to notice growth.",
+});
 export const practice = new Concept({
   summary: "Keep modules small",
   rule: "Split large modules.",
-  because: [bloat, fast],
+  because: [fast],
+  why: "A module over the limit is split before a reader has to hold it all.",
 });
 export const catch_all = new Concept({
   summary: "Everything is kept in one place",
   rule: "Keep one place.",
-  because: [bloat, bounded],
+  because: [told],
+  why: "Two places holding the same rule drift apart, so the rule is kept in one.",
 });
-export const first_rule = new Standard({ summary: "First", rule: "Keep one place.", because: [catch_all] });
-export const second_rule = new Standard({ summary: "Second", rule: "Keep one place.", because: [catch_all] });
-export const third_rule = new Standard({ summary: "Third", rule: "Keep one place.", because: [catch_all] });
+export const first_rule = new Standard({
+  summary: "First",
+  rule: "Keep one place.",
+  because: [catch_all],
+  why: "A rule kept in one place is read once instead of in each file that repeats it.",
+});
+export const second_rule = new Standard({
+  summary: "Second",
+  rule: "Keep one place.",
+  because: [catch_all],
+  why: "A rule kept in one place is read once instead of in each file that repeats it.",
+});
+export const third_rule = new Standard({
+  summary: "Third",
+  rule: "Keep one place.",
+  because: [catch_all],
+  why: "A rule kept in one place is read once instead of in each file that repeats it.",
+});
 export const area = new CodeDir({
   entries: ["src/**"],
   summary: "Application code",
@@ -113,18 +140,21 @@ export const flow = new Scenario({ summary: "Check runs", involves: [user, area]
 export const node = new Node({ summary: "Workstation", runs: [area] });
 export const decided_long = new Decision({
   summary: "Single file kept for packaging",
-  because: [one_file, bounded],
-  options: ["Split"],
+  because: [one_file, told],
+  why: "One file keeps distribution simple, so a second file would cost a packaging step.",
+  options: [new Rejected("Split", "A split loses the single-file package the tool installs.")],
 });
 export const stale_decision = new Decision({
   summary: "Old exemption",
-  because: [one_file, bounded],
-  options: ["None"],
+  because: [one_file, told],
+  why: "The file is already within the limit, so the exemption it holds would hide nothing.",
+  options: [new Rejected("None", "Without the exemption the file would fail the limit it is already within.")],
 });
 export const decided_flat = new Decision({
   summary: "Flat plugin folder by convention",
-  because: [one_file, bounded],
-  options: ["Nested"],
+  because: [one_file, told],
+  why: "The loader reads every plugin by its path in one flat folder.",
+  options: [new Rejected("Nested", "A nested folder hides the plugins the loader reads by name.")],
 });
 export const split_indebted = new Debt({ summary: "Split src/indebted.py", concerns: [area] });
 export const split_flat = new Debt({ summary: "Group flat_indebted by domain", concerns: [area] });

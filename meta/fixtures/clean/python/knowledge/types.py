@@ -1,9 +1,14 @@
-from ._meta import ROOT, Actor, Module
+from ._meta import ROOT, Actor, Concept, Module
 
 
 class Customer(Actor):
     def check(self):
         return []
+
+
+class Practice(Concept):
+    def binding(self):
+        return [*super().binding(), "Keep the cache consistent."]
 
 
 class Directory(Module):

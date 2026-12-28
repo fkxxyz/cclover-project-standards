@@ -20,13 +20,15 @@ import {
 import { Rejected } from "../core/elements.ts";
 import { cpMod, pathMod } from "../core/node.ts";
 import { ROOT, currentGraph, scanned } from "../core/runtime.ts";
-import { Criterion, Feature, Quality, Story } from "./requirements.ts";
+import { Criterion, Feature, Goal, Quality, Story } from "./requirements.ts";
 
 export type ReasonItem = Ref<KnowledgeObject>;
 
 export class Constraint extends KnowledgeObject.with(
   {
     because: field<readonly ReasonItem[]>(),
+    // one sentence: how the requirement it names would fail without it
+    why: field<string>(""),
     tests: field<readonly string[]>([]),
   },
   { relations: { because: RESTS_ON } },
@@ -38,6 +40,32 @@ export class Constraint extends KnowledgeObject.with(
   static override anywhere = true;
 }
 registerClass(Constraint);
+
+/** A concern a change touches, holding the requirements that bind it and when a change reads them. */
+export class Topic extends KnowledgeObject.with(
+  {
+    holds: field<readonly Ref<KnowledgeObject>[]>(),
+  },
+  { relations: { holds: TRACE } },
+) {
+  static override question = "Which requirements does one concern bind, and when does a change read them?";
+  static override anywhere = true; // belongs to no module: it points across the requirements it groups
+
+  override check(): string[] {
+    const allowed = (item: unknown): boolean =>
+      item instanceof Goal ||
+      item instanceof Quality ||
+      item instanceof Feature ||
+      item instanceof Story ||
+      item instanceof Criterion ||
+      item instanceof Constraint;
+    return many(this.holds)
+      .map(resolve)
+      .filter((item) => !allowed(item))
+      .map((item) => `holds ${(item as { constructor?: { name?: string } })?.constructor?.name ?? typeof item}, which is not a requirement or constraint`);
+  }
+}
+registerClass(Topic);
 
 export abstract class Actor extends CodeObject.with(
   {
@@ -54,6 +82,7 @@ registerClass(Actor);
 export class Strategy extends KnowledgeObject.with(
   {
     because: field<readonly ReasonItem[]>(),
+    why: field<string>(""),
   },
   { relations: { because: RESTS_ON } },
 ) {
@@ -239,8 +268,8 @@ export class Scenario extends KnowledgeObject.with(
     return many(this.serves)
       .map(resolve)
       .filter((t): t is KnowledgeObject => t instanceof KnowledgeObject)
-      .filter((t) => !(t instanceof Feature || t instanceof Story || t instanceof Criterion || t instanceof Quality))
-      .map((t) => `serves ${names.get(t)}: a Scenario's \`serves\` names only a Feature, Story, Criterion or Quality`);
+      .filter((t) => !(t instanceof Criterion || t instanceof Quality))
+      .map((t) => `serves ${names.get(t)}: a Scenario's \`serves\` names only a Criterion or Quality`);
   }
 }
 registerClass(Scenario);
@@ -260,6 +289,7 @@ export class Concept extends KnowledgeObject.with(
   {
     rule: field<string>(),
     because: field<readonly ReasonItem[]>(),
+    why: field<string>(""),
     tests: field<readonly string[]>([]),
   },
   { relations: { because: RESTS_ON } },
@@ -277,6 +307,10 @@ export class Concept extends KnowledgeObject.with(
   override binding(): string[] {
     return [this.rule];
   }
+
+  override entry(): readonly string[] {
+    return [...this.binding(), ...(this.why.trim() ? [`why: ${this.why}`] : [])];
+  }
 }
 registerClass(Concept);
 
@@ -284,6 +318,7 @@ export class Decision extends KnowledgeObject.with(
   {
     because: field<readonly ReasonItem[]>(),
     options: field<readonly (string | Rejected | Ref<KnowledgeObject>)[]>(),
+    why: field<string>(""),
     tests: field<readonly string[]>([]),
   },
   { relations: { because: RESTS_ON, options: TRACE } },
@@ -295,11 +330,26 @@ export class Decision extends KnowledgeObject.with(
   static override reasoned = "because";
   static override grounded = true;
 
+  override check(): string[] {
+    const found: string[] = [];
+    this.options.forEach((raw, i) => {
+      const option = resolve(raw);
+      if (typeof option === "string") {
+        found.push(
+          `options[${i}] is a plain string: write Rejected(option, why) with why it lost, or reference the object`,
+        );
+      } else if (option instanceof Rejected && !option.why.trim()) {
+        found.push(`options[${i}] is a Rejected with no why: say why it lost`);
+      }
+    });
+    return found;
+  }
+
   override binding(): string[] {
     const rejected = this.options.map((raw) => {
       const o = resolve(raw);
       if (typeof o === "string") return o;
-      if (o instanceof Rejected) return `${o.option} (${o.why})`;
+      if (o instanceof Rejected) return o.option;
       return (o as KnowledgeObject).summary;
     });
     return rejected.length ? [`rejected: ${rejected.join("; ")}`] : [];

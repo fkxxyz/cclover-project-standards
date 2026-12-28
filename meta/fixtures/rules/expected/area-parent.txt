@@ -1,0 +1,6 @@
+## views.feature: Serving pages
+
+### Sub-features and stories (1), open each with `python -m knowledge area views.parent <n.m>`
+1.1. Open a page (2 rules, 1 criterion)
+
+### Rules (0)

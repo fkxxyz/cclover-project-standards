@@ -1,8 +1,14 @@
-import { Actor, Module, field, isDir } from "./_meta/index.ts";
+import { Actor, Concept, Module, field, isDir } from "./_meta/index.ts";
 
 export class Customer extends Actor {
   override check() {
     return [];
+  }
+}
+
+export class Practice extends Concept {
+  override binding(): string[] {
+    return [...super.binding(), "Keep the cache consistent."];
   }
 }
 

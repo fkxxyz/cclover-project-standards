@@ -1,7 +1,7 @@
-import { Concept, Debt, Decision, Evidence, Node } from "../_meta/index.ts";
+import { Concept, Debt, Decision, Evidence, Node, Rejected } from "../_meta/index.ts";
 import * as requirements from "../requirements.ts";
 import { Customer, Directory } from "../types.ts";
-import { monolith, sell } from "./goals.ts";
+import { monolith } from "./goals.ts";
 
 export const latency = new Evidence({
   summary: "A page renders in 120 ms on one core",
@@ -9,13 +9,21 @@ export const latency = new Evidence({
 });
 export const server_side = new Decision({
   summary: "Pages are rendered on the server",
-  because: [sell, latency, monolith],
-  options: ["render in the browser"],
+  because: [latency, monolith, () => requirements.ordered],
+  why: "Rendering in the browser waits on each shopper's device, so the page would show later than the recorded 120 ms.",
+  options: [
+    new Rejected(
+      "render in the browser",
+      "The browser waits for scripts before the page shows, and the recorded 120 ms is lost.",
+      { see: latency },
+    ),
+  ],
 });
 export const cache = new Concept({
   summary: "Reads go through a cache",
   rule: "A module reads the catalogue only through the cache.",
-  because: [() => requirements.fast],
+  because: [() => requirements.ordered],
+  why: "Without the cache every page reads the catalogue, and a page would wait on the disk.",
 });
 export const web = new Directory({
   summary: "Serves pages to shoppers",

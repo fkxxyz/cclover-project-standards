@@ -7,6 +7,8 @@ const RUNTIME_FILE = fs.realpathSync(urlMod.fileURLToPath(import.meta.url));
 const META: string = pathMod.dirname(pathMod.dirname(RUNTIME_FILE));
 export const PACKAGE: string = pathMod.dirname(META);
 export const ROOT: string = pathMod.dirname(PACKAGE);
+/** Characters one agent-facing node may print; not configurable, a node over it fails the check. */
+export const NODE_LIMIT = 6000;
 
 export function isMeta(file: string): boolean {
   return file.startsWith(META + pathMod.sep);
@@ -14,30 +16,24 @@ export function isMeta(file: string): boolean {
 
 export interface ProjectInit {
   name: string;
-  budget: number;
   check_timeout?: number;
-  where_budget?: number | null;
   reason_limit?: number | null;
   command?: string;
 }
 
 export class Project {
   readonly name: string;
-  readonly budget: number;
   readonly check_timeout: number;
-  readonly where_budget: number | null;
   readonly reason_limit: number | null;
   readonly command: string;
 
   constructor(init: ProjectInit) {
-    const known = ["name", "budget", "check_timeout", "where_budget", "reason_limit", "command"];
+    const known = ["name", "check_timeout", "reason_limit", "command"];
     for (const key of Object.keys(init)) {
       if (!known.includes(key)) throw new TypeError(`Project got an unexpected property: '${key}'`);
     }
     this.name = init.name;
-    this.budget = init.budget;
     this.check_timeout = init.check_timeout ?? 3;
-    this.where_budget = init.where_budget === undefined ? 8000 : init.where_budget;
     this.reason_limit = init.reason_limit === undefined ? 20 : init.reason_limit;
     this.command = init.command ?? "node knowledge/main.ts";
   }

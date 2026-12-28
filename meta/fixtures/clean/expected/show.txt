@@ -1,11 +1,30 @@
-## architecture.modules.server_side (Decision, arc42 9)
+## architecture.modules.server_side (Decision)
 Pages are rendered on the server
 because:
-  - architecture.goals.sell: Sell goods to shoppers
   - architecture.modules.latency: A page renders in 120 ms on one core
   - architecture.goals.monolith: One deployable web application
   - requirements.slow_kills: Every extra second of waiting loses buyers
+  - requirements.fast: A page answers quickly
 options:
-  - render in the browser
+  - render in the browser (The browser waits for scripts before the page shows, and every extra second loses buyers.)
   - static HTML files (Cart totals must reflect live stock on each load.)
+why: Rendering in the browser waits on each shopper's device, so pages would miss their 300 ms target.
 referenced by (2): architecture.modules.web, governance.rules.guide
+
+## architecture.goals.sell (Goal)
+Sell goods to shoppers
+text: Revenue comes from completed checkouts.
+solves:
+  - requirements.abandoned: Shoppers leave when paying takes more than one page
+metrics:
+  - Nine in ten carts that reach payment are paid
+referenced by (2): architecture.goals.monolith, requirements.buying
+
+## requirements.checkout (Story)
+Pay for the cart in one page
+of: requirements.paying: Paying for the cart
+want: Pay without creating an account
+so_that: Leaving costs nothing more than the goods
+user: requirements.shopper: A person buying from a phone
+situation: requirements.leaving: The shopper has chosen goods and is about to leave the site
+referenced by (4): architecture.modules.web, requirements.emptied, requirements.one_total, requirements.thumb

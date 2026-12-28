@@ -19,6 +19,7 @@ objectifying = Guide(
 building = Section(
     of=objectifying,
     summary="Building a briefing",
+    opens="the project has no briefing yet, or its briefing is being rebuilt",
     items=(
         Point(
             "Building a briefing is a migration, done only on the user's instruction.",
@@ -30,7 +31,7 @@ building = Section(
         ),
         Step(
             "Propose the shape to the user before writing anything.",
-            how="Name the architecture modules and how each kind is checked, the repository placement rules, engineering and knowledge-maintenance standards, automated rules, the budget, class changes, and the first area to migrate.",
+            how="Name the architecture modules and how each kind is checked, the repository placement rules, engineering and knowledge-maintenance standards, automated rules, class changes, and the first area to migrate.",
             more=(
                 "These decide what every later session reads, so they are the user's to confirm.",
             ),
@@ -125,6 +126,7 @@ schema = Section(
 elements = Section(
     of=objectifying,
     summary="Turn each sentence into an element",
+    opens="a document's sentences are being converted into elements",
     items=(
         "Classify every sentence by what it says, and write it as what that kind becomes.",
         Case(when="A claim and the reason a reader can check it by", do="A `Point`"),
@@ -214,6 +216,7 @@ delete = Section(
 account = Section(
     of=objectifying,
     summary="Render, and account for every claim",
+    opens="a document is rendered from its objects and its claims are accounted for",
     items=(
         Step(
             "Print the guide, or render the page, and run the check.",
@@ -262,6 +265,7 @@ finish = Section(
 tidy = Section(
     of=objectifying,
     summary="Tidying documents",
+    opens="a migrated document is tidied or retired",
     items=(
         Point(
             "Run a tidy when the user instructs it or a report escalated a document, staying within the scope the user named and committing apart from feature work.",

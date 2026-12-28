@@ -1,0 +1,2 @@
+limits.f.rule_29: no topic holds it: name it in the holds of a topic so a change finds it
+requirements node: 1 over 6000 characters; worst: `python -m knowledge requirements topics.huge` (6061); run `python -m knowledge guide over_limit`

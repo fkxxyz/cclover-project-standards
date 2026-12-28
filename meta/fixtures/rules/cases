@@ -1,0 +1,8 @@
+area-child 0 area child
+area-leaf 0 area leaf
+area-parent 0 area parent 1
+where-app 0 where src/app.py
+where-child 0 where src/child.py
+show-rule 0 show rule_a
+show-decision 0 show decision
+show-child 0 show child

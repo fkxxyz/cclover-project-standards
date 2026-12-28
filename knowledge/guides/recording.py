@@ -20,7 +20,7 @@ what_stays = Section(
     of=recording,
     summary="What stays",
     items=(
-        "Test every sentence or object, yours or inherited, against five criteria before keeping it.",
+        "Test every sentence or object, yours or inherited, against six criteria before keeping it.",
         Point(
             "Floor: a fresh agent starting from the briefing alone must be able to locate, interpret and act on all knowledge of continuing value.",
             why="That covers decisions, findings and failed attempts with their boundaries, procedures, constraints, couplings, user preferences and authorization boundaries, external assets with how to obtain them, and recovery routes.",
@@ -28,6 +28,7 @@ what_stays = Section(
                 "Every claim carries a reason (measurement, derivation, consequence or cost) so a later reader can check or correct it, and no record names who said, chose, approved or accepted it.",
                 "A name adds nothing to a sound reason and keeps a stale one obeyed; a quotation is a name too, so the date and the commit are the only provenance.",
                 "Write a decision as its trade-off and reason, whoever made it; ask when none was given, and leave the check failing if no reason follows.",
+                "When the user corrects a practice that will recur, write it down in that task and say in the same reply where, because a correction kept only in the conversation is given again.",
                 "Never turn not found in this search into does not exist.",
                 "That includes reusable scripts (even drafted in a temp directory) and non-generic investigation, design, debugging or PoC methods costly to redo that still hold a month later, each with the assumptions that could invalidate it.",
             ),
@@ -49,6 +50,15 @@ what_stays = Section(
             ),
         ),
         Point(
+            "Shape: arrange all knowledge as a tree the reader descends only where its task leads, never as a flat list, pages or a long run of text.",
+            why="All knowledge has a structure, and leaving it unfound makes the reading cost grow with the project and buries what matters.",
+            more=(
+                "Each node states its own conclusion and one line per child that is enough to decide whether to open it.",
+                "Split a node too large to read at a glance by meaning; pagination, truncation and a raised limit only hide the missing structure.",
+            ),
+            see=lambda: guides.over_limit.over_limit,
+        ),
+        Point(
             "Scope: tracked files hold only long-term knowledge the repository owns.",
             why="What the machine or deployment owns goes to Environment; generic knowledge, secrets, tool or runtime behaviour, session coordination and other people's uncommitted work stay out.",
             see=lambda: guides.environment.what_is_machines,
@@ -63,6 +73,7 @@ what_stays = Section(
 placing = Section(
     of=recording,
     summary="Placing knowledge",
+    opens="you decide where a fact, a rule or a record belongs",
     items=(
         "Decide where a fact belongs by what it is, checking first whether it will still hold a month later.",
         Case(
@@ -119,7 +130,7 @@ placing = Section(
             see=objects.what_an_object_buys,
         ),
         Point(
-            "Keep knowledge about one module in that module's area, and derive machine-owned facts such as test counts, versions and ports instead of copying them.",
+            "Keep knowledge in the area of its module, on a parent only when every part needs it, and derive machine-owned facts such as test counts, versions and ports instead of copying them.",
             why="Owners are objects and documents, not people; who is accountable is the project's business.",
         ),
         Point(
@@ -136,6 +147,7 @@ placing = Section(
 records = Section(
     of=recording,
     summary="Dated records and findings",
+    opens="you record a dated finding, measurement or failed attempt",
     items=(
         Point(
             "A dated record keeps what was known and decided at its date and is never rewritten to current state.",
@@ -156,6 +168,47 @@ records = Section(
         Point(
             "Use the date and the entry's own commit as provenance, never a commit hash in prose.",
             why="A history rewrite invalidates commit hashes.",
+        ),
+    ),
+)
+
+at_birth = Section(
+    of=recording,
+    summary="At the moment knowledge is born",
+    opens="a session is learning something no document states",
+    items=(
+        "Note what was learned and where it belongs as it happens, not at the end.",
+        Case(
+            when="You abandon an approach: a proof of concept fails, a library cannot, a proposal is rejected",
+            do="Note the attempt and the boundary within which it fails",
+        ),
+        Case(
+            when="You write a script outside the repo (debugging, repro, check, PoC) or validate a non-generic method costly to redo that still holds a month later",
+            do="Record its path, purpose and assumptions right away: save it when acting, or propose saving it after a read-only investigation",
+        ),
+        Case(
+            when='The user corrects you beyond a one-off, as in "not like that, we always…"',
+            do="Note the convention or purpose no document states, which the next session would get wrong again",
+        ),
+        Case(
+            when="You follow a pattern inferred from nearby code",
+            do="Note the convention no document states",
+        ),
+        Case(
+            when="The user states a durable need, decision, preference, or trade-off",
+            do="Note it with its reason, or mark what is inferred or unknown, to write before code changes",
+        ),
+        Case(
+            when="A change establishes or changes where files or artifacts belong, a repository engineering or verification rule, or how the knowledge system is maintained",
+            do="Record it immediately in governance objects (`Placement`, `Standard`, or `Rule`), preferring automated checks over prose",
+        ),
+        Case(
+            when="You get a fact by searching, listing directories, guessing a path, or a failed command rather than from the briefing and its queries",
+            do="Note the missing object, placement rule or summary: a defect of the project, not a detour of yours",
+        ),
+        Point(
+            "Leave out generic knowledge, progress, plans, next steps and what this session did.",
+            why=users.salience,
         ),
     ),
 )

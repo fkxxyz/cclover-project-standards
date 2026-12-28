@@ -21,4 +21,8 @@ class Printed(Rule):
         return [] if nested.markdown() else ["prints nothing"]
 
 
-printed = Printed(summary="The guide prints.", because=(measured,))
+printed = Printed(
+    summary="The guide prints.",
+    because=(measured,),
+    why="A guide whose own rendering fails is caught by the project's check before any reader opens it.",
+)

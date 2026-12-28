@@ -1,8 +1,3 @@
-# Shop: governance (layout)
-
-## Placement
-- governance.standards.src_layout [src]: Application source modules
-  Place each module under its area folder in src/.
-
-## Rule
-- governance.rules.every_path [LAYOUT]: Every top-level path belongs to a module
+# Shop: governance (layout) (names under governance)
+- rules.every_path: Every top-level path belongs to a module
+- standards.src_layout: Application source modules

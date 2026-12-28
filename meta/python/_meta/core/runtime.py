@@ -10,19 +10,14 @@ ROOT = (
 )  # the project's root: the directory holding the knowledge package
 META = __name__.rsplit(".", 2)[0]  # the meta-code's own package
 PACKAGE = META.rsplit(".", 1)[0]  # the knowledge package holding it
+NODE_LIMIT = 6000  # characters one agent-facing node may print; not configurable, a node over it fails the check
 
 
 @dataclasses.dataclass(frozen=True)
 class Project:
     name: str
-    budget: (
-        int  # first layer's limit, in estimated tokens (UTF-8 bytes / 4, rounded up)
-    )
     check_timeout: float = (
         3  # seconds the briefing gives each check(); `check` gives them no limit
-    )
-    where_budget: int | None = (
-        8000  # estimated tokens one `where` may print before it warns; None: never
     )
     reason_limit: int | None = (
         20  # objects that may name one object as their reason before it warns; None: never

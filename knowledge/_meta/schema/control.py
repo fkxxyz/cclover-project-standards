@@ -77,7 +77,7 @@ losses_seen = _part(
 
 found_directly = _part(
     "A session finds what binds a change from the briefing and a query, without exploring.",
-    "Every top-level path belongs to a module, and the first layer stays within its budget.",
+    "Every top-level path belongs to a module, and every node the briefing reaches stays within the node limit.",
 )
 agents_guided = _part(
     "What is built for an agent is reached through a guide, because an agent remembers nothing from earlier sessions.",
@@ -89,11 +89,11 @@ knowledge_true = _part(
 )
 knowledge_lean = _part(
     "Knowledge holds each fact once and only what a reader cannot derive, because what bloats the context buries what matters.",
-    "The first layer stays within its budget, and what nothing rests on leaves.",
+    "Every node stays within the node limit, and what nothing rests on leaves.",
 )
 reasons_given = _part(
     "Every rule and choice carries its reason, so it can be questioned and retired when the reason ends.",
-    "A rule or choice that gives no reason fails the check.",
+    "A rule or choice that gives no reason, or says no why, fails the check.",
 )
 learning_kept = _part(
     "What a session learns that still holds a month later is written where the next session finds it.",

@@ -1,0 +1,10 @@
+## Area views.part: The quick part
+
+### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
+- views.root: 1 rule
+  - 1. Buying goods
+  - 2. Sell goods
+
+### Requirements (1), open each with `python -m knowledge area views.part <n>`
+1. Sell goods (1 rule, 3 needs)
+  1.1.1. The first page loads quickly (1 rule, 0 criteria)

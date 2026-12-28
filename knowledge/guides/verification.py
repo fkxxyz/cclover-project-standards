@@ -97,6 +97,7 @@ when_to_stop = Section(
 layers = Section(
     of=verification,
     summary="Layers",
+    opens="you decide which layer a check or a test belongs to, or a check is over its time",
     items=(
         "The layer decides the cost, and the cost decides the layer: place a check by what it costs, never by its subject.",
         Case(
@@ -173,6 +174,7 @@ make_time_visible = Section(
 admitting = Section(
     of=verification,
     summary="Admitting a test",
+    opens="you add a test",
     items=(
         Step(
             "Search existing tests for a proof of the same behaviour.",
@@ -222,6 +224,7 @@ admitting = Section(
 tidy_tests = Section(
     of=verification,
     summary="Tidy tests",
+    opens="you tidy or remove tests",
     items=(
         "Run when the user instructs it or approves a report's suggestion, and commit apart from feature work.",
         Step(

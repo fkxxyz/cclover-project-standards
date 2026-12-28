@@ -1,0 +1,15 @@
+# Failures: briefing
+
+## Areas
+- (whole system): architectural objects that touch no module
+
+## Requirements
+Before designing a change, read `python -m knowledge requirements` for what binds it.
+
+## Ask further
+- `python -m knowledge where <path>`: the module owning a file and its rules; `python -m knowledge area <module>`: a module's requirements and objects
+- `python -m knowledge show <name>`: one object in full; `python -m knowledge dependents <name>`: what rests on it
+- `python -m knowledge help`: every command
+
+## Health
+1095 failing, 1 warning: `python -m knowledge check` lists them

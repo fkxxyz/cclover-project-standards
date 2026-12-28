@@ -27,24 +27,44 @@ design_before_code = Section(
                 "When the task conflicts with an existing requirement or constraint, or missing motivation would change the design, stop before editing and put the conflict or likely motives with concrete options to the user.",
                 "Infer only a reason, never who uses a change or what for: proceed on one you can infer safely without conflict, mark it `provisional=True`, which fails the check until the user confirms it, and invent none.",
                 "Find who uses what you will change and what they want done (`where <path>`, `requirements`), because a design without them delivers the function asked for and misses what its user needs around it.",
+                "Read every topic the change touches with `requirements <topic>`, open each requirement down to its criteria, and state how each is still met, because a line in a list does not say what it asks and one left unopened breaks unseen.",
                 "When the change alters what someone sees or does and no story records it, your next message asks the user to confirm who uses it, what each wants done and how to tell it worked, before any design question.",
                 "Follow each story past the function asked for, to what its user does next, how it fails and how they learn of it, and propose the missing pieces yourself so the user does not have to find them.",
             ),
             see=(lambda: skill.who_you_are, lambda: guides.schema.classes),
         ),
+    ),
+)
+
+reassess = Section(
+    of=coding,
+    summary="Reassessing the area",
+    opens="the change alters an existing area rather than adding a new one",
+    items=(
         Step(
             "Reassess as an architect.",
             how="Design this area today from the need and long-term maintainability rather than adding to what exists, presuming nothing in it is reasonable: architecture, recorded decisions, layout, names or wording.",
             more=(
                 "Read the existing system to learn what is true, not what is right, and delete or replace what is unreasonable, bloated or unnecessary.",
+                "Before deleting or merging anything, find why it was added and whether that reason still holds, in the knowledge and the code, and remove it only when it does not; what looks unused to you is often unread.",
                 "Keep compatibility only for a named consumer that exists and cannot be changed in the same change.",
                 "The area is whatever the task's essence reaches, not the lines you expect to edit.",
+                "A change that leaves its area as wrong as it found it, or wrong in one more place, is not finished, though the repair stays within the mechanism the work revealed and beyond your task waits for the user.",
+                "A design judgment names its mechanism, not a taste, so never rewrite what you have not understood, and never change user-visible behaviour, stored data or money silently.",
                 "Judge from two views: maintainers (readable, local changes stay local, constraints enforced where they live) and users (fewer steps, clear defaults, clear errors, predictable behaviour).",
                 "When the users include an agent, judge the interface as words read by someone who takes each flag literally: output says in plain words what happened, and an input that does not apply is refused instead of ignored.",
                 "If locating the change took exploration far beyond its size, stop before designing or editing and ask the user whether to repair the slice this task touches first or work on the current structure, with the cost of each.",
             ),
             see=(lambda: skill.largest_risk, lambda: guides.refactoring.refactoring),
         ),
+    ),
+)
+
+settle = Section(
+    of=coding,
+    summary="Settling unknowns",
+    opens="the design rests on a fact nobody has established",
+    items=(
         Step(
             "Settle the unknowns the design rests on.",
             how="Name each unestablished fact the design depends on (capability, behaviour, cost) and settle it before designing by the cheapest means: reading code, consulting docs, researching, or a throwaway proof of concept.",
@@ -54,11 +74,20 @@ design_before_code = Section(
             ),
             see=lambda: guides.recording.records,
         ),
+    ),
+)
+
+design_change = Section(
+    of=coding,
+    summary="Designing the change",
+    opens="the change adds or changes a file, boundary, contract or interface",
+    items=(
         Step(
             "Design.",
             how="To the depth the change needs, decide responsibilities and boundaries, interfaces and state models making illegal states unrepresentable, error and recovery behaviour, layout and names, and affected build, deployment or startup.",
             more=(
                 "Choose among alternatives rather than taking the first that works, noting why rejected options lost, and list what is deleted or replaced.",
+                "While any point of the design is undecided, list those points with the proposal and neither start nor ask to start, because rework after a start costs far more than one more exchange.",
                 "Lead a proposal to the user with the design you would choose from scratch and who it serves, then any cheaper variant with what it gives up, because opening with the cheap one decides the trade-off for them unseen.",
                 "Before creating any new file, directory or artifact type, query `governance` for existing `Placement` rules instead of guessing where it belongs.",
                 "If live data or consumers exist, specify how they migrate, and name the cheapest sufficient proof for each invariant.",
@@ -66,6 +95,14 @@ design_before_code = Section(
             ),
             see=lambda: guides.verification.admitting,
         ),
+    ),
+)
+
+write_objects = Section(
+    of=coding,
+    summary="Writing the design into objects",
+    opens="the change alters a boundary, contract, layout, repo norm, briefing, behaviour, runtime or reason, or a durable need, decision or preference arrives",
+    items=(
         Step(
             "Write the design in the knowledge objects first: requirements, architecture, then governance.",
             how="Update requirements, then architecture, then governance (`Placement`, `Standard`, `Rule`) so each layer rests on the one below, folding in durable needs, decisions, preferences, layout rules and repo norms from the conversation.",
@@ -78,9 +115,20 @@ design_before_code = Section(
             ),
             see=(lambda: guides.objects.every_fact, lambda: guides.recording.placing),
         ),
+    ),
+)
+
+implement = Section(
+    of=coding,
+    summary="Implementing",
+    items=(
         Step(
             "Implement to the design, and anchor new tests to the claims they verify.",
             how="The code and its tests realize the requirements, architecture and governance rules; if implementation shows the design is wrong or meets an unknown step 3 missed, stop, settle it, correct the objects, then continue.",
+            more=(
+                "Documents travel with the change, in the same commit, and the report says when the project's total complexity rose and why that is worth it.",
+                "Rewrite or delete what your change made false, redundant or obsolete, and what its design area holds that the design finds unreasonable, while a flaw seen outside it goes to the user.",
+            ),
         ),
         Point(
             "Depth: steps 1 and 2 never skip, step 3 runs for an unknown, and step 5 runs when changing a boundary, contract, layout, repo norm, briefing, behaviour, runtime or reason, or after a durable need, decision or preference.",
@@ -98,6 +146,7 @@ design_rules = Section(
 bound_additions = Section(
     of=design_rules,
     summary="Bound what you add",
+    opens="the change adds a flag, branch, adapter, migration, staging path, configuration, job, cache or fixture",
     items=(
         Point(
             "Name what bounds or ends every addition where the addition is defined.",
@@ -117,6 +166,7 @@ bound_additions = Section(
 one_source = Section(
     of=design_rules,
     summary="One source per fact",
+    opens="the change adds a schema, default, configuration value, state, invariant, oracle or a second copy of a fact",
     items=(
         Point(
             "A schema, default, configuration value, state, invariant or verification oracle has one definition, and everything else derives from it.",
@@ -131,6 +181,7 @@ one_source = Section(
 extend_model = Section(
     of=design_rules,
     summary="Extend the model, not the exception",
+    opens="the change adds a case, an override, a branch or platform-specific behaviour",
     items=(
         Point(
             "A new case revises the governing model or rule instead of joining an override or branch list, and a third case of one shape replaces the shape.",
@@ -145,6 +196,7 @@ extend_model = Section(
 replace_not_add = Section(
     of=design_rules,
     summary="Replace, do not add beside",
+    opens="the change replaces a mechanism or would add a wrapper, fallback or flag beside one",
     items=(
         Point(
             "When you replace a mechanism, delete the old one in the same change.",
@@ -161,6 +213,7 @@ replace_not_add = Section(
 keep_local = Section(
     of=design_rules,
     summary="Keep change local",
+    opens="the change touches more than one module, a large file or a crowded directory",
     items=(
         Point(
             "A representative local change should load little unrelated code, configuration or fixture, with invariants and side effects visible at the boundary rather than buried in magic configuration or generated behaviour.",
@@ -182,6 +235,7 @@ keep_local = Section(
 running_cost = Section(
     of=design_rules,
     summary="Cost of running",
+    opens="the change adds work that runs repeatedly, on a hot path, or while waiting on a condition",
     items=(
         Point(
             "Produce and compute no more often than consumption needs, preferring events to polling and deriving once rather than repeatedly.",
@@ -202,6 +256,7 @@ running_cost = Section(
 fail_legibly = Section(
     of=design_rules,
     summary="Fail legibly and recover",
+    opens="the change adds an error path, an external call, or a state change that can fail partway",
     items=(
         Point(
             "Errors name their cause, and faults that would be hard to localize leave a causal trace."
@@ -218,6 +273,7 @@ fail_legibly = Section(
 restraint = Section(
     of=coding,
     summary="Restraint",
+    opens="the change finds a defect or cost outside the area its design covers",
     items=(
         Point(
             "Outside the area the design covers, size, duplication, a manual step, an unusual dependency, a complex algorithm or a missing abstraction is not a defect by itself.",

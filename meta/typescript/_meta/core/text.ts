@@ -14,3 +14,8 @@ export function pyRepr(s: string): string {
 export function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+/** Characters counted as code points, as Python counts them, so every language measures a node the same way. */
+export function charLength(s: string): number {
+  return [...s].length;
+}

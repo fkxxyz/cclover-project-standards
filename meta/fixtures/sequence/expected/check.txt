@@ -1,0 +1,18 @@
+more_02: name segment `more_02` ends in a sequence number: 1 object in it; rename it for what its members share; run `python -m knowledge guide over_limit`
+parts_01: name segment `parts_01` ends in a sequence number: 2 objects in it; rename it for what its members share; run `python -m knowledge guide over_limit`
+structure: no confirmed story: ask the user who uses the project and what they want to get done, as only they confirm a requirement
+structure: no module owns knowledge
+structure: arc42 chapter 1 has no object
+structure: arc42 chapter 2 has no object
+structure: arc42 chapter 3 has no object
+structure: arc42 chapter 4 has no object
+structure: arc42 chapter 5 has no object
+structure: arc42 chapter 6 has no object
+structure: arc42 chapter 7 has no object
+structure: arc42 chapter 8 has no object
+structure: arc42 chapter 9 has no object
+structure: arc42 chapter 10 has no object
+structure: arc42 chapter 11 has no object
+structure: governance kind layout has no object
+structure: governance kind workflow has no object
+structure: governance kind knowledge has no object

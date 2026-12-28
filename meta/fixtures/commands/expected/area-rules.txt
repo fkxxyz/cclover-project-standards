@@ -1,0 +1,11 @@
+## Rules that reach no requirement (10)
+- [bin/absent run] Runs what is not there
+- [bin/shop add --force <item>] Adds stock
+- [npm run build] Builds the site
+- [python -m pip install <package>] Installs a package
+- [node bin/job.js sync] Runs the job
+- [bin/shop remove <shelf>] Removes a shelf
+- [git filter-repo] Rewrites history
+- [python -m tool stats --wide] Shows the numbers
+- [python -m tool sync] Syncs the stock
+- [bin/shop version] Prints the version

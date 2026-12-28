@@ -3,15 +3,11 @@ used: src/store/catalogue.py (`entries` of architecture.modules.store)
 ## Area architecture.modules.stock: Counts what is on the shelves
 Used by: architecture.modules.price
 
-### Concept (1)
-- architecture.modules.cache: Reads go through a cache
-  A module reads the catalogue only through the cache.
+### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
+- architecture.modules.store: 2 rules
+  - 1. Buying what is in the cart
+  - 2. A page answers quickly
+  - 3. The history says what each change did
 
-### Directory (1)
-- architecture.modules.stock [src/store]: Counts what is on the shelves
-
-### Quality (1)
-- requirements.fast [PERF]: A page answers quickly
-
-### Scenario (1)
-- architecture.modules.pay: A shopper pays
+### Requirements (0), open each with `python -m knowledge area architecture.modules.stock <n>`
+No requirement is bound to this module.

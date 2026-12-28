@@ -14,6 +14,7 @@ import {
   Placement,
   Problem,
   Quality,
+  Rejected,
   Rule,
   Scenario,
   Situation,
@@ -72,6 +73,7 @@ export const broad: Quality = new Quality({ summary: "Changes are safe", target:
 export const narrow: Quality = new Quality({ summary: "Names are safe", target: "No typo ships", refines: broad });
 export const narrower: Quality = new Quality({ summary: "Fields are safe", target: "No bad field ships", refines: narrow });
 export const unsat: Quality = new Quality({ summary: "Nobody keeps it safe at rest", target: "Encrypted" });
+export const untargeted: Quality = new Quality({ summary: "Something nobody measured" });
 export const fact: Fact = new Fact({ summary: "Water is wet" });
 
 // choices grounded: directly, through a chain of decisions, through a constraint, past an unconfirmed reason, out of a cycle
@@ -108,7 +110,19 @@ export const shelf: Part = new Part({ summary: "A sibling nothing covers", paren
 export const quick: Part = new Part({ summary: "Delivers the qualities", satisfies: [speed, narrower, paying] });
 export const guess: Part = new Part({ summary: "Delivers only a guess", satisfies: [maybe] });
 export const d_module: Decision = new Decision({ summary: "Rests on a module, which gives no reason onward", because: [quick], options: [] });
-shop.because = [d_chain, d_limit, d_criterion, d_quality, d_feature, d_mixed, exit_a, d_goal, d_fact, d_none, d_over_guess, ring_a, strategy, loose_limit, bare_limit, d_module];
+export const d_untargeted: Decision = new Decision({
+  summary: "Rests on a quality with no target",
+  because: [untargeted],
+  options: [],
+  why: "It was the nearest need to rest on.",
+});
+export const d_options: Decision = new Decision({
+  summary: "A decision whose options carry no why",
+  because: [pay_seen],
+  options: ["A plain option", new Rejected("An empty why", "")],
+  why: "It shows what an option with no why looks like.",
+});
+shop.because = [d_chain, d_limit, d_criterion, d_quality, d_feature, d_mixed, exit_a, d_goal, d_fact, d_none, d_over_guess, ring_a, strategy, loose_limit, bare_limit, d_module, d_untargeted, d_options];
 
 // the other grounded classes
 export const s_pay: Scenario = new Scenario({ summary: "Paying runs", involves: [shop], serves: [pay_seen] });

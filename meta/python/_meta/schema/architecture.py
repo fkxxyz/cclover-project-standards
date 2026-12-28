@@ -4,6 +4,7 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import cast
 
 from ..core.elements import Rejected
 from ..core.files import glob_match, missing_path, project_files
@@ -20,7 +21,7 @@ from ..core.model import (
     resolve,
 )
 from ..core.runtime import ROOT, current_graph, scanned
-from .requirements import Criterion, Feature, Quality, Story
+from .requirements import Criterion, Feature, Goal, Quality, Story
 
 
 class Constraint(KnowledgeObject):
@@ -31,7 +32,27 @@ class Constraint(KnowledgeObject):
     anywhere = True
     relations = {"because": RESTS_ON}
     because: tuple
+    why: str = ""  # one sentence: how the requirement it names would fail without it
     tests: tuple = ()
+
+
+class Topic(KnowledgeObject):
+    """A concern a change touches, holding the requirements that bind it and when a change reads them."""
+
+    question = (
+        "Which requirements does one concern bind, and when does a change read them?"
+    )
+    anywhere = True  # belongs to no module: it points across the requirements it groups
+    relations = {"holds": TRACE}
+    holds: tuple
+
+    def check(self):
+        allowed = (Goal, Quality, Feature, Story, Criterion, Constraint)
+        return [
+            f"holds {type(item).__name__}, which is not a requirement or constraint"
+            for item in map(resolve, many(self.holds))
+            if not isinstance(item, allowed)
+        ]
 
 
 class Actor(CodeObject):
@@ -50,6 +71,7 @@ class Strategy(KnowledgeObject):
     anywhere = True
     relations = {"because": RESTS_ON}
     because: tuple
+    why: str = ""
 
 
 class Module(CodeObject):
@@ -205,18 +227,16 @@ class Scenario(KnowledgeObject):
     grounded = True
     relations = {"involves": RESTS_ON, "serves": RESTS_ON}
     involves: tuple
-    serves: (
-        tuple
-    ) = ()  # the features, stories, criteria or qualities this runtime interaction exists for
+    serves: tuple = ()  # the criteria or qualities this runtime interaction exists for
     tests: tuple = ()
 
     def check(self):
         names = current_graph().name_of
         return [
-            f"serves {names[t]}: a Scenario's `serves` names only a Feature, Story, Criterion or Quality"
+            f"serves {names[t]}: a Scenario's `serves` names only a Criterion or Quality"
             for t in map(resolve, many(self.serves))
             if isinstance(t, KnowledgeObject)
-            and not isinstance(t, (Feature, Story, Criterion, Quality))
+            and not isinstance(t, (Criterion, Quality))
         ]
 
 
@@ -236,6 +256,7 @@ class Concept(KnowledgeObject):
     relations = {"because": RESTS_ON}
     rule: str
     because: tuple
+    why: str = ""
     tests: tuple = ()
 
     def prose(self):
@@ -243,6 +264,12 @@ class Concept(KnowledgeObject):
 
     def binding(self):
         return [self.rule]
+
+    def entry(self):
+        return [
+            *self.binding(),
+            *([f"why: {self.why}"] if self.why.strip() else []),
+        ]
 
 
 class Decision(KnowledgeObject):
@@ -255,14 +282,31 @@ class Decision(KnowledgeObject):
     relations = {"because": RESTS_ON, "options": TRACE}
     because: tuple
     options: tuple
+    why: str = ""
     tests: tuple = ()
+
+    def check(self):
+        found = []
+        for i, raw in enumerate(self.options):
+            option = resolve(raw)
+            if isinstance(option, str):
+                found.append(
+                    f"options[{i}] is a plain string: write Rejected(option, why) with why it lost, or reference the object"
+                )
+            elif isinstance(option, Rejected) and not option.why.strip():
+                found.append(f"options[{i}] is a Rejected with no why: say why it lost")
+        return found
 
     def binding(self):
         rejected = [
             (
                 o
                 if isinstance(o, str)
-                else f"{o.option} ({o.why})" if isinstance(o, Rejected) else o.summary
+                else (
+                    o.option
+                    if isinstance(o, Rejected)
+                    else cast(KnowledgeObject, resolve(o)).summary
+                )
             )
             for o in self.options
         ]

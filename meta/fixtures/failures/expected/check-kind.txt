@@ -1,0 +1,13 @@
+## 360 belongs to no module: no relation but a trace joins it, even through other objects, to a module or a system-wide object, open each with `python -m knowledge check 1 <group>`
+- g0 (30)
+- g1 (30)
+- g10 (30)
+- g11 (30)
+- g2 (30)
+- g3 (30)
+- g4 (30)
+- g5 (30)
+- g6 (30)
+- g7 (30)
+- g8 (30)
+- g9 (30)

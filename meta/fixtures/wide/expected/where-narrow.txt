@@ -1,0 +1,39 @@
+src/narrow.py belongs to parts.narrow.narrow
+used: src/narrow.py (`entries` of parts.narrow.narrow)
+## Area parts.narrow.narrow: A narrow part whose rules name one file.
+Depends on: parts.chained.chained
+
+### Requirements (1), open each with `python -m knowledge area parts.narrow.narrow <n>`
+1. The shop stays open for its buyers (30 rules, 0 criteria)
+### Rules naming src/narrow.py, open each with `python -m knowledge show <name>`
+- The shop stays open for its buyers
+  - narrow_rules.concept_01: The narrow part keeps one shelf, case 01. — Every reader would otherwise see a different shelf on each call.
+  - narrow_rules.concept_02: The narrow part keeps one shelf, case 02.
+  - narrow_rules.concept_03: The narrow part keeps one shelf, case 03.
+  - narrow_rules.concept_04: The narrow part keeps one shelf, case 04.
+  - narrow_rules.concept_05: The narrow part keeps one shelf, case 05.
+  - narrow_rules.concept_06: The narrow part keeps one shelf, case 06.
+  - narrow_rules.concept_07: The narrow part keeps one shelf, case 07.
+  - narrow_rules.concept_08: The narrow part keeps one shelf, case 08.
+  - narrow_rules.concept_09: The narrow part keeps one shelf, case 09.
+  - narrow_rules.concept_10: The narrow part keeps one shelf, case 10.
+  - narrow_rules.concept_11: The narrow part keeps one shelf, case 11.
+  - narrow_rules.concept_12: The narrow part keeps one shelf, case 12.
+  - narrow_rules.concept_13: The narrow part keeps one shelf, case 13.
+  - narrow_rules.concept_14: The narrow part keeps one shelf, case 14.
+  - narrow_rules.concept_15: The narrow part keeps one shelf, case 15.
+  - narrow_rules.concept_16: The narrow part keeps one shelf, case 16.
+  - narrow_rules.concept_17: The narrow part keeps one shelf, case 17.
+  - narrow_rules.concept_18: The narrow part keeps one shelf, case 18.
+  - narrow_rules.concept_19: The narrow part keeps one shelf, case 19.
+  - narrow_rules.concept_20: The narrow part keeps one shelf, case 20.
+  - narrow_rules.concept_21: The narrow part keeps one shelf, case 21.
+  - narrow_rules.concept_22: The narrow part keeps one shelf, case 22.
+  - narrow_rules.concept_23: The narrow part keeps one shelf, case 23.
+  - narrow_rules.concept_24: The narrow part keeps one shelf, case 24.
+  - narrow_rules.concept_25: The narrow part keeps one shelf, case 25.
+  - narrow_rules.concept_26: The narrow part keeps one shelf, case 26.
+  - narrow_rules.concept_27: The narrow part keeps one shelf, case 27.
+  - narrow_rules.concept_28: The narrow part keeps one shelf, case 28.
+  - narrow_rules.concept_29: The narrow part keeps one shelf, case 29.
+  - narrow_rules.concept_30: The narrow part keeps one shelf, case 30.

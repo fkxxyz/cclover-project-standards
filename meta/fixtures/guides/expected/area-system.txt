@@ -1,1 +1,1 @@
-## Area (whole system)
+## Area (whole system), open each with `python -m knowledge area system <Class>`

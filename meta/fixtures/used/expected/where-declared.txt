@@ -2,13 +2,7 @@ web/vite.config.ts belongs to modules.web
 used: web/vite.config.ts (`entries` of modules.web)
 ## Area modules.web: Serves the shop
 
-### Part (1)
-- modules.web: Serves the shop
-
-### Script (1)
-- modules.serve [node --trace-warnings web/server.js]: Serves pages
-
-### Story (1)
-- needs.sell: Sell an item
-  wants: Sell
-  so that: Money comes in
+### Requirements (1), open each with `python -m knowledge area modules.web <n>`
+1. Selling stock (0 rules, 1 story)
+  1.1. Sell (0 rules, 1 criterion)
+2. Rules that reach no requirement (1)

@@ -2,7 +2,7 @@
 
 import { field, schemaOf, type InferInit, type InferProps, type SchemaRecord, type Simplify } from "./fields.ts";
 import { normRel, safeRealpath } from "./files.ts";
-import { type MiniCallSite, urlMod, utf8Bytes } from "./node.ts";
+import { type MiniCallSite, urlMod } from "./node.ts";
 import { created, currentGraph, isMeta, knownClasses } from "./runtime.ts";
 
 export const LIMIT = 240;
@@ -125,7 +125,7 @@ export abstract class KnowledgeObject {
   static reasoned = "";
   static grounded = false; // its reasons must lead, reason by reason, to a confirmed requirement
   static anywhere = false;
-  static cascades = true;
+  static cascades = true; // whether it lists as a rule of its module rather than a counted object
   static relations: Record<string, Relation> = {};
   static abstractMethods: readonly string[] = [];
   static ownSchema: SchemaRecord = {
@@ -211,6 +211,15 @@ export abstract class KnowledgeObject {
 
   binding(): readonly string[] {
     return [];
+  }
+
+  entry(): readonly string[] {
+    const why = (this as { why?: unknown }).why;
+    return [
+      this.summary,
+      ...this.binding(),
+      ...(typeof why === "string" && why.trim() ? [`why: ${why}`] : []),
+    ];
   }
 
   /** The pillar of governance this object belongs to, or null when it governs nothing. */
@@ -345,8 +354,4 @@ export function sentenceProblem(text: string): string | null {
   if (codePoints > LIMIT) return `${codePoints} characters, over ${LIMIT}; say less, or make it a tuple of sentences`;
   if (BREAK_RE.test(text)) return "holds more than one sentence; make it a tuple of sentences";
   return null;
-}
-
-export function estimateTokens(text: string): number {
-  return Math.ceil(utf8Bytes(text) / 4);
 }

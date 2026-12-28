@@ -1,11 +1,26 @@
 """Reasons: missing, ungrounded and over-carried ones."""
 
 from ..core.model import REFINE, RESTS_ON, KnowledgeObject, many, resolve
-from ..core.runtime import Project
+from ..core.runtime import Project, runner_command
 from ..graph import Graph
-from ..schema.architecture import Debt, Decision
-from ..schema.documents import Document
-from ..schema.requirements import Criterion, Feature, Goal, Quality, Story
+from ..schema.architecture import Constraint, Concept, Debt, Decision, Strategy
+from ..schema.documents import Document, Guide, Page, Section
+from ..schema.governance import Placement, Rule, Standard
+from ..schema.requirements import (
+    Criterion,
+    Feature,
+    Goal,
+    Problem,
+    Quality,
+    Story,
+)
+
+# what a reason may not name: any rule could fit a goal, feature, story or problem
+BROAD = (Goal, Feature, Story, Problem)
+# the documents whose reasons name the need they are for, not a rule kept true
+DOCUMENTS = (Document, Guide, Page, Section)
+# what says in `why` how the requirement it names would fail without it
+SAID_WHY = (Constraint, Strategy, Concept, Decision, Standard, Placement, Rule)
 
 
 def reason_structure(
@@ -78,38 +93,83 @@ def reason_structure(
     return failed, warned
 
 
+def _specific_reason(graph: Graph, obj) -> list[str]:
+    """What a reason names that any rule could fit: a goal, feature, story or problem, or a quality with no measurable
+    target. A strategy may name the goal it approaches."""
+    field = type(obj).reasoned
+    cmd = runner_command()
+    tail = (
+        f"name the criterion or measurable quality it keeps true (`{cmd} list Criterion`, `{cmd} list Quality`), "
+        "or add one and have the user confirm it, or delete the rule"
+    )
+    found = []
+    for f, _, target in graph.edges[obj]:
+        if f != field:
+            continue
+        if isinstance(target, BROAD) and not (
+            isinstance(obj, Strategy) and isinstance(target, Goal)
+        ):
+            found.append(
+                f"`{field}` names {graph.name_of[target]}, a {type(target).__name__}: {tail}"
+            )
+        elif isinstance(target, Quality) and not target.target:
+            found.append(
+                f"`{field}` names {graph.name_of[target]}, a Quality with no measurable target: {tail}"
+            )
+    return found
+
+
+def _says_why(obj) -> list[str]:
+    """A rule or choice says how the requirement it names would fail without it; a rule of the meta-code carries its own."""
+    if not isinstance(obj, SAID_WHY):
+        return []
+    if isinstance(obj, Rule) and vars(type(obj)).get("own_need") is not None:
+        return []  # the built-in rules carry the quality they protect
+    if obj.why.strip():
+        return []
+    return ["says no why: say how the requirement it names would fail without it"]
+
+
 def own_reason(graph: Graph, obj) -> list[tuple[str, str]]:
-    """Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object."""
+    """Whether one object's reason holds: a grounded one leads to a confirmed requirement, any other names an object,
+    the reason names the criterion or measurable quality it keeps true, and a rule or choice says its `why`.
+    """
     if not obj.reasoned:
         return []
     name = graph.name_of[obj]
+    found = []
+    if not isinstance(obj, DOCUMENTS):
+        found += [(name, p) for p in _specific_reason(graph, obj)]
+    found += [(name, p) for p in _says_why(obj)]
     if not obj.grounded:
         given = [resolve(b) for b in many(getattr(obj, obj.reasoned))]
-        if any(isinstance(v, KnowledgeObject) for v in given):
-            return []
-        return [
-            (
-                name,
-                f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object",
+        if not any(isinstance(v, KnowledgeObject) for v in given):
+            found.append(
+                (
+                    name,
+                    f"gives no reason: `{obj.reasoned}` references no requirement, fact or other object",
+                )
             )
-        ]
+        return found
     reached = _needs_reached(graph, obj)
     if any(not need.provisional for need in reached):
-        return []
+        return found
     if reached:
         names = ", ".join(sorted(graph.name_of[need] for need in reached))
-        return [
+        found.append(
             (
                 name,
                 f"`{obj.reasoned}` reaches only unconfirmed requirements ({names}): ask the user to confirm them",
             )
-        ]
-    return [
+        )
+        return found
+    found.append(
         (
             name,
             f"`{obj.reasoned}` reaches no confirmed feature, story, criterion or quality: name the one it serves, the project's own or a built-in `control.*` quality (`list Quality`), and ask the user only for product behaviour none of them covers",
         )
-    ]
+    )
+    return found
 
 
 def _needs_reached(graph: Graph, obj) -> set:

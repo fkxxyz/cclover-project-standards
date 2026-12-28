@@ -1,39 +1,8 @@
 ## Area modules.guidance: Writes the guides
 
-### Anchor (1)
-- guides.hand.the_rule: The rule holds everywhere
-
-### Decision (1)
-- guides.facts.manual_docs: Human-read guides and release notes stay Markdown
-
-### Document (2)
-- guides.hand.hand: A hand-written rule
-- guides.reporting.notes: Release notes
-
-### Fact (1)
-- guides.facts.memory: A later session lacks the memory that made the repair worth noticing.
-
-### Guide (1)
-- guides.working.working: The order of a change, and the restraint it keeps.
-
-### Page (1)
-- guides.reporting.reporting: How to report, for a person.
-
-### Part (1)
-- modules.guidance: Writes the guides
-
-### Section (7)
-- guides.reporting.form: Form
-- guides.reporting.read: Read
-- guides.reporting.why: Why
-- guides.working.doubts: Doubts
-- guides.working.order: Order
-- guides.working.restraint: Restraint
-- guides.working.weighed: Weighed
-
-### Situation (2)
-- guides.facts.changing: An agent is about to change anything.
-- guides.facts.releasing: An agent is about to cut a release.
-
-### Story (1)
-- needs.ordered: A change is made in order
+### Requirements (1), open each with `python -m knowledge area modules.guidance <n>`
+1. Guiding a change (5 rules, 3 stories)
+  1.1. Make a change (1 rule, 1 criterion)
+  1.2. Get a change (4 rules, 1 criterion)
+  1.3. Report a change (1 rule, 1 criterion)
+2. Rules that reach no requirement (10)

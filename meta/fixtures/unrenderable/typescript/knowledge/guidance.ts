@@ -25,4 +25,8 @@ class Printed extends Rule {
   }
 }
 
-export const printed = new Printed({ summary: "The guide prints.", because: [measured] });
+export const printed = new Printed({
+  summary: "The guide prints.",
+  because: [measured],
+  why: "A guide whose own rendering fails is caught by the project's check before any reader opens it.",
+});

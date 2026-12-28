@@ -22,7 +22,8 @@ reporting = Guide(
 
 finish = Section(
     of=reporting,
-    summary="Before you report: finish the work",
+    summary="Finishing the knowledge the change touched",
+    opens="the change made knowledge, a statement or a script obsolete or newly true",
     items=(
         "Keep it proportionate: a change that touches no project knowledge and leaves nothing obsolete needs no further edit.",
         Step(
@@ -57,6 +58,13 @@ finish = Section(
                 "A hit with a live consumer stays, and deleting needs no record because Git keeps it.",
             ),
         ),
+    ),
+)
+
+finish_check = Section(
+    of=reporting,
+    summary="Checking the change before you report",
+    items=(
         Step(
             "Do not layer.",
             how="A fix that adds a wrapper, adapter, fallback, or flag without lowering the total burden is layered on the symptom.",
@@ -90,6 +98,14 @@ finish = Section(
                 lambda: guides.verification.make_time_visible,
             ),
         ),
+    ),
+)
+
+burdens = Section(
+    of=reporting,
+    summary="When a burden outgrows the change",
+    opens="a burden is found that outgrows the change or the task",
+    items=(
         Case(
             when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",
             do="Do not fix it on sight; restraint says when to fix it and when to put it to the user",
@@ -118,7 +134,7 @@ always = Section(
                 "Then what locating the change took (files read, searches) against the change's size.",
                 "The claims you found false, and the rules you obeyed without finding their reason, with what they cost.",
                 "What this session taught that you wrote down, where it went, and every `provisional` requirement written so the user can confirm or correct it.",
-                "The briefing's size against its budget, when this change moved it.",
+                "The briefing's size against the node limit, when this change moved it.",
             ),
         ),
         Point(
@@ -171,6 +187,7 @@ reflect = Section(
 debt_introduced = Section(
     of=reflect,
     summary="Technical debt you introduced",
+    opens="the change took a shortcut, added a copy, flag or fallback, or grew the gate or a file",
     items=(
         Question(
             "Where did I take the cheap path: a shortcut, a copy, a special case, a wrapper, a fallback, a flag, a hard-coded value, a skipped edge case?"
@@ -187,6 +204,7 @@ debt_introduced = Section(
 debt_discovered = Section(
     of=reflect,
     summary="Technical debt you discovered",
+    opens="you tripped over a cost outside the change",
     items=(
         Question(
             "What did I trip over that costs every later change: a duplicated definition, an unexplained restriction, a slow or flaky check, an asset nobody can retire, a leaking boundary?"
@@ -200,6 +218,7 @@ debt_discovered = Section(
 knowledge_introduced = Section(
     of=reflect,
     summary="Knowledge problems you introduced",
+    opens="the change altered knowledge, a placement or a norm",
     items=(
         Question(
             "Which strings in my objects are a closed vocabulary, repeat across objects, or are checked by searching text, and what should they be instead?",
@@ -226,6 +245,7 @@ knowledge_introduced = Section(
 knowledge_discovered = Section(
     of=reflect,
     summary="Knowledge problems you discovered",
+    opens="you found a document, fact or convention that was false, unrouted or unstated",
     items=(
         Question(
             "Which document was false, contradictory, duplicated, unrouted, missing, bloated, a copy of the code, or a rule with a name or a date where its reason should be?"
@@ -241,6 +261,7 @@ knowledge_discovered = Section(
 found = Section(
     of=reporting,
     summary="How to report what you found",
+    opens="you found a problem you did not fix",
     items=(
         Point(
             "Put what you did not fix to the user.",

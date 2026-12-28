@@ -1,0 +1,4 @@
+## Types in types (3), open each with `python -m knowledge types <Name>`
+- Customer [arc42 3]: Who or what outside the system exchanges information with it, never those who build or maintain it?
+- Directory [arc42 5]: What is this part of the system responsible for? (the summary)
+- Practice [arc42 8]: Which practice do many modules follow, and what does it require?

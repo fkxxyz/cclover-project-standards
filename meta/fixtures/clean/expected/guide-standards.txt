@@ -49,3 +49,5 @@ steps: 3
 for i in range(3):
     print(i)
 ```
+
+- Optional: open when the optional case holds; `guide working.5`

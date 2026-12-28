@@ -1,0 +1,9 @@
+## requirements.buying (Feature)
+Buying what is in the cart
+serves:
+  - architecture.goals.sell: Sell goods to shoppers
+qualities:
+  - requirements.fast: A page answers quickly
+excludes:
+  - Gift wrapping
+referenced by (4): architecture.modules.store, requirements.check_cart, requirements.paying, requirements.view_order

@@ -1,6 +1,6 @@
 import { Module, Standard, field, pathExists } from "./_meta/index.ts";
 import * as facts from "./guides/facts.ts";
-import { helped, ordered, told } from "./needs.ts";
+import { followed, helped, ordered, told } from "./needs.ts";
 
 export class Part extends Module.with({
   paths: field<readonly string[]>(),
@@ -26,5 +26,6 @@ export const guidance = new Part({ summary: "Writes the guides", paths: ["knowle
 export const first = new Standard({
   summary: "Briefing first",
   rule: "Read the briefing before anything else.",
-  because: [facts.memory, ordered],
+  because: [facts.memory, followed],
+  why: "A session that searches first reads the guides after acting on a picture it assembled itself.",
 });

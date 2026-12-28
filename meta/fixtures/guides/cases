@@ -3,6 +3,8 @@ check 1 check
 render 0 render
 list-section 0 list Section
 guide 0 guide working
+guide-section 0 guide working.5
+guide-phrase 0 guide keeps.
 no-guide 1 guide nothing
 area-guidance 0 area guidance
 area-system 0 area system

@@ -80,7 +80,7 @@ class KnowledgeObject(ABC):
         False  # may belong to no module: system-wide by nature, or a pointer its own check guards
     )
     cascades: ClassVar[bool] = (
-        True  # whether attaching this object to a whole also binds its parts in `where`
+        True  # whether it lists as a rule of its module rather than a counted object
     )
     relations: ClassVar[dict] = (
         {}
@@ -150,6 +150,14 @@ class KnowledgeObject(ABC):
         """What a reader about to change the code this object governs must know beyond the summary, printed under its
         line in `where`."""
         return []
+
+    def entry(self) -> list[str]:
+        why = getattr(self, "why", "")
+        return [
+            self.summary,
+            *self.binding(),
+            *([f"why: {why}"] if isinstance(why, str) and why.strip() else []),
+        ]
 
     def governance_kind(self) -> "Kind | None":
         """The pillar of governance this object belongs to, or None when it governs nothing."""
@@ -237,7 +245,3 @@ def sentence_problem(text: str) -> str | None:
     if _BREAK.search(text):
         return "holds more than one sentence; make it a tuple of sentences"
     return None
-
-
-def estimate_tokens(text: str) -> int:
-    return -(-len(text.encode()) // 4)

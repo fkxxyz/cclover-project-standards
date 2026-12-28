@@ -1,6 +1,7 @@
 /** The shape of the graph: names, module dependencies, cycles, joins and unattached objects. */
 
 import { KnowledgeObject, resolve } from "../core/model.ts";
+import { runnerCommand } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { Module, above } from "../schema/architecture.ts";
@@ -10,6 +11,41 @@ import { Premise } from "../schema/requirements.ts";
 /** What loading found: names that are missing or doubled, and references that do not resolve. */
 export function namingProblems(graph: Graph): Array<[string, string]> {
   return [...graph.naming];
+}
+
+const SEQUENCE = /(?<!\d)_\d{1,2}$/;
+
+/** A module or package segment of an object's name ending in a sequence number, never its own name: one failure
+ * line for each such segment with how many objects lie under it. */
+export function sequenceProblems(graph: Graph): Array<[string, string]> {
+  const names = graph.objs.map((obj) => {
+    const name = graph.nameOf.get(obj)!;
+    return [name, name.split(".")] as const;
+  });
+  const offending = new Map<string, string>();
+  for (const [, parts] of names) {
+    for (let i = 0; i < parts.length - 1; i++) {
+      const segment = parts[i]!;
+      if (SEQUENCE.test(segment)) offending.set(parts.slice(0, i + 1).join("."), segment);
+    }
+  }
+  const cmd = runnerCommand();
+  const found: Array<[string, string]> = [];
+  for (const group of [...offending.keys()].sort(cmpStr)) {
+    const segment = offending.get(group)!;
+    const count = names.filter(([name]) => name === group || name.startsWith(group + ".")).length;
+    const noun = count === 1 ? "object" : "objects";
+    found.push([
+      group,
+      `name segment \`${segment}\` ends in a sequence number: ${count} ${noun} in it; rename it for what its members share; run \`${cmd} guide over_limit\``,
+    ]);
+  }
+  return found;
+}
+
+/** Whether a failure is one of `sequenceProblems`. */
+export function isSequenceProblem(problem: string): boolean {
+  return problem.startsWith("name segment `") && problem.includes(" ends in a sequence number");
 }
 
 export function dependencyProblems(graph: Graph): Array<[string, string]> {

@@ -2,18 +2,9 @@ shop/ghost.py belongs to modules.shop
 used: no, nothing uses it
 ## Area modules.shop: Sells
 
-### Debt (1)
-- modules.owed: It is to be removed
+### Requirements (1), open each with `python -m knowledge area modules.shop <n>`
+1. Selling stock (0 rules, 1 story)
+  1.1. Sell (0 rules, 1 criterion)
+2. Rules that reach no requirement (3)
 
-### Part (1)
-- modules.shop: Sells
-
-### Script (3)
-- modules.admin [python -m shop.cli]: Administers the shop
-- modules.job [bin/launch shop/passed.py <day>]: Runs a job through the launcher
-- modules.tool [bin/tool <item>]: Sells from a terminal
-
-### Story (1)
-- needs.sell: Sell an item
-  wants: Sell
-  so that: Money comes in
+### Debt (1), open each with `python -m knowledge area modules.shop Debt`

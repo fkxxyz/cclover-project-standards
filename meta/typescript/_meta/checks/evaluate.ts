@@ -2,22 +2,26 @@
 
 import { claimProblems, requirementProblems, undelivered } from "./claims.ts";
 import { commandProblems } from "./commands.ts";
-import { completeness, whereBudgetWarnings } from "./completeness.ts";
+import { completeness } from "./completeness.ts";
+import { nodeProblems } from "./nodes.ts";
 import { ownReason, reasonStructure, sharedReasons } from "./reasons.ts";
-import { cycles, dependencyProblems, joinProblems, namingProblems, unattached } from "./shape.ts";
+import { cycles, dependencyProblems, joinProblems, namingProblems, sequenceProblems, unattached } from "./shape.ts";
 import { sharedGuideNames, writingProblems } from "./writing.ts";
 import { KnowledgeObject } from "../core/model.ts";
-import { Project, evaluating } from "../core/runtime.ts";
-import { cmpStr } from "../core/text.ts";
+import { NODE_LIMIT, Project, evaluating } from "../core/runtime.ts";
+import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { HelpCommand, runHelpTogether } from "../schema/architecture.ts";
+import { briefingText, firstLayer } from "../views/briefing.ts";
 
-/** [failures, sorted warnings] of the whole graph, giving each `check()` and `warn()` `limitSeconds`. */
+/**
+ * [failures, sorted warnings] of the whole graph, giving each `check()` and `warn()` `limitSeconds`. The briefing is
+ * measured with the health it prints, so its failure is one more line in that health.
+ */
 export async function evaluate(
   graph: Graph,
   project: Project,
   limitSeconds: number | null,
-  size: number,
 ): Promise<[Array<[string, string]>, Array<[string, string]>]> {
   return evaluating(graph, project, async () => {
     const found: Array<[string, string]> = [
@@ -27,6 +31,7 @@ export async function evaluate(
       ...sharedGuideNames(graph),
       ...joinProblems(graph),
       ...unattached(graph),
+      ...sequenceProblems(graph),
       ...undelivered(graph),
     ];
     const [reasonFailed, warned] = reasonStructure(graph, project);
@@ -37,9 +42,16 @@ export async function evaluate(
       found.push(...failed);
       warned.push(...noted);
     }
-    found.push(...cycles(graph), ...completeness(graph, project, size));
-    warned.push(...whereBudgetWarnings(graph, project));
+    found.push(...cycles(graph), ...completeness(graph), ...nodeProblems(graph, project));
     warned.sort((a, b) => cmpStr(a[0], b[0]) || cmpStr(a[1], b[1]));
+    const layer = firstLayer(graph, project);
+    if (charLength(briefingText(graph, layer, found, warned, project.command)) > NODE_LIMIT) {
+      const probe = briefingText(graph, layer, [...found, ["briefing node", ""]], warned, project.command);
+      found.push([
+        "briefing node",
+        `${charLength(probe)} characters, over ${NODE_LIMIT}: the goals, standards, areas, guides or health it prints are too long`,
+      ]);
+    }
     return [found, warned];
   });
 }

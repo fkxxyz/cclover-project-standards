@@ -1,8 +1,7 @@
-"""What the project as a whole lacks or exceeds: documents, the reading rule, chapters, pillars and budgets."""
+"""What the project as a whole lacks or exceeds: documents, the reading rule, chapters and pillars."""
 
 from ..core.files import glob_match, project_files
-from ..core.model import estimate_tokens, resolve
-from ..core.runtime import ROOT, Project
+from ..core.runtime import ROOT
 from ..graph import Graph
 from ..rules.coverage import (
     DOCUMENT_GLOB,
@@ -10,13 +9,11 @@ from ..rules.coverage import (
     unguarded_paths,
     unused_code,
 )
-from ..schema.architecture import Module
 from ..schema.documents import BRIEFING_RULE, Document
 from ..schema.governance import GovernanceKind
-from ..views.areas import where_for
 
 
-def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, str]]:
+def completeness(graph: Graph) -> list[tuple[str, str]]:
     """What the project as a whole still lacks or exceeds."""
     return (
         _unregistered_documents()
@@ -26,7 +23,6 @@ def completeness(graph: Graph, project: Project, size: int) -> list[tuple[str, s
         + _unused_code()
         + _empty_chapters(graph)
         + _empty_pillars(graph)
-        + _over_first_layer(project, size)
     )
 
 
@@ -97,44 +93,4 @@ def _empty_pillars(graph: Graph) -> list[tuple[str, str]]:
         ("structure", f"governance kind {k.value} has no object")
         for k in GovernanceKind
         if k not in covered
-    ]
-
-
-def _over_first_layer(project: Project, size: int) -> list[tuple[str, str]]:
-    if size <= project.budget:
-        return []
-    return [
-        (
-            "structure",
-            f"first layer is {size} tokens, over the budget of {project.budget}",
-        )
-    ]
-
-
-def where_budget_warnings(graph: Graph, project: Project) -> list[tuple[str, str]]:
-    """Modules whose `where` prints more than the project's budget."""
-    if project.where_budget is None:
-        return []
-    parents = {
-        resolve(m.parent)
-        for m in graph.objs
-        if isinstance(m, Module) and m.parent is not None
-    }
-    over = []
-    for m in graph.objs:
-        if isinstance(m, Module) and m not in parents:
-            printed, _, _ = where_for(graph, m)
-            tokens = estimate_tokens(printed)
-            if tokens > project.where_budget:
-                over.append((tokens, graph.name_of[m]))
-    if not over:
-        return []
-    over.sort(key=lambda item: (-item[0], item[1]))
-    worst_tokens, worst_name = over[0]
-    noun = "module" if len(over) == 1 else "modules"
-    return [
-        (
-            "structure",
-            f"{len(over)} {noun} over the where budget of {project.where_budget:,}, worst: {worst_name} ({worst_tokens:,})",
-        )
     ]

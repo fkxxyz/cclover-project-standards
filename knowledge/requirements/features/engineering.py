@@ -73,7 +73,7 @@ file_lines_guarded = Criterion(
     summary="Files matching a `FileLineLimit` rule warn over its soft line threshold and fail `check` over its hard limit unless whitelisted.",
     of=bounded_structure,
     tests=(
-        F + "limits/expected/briefing.txt::over 500 lines",
+        F + "limits/expected/check.txt::over 500 lines",
         F + "limits/expected/check.txt::over 800: split it",
     ),
 )
@@ -92,7 +92,7 @@ directory_entries_guarded = Criterion(
     summary="Directories checked by `DirectoryFileLimit` warn over its soft entry threshold and fail `check` over its hard limit unless whitelisted.",
     of=bounded_structure,
     tests=(
-        F + "limits/expected/briefing.txt::over 12 entries",
+        F + "limits/expected/check.txt::over 12 entries",
         F + "limits/expected/check.txt::over 20: split into subdirectories",
     ),
 )
@@ -100,7 +100,7 @@ reasoned_whitelist = Criterion(
     summary="A whitelist entry requires a `Decision` or `Debt`, fails when stale or untyped, and keeps `Debt` entries visible as warnings.",
     of=bounded_structure,
     tests=(
-        F + "limits/expected/briefing.txt::Debt-whitelisted",
+        F + "limits/expected/check.txt::Debt-whitelisted",
         F + "limits/expected/check.txt::must reference a Decision or Debt",
         F + "limits/expected/check.txt::is stale",
     ),

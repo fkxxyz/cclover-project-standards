@@ -1,14 +1,14 @@
-(none): Prints the first layer: goals and standards in full, the areas, how to ask further, the size against the budget, and the health line.
-check: Lists every failure and then every warning, and exits non-zero when anything fails.
-types: Lists every class in effect with its question, arc42 chapter, flags and parameters.
+(none): Prints the first layer: goals and standards in full, the areas, the agent guides, the requirements topics, how to ask further, and the health.
+check [n] [prefix]: Lists every failure and then every warning, or opens one failure kind in full, and exits non-zero when anything fails.
+types [group|name]: Groups every class and element by the file that defines it, with the relations; a group lists its classes with their questions, a class, element or relation opens with its fields, flags and relations.
 render: Writes every rendered file whose content differs from its objects, and names them.
-guide <name>: Prints a guide as Markdown, named by the last part of its object's name.
-requirements [situation]: Prints the features, their stories and the stories' criteria, each tagged with how it is verified; given a situation, only the stories in it.
-governance [kind]: Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.
-area <module|system>: Prints what a module depends on and what uses it, its parts, and every object belonging to it; `system` prints architectural objects that touch no module.
-where <path>: Names the module that owns a file and prints its area with each object's binding lines, which is what binds a change to the file.
-show <name>: Prints every field, relation and dependent count of one object in full.
-list <class>: Prints every object of a class, one line each.
-dependents <name>: Prints everything resting on an object, directly or not, each with its distance, for judging a change to a premise.
-chain <name> [depth]: Prints what rests on an object as a tree, through the fields that link them, three levels deep by default.
+guide <name> [n]: Prints a guide as Markdown, named by the last part of its object's name; with a section number, that section alone.
+requirements [name] [prefix]: Prints every requirement and constraint that binds a change, or the topics to read them by when they do not fit; a topic opens what it holds, a feature its sub-features and stories, a story its criteria and modules, a situation the stories in it.
+governance [kind] [prefix]: Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.
+area <module|system> [Class|n] [prefix]: Prints a module's node: its actors, its numbered requirements with counts, and its counted objects and parts; a number opens that requirement, a class lists its objects, `system` prints counts per class.
+where <path> [n|prefix]: Names the owning module and prints its node with the rules naming the file in full, or opens a numbered requirement or the rules under a prefix.
+show <name>: Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase.
+list <class> [prefix]: Prints the objects of a class by name, folded by name segments.
+dependents <name> [prefix]: Prints everything resting on an object named by name or unique summary or rule phrase, directly or not, each with its distance, for judging a change to a premise.
+chain <name> [prefix]: Prints what rests directly on an object, each with how many rest on it, so each is opened by its own `chain`.
 help: Describes every command.

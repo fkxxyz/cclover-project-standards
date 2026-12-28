@@ -6,10 +6,11 @@ import {
   EveryTestIsReferenced,
   Guide,
   Module,
+  Rejected,
   Section,
   field,
 } from "./_meta/index.ts";
-import { busy, sell } from "./needs.ts";
+import { busy, sell, sold } from "./needs.ts";
 
 export class Part extends Module.with({
   paths: field<readonly string[]>(),
@@ -63,14 +64,19 @@ export const commands = new Section({ of: running, summary: "Commands", items: [
 
 export const tests_kept = new EveryTestIsReferenced({
   summary: "Every test is referenced",
-  because: [sell],
+  because: [sold],
   glob: "tests/test_*.py",
   unmigrated: ["tests/test_old.py"],
 });
-export const kept = new Decision({ summary: "An operator loads it by hand", because: [sell], options: ["Delete it"] });
+export const kept = new Decision({
+  summary: "An operator loads it by hand",
+  because: [sold],
+  why: "The operator loads it by hand, so the file is used though no entry names it.",
+  options: [new Rejected("Delete it", "Deleting it removes a file the operator loads by hand.")],
+});
 export const owed = new Debt({ summary: "It is to be removed", concerns: [shop] });
 export const every_used = new EveryFileIsUsed({
   summary: "Every code file is used",
-  because: [sell],
+  because: [sold],
   whitelist: { "shop/kept.py": kept, "shop/owed.py": owed, "shop/pricing.py": kept },
 });

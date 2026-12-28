@@ -1,6 +1,6 @@
 ## reasons.lines (FileLineLimit)
 Code stays short
-tag: WORKFLOW
+kind: workflow
 because:
   - control.bounded: Files and directories stay small, because what only grows costs every reader until no one changes it safely.
 globs:

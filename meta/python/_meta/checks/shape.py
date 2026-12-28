@@ -1,14 +1,52 @@
 """The shape of the graph: names, module dependencies, cycles, joins and unattached objects."""
 
+import re
+
+from ..core.runtime import runner_command
 from ..graph import Graph
 from ..schema.architecture import Module, above
 from ..schema.joins import JOINS, class_names
 from ..schema.requirements import Premise
 
+SEQUENCE = re.compile(r"(?<!\d)_\d{1,2}$")
+
 
 def naming_problems(graph: Graph) -> list[tuple[str, str]]:
     """What loading found: names that are missing or doubled, and references that do not resolve."""
     return list(graph.naming)
+
+
+def sequence_problems(graph: Graph) -> list[tuple[str, str]]:
+    """A module or package segment of an object's name ending in a sequence number, never its own name: one failure
+    line for each such segment with how many objects lie under it."""
+    names = [(graph.name_of[obj], graph.name_of[obj].split(".")) for obj in graph.objs]
+    offending: dict[str, str] = {}
+    for _, parts in names:
+        for i, segment in enumerate(parts[:-1]):
+            if SEQUENCE.search(segment):
+                offending[".".join(parts[: i + 1])] = segment
+    cmd = runner_command()
+    found = []
+    for group, segment in sorted(offending.items()):
+        count = sum(
+            1 for name, _ in names if name == group or name.startswith(group + ".")
+        )
+        noun = "object" if count == 1 else "objects"
+        found.append(
+            (
+                group,
+                f"name segment `{segment}` ends in a sequence number: {count} {noun} in it; "
+                f"rename it for what its members share; run `{cmd} guide over_limit`",
+            )
+        )
+    return found
+
+
+def is_sequence_problem(problem: str) -> bool:
+    """Whether a failure is one of `sequence_problems`."""
+    return (
+        problem.startswith("name segment `") and " ends in a sequence number" in problem
+    )
 
 
 def dependency_problems(graph: Graph) -> list[tuple[str, str]]:

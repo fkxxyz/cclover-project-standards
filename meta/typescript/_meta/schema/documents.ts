@@ -140,7 +140,16 @@ export abstract class Generated extends CodeObject.with(
 }
 registerClass(Generated);
 
-function compose(whole: Guide | Page): string {
+/**
+ * A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created. A
+ * guide's section whose `opens` names a condition is one line, opened by `guide <name> <n>`; `number` prints that section
+ * alone, its own sub-sections folded the same way.
+ */
+function compose(whole: Guide | Page, number: number | null = null): string {
+  if (number !== null) {
+    const section = numberedSections(whole)[number - 1]!;
+    return [`# ${whole.title}`, ...section.lines(whole, 2, sectionNumbers(whole))].join("\n") + "\n";
+  }
   const frontPairs = whole instanceof Page ? whole.front : [];
   const frontLines = frontPairs.map(([k, v]) => `${k}: ${v}`);
   const out: string[] = [
@@ -152,8 +161,10 @@ function compose(whole: Guide | Page): string {
     out.push(`Read when: ${many(whole.when).map(say).join(" ")}`, "");
   }
   out.push([whole.summary, ...whole.why].map(say).join(" "));
+  const numbers = whole instanceof Guide ? sectionNumbers(whole) : null;
   for (const section of sectionsOf(whole)) {
-    out.push(...section.lines(whole, 2));
+    if (numbers !== null && section.opens) out.push("", section.opening(whole as Guide, numbers));
+    else out.push(...section.lines(whole, 2, numbers));
   }
   return out.join("\n") + "\n";
 }
@@ -172,8 +183,8 @@ export class Guide extends KnowledgeObject.with(
   static override grounded = true;
   static override anywhere = true;
 
-  markdown(): string {
-    return compose(this);
+  markdown(number: number | null = null): string {
+    return compose(this, number);
   }
 
   override cite(_whole: KnowledgeObject): string {
@@ -231,17 +242,22 @@ export class Section extends KnowledgeObject.with(
   {
     of: field<Ref<Guide | Page | Section>>(),
     items: field<readonly SectionItem[]>([]),
+    opens: field<string>(""), // the condition under which a reader opens it, as a phrase; a guide shows it as one line until then
   },
   { relations: { of: COMPOSITION, items: TRACE } },
 ) {
   static override question = "Which part of a guide is this, and what does it hold?";
+
+  override said(): Array<[string, unknown]> {
+    return this.opens ? [["opens", this.opens]] : [];
+  }
 
   whole(): Guide | Page {
     const parent = resolve(this.of) as Guide | Page | Section;
     return parent instanceof Guide || parent instanceof Page ? parent : parent.whole();
   }
 
-  lines(whole: Guide | Page, level: number): string[] {
+  lines(whole: Guide | Page, level: number, numbers: Map<Section, number> | null = null): string[] {
     const [problem] = this.items.flatMap((item, i) => itemProblems(`items[${i}]`, item));
     if (problem) throw new TypeError(`${currentGraph().nameOf.get(this)}: ${problem}`);
     const out: string[] = ["", `${"#".repeat(level)} ${this.summary}`];
@@ -254,9 +270,15 @@ export class Section extends KnowledgeObject.with(
       out.push("", ...kind.renderRun!(items.slice(start, i), whole));
     }
     for (const sub of sectionsOf(this)) {
-      out.push(...sub.lines(whole, level + 1));
+      if (numbers !== null && sub.opens) out.push("", sub.opening(whole as Guide, numbers));
+      else out.push(...sub.lines(whole, level + 1, numbers));
     }
     return out;
+  }
+
+  /** The one line a reader meets for a section it opens on a condition. */
+  opening(whole: Guide, numbers: Map<Section, number>): string {
+    return `- ${this.summary}: open when ${this.opens}; \`guide ${guideName(whole)}.${numbers.get(this)}\``;
   }
 
   override check(): string[] {
@@ -295,6 +317,23 @@ function sectionsOf(whole: Guide | Page | Section): Section[] {
   return objects()
     .filter((o): o is Section => o instanceof Section && resolve(o.of) === whole)
     .sort((a, b) => a.creationOrder() - b.creationOrder());
+}
+
+/** Each section of a guide, every level, numbered in the order a reader walks them: `guide <name>.<n>` opens it. */
+export function sectionNumbers(whole: Guide | Page | Section): Map<Section, number> {
+  const order: Section[] = [];
+  const walk = (parent: Guide | Page | Section): void => {
+    for (const section of sectionsOf(parent)) {
+      order.push(section);
+      walk(section);
+    }
+  };
+  walk(whole);
+  return new Map(order.map((section, i) => [section, i + 1]));
+}
+
+function numberedSections(whole: Guide | Page): Section[] {
+  return [...sectionNumbers(whole)].sort((a, b) => a[1] - b[1]).map(([section]) => section);
 }
 
 /** The kind of a guide or a document placed among a section's items: a run of them is a table of what to read when. */

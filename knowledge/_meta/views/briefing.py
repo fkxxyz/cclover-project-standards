@@ -1,11 +1,13 @@
-"""The first layer of the briefing and its health line."""
+"""The first layer of the briefing and its health block."""
 
-from ..core.model import classes
 from ..core.runtime import Project
 from ..graph import Graph
-from ..schema.documents import GOVERNANCE_CLASSES, Guide, guide_name
-from ..schema.requirements import Criterion, Feature, Goal, Story
+from ..schema.architecture import Topic
+from ..schema.documents import Guide, guide_name
+from ..schema.governance import Standard
+from ..schema.requirements import Goal, Story
 from .areas import NAMELESS
+from .tree import accepted_name, short_names
 
 
 def first_layer(graph: Graph, project: Project) -> str:
@@ -19,10 +21,10 @@ def first_layer(graph: Graph, project: Project) -> str:
         if type(obj) is not shown:
             shown = type(obj)
             out += ["", f"## {shown.__name__}"]
-        out += ["", f"### {graph.name_of[obj]}", obj.summary] + [
-            p for p in obj.prose() if p.strip()
-        ]
-    kinds = sum("question" in vars(c) for c in classes())
+        sentences = (
+            obj.prose() if isinstance(obj, Standard) else [obj.summary, *obj.prose()]
+        )
+        out += ["", *[p for p in sentences if p.strip()]]
     members: dict = {}
     for obj in graph.objs:
         for area in graph.areas(obj):
@@ -30,44 +32,26 @@ def first_layer(graph: Graph, project: Project) -> str:
     system = graph.system_members()
     out += ["", "## Areas"]
     out += [
-        f"- {graph.name_of[a]} ({len(m)}): {a.summary}"
-        for a, m in sorted(members.items(), key=lambda kv: graph.name_of[kv[0]])
+        f"- {accepted_name(graph, a)}: {a.summary}"
+        for a, _ in sorted(members.items(), key=lambda kv: graph.name_of[kv[0]])
     ]
     if system:
-        out.append(
-            f"- {NAMELESS} ({len(system)}): architectural objects that touch no module"
-        )
+        out.append(f"- {NAMELESS}: architectural objects that touch no module")
     cmd = project.command
-    out += _agent_guides(graph, cmd)
+    out += _agent_guides(graph)
+    out += _requirements_topics(graph, cmd)
     out += [
         "",
         "## Ask further",
-        f"- a file or a symptom in hand: `{cmd} where <path>` names the module that owns the file and what binds a change to it, each rule and rejected option in full",
-        f"- a module name: `{cmd} area <module>`",
-        f"- an object name: `{cmd} show <name>` prints every field and relation of one object in full",
-        f"- every object of a class: `{cmd} list <Class>`",
-        f"- what rests on a premise: `{cmd} chain <name> [depth]` (a tree), or `dependents <name>` (flat, with distance)",
-        f"- `help` describes every command; `check` runs every check; `types` lists the {kinds} classes of object, each with its question, its object count and its fields",
+        f"- `{cmd} where <path>`: the module owning a file and its rules; `{cmd} area <module>`: a module's requirements and objects",
+        f"- `{cmd} show <name>`: one object in full; `{cmd} dependents <name>`: what rests on it",
+        f"- `{cmd} help`: every command",
     ]
-    if any(isinstance(o, (Feature, Story, Criterion)) for o in graph.objs):
-        out.insert(
-            -1,
-            f"- what the product must do: `{cmd} requirements [situation]` prints features, stories and criteria, each with how it is verified",
-        )
-    if any(isinstance(o, GOVERNANCE_CLASSES) for o in graph.objs):
-        out.insert(
-            -1,
-            f"- how this repository and its knowledge are governed: `{cmd} governance [kind]` prints standards, placements, rules and managed files",
-        )
-    out.insert(
-        -1,
-        f"- what to do at one moment of a task: `{cmd} guide <name>` reads the standards skill's guides (`coding` before you design or change code or recommend a change to an interface, `defects` when behaviour differs from what is expected, `reporting` before you report) and this project's own, which `list Guide` names",
-    )
     return "\n".join(out)
 
 
-def _agent_guides(graph: Graph, cmd: str) -> list[str]:
-    """For each agent with stories, what a fresh session of it reads, so it can pick the right one."""
+def _agent_guides(graph: Graph) -> list[str]:
+    """For each agent with stories, the names of the guides and pages a fresh session of it reads."""
     led: dict = {}
     for story in graph.objs:
         if isinstance(story, Story):
@@ -75,33 +59,52 @@ def _agent_guides(graph: Graph, cmd: str) -> list[str]:
                 if field == "agent":
                     led.setdefault(agent, set()).update(graph.guides_of(story))
     out = []
-    for agent in sorted(led, key=graph.name_of.__getitem__):
-        if led[agent]:
-            out.append(f"### {graph.name_of[agent]}")
-        for g in sorted(led[agent], key=graph.name_of.__getitem__):
-            read = f"{cmd} guide {guide_name(g)}" if isinstance(g, Guide) else g.path
-            out.append(f"- `{read}`: {g.summary}")
+    agents = sorted(led, key=graph.name_of.__getitem__)
+    labels = short_names(graph, agents)
+    for agent in agents:
+        names = [
+            guide_name(g) if isinstance(g, Guide) else g.path
+            for g in sorted(led[agent], key=graph.name_of.__getitem__)
+        ]
+        if names:
+            out.append(f"- {labels[agent]}: {', '.join(f'`{n}`' for n in names)}")
     return ["", "## Agent guides", *out] if out else []
 
 
-def tally(found, label: str) -> str:
-    counts: dict = {}
-    for subject, _ in found:
-        counts[subject] = counts.get(subject, 0) + 1
-    shown = [f"{s} ({n})" for s, n in sorted(counts.items())]
-    more = f", +{len(shown) - 10} more" if len(shown) > 10 else ""
-    return f"{len(found)} {label}: {', '.join(shown[:10])}{more}"
+def _requirements_topics(graph: Graph, cmd: str) -> list[str]:
+    """The short section naming the requirements to read before designing a change."""
+    topics = sorted(
+        (o for o in graph.objs if isinstance(o, Topic)),
+        key=graph.name_of.__getitem__,
+    )
+    if not topics:
+        return [
+            "",
+            "## Requirements",
+            f"Before designing a change, read `{cmd} requirements` for what binds it.",
+        ]
+    labels = short_names(graph, topics)
+    return [
+        "",
+        "## Requirements",
+        f"Before designing a change, read `{cmd} requirements <topic>` for every topic it touches:",
+        *[f"- {labels[t]}: {t.summary}" for t in topics],
+    ]
 
 
-def health(found, warned=()) -> str:
-    """Failures are counted; every warning is listed, so what waits for the user is in front of them each session."""
-    if not found and not warned:
+def health(graph: Graph, found, warned, cmd: str) -> str:
+    """One line with the failing and warning counts and the command that lists them."""
+    parts = []
+    if found:
+        parts.append(f"{len(found)} failing")
+    if warned:
+        noun = "warning" if len(warned) == 1 else "warnings"
+        parts.append(f"{len(warned)} {noun}")
+    if not parts:
         return "clean"
-    head = (
-        f"{tally(found, 'failing')}. Run `check` for the details."
-        if found
-        else "no failures"
-    )
-    return "\n".join(
-        [head] + [f"warning: {subject}: {note}" for subject, note in warned]
-    )
+    return f"{', '.join(parts)}: `{cmd} check` lists them"
+
+
+def briefing_text(graph: Graph, layer: str, found, warned, cmd: str) -> str:
+    """What `python -m knowledge` prints: the first layer and its health block."""
+    return f"{layer}\n\n## Health\n{health(graph, found, warned, cmd)}"

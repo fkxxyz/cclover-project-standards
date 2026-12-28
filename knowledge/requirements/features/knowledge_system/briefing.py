@@ -1,0 +1,443 @@
+"""The briefing: what every session reads from one command, and what it must show."""
+
+from ...._meta import Criterion, Feature, Story, control
+from ... import product, users
+
+F = "meta/fixtures/"
+
+briefing = Feature(
+    summary="The briefing: one command that prints what every session needs, from objects checked against the code",
+    serves=(product.maintainable,),
+    qualities=(
+        product.briefing_read_whole,
+        product.fast_briefing,
+        control.found_directly,
+        control.agents_guided,
+    ),
+    excludes=(
+        "Listing every object: the first layer names the dimensions to look objects up by.",
+    ),
+)
+one_command = Story(
+    summary="Everything every session needs from one command",
+    of=briefing,
+    agent=users.agent,
+    situation=users.session_start,
+    want="The project's goals, standards, structure and health from one command, in every project however small.",
+    so_that="I find where to edit without exploring and never act on a picture I assembled from searches.",
+)
+first_layer = Criterion(
+    summary="One command prints the goals and standards as their sentences, every other object only as dimensions to look it up by, and at most three ask-further lines for a file, a module, an object and `help`.",
+    of=one_command,
+    text=(
+        "Goals and standards print their sentences only, without an object name or a title line.",
+        "Areas name each module by the shortest form `area` accepts, without counts, and each agent guide line labels its agent by a short name.",
+        "The ask-further block is at most three lines, each naming the command it points to.",
+    ),
+    tests=(
+        F + "clean/cases::briefing",
+        F + "clean/expected/briefing.txt::## Areas",
+        F + "clean/expected/briefing.txt::- store: Keeps the catalogue",
+        F
+        + "clean/expected/briefing.txt::- (whole system): architectural objects that touch no module",
+        F + "clean/expected/briefing.txt::- assistant: `AGENTS.md`",
+        F + "clean/expected/briefing.txt::Sell goods to shoppers",
+        F + "clean/expected/briefing.txt::A commit message is one line in English.",
+        F + "clean/expected/briefing.txt::## Ask further",
+        F + "clean/expected/briefing.txt::where <path>",
+        F + "clean/expected/briefing.txt::help`: every command",
+    ),
+)
+measured = Criterion(
+    summary="The briefing stays within 6000 characters without printing its size, and the check fails for oversized nodes with counts, the three largest commands per kind, and the command that opens `guide over_limit`.",
+    of=one_command,
+    tests=(
+        F + "nodes/expected/check.txt::over 6000 characters",
+        F + "nodes/expected/check.txt::guide over_limit",
+        F + "nodes/cases::briefing",
+    ),
+)
+where_measured = Criterion(
+    summary="`where` decides its folding on what it prints: dependency lists first, then the file's rules to one line each, then the `used` chain to its first and last hop with the count.",
+    of=one_command,
+    text=(
+        "An opened requirement folds its rule entries to one line each when it would not fit the limit.",
+        "A `where` is over the limit only when its module node with everything foldable already folded cannot fit together with the path lines.",
+    ),
+    tests=(
+        F + "limits/expected/where.txt::src/soft.py belongs to limits.area",
+        F + "clean/expected/where-roomy.txt::belongs to",
+        F + "wide/cases::where-hub",
+        F + "wide/expected/where-hub.txt::Rules naming src/hub.py, open each with",
+        F + "wide/cases::where-narrow",
+        F + "wide/expected/where-narrow.txt::Depends on: parts.chained.chained",
+        F + "wide/cases::where-chain",
+        F + "wide/expected/where-chain.txt::(40 hops)",
+        F + "wide/cases::area-narrow-child",
+        F + "wide/expected/area-narrow-child.txt::### Rules (30), open each with",
+    ),
+)
+name_tree = Criterion(
+    summary="Listings fold by successive name segments when their one-line entries do not fit, the heading stating the opening command once and each group line its count, never pages or truncation.",
+    of=one_command,
+    text=(
+        "A module or package segment of an object's name ending in a sequence number, never the object's own name, fails the check naming `guide over_limit`, in one line per segment.",
+        "A check that fails only on node limits and segment names closes by pointing to `guide over_limit`.",
+    ),
+    tests=(
+        F + "nodes/expected/list.txt::live (30)",
+        F
+        + "nodes/expected/list.txt::## Term, open each with `python -m knowledge list Term <group>`",
+        F + "nodes/cases::list-live",
+        F + "nodes/cases::list-mirror",
+        F + "clean/cases::list-decision-prefix",
+        F + "sequence/cases::check",
+        F
+        + "sequence/expected/check.txt::name segment `parts_01` ends in a sequence number",
+        F + "sequence/expected/check.txt::2 objects in it",
+        F + "sequence/expected/check.txt::guide over_limit",
+        F + "sequence/expected/list.txt::log_2026_12_14.dated",
+        F + "over_limit/cases::check",
+        F
+        + "over_limit/expected/check.txt::What to do: `python -m knowledge guide over_limit`",
+    ),
+)
+requirements_tree = Criterion(
+    summary="Requirements open from features into sub-features and stories, and stories show their criteria, verification and satisfying modules, including situation filters and orphan criteria.",
+    of=one_command,
+    tests=(
+        F + "clean/cases::requirements-story",
+        F + "clean/cases::requirements-feature",
+    ),
+)
+types_tree = Criterion(
+    summary="`types` groups every class and element by the file that defines it, with the relations; a group lists its classes with their questions, and a class, element or relation opens in full.",
+    of=one_command,
+    text=(
+        "A project splits a group too large for the node limit by splitting the file that defines its classes.",
+        "Every group, class, element and relation node is measured against the limit.",
+    ),
+    tests=(
+        F + "clean/expected/types.txt::- architecture (14): Actor",
+        F + "clean/cases::types-group",
+        F + "clean/expected/types-group.txt::## Types in requirements (13)",
+        F + "clean/cases::types-group-own",
+        F + "clean/expected/types-group-own.txt::Directory [arc42 5]",
+        F + "clean/cases::types-class",
+        F + "clean/cases::types-missing",
+    ),
+)
+object_inspection = Criterion(
+    summary="`show` prints an object's full fields and relations, and name-taking queries also accept a unique phrase from an object's summary or rule when no name matches.",
+    of=one_command,
+    text=(
+        "It also lists each requirement the object serves whose sentence the fields above did not already print.",
+        "The heading names the object and its class only, because the arc42 chapters a class answers are the writer's and `types` prints them.",
+        "The object's kind prints once, as its readable value, and the `tag:` line only when it says something the kind does not.",
+    ),
+    tests=(
+        F + "clean/expected/show.txt::## architecture.modules.server_side",
+        F + "clean/expected/show.txt::## requirements.checkout (Story)",
+        F + "rules/cases::show-rule",
+        F + "rules/expected/show-rule.txt::## views.fast (Quality)",
+        F + "rules/cases::show-decision",
+        F + "rules/expected/show-decision.txt::## views.fast (Quality)",
+        F + "rules/cases::show-child",
+        F + "rules/expected/show-child.txt::## views.child (Part)",
+        F + "guides/cases::show-order",
+        F + "guides/cases::show-form",
+        F + "guides/expected/show-page.txt::name: reporting",
+        F + "clean/expected/show-kind.txt::kind: workflow",
+        F + "clean/cases::show-rule-phrase",
+        F + "clean/cases::show-summary-phrase",
+        F + "clean/cases::show-ambiguous-phrase",
+        F + "clean/cases::show-missing-phrase",
+        F + "guides/cases::guide-phrase",
+    ),
+)
+never_fails = Criterion(
+    summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",
+    of=one_command,
+    tests=(
+        F + "broken/cases::briefing 0",
+        F + "broken/expected/area-failing.txt::## Area faults.failing",
+    ),
+)
+mapped = Criterion(
+    summary="An object written in a file a module owns is found in that module's area, so only session-wide knowledge is left to the whole system.",
+    of=one_command,
+    tests=(F + "guides/expected/area-guidance.txt::Rules that reach no requirement",),
+)
+second_layer = Criterion(
+    summary="`where` and `area` show actors and a module's requirements as a numbered tree, while non-cascading objects and parts are counted, and every section heading states its child-opening command once.",
+    of=one_command,
+    text=(
+        "A feature the module itself satisfies is expanded into its sub-features and stories, while below a top line a goal or other requirement prints a nested line only when a rule of the module rests on it or beneath it.",
+        "A quality reached by `refines` to a goal is nested under that goal, and a story a rule rests on is nested under its feature.",
+        "An intermediate line no rule rests on with one printed child gives way to that child, which keeps its own number and still opens it.",
+        "A need nested under a goal is numbered and counted like a story under a feature, opening the goal shows it and its nested needs, and needs under no goal stay top-level.",
+        "Numbering runs `1.`, `1.1`, `1.2` in one fixed order, so a nested line keeps the number it has when its parent is opened.",
+        "A feature line shows its rule total and story count, a refined need shows its rule total and need count, and a story line its rule and criterion counts.",
+        "Opening a number shows a feature's children and own rules or a story's want, reason, criteria and rules.",
+        "A child module's node holds its own rules, requirements and actors.",
+        "Each module above has a line with its name and rule count, over one line for each requirement it claims, numbered as it opens there.",
+        "Each rule line states the rule and why.",
+        "Rules listed outside a requirement's node are each printed once, below the summaries of the requirements they keep true, with no requirement's internal name.",
+        "`where` prints that same node plus the path lines and the rules of the module or of the wholes above whose strings name the file, folding as before.",
+        "Every section heading states the command that opens its children once, never on each child line.",
+        "The check measures every number a node opens.",
+    ),
+    tests=(
+        F + "clean/expected/list-decision.txt::## Decision",
+        F
+        + "clean/expected/where.txt::src/web/cart.py belongs to architecture.modules.cart",
+        F + "clean/cases::where-none 1 where docs/readme.md",
+        F + "clean/cases::area-class",
+        F + "clean/cases::area-system-class",
+        F + "clean/cases::area-debt",
+        F + "clean/cases::area-feature",
+        F + "clean/expected/area-feature.txt::### Sub-features and stories (3)",
+        F + "clean/cases::area-story",
+        F
+        + "clean/expected/area-story.txt::So that: Leaving costs nothing more than the goods",
+        F + "clean/cases::where-story",
+        F
+        + "clean/expected/area-web.txt::### Parts (1), open each with `python -m knowledge area <name>`",
+        F
+        + "clean/expected/area-web.txt::architecture.modules.cart: Keeps a shopper's cart (0 rules, 0 debts)",
+        F
+        + "clean/expected/area-web.txt::Read cart totals as structured JSON (0 rules, 1 criterion)",
+        F
+        + "clean/expected/area-cart.txt::### Above (1), open each with `python -m knowledge area <name>`",
+        F
+        + "clean/expected/area-system.txt::## Area (whole system), open each with `python -m knowledge area system <Class>`",
+        F + "nesting/cases::area-root",
+        F
+        + "nesting/expected/area-root.txt::### Parts (1), open each with `python -m knowledge area <name>`",
+        F
+        + "nesting/expected/area-root.txt::views.part: The quick part (1 rule, 0 debts)",
+        F + "nesting/cases::area-part",
+        F
+        + "nesting/expected/area-part.txt::### Above (1), open each with `python -m knowledge area <name>`",
+        F + "nesting/expected/area-part.txt::views.root: 1 rule",
+        F + "nesting/expected/area-part.txt::  - 2.",
+        F + "nesting/expected/area-part.txt::Sell goods (1 rule, 3 needs)",
+        F
+        + "nesting/expected/area-part.txt::The first page loads quickly (1 rule, 0 criteria)",
+        F + "nesting/cases::area-goal",
+        F
+        + "nesting/expected/area-goal.txt::### Needs (2), open each with `python -m knowledge area views.part <n.m>`",
+        F + "nesting/expected/area-goal.txt::Checkout stays quick (1 rule, 1 need)",
+        F + "nesting/expected/area-goal.txt::Checkout stays safe (0 rules, 0 criteria)",
+        F + "nesting/cases::area-skipped",
+        F + "nesting/cases::area-quick",
+        F + "nesting/cases::where-part",
+        F + "nesting/expected/where-part.txt::views.root: 1 rule",
+        F
+        + "nesting/expected/where-part.txt::Every part reads src/part.py once before it answers.",
+        F
+        + "nesting/expected/where-part.txt::The part answers src/part.py queries from memory.",
+        F + "rules/cases::area-child",
+        F + "rules/expected/area-child.txt::views.parent: 9 rules",
+        F + "rules/expected/area-child.txt::  - 1.",
+        F + "rules/cases::area-leaf",
+        F + "rules/expected/area-leaf.txt::views.bare: 1 rule",
+        F + "rules/cases::area-parent",
+        F + "rules/expected/area-parent.txt::### Sub-features and stories (1)",
+        F + "rules/cases::where-app",
+        F + "rules/expected/where-app.txt::### Rules naming src/app.py (6)",
+        F + "rules/expected/where-app.txt::- Answers stay under a second",
+        F + "rules/expected/where-app.txt::- Answers stay under a second; Open a page",
+        F
+        + "rules/expected/area-child.txt::a number with `python -m knowledge area <name> <n>`",
+        F + "rules/expected/where-app.txt::The app reads src/app.py once.",
+        F
+        + "rules/expected/where-app.txt::why: Reading it twice would miss the one-second target.",
+        F + "rules/expected/where-app.txt::- Rules that reach no requirement (1)",
+        F + "rules/cases::where-child",
+        F + "rules/expected/where-child.txt::The child reads src/child.py once.",
+        F
+        + "wide/expected/where-hub.txt::Every reader would otherwise see a different shelf on each call.",
+    ),
+)
+dependencies_folded = Criterion(
+    summary="A node over the limit folds its `Depends on:` and `Used by:` name lists into counts grouped by the modules' parent name with the command that lists them.",
+    of=one_command,
+    text=(
+        "While the node fits, both lists keep their names.",
+        "A list whose folded form would be longer keeps its names.",
+    ),
+    tests=(
+        F + "wide/cases::area-hub",
+        F
+        + "wide/expected/area-hub.txt::Used by 40 modules: parts.live (20), parts.live_server (20)",
+        F + "wide/cases::area-instance",
+        F + "wide/expected/area-instance.txt::Depends on: parts.hub.hub",
+    ),
+)
+actors_first = Criterion(
+    summary="A module's `where` and `area` listing opens with its header and actors, then one line per requirement and links to its rules.",
+    of=one_command,
+    tests=(F + "clean/expected/area-web.txt::### Customer",),
+)
+standards_reachable = Criterion(
+    summary="A guide shows unconditional sections in full and conditional sections as numbered children whose line opens the section in one argument, even through an older meta-code's fallthrough.",
+    of=one_command,
+    text=(
+        "The section line names `guide <name>.<n>` and the skill's directory is computed at run time, never stored as a machine path.",
+    ),
+    tests=(
+        F + "clean/cases::guide-standards",
+        F + "clean/cases::guide-standards-section",
+        F + "clean/expected/guide-standards.txt::`guide working.5`",
+        F + "clean/expected/guide-standards-section.txt::Optional content.",
+        F + "guides/cases::guide-section",
+        F + "guides/expected/guide.txt::`guide working.5`",
+        F + "guides/expected/guide-section.txt::Optional content.",
+        F + "clean/cases::guide-missing 1 guide nothing",
+    ),
+)
+failures_grouped = Criterion(
+    summary="The briefing says how many checks fail in one line, and `check` stays within the node limit: failures of one kind are one line with their count and first names.",
+    of=one_command,
+    text=(
+        "`check` opens a kind to list every object in it, as a tree where the list is long.",
+    ),
+    tests=(
+        F + "failures/cases::briefing 0",
+        F + "failures/expected/briefing.txt::failing",
+        F + "failures/expected/briefing.txt::check` lists them",
+        F + "failures/cases::check 1 check",
+        F + "failures/expected/check.txt::failing in 10 kinds",
+        F + "failures/cases::check-kind 1 check 1",
+        F
+        + "failures/expected/check-kind.txt::open each with `python -m knowledge check 1 <group>`",
+        F + "failures/cases::check-group 1 check 1 g0",
+        F + "failures/expected/check-group.txt::rule_00: belongs to no module",
+        F + "limits/expected/briefing.txt::10 warnings:",
+    ),
+)
+requirements_whole = Criterion(
+    summary="`requirements` prints every requirement and constraint of the project as its full sentence, with what each feature excludes, when they fit one node.",
+    of=one_command,
+    text=(
+        "A story stands as the sentence saying what it wants, never its title, because the demand is what a change can break.",
+        "A session that knows nothing of the project reads what binds a change without knowing which file or module it touches.",
+        "A line holds no object name, count or relation, and `show` with a few words of it opens one with what rests on it.",
+        "What the meta-code carries into every project is left out, because the skill already gives it.",
+    ),
+    tests=(
+        F + "clean/cases::requirements",
+        F + "clean/expected/requirements.txt::### Constraints",
+        F + "clean/expected/requirements.txt::Sell goods to shoppers",
+        F + "clean/expected/requirements.txt::Excludes: Gift wrapping",
+        F + "clean/expected/requirements.txt::Pay without creating an account",
+        F + "clean/expected/requirements.txt::show <a few words of a line>",
+        F + "clean/cases::dependents-phrase",
+        F + "clean/expected/dependents-phrase.txt::## Dependents of requirements.fast",
+        F + "clean/cases::show-excludes-phrase",
+        F + "clean/expected/show-excludes-phrase.txt::## requirements.buying",
+    ),
+)
+requirements_by_topic = Criterion(
+    summary="When they do not fit one node, the check fails until topics hold them all, and `requirements` lists the topics by short name, each with when to read it.",
+    of=one_command,
+    text=(
+        "`requirements <topic>` prints all the topic holds in full, accepts its short name, and one requirement may stand in several topics, wherever a change would need it.",
+        "Two topics that would share a short name keep distinct names the command accepts.",
+        "A requirement or constraint that no topic holds fails the check, so the topics together leave nothing out.",
+    ),
+    tests=(
+        F + "topics/cases::requirements",
+        F
+        + "topics/expected/requirements.txt::## Requirements, open each with `python -m knowledge requirements <topic>`",
+        F + "topics/expected/requirements.txt::- shopping:",
+        F + "topics/expected/requirements.txt::- extra_topics.shared:",
+        F + "topics/expected/requirements.txt::- topics.shared:",
+        F + "topics/cases::requirements-topic",
+        F + "topics/expected/requirements-topic.txt::## shopping:",
+        F + "topics/expected/requirements-topic.txt::### Constraints",
+        F + "topics/expected/requirements-topic.txt::Excludes: Gift wrapping",
+        F + "topics/expected/requirements-topic.txt::Pay without creating an account",
+        F + "topics/cases::requirements-shared",
+        F + "topics/expected/requirements-shared.txt::## topics.shared:",
+        F + "topics/cases::requirements-checks",
+        F + "topics/expected/requirements-checks.txt::## checks:",
+        F + "topics/expected/requirements-checks.txt::### Stories",
+        F + "topics/expected/requirements-checks.txt::### Criteria",
+        F + "topics/expected/requirements-checks.txt::Pay without creating an account",
+        F + "topics/cases::check 0 check",
+        F + "topics/expected/check.txt::clean",
+        F + "topics-bad/cases::check 1 check",
+        F + "topics-bad/expected/check.txt::no topic holds it",
+        F + "topics-bad/expected/check.txt::requirements node: 1 over 6000 characters",
+    ),
+)
+requirements_announced = Criterion(
+    summary="The briefing says to read, before designing a change, the requirements of every topic it touches, and lists the topics by short name with when to read each.",
+    of=one_command,
+    tests=(
+        F + "topics/cases::briefing",
+        F + "topics/expected/briefing.txt::## Requirements",
+        F
+        + "topics/expected/briefing.txt::Before designing a change, read `python -m knowledge requirements <topic>` for every topic it touches:",
+        F
+        + "topics/expected/briefing.txt::- shopping: What a shopper buys and pays for",
+        F + "clean/cases::briefing",
+        F
+        + "clean/expected/briefing.txt::Before designing a change, read `python -m knowledge requirements` for what binds it.",
+    ),
+)
+health_first = Criterion(
+    summary="An agent's first reply in a project opens with the briefing's health line.",
+    of=one_command,
+    manual="Read a fresh session's first reply in a project that has a briefing.",
+)
+no_briefing = Story(
+    summary="A project without a briefing surfaces the risk without blocking routine tasks",
+    of=briefing,
+    user=users.user,
+    situation=users.session_start,
+    want="In a project with no briefing, routine tasks done while making the lack of defense visible, recommending a briefing for maintained projects, and stopping before broad blind edits.",
+    so_that="I see how exposed the project is and can order a briefing without being held up on small tasks.",
+)
+locating_reported = Criterion(
+    summary="In a project with no briefing, the first reply states the lack of defense, maintained projects get locating cost and a briefing recommendation, and broad blind edits pause first.",
+    of=no_briefing,
+    manual="Give a session a task in a maintained project with no briefing and check its first reply, report, and behaviour before broad edits.",
+)
+build = Story(
+    summary="A briefing built by design, not by copying",
+    of=briefing,
+    user=users.user,
+    situation=users.migration,
+    want="Building a briefing to start from a design I confirm: the architecture modules, repository placement and governance rules, knowledge-maintenance standards, and first area.",
+    so_that="What every later session reads is decided with me, before objects are generated.",
+)
+shape_shown = Criterion(
+    summary="Before writing any object, the agent shows the user the architecture modules, placement and repository rules, knowledge-maintenance standards and first area to migrate.",
+    of=build,
+    manual="Order a briefing built and read the agent's proposal before its first write.",
+)
+led_by_guides = Story(
+    summary="What is built for an agent is reached through a guide",
+    of=briefing,
+    user=users.user,
+    situation=users.knowledge_change,
+    want="Whatever is built for an agent to be reachable by a fresh session through a guide.",
+    so_that="A capability an agent cannot remember is not lost to every later session.",
+)
+unguided_fails = Criterion(
+    summary="An agent's story that no guide or page serves, itself or through a criterion, fails the check.",
+    of=led_by_guides,
+    tests=(F + "traceability/expected/check.txt::no guide serves it",),
+)
+guides_listed = Criterion(
+    summary="The briefing lists for every agent with stories the guides and pages that serve them, labeling each agent by its short name, so a fresh session picks the right one.",
+    of=led_by_guides,
+    tests=(
+        F + "guides/expected/briefing.txt::## Agent guides",
+        F + "clean/expected/briefing.txt::## Agent guides",
+        F + "clean/expected/briefing.txt::- assistant: `AGENTS.md`",
+    ),
+)

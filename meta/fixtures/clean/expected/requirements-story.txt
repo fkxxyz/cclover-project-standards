@@ -1,0 +1,12 @@
+## requirements.checkout: Pay for the cart in one page
+Want: Pay without creating an account
+So that: Leaving costs nothing more than the goods
+as requirements.shopper; in requirements.leaving
+
+### Criteria
+- requirements.emptied: A paid cart is empty (1 test)
+- requirements.one_total: A cart total shows in one currency (manual)
+- requirements.thumb: Every button is reachable with the thumb (manual)
+
+### Satisfied by
+- architecture.modules.web: Serves pages to shoppers

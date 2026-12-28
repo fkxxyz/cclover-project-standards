@@ -1,32 +1,16 @@
 bin/shop belongs to modules.shop
 ## Area modules.shop: Runs the shop
 
-### Parts (1)
-- modules.stock: Counts stock
+### Requirements (1), open each with `python -m knowledge area modules.shop <n>`
+1. Counting stock (0 rules, 1 story)
+  1.1. Count (0 rules, 1 criterion)
+2. Rules that reach no requirement (10)
 
-### HelpCommand (1)
-- modules.version [bin/shop version]: Prints the version
+### Parts (1), open each with `python -m knowledge area <name>`
+- modules.stock: Counts stock (2 rules, 0 debts)
 
-### Part (2)
-- modules.shop: Runs the shop
-- modules.stock: Counts stock
-
-### Script (6)
-- modules.absent [bin/absent run]: Runs what is not there
-- modules.added [bin/shop add --force <item>]: Adds stock
-- modules.listed [bin/shop list [--json] <shelf>]: Lists a shelf
-- modules.paged [bin/shop list --page <n>]: Lists one page of stock
-- modules.removed [bin/shop remove <shelf>]: Removes a shelf
-- modules.stats [python -m tool stats --wide]: Shows the numbers
-
-### Story (1)
-- needs.count: Count the stock
-  wants: Count
-  so that: Nothing runs out
-
-### Tool (5)
-- modules.build [npm run build]: Builds the site
-- modules.install [python -m pip install <package>]: Installs a package
-- modules.job [node bin/job.js sync]: Runs the job
-- modules.rewrite [git filter-repo]: Rewrites history
-- modules.sync [python -m tool sync]: Syncs the stock
+### Rules naming bin/shop (3)
+- Rules that reach no requirement (3)
+  - [bin/shop add --force <item>] Adds stock
+  - [bin/shop remove <shelf>] Removes a shelf
+  - [bin/shop version] Prints the version

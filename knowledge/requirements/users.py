@@ -109,6 +109,9 @@ defect = Situation(
 reporting = Situation(
     summary="An agent is about to report to the user, including when it believes the task is complete."
 )
+node_over_limit = Situation(
+    summary="A check reports a node over the size limit, or a group named by a sequence number."
+)
 committing = Situation(summary="An agent is about to commit or push.")
 irreversible = Situation(
     summary="An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system."

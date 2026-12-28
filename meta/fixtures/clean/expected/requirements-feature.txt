@@ -1,0 +1,5 @@
+## requirements.buying: Buying what is in the cart (names under requirements)
+Excludes: Gift wrapping
+- check_cart: Inspect cart totals in JSON (as requirements.assistant for requirements.shopper)
+- paying: Paying for the cart (1 story, 3 criteria)
+- view_order: Check order status from CLI or page (as requirements.shopper or requirements.assistant)

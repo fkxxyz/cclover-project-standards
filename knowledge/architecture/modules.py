@@ -29,6 +29,7 @@ one_moment_per_guide = Concept(
     summary="A guide serves one moment of a task",
     rule="A guide says which moment of a task it serves and runs in the order the task meets its steps.",
     because=(facts.context_cost, strategies.routed_guidance),
+    why="A guide holding two moments is read in full for one of them, and its second half buries what the reader came for.",
 )
 
 meta = Part(
@@ -55,7 +56,7 @@ core = Layer(
         decisions.lazy_references,
         decisions.elements_are_values,
         decisions.code_in_its_language,
-        decisions.token_estimate,
+        decisions.node_limit,
         decisions.erasable_typescript_schema,
         decisions.used_from_declared_entries,
     ),
@@ -96,6 +97,7 @@ rules = Layer(
         decisions.reasoned_whitelist,
         decisions.size_ratchet,
         decisions.lightweight_test_guard,
+        decisions.stale_prose_is_caught_lightly,
         decisions.default_document_guard,
     ),
     satisfies=(
@@ -124,7 +126,7 @@ views = Layer(
     because=(
         decisions.binding_and_show,
         decisions.warnings_listed,
-        decisions.token_estimate,
+        decisions.node_limit,
     ),
     satisfies=(knowledge_system.one_command, product.briefing_read_whole),
 )
@@ -164,17 +166,24 @@ runner = Layer(
     depends_on=(core, schema, rules, graph, views, checks),
     because=(decisions.commands_beside_code, decisions.public_surface),
 )
+tools = Part(
+    summary="The fixtures that define the meta-code's behaviour, the runner that compares each implementation with them, and the updater that copies the meta-code into projects.",
+    paths=(),
+    parent=meta,
+    depends_on=(runner,),
+    because=(decisions.fixtures_define, decisions.plain_overwrite),
+)
 fixtures = Part(
     summary="Small knowledge packages, each with the output every language's copy must print.",
     paths=("meta/fixtures",),
     entries=("meta/fixtures/**",),  # meta/test loads them by path
-    parent=meta,
+    parent=tools,
     because=(decisions.fixtures_define,),
 )
 test_runner = Part(
     summary="Runs every implementation on all or selected fixtures and cases and compares output byte for byte with the expected files.",
     paths=("meta/test",),
-    parent=meta,
+    parent=tools,
     depends_on=(runner, fixtures),
     text=(
         "Pass `[--lang python|typescript]` and `<fixture>` or `<fixture>/<case>` to run only affected checks; an unmatched selector fails rather than passing zero cases.",
@@ -189,7 +198,7 @@ meta_test = HelpCommand(
 updater = Part(
     summary="Copies the current meta-code in each project's language into the projects named, runs their check, and says what changed.",
     paths=("meta/update",),
-    parent=meta,
+    parent=tools,
     depends_on=(runner,),
     because=(decisions.plain_overwrite,),
     satisfies=(knowledge_system.own_language, knowledge_system.green_after_update),

@@ -67,7 +67,7 @@ export const losses_seen = part(
 );
 export const found_directly = part(
   "A session finds what binds a change from the briefing and a query, without exploring.",
-  "Every top-level path belongs to a module, and the first layer stays within its budget.",
+  "Every top-level path belongs to a module, and every node the briefing reaches stays within the node limit.",
 );
 export const agents_guided = part(
   "What is built for an agent is reached through a guide, because an agent remembers nothing from earlier sessions.",
@@ -79,7 +79,7 @@ export const knowledge_true = part(
 );
 export const knowledge_lean = part(
   "Knowledge holds each fact once and only what a reader cannot derive, because what bloats the context buries what matters.",
-  "The first layer stays within its budget, and what nothing rests on leaves.",
+  "Every node stays within the node limit, and what nothing rests on leaves.",
 );
 export const reasons_given = part(
   "Every rule and choice carries its reason, so it can be questioned and retired when the reason ends.",

@@ -11,13 +11,13 @@ guide = Document(
 every_doc = EveryFileIsDocument(
     summary="Every file under docs is named by an object",
     glob="docs/*.md",
-    because=(lambda: requirements.searches_miss, lambda: requirements.order),
+    because=(lambda: requirements.searches_miss, lambda: requirements.ordered),
 )
 every_test = EveryTestIsReferenced(
     summary="Every test file is named by a claim",
     glob="tests/**/test_*.py",
     unmigrated=("tests/legacy",),
-    because=(lambda: requirements.searches_miss, lambda: requirements.order),
+    because=(lambda: requirements.searches_miss, lambda: requirements.ordered),
 )
 runtime = Document(
     summary="How the parts interact",
@@ -43,5 +43,5 @@ glossary = Document(
 every_path = EveryPathHasPart(
     summary="Every top-level path belongs to a module",
     exclude=("docs/**", "knowledge/**", "src/**", "tests/**"),
-    because=(lambda: requirements.searches_miss, lambda: requirements.order),
+    because=(lambda: requirements.searches_miss, lambda: requirements.ordered),
 )

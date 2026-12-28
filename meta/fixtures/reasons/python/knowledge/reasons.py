@@ -69,47 +69,94 @@ edit = Story(summary="Change the shop", of=changing, user=developer, want="Chang
 edited = Criterion(summary="A change reaches the shop", of=edit, manual="Make a change and load the shop")
 
 typed = Concept(
-    summary="Names are typed", rule="Type every name.", because=(safe, mechanism)
+    summary="Names are typed",
+    rule="Type every name.",
+    because=(safe, mechanism),
+    why="An untyped name takes any value, so a misspelt one reaches the shop instead of failing to compile.",
 )
-named = Concept(summary="Outputs are named", rule="Name every output.", because=(safe,))
+named = Concept(
+    summary="Outputs are named",
+    rule="Name every output.",
+    because=(safe,),
+    why="An unnamed output is found only by its shape, so a change to one breaks another unnoticed.",
+)
 shared = Concept(
-    summary="A second run borrows the first", rule="Borrow results.", because=(rerun,)
+    summary="A second run borrows the first",
+    rule="Borrow results.",
+    because=(rerun,),
+    why="Running the same input twice would pay for the work again, so a rerun would cost as much as the first run.",
 )
 vague = Concept(
-    summary="Cite the whole need", rule="Cite what is split.", because=(fast,)
+    summary="Cite the whole need",
+    rule="Cite what is split.",
+    because=(fast,),
+    why="A rule that cites the whole need cannot be judged when one of its parts changes.",
 )
 doubled = Concept(
-    summary="Cite a need and its part", rule="Cite both.", because=(rerun, change)
+    summary="Cite a need and its part",
+    rule="Cite both.",
+    because=(rerun, fast),
+    why="A rule that cites a need and its part names one dimension twice, so the reader cannot tell which it rests on.",
 )
 loose = Concept(
-    summary="Cite a need and a part of a part", rule="Cite both.", because=(fast, safe)
+    summary="Cite a need and a part of a part",
+    rule="Cite both.",
+    because=(fast, safe),
+    why="A rule that cites a need and a part of a part names one dimension twice, so the reader cannot tell which it rests on.",
 )
 cache = Concept(
-    summary="Results are keyed by content", rule="Key by content.", because=(cheap,)
+    summary="Results are keyed by content",
+    rule="Key by content.",
+    because=(cheap,),
+    why="A result keyed by anything else is returned for the wrong input, so the rerun differs from the first.",
 )
 builds_on_cache = Concept(
-    summary="Only what changed is run", rule="Run what changed.", because=(cheap, cache)
+    summary="Only what changed is run",
+    rule="Run what changed.",
+    because=(cheap, cache),
+    why="Running what did not change costs the full run again, so checks stop being cheap.",
 )
 pleasant_one = Concept(
-    summary="One pleasant thing", rule="Be pleasant.", because=(broad,)
+    summary="One pleasant thing",
+    rule="Be pleasant.",
+    because=(broad,),
+    why="A shop that is unpleasant to work on is changed less often, so its quality drifts.",
 )
 pleasant_two = Concept(
-    summary="Another pleasant thing", rule="Be pleasant.", because=(broad,)
+    summary="Another pleasant thing",
+    rule="Be pleasant.",
+    because=(broad,),
+    why="A shop that is unpleasant to work on is changed less often, so its quality drifts.",
 )
 pleasant_three = Concept(
-    summary="A third pleasant thing", rule="Be pleasant.", because=(broad,)
+    summary="A third pleasant thing",
+    rule="Be pleasant.",
+    because=(broad,),
+    why="A shop that is unpleasant to work on is changed less often, so its quality drifts.",
 )
 pleasant_four = Concept(
-    summary="A fourth pleasant thing", rule="Be pleasant.", because=(broad,)
+    summary="A fourth pleasant thing",
+    rule="Be pleasant.",
+    because=(broad,),
+    why="A shop that is unpleasant to work on is changed less often, so its quality drifts.",
 )
 shared_fact = Concept(
-    summary="One mechanism, second user", rule="Use it.", because=(mechanism, edit)
+    summary="One mechanism, second user",
+    rule="Use it.",
+    because=(mechanism, edited),
+    why="A second mechanism for the same thing would have to be kept beside the first.",
 )
 third_user = Concept(
-    summary="One mechanism, third user", rule="Use it.", because=(mechanism, edit)
+    summary="One mechanism, third user",
+    rule="Use it.",
+    because=(mechanism, edited),
+    why="A second mechanism for the same thing would have to be kept beside the first.",
 )
 fourth_user = Concept(
-    summary="One mechanism, fourth user", rule="Use it.", because=(mechanism, edit)
+    summary="One mechanism, fourth user",
+    rule="Use it.",
+    because=(mechanism, edited),
+    why="A second mechanism for the same thing would have to be kept beside the first.",
 )
 bad_when = Guide(
     title="Bad when",
@@ -150,9 +197,11 @@ host_free = Standard(
     summary="No host in the repository",
     rule="Bind every host outside Git.",
     because=(control.machine_apart,),
+    why="A host committed to the repository binds every other machine to it, and a session then asks for what it could have found.",
 )
 catch_all = Standard(
     summary="Cite staying under control as a whole",
     rule="Stay under control.",
     because=(control.under_control,),
+    why="A rule that names the whole of control cannot say which dimension it keeps, so no change can tell whether it still holds.",
 )

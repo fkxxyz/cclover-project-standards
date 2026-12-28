@@ -17,6 +17,11 @@ one_line = Fact(summary="The history is read one line per commit")
 unnamed_unread = Fact(summary="A document no object names is never read")
 buying = Feature(summary="Buying what is in the cart", serves=(lambda: goals.sell,), qualities=(fast,), excludes=("Gift wrapping",))
 paying = Feature(summary="Paying for the cart", parent=buying)
+tidy = Quality(
+    summary="The history says what each change did",
+    kind=QualityKind.MAINT,
+    target="Every commit message is one line in English",
+)
 checkout = Story(
     summary="Pay for the cart in one page",
     of=paying,
@@ -27,6 +32,7 @@ checkout = Story(
 )
 emptied = Criterion(summary="A paid cart is empty", of=checkout, tests=("tests/test_checkout.py::test_paid_cart_is_emptied",))
 thumb = Criterion(summary="Every button is reachable with the thumb", of=checkout, manual="A person pays on a phone with one hand")
+one_total = Criterion(summary="A cart total shows in one currency", of=checkout, manual="Put two prices in the cart and read the total")
 check_cart = Story(
     summary="Inspect cart totals in JSON",
     of=buying,

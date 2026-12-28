@@ -41,6 +41,11 @@ export const buying = new Feature({
   excludes: ["Gift wrapping"],
 });
 export const paying = new Feature({ summary: "Paying for the cart", parent: buying });
+export const tidy = new Quality({
+  summary: "The history says what each change did",
+  kind: QualityKind.MAINT,
+  target: "Every commit message is one line in English",
+});
 export const checkout = new Story({
   summary: "Pay for the cart in one page",
   of: paying,
@@ -58,6 +63,11 @@ export const thumb = new Criterion({
   summary: "Every button is reachable with the thumb",
   of: checkout,
   manual: "A person pays on a phone with one hand",
+});
+export const one_total = new Criterion({
+  summary: "A cart total shows in one currency",
+  of: checkout,
+  manual: "Put two prices in the cart and read the total",
 });
 export const check_cart = new Story({
   summary: "Inspect cart totals in JSON",

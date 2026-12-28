@@ -56,6 +56,7 @@ define = Section(
 localize = Section(
     of=defects,
     summary="Localize",
+    opens="the place where the discrepancy arises is not yet known",
     items=(
         "Narrow the discrepancy along three dimensions: time, space, and cause.",
         Point(
@@ -123,6 +124,7 @@ explain = Section(
 trace_upstream = Section(
     of=defects,
     summary="Trace upstream",
+    opens="the located fault may recur elsewhere, or a repair at this place would fix only this instance",
     items=(
         "Before fixing, use the defect as a counterexample: the located fault explains how this instance happened, not that the system's constraints, boundaries, or intent were sufficient.",
         "Read only what could express, constrain, own, detect, contain, or explain this mechanism, read-only, with no new reproduction and no general review, asking upward from the code:",

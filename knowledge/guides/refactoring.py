@@ -2,7 +2,7 @@ from .._meta import Case, Guide, Point, Section, Step
 from .. import guides, skill
 from ..architecture import modules
 from ..requirements.features import knowledge_system, engineering
-from ..requirements import product, users
+from ..requirements import facts, product, users
 from . import objects, recording
 
 refactoring = Guide(
@@ -19,6 +19,7 @@ refactoring = Guide(
 diagnosing = Section(
     of=refactoring,
     summary="Diagnosing",
+    opens="a flaw is suspected and its cost, cause or scope is not yet known",
     items=(
         Point(
             "Find: search for violations of the design rules, assets nobody can retire or delete because their reason is unrecorded, coordination growing faster than linearly at 3x scale, and areas where a small change needs wide exploration.",
@@ -46,6 +47,7 @@ diagnosing = Section(
 deciding = Section(
     of=refactoring,
     summary="Deciding",
+    opens="a flaw is found that cannot be repaired inside your change",
     items=(
         Point(
             "Decide in order: delete what nothing consumes, fix now what is cheap and low-risk inside your change, report to its owner what has its lever outside the system, and otherwise put the choice to the user.",
@@ -102,6 +104,7 @@ regaining_control = Section(
 briefing_breaks = Section(
     of=refactoring,
     summary="When the briefing breaks",
+    opens="the briefing fails to run or misleads you",
     items=(
         Case(
             when="It fails to run",
@@ -125,11 +128,6 @@ briefing_breaks = Section(
             do="Write the missing object or summary inside your change",
         ),
         Case(
-            when="It exceeds its budget",
-            do="Stop and put it to the user, because the knowledge or structure is losing control and raising the budget is the user's trade-off",
-            see=regaining_control,
-        ),
-        Case(
             when="You can read it but cannot choose from it",
             do="Put the model or class change to the user, making any meta-code change in this skill for an observed problem because every session pays for additions",
         ),
@@ -139,6 +137,7 @@ briefing_breaks = Section(
 closing = Section(
     of=refactoring,
     summary="Closing",
+    opens="a repair is ready to close",
     items=(
         Point(
             "Close a repair only when all five conditions hold, and never let an overrun against the estimate block closure.",
@@ -150,6 +149,29 @@ closing = Section(
                 "Each remaining copy of a shared fact has a known source, maintainer and sync mechanism.",
                 "The Debt object tracking the flaw is deleted.",
             ),
+        ),
+    ),
+)
+
+holding_control = Section(
+    of=refactoring,
+    summary="Keeping control while you work",
+    opens="something in the work suggests control is slipping",
+    items=(
+        Point(
+            "Watch for it: a small task needing wide exploration, a document's claim found false, a rule without a reason forcing a costlier path, a node over its limit.",
+            why=facts.knowledge_is_understanding,
+        ),
+        Point(
+            "A structure is sound when you can say why it cannot produce the next instance of its fault, not when it has not failed yet.",
+            why="Absence of failure measures luck, and where a failure costs money or trust an incident is the most expensive way to learn.",
+            more=(
+                "A fault that has appeared twice in one shape belongs to the structure, however each instance was fixed.",
+            ),
+        ),
+        Point(
+            "Defer only with the event that brings it back and the cost until then stated, and otherwise put the repair to the user so a one-word reply authorizes it.",
+            why=facts.postponed,
         ),
     ),
 )

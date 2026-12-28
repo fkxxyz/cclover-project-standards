@@ -1,8 +1,9 @@
 ## Dependents of architecture.modules.latency
-1 - architecture.modules.server_side: Pages are rendered on the server
-2 - architecture.modules.web [src/web]: Serves pages to shoppers
-2 - governance.rules.guide: How to run the shop
-3 - architecture.modules.cart [src/web]: Keeps a shopper's cart
-3 - architecture.modules.host: The machine that runs the application
-3 - architecture.modules.pay: A shopper pays
-4 - architecture.modules.price [src/web]: Prices a cart
+- architecture.modules.cart: Keeps a shopper's cart (distance 3)
+- architecture.modules.host: The machine that runs the application (distance 3)
+- architecture.modules.pay: A shopper pays (distance 3)
+- architecture.modules.price: Prices a cart (distance 4)
+- architecture.modules.server_side: Pages are rendered on the server (distance 1)
+- architecture.modules.web: Serves pages to shoppers (distance 2)
+- architecture.modules.web_customer: A customer of the web application (distance 3)
+- governance.rules.guide: How to run the shop (distance 2)

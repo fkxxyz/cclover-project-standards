@@ -1,21 +1,16 @@
 ## Area architecture.modules.store: Keeps the catalogue
 Used by: architecture.modules.web
 
-### Parts (1)
-- architecture.modules.stock [src/store]: Counts what is on the shelves
+### Requirements (3), open each with `python -m knowledge area architecture.modules.store <n>`
+1. Buying what is in the cart (1 rule, 3 stories)
+  1.1. Read cart totals as structured JSON (0 rules, 1 criterion)
+  1.2. Paying for the cart (1 rule, 1 story)
+    1.2.1. Pay without creating an account (1 rule, 3 criteria)
+  1.3. See current order status (0 rules, 1 criterion)
+2. A page answers quickly (1 rule, 0 criteria)
+3. The history says what each change did (0 rules, 0 criteria)
 
-### Concept (1)
-- architecture.modules.cache: Reads go through a cache
+### Debt (1), open each with `python -m knowledge area architecture.modules.store Debt`
 
-### Debt (1)
-- architecture.modules.slow_start: The catalogue loads on every start
-
-### Directory (2)
-- architecture.modules.stock [src/store]: Counts what is on the shelves
-- architecture.modules.store [src/store]: Keeps the catalogue
-
-### Quality (1)
-- requirements.fast [PERF]: A page answers quickly
-
-### Scenario (1)
-- architecture.modules.pay: A shopper pays
+### Parts (1), open each with `python -m knowledge area <name>`
+- architecture.modules.stock: Counts what is on the shelves (0 rules, 0 debts)

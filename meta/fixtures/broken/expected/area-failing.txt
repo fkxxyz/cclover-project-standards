@@ -1,8 +1,7 @@
 ## Area faults.failing: Disagrees with the code
 
-### Parts (1)
-- faults.fine: Agrees
+### Requirements (0), open each with `python -m knowledge area faults.failing <n>`
+No requirement is bound to this module.
 
-### Probe (2)
-- faults.failing: Disagrees with the code
-- faults.fine: Agrees
+### Parts (1), open each with `python -m knowledge area <name>`
+- faults.fine: Agrees (0 rules, 0 debts)

@@ -1,0 +1,5 @@
+## Term
+- log_2026_12_14.dated: A dated module is fine.
+- more_02.one: Another object named for a sequence.
+- parts_01.own_01: An object named for a sequence.
+- parts_01.own_02: A second object named for a sequence.

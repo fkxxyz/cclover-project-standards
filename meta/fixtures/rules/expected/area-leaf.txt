@@ -1,0 +1,10 @@
+## Area views.leaf: The leaf part
+
+### Above (2), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
+- views.bare: 1 rule
+- views.parent: 9 rules
+  - 1. Serving pages
+  - 2. Keep the app fast
+
+### Requirements (0), open each with `python -m knowledge area views.leaf <n>`
+No requirement is bound to this module.

@@ -1,0 +1,7 @@
+## requirements.check_cart: Read cart totals as structured JSON
+So that: The shopper gets verified totals before paying
+
+### Criteria (1)
+- The cart command prints totals as JSON (manual)
+
+### Rules (0)

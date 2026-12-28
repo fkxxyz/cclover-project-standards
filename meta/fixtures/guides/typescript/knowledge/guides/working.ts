@@ -54,3 +54,10 @@ export const weighed = new Section({
     new Code("python", ["for i in range(3):", "    print(i)"]),
   ],
 });
+
+export const optional = new Section({
+  of: working,
+  summary: "Optional",
+  opens: "the optional case holds",
+  items: ["Optional content."],
+});

@@ -1,0 +1,13 @@
+## requirements.checkout: Pay without creating an account
+So that: Leaving costs nothing more than the goods
+
+### Criteria (3)
+- A paid cart is empty (1 test)
+- A cart total shows in one currency (manual)
+- Every button is reachable with the thumb (manual)
+
+### Rules (2)
+- A shopper pays
+- Pages are rendered on the server
+  rejected: render in the browser; static HTML files
+  why: Rendering in the browser waits on each shopper's device, so pages would miss their 300 ms target.

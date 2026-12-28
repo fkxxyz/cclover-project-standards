@@ -1,0 +1,9 @@
+## views.child (Part)
+The child page
+parent: views.parent: The whole app
+satisfies:
+  - views.story: See a page
+paths:
+  - src/child.py
+  - knowledge/child_rule.py
+  - knowledge/child_rule.ts

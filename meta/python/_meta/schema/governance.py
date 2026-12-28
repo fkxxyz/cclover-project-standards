@@ -22,6 +22,7 @@ class Rule(CodeObject):
     relations = {"because": RESTS_ON}
     kind: "GovernanceKind | None" = None
     because: tuple = ()
+    why: str = ""
     tests: tuple = ()
 
     def tag(self) -> str:
@@ -41,6 +42,7 @@ class Standard(KnowledgeObject):
     relations = {"because": RESTS_ON}
     rule: str
     because: tuple
+    why: str = ""
     kind: "GovernanceKind | None" = None
 
     def governance_kind(self):
@@ -64,6 +66,7 @@ class Placement(CodeObject):
     path: str
     because: tuple
     rule: str = ""
+    why: str = ""
     optional: bool = False
 
     def governance_kind(self):

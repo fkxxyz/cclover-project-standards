@@ -1,0 +1,15 @@
+## views.decision (Decision)
+Reads come from one file
+because:
+  - views.constraint: Reads stay local
+options:
+  - Call a service (A call adds a network round trip to every answer.)
+why: One file keeps every answer local and fast.
+referenced by (2): model.rule_a, model.rule_d
+
+## views.fast (Quality)
+Answers stay under a second
+kind: performance
+target: Under one second
+refines: views.goal: Keep the app fast
+referenced by (5): child_rule.child_rule, model.rule_b, model.rule_e, model.rule_f, views.constraint

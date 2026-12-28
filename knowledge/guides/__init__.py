@@ -8,6 +8,7 @@ if TYPE_CHECKING:
         irreversible as irreversible,
         objectifying as objectifying,
         objects as objects,
+        over_limit as over_limit,
         recording as recording,
         refactoring as refactoring,
         reporting as reporting,

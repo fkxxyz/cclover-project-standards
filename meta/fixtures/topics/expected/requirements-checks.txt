@@ -1,0 +1,9 @@
+## checks: The checks a paid cart must pass, read when a change touches payment verification.
+
+### Stories
+- Pay without creating an account
+
+### Criteria
+- A paid cart is empty
+
+`python -m knowledge show <a few words of a line>` opens one with its rules; `python -m knowledge dependents <words>` lists what rests on it.

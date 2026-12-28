@@ -1,8 +1,9 @@
 """The claims: the requirement tree is whole, what is required is delivered and verified, and tests exist."""
 
 from ..core.model import tests_of
+from ..core.runtime import NODE_LIMIT
 from ..graph import Graph
-from ..schema.architecture import Module, above
+from ..schema.architecture import Constraint, Module, Topic, above
 from ..schema.requirements import (
     Criterion,
     Feature,
@@ -11,6 +12,7 @@ from ..schema.requirements import (
     Story,
     check_tests,
 )
+from ..views.queries import listed_requirements, whole_requirements_lines
 
 
 def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
@@ -33,7 +35,28 @@ def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
             )
         if isinstance(obj, Feature) and obj.parent is None and not obj.serves:
             found.append((name, "is a top-level feature serving no goal"))
-    return found
+    return found + topic_problems(graph)
+
+
+def topic_problems(graph: Graph) -> list[tuple[str, str]]:
+    """When the whole list exceeds one node, every listed constraint, quality and feature is held by a topic."""
+    if len("\n".join(whole_requirements_lines(graph))) <= NODE_LIMIT:
+        return []
+    held = {
+        target
+        for topic in graph.objs
+        if isinstance(topic, Topic)
+        for field, _, target in graph.edges[topic]
+        if field == "holds"
+    }
+    return [
+        (
+            graph.name_of[obj],
+            "no topic holds it: name it in the holds of a topic so a change finds it",
+        )
+        for obj in listed_requirements(graph)
+        if isinstance(obj, (Constraint, Quality, Feature)) and obj not in held
+    ]
 
 
 def undelivered(graph: Graph) -> list[tuple[str, str]]:

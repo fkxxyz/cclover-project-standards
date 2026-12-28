@@ -31,8 +31,8 @@ package = Section(
             ),
         ),
         Point(
-            "`Project` configures `name`, first-layer `budget` in estimated tokens, `where_budget` (default 8000), `reason_limit` (default 20), `check_timeout` (default 3s), and optional `command`.",
-            why="Setting `where_budget=None` or `reason_limit=None` disables those warnings, and `check` runs with no per-check timeout.",
+            "`Project` configures `name`, `reason_limit` (default 20), `check_timeout` (default 3s), and optional `command`.",
+            why="Setting `reason_limit=None` disables that warning, and `check` runs with no per-check timeout.",
         ),
         Point(
             "Import direction is the layering: requirements at the bottom, software architecture above them, and repository governance on top.",
@@ -47,6 +47,7 @@ package = Section(
 connected = Section(
     of=schema,
     summary="Staying connected to the code",
+    opens="you connect a code file, a command, a rule, or a path to the knowledge",
     items=(
         "An agent may read the briefing, search, and edit code without touching an object, and nothing in prose notices.",
         Point(
@@ -116,16 +117,17 @@ connected = Section(
 classes = Section(
     of=schema,
     summary="Defining classes",
+    opens="you define a custom class, field, flag or element",
     items=(
-        "`python -m knowledge types` prints every class and element with its question, arc42 chapter, flags, parameters, and relations; these rules govern extending them.",
+        "`python -m knowledge types` groups every class and element by the file that defines it, and opening a group or a name prints its question, arc42 chapter, flags, parameters, and relations; these rules govern extending them.",
         Point(
             "Declare subclass attributes as annotated fields with no decorator in Python, or use `new Class({...})` and `Base.with(...)` in TypeScript; fields without defaults become required constructor parameters.",
             more=(
                 "No field may take the name of a method of a base class.",
                 "An element takes its required fields positionally, and in TypeScript the others in one options object after them.",
                 "Set `question` on a subclass to give it its own line in `types` (otherwise it is counted under its parent).",
-                "Override `tag()` for short query-line tags and `binding()` for edit-time constraints printed only by `where`; `show <name>` prints every field and relation by reflection.",
-                "Set `cascades = False` when ancestor entries should not repeat in child modules (`Debt` and `Evidence` do this by default).",
+                "Override `tag()` for short query-line tags and `binding()` for edit-time constraints; `entry()` controls compact rule output, while `show` reflects every field and relation.",
+                "Set `cascades = False` to count an object with its module's counted objects instead of listing it as a rule (`Debt` and `Evidence` do this by default).",
             ),
         ),
         Point(
@@ -152,6 +154,7 @@ classes = Section(
 relations = Section(
     of=schema,
     summary="Relations",
+    opens="you declare a field's relation or which classes it may join",
     items=(
         "Every field holding objects declares one of seven relations in `relations`, constrained by `JOINS` (printed by `types`); a field with no relation or an unlisted pairing fails the check.",
         Point(
@@ -176,6 +179,7 @@ relations = Section(
 rendering = Section(
     of=schema,
     summary="Guides and pages",
+    opens="you write a guide, a page or a section",
     items=(
         Point(
             "A guide's, document's, or page's `when` references `Situation` objects so trigger wording has one source.",

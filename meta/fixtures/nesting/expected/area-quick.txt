@@ -1,0 +1,6 @@
+## views.quick: The first page loads quickly
+
+### Criteria (0)
+
+### Rules (1)
+- The part answers src/part.py queries from memory.

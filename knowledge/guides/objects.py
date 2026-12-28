@@ -9,7 +9,7 @@ objects = Guide(
     title="Knowledge objects and the briefing",
     why=(
         users.search_reflex,
-        "So what every session needs arrives from one command, printed from checked objects and measured against its budget on every run.",
+        "So what every session needs arrives from one command, printed from checked objects and measured against the node limit on every run.",
         "Knowing what the model checks and queries saves rework when editing knowledge.",
     ),
     serves=(governance.in_same_change,),
@@ -40,6 +40,17 @@ every_fact = Section(
             see=lambda: guides.schema.classes,
         ),
         Point(
+            "A rule or choice names the criterion or measurable quality it keeps true, and says in `why` how that would fail without it.",
+            why="A broad goal or story fits any rule, so a reader given one cannot judge whether a change still meets it.",
+            more=(
+                "Where no criterion or quality fits, add one and have the user confirm it, or delete the rule.",
+            ),
+        ),
+        Point(
+            "When the requirements no longer fit one page, group them into topics by the kind of change that must read them, and hold a requirement in every topic where such a change could break it.",
+            why="A session that knows no file yet reads the topics its change touches, so what a topic leaves out is broken unseen, while repeating a sentence across topics costs little.",
+        ),
+        Point(
             "A class needs two instances; an object needs a reason.",
             why="An abstraction with one instance is a layer to read and nothing to share, whereas one goal, constraint or piece of evidence earns an object as soon as something else refers to it.",
             more=(
@@ -60,6 +71,7 @@ every_fact = Section(
 what_an_object_buys = Section(
     of=objects,
     summary="What an object buys, and how to find them",
+    opens="you decide whether a claim should be an object or stay prose",
     items=(
         Point(
             "Make a claim an object or an attribute instead of prose when you need any of four things.",
@@ -110,9 +122,10 @@ what_an_object_buys = Section(
 layers = Section(
     of=objects,
     summary="Two layers",
+    opens="you change what the briefing prints or where a fact is queried from",
     items=(
         Point(
-            "The first layer is the briefing, printed by the one command `AGENTS.md` names: goals and session-wide standards in full, the areas to go down into, each agent's guides, how to ask further, its size against budget, and its health.",
+            "The first layer is the briefing from the command `AGENTS.md` names: goals and standards as sentences, areas, agent guides, the requirement topics to read before a design, how to ask further, and its health.",
             why="It never lists objects, because objects multiply and every session would pay for all of them.",
             more=(
                 "Areas lists each top-level module with its responsibility, and `types` prints classes and their questions on demand.",
@@ -127,7 +140,7 @@ layers = Section(
             ),
         ),
         Point(
-            "The second layer queries along one dimension: `requirements`, `governance [kind]`, `area <module>`, `list <type>`, `where <path>` for edit bounds, and `show <name>` for full fields.",
+            "The second layer queries `requirements`, `governance [kind]`, `area <module> [Class]`, `list <Class>`, `where <path>` for edit bounds, and `show <name>` for full fields.",
             why="Deeper material such as a debt's mechanism or a decision's evidence is fetched on demand with `show <name>` rather than loaded into every `where` call.",
             more=(
                 "Write a summary as a line a reader chooses by: what the module is responsible for, or what the rule requires.",
@@ -139,6 +152,7 @@ layers = Section(
 lifecycles = Section(
     of=objects,
     summary="Lifecycles",
+    opens="an object may be leaving, or a premise's meaning changes",
     items=(
         Point(
             "Collected classes leave when nothing references them, and Git keeps them.",
@@ -185,8 +199,8 @@ writing = Section(
             ),
         ),
         Point(
-            "Keep each leaf module's `where` output within `Project.where_budget`, putting only edit-time constraints in `binding()` and leaving full records to `show <name>`.",
-            why="When `where` exceeds the budget, both `where` and `check`/briefing warn with the largest culprits; classes set `cascades = False` when ancestor entries should not repeat in child modules.",
+            "Keep each module's `where` node within 6000 characters, putting only edit-time constraints in `binding()` and leaving full records to `show <name>`.",
+            why="When a node exceeds the limit, `check` fails, names the largest nodes and `guide over_limit`; classes set `cascades = False` to be counted rather than listed as rules.",
             see=lambda: guides.schema.package,
         ),
     ),
@@ -195,6 +209,7 @@ writing = Section(
 requirements = Section(
     of=objects,
     summary="Requirements",
+    opens="you write or change a requirement",
     items=(
         Point(
             "A requirement states what users need, never its status, priority, or test results.",
@@ -237,6 +252,7 @@ requirements = Section(
 modules = Section(
     of=objects,
     summary="Modules and areas",
+    opens="you add a module, a part, or a dependency between modules",
     items=(
         Point(
             "A module with a `parent` is a part of it, and one without is an area.",

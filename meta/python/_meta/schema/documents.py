@@ -18,7 +18,7 @@ from ..core.model import (
     resolve,
     say,
 )
-from ..core.runtime import ROOT, current_graph, objects, runner_command
+from ..core.runtime import ROOT, current_graph, objects, runner_command, scanned
 from .architecture import Debt, Decision
 from .governance import Placement, Rule, Standard
 from .requirements import Agent, Situation, User
@@ -123,8 +123,18 @@ class Generated(CodeObject):
         return []
 
 
-def compose(whole) -> str:
-    """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created."""
+def compose(whole, number: int | None = None) -> str:
+    """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created.
+    A guide's sections whose `opens` names a condition are one line each, opened by `guide <name>.<n>`; `number` prints
+    that section alone, its own sub-sections folded the same way."""
+    if number is not None:
+        section = _numbered(whole)[number - 1]
+        return (
+            "\n".join(
+                [f"# {whole.title}", *section.lines(whole, 2, section_numbers(whole))]
+            )
+            + "\n"
+        )
     front = [f"{key}: {value}" for key, value in getattr(whole, "front", ())]
     out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", ""]
     out += (
@@ -133,8 +143,12 @@ def compose(whole) -> str:
         else []
     )
     out += [" ".join(map(say, (whole.summary,) + tuple(whole.why)))]
+    numbers = section_numbers(whole) if isinstance(whole, Guide) else None
     for section in sections_of(whole):
-        out += section.lines(whole, 2)
+        if numbers is not None and section.opens:
+            out += ["", section.opening(whole, numbers)]
+        else:
+            out += section.lines(whole, 2, numbers)
     return "\n".join(out) + "\n"
 
 
@@ -170,8 +184,8 @@ class Guide(KnowledgeObject):
             found.append("`when` names no situation, user or agent")
         return found
 
-    def markdown(self) -> str:
-        return compose(self)
+    def markdown(self, number: int | None = None) -> str:
+        return compose(self, number)
 
 
 class Page(Generated):
@@ -212,11 +226,17 @@ class Section(KnowledgeObject):
     items: (
         tuple
     ) = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
+    opens: str = (
+        ""  # the condition under which a reader opens it, as a phrase; a guide shows it as one line until then
+    )
+
+    def said(self):
+        return (("opens", self.opens),) if self.opens else ()
 
     def whole(self) -> "Guide | Page":
         return self.of if isinstance(self.of, (Guide, Page)) else self.of.whole()
 
-    def lines(self, whole, level: int) -> list[str]:
+    def lines(self, whole, level: int, numbers: dict | None = None) -> list[str]:
         for i, item in enumerate(self.items):
             for problem in item_problems(f"items[{i}]", item):
                 raise TypeError(f"{current_graph().name_of[self]}: {problem}")
@@ -225,8 +245,15 @@ class Section(KnowledgeObject):
             out.append("")
             out += kind.render_run(list(run), whole)
         for section in sections_of(self):
-            out += section.lines(whole, level + 1)
+            if numbers is not None and section.opens:
+                out += ["", section.opening(whole, numbers)]
+            else:
+                out += section.lines(whole, level + 1, numbers)
         return out
+
+    def opening(self, whole, numbers: dict) -> str:
+        """The one line a reader meets for a section it opens on a condition."""
+        return f"- {self.summary}: open when {self.opens}; `guide {guide_name(whole)}.{numbers[self]}`"
 
     def check(self):
         return [
@@ -266,10 +293,31 @@ class Anchor(CodeObject):
         )
 
 
+def section_numbers(whole) -> dict:
+    """Each section of a guide, every level, numbered in the order a reader walks them: `guide <name>.<n>` opens it."""
+    order: list = []
+
+    def walk(parent):
+        for section in sections_of(parent):
+            order.append(section)
+            walk(section)
+
+    walk(whole)
+    return {section: i for i, section in enumerate(order, 1)}
+
+
+def _numbered(whole) -> list:
+    numbers = section_numbers(whole)
+    return sorted(numbers, key=numbers.__getitem__)
+
+
 def sections_of(whole) -> list:
-    return sorted(
-        (o for o in objects() if isinstance(o, Section) and o.of is whole),
-        key=lambda o: o.creation_order(),
+    return scanned(
+        ("sections", whole),
+        lambda: sorted(
+            (o for o in objects() if isinstance(o, Section) and o.of is whole),
+            key=lambda o: o.creation_order(),
+        ),
     )
 
 

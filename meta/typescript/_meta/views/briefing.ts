@@ -1,13 +1,15 @@
-/** The first layer of the briefing and its health line. */
+/** The first layer of the briefing and its health block. */
 
-import { KnowledgeObject, classes } from "../core/model.ts";
+import { KnowledgeObject } from "../core/model.ts";
 import { Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Module } from "../schema/architecture.ts";
-import { Guide, Page, guideName, isGovernanceObject } from "../schema/documents.ts";
-import { Criterion, Feature, Goal, Story } from "../schema/requirements.ts";
+import { Module, Topic } from "../schema/architecture.ts";
+import { Guide, Page, guideName } from "../schema/documents.ts";
+import { Standard } from "../schema/governance.ts";
+import { Goal, Story } from "../schema/requirements.ts";
 import { NAMELESS } from "./areas.ts";
+import { acceptedName, shortNames } from "./tree.ts";
 
 export function firstLayer(graph: Graph, project: Project): string {
   const out: string[] = [`# ${project.name}: briefing`];
@@ -25,12 +27,9 @@ export function firstLayer(graph: Graph, project: Project): string {
       shown = obj.constructor;
       out.push("", `## ${shown.name}`);
     }
-    out.push("", `### ${graph.nameOf.get(obj)}`, obj.summary, ...obj.prose().filter((p) => p.trim().length > 0));
+    const sentences = obj instanceof Standard ? obj.prose() : [obj.summary, ...obj.prose()];
+    out.push("", ...sentences.filter((p) => p.trim().length > 0));
   }
-
-  const kinds = classes().filter(
-    (c) => c !== KnowledgeObject && Object.prototype.hasOwnProperty.call(c, "question"),
-  ).length;
 
   const members = new Map<Module, KnowledgeObject[]>();
   for (const obj of graph.objs) {
@@ -43,53 +42,30 @@ export function firstLayer(graph: Graph, project: Project): string {
   const system = graph.systemMembers();
 
   out.push("", "## Areas");
-  const sortedAreas = [...members.entries()]
-    .sort((a, b) => cmpStr(graph.nameOf.get(a[0])!, graph.nameOf.get(b[0])!));
-  for (const [a, m] of sortedAreas) {
-    out.push(`- ${graph.nameOf.get(a)} (${m.length}): ${a.summary}`);
+  const sortedAreas = [...members.entries()].sort((a, b) => cmpStr(graph.nameOf.get(a[0])!, graph.nameOf.get(b[0])!));
+  for (const [a] of sortedAreas) {
+    out.push(`- ${acceptedName(graph, a)}: ${a.summary}`);
   }
   if (system.length) {
-    out.push(`- ${NAMELESS} (${system.length}): architectural objects that touch no module`);
+    out.push(`- ${NAMELESS}: architectural objects that touch no module`);
   }
 
   const cmd = project.command;
-  out.push(...agentGuides(graph, cmd));
+  out.push(...agentGuides(graph));
+  out.push(...requirementsTopics(graph, cmd));
   out.push(
     "",
     "## Ask further",
-    `- a file or a symptom in hand: \`${cmd} where <path>\` names the module that owns the file and what binds a change to it, each rule and rejected option in full`,
-    `- a module name: \`${cmd} area <module>\``,
-    `- an object name: \`${cmd} show <name>\` prints every field and relation of one object in full`,
-    `- every object of a class: \`${cmd} list <Class>\``,
-    `- what rests on a premise: \`${cmd} chain <name> [depth]\` (a tree), or \`dependents <name>\` (flat, with distance)`,
-    `- \`help\` describes every command; \`check\` runs every check; \`types\` lists the ${kinds} classes of object, each with its question, its object count and its fields`,
-  );
-  if (graph.objs.some((o) => o instanceof Feature || o instanceof Story || o instanceof Criterion)) {
-    out.splice(
-      out.length - 1,
-      0,
-      `- what the product must do: \`${cmd} requirements [situation]\` prints features, stories and criteria, each with how it is verified`,
-    );
-  }
-  if (graph.objs.some((o) => isGovernanceObject(o))) {
-    out.splice(
-      out.length - 1,
-      0,
-      `- how this repository and its knowledge are governed: \`${cmd} governance [kind]\` prints standards, placements, rules and managed files`,
-    );
-  }
-  out.splice(
-    out.length - 1,
-    0,
-    `- what to do at one moment of a task: \`${cmd} guide <name>\` reads the standards skill's guides (\`coding\` before you design or change code or recommend a change to an interface, \`defects\` when behaviour differs from what is expected, \`reporting\` before you report) and this project's own, which \`list Guide\` names`,
+    `- \`${cmd} where <path>\`: the module owning a file and its rules; \`${cmd} area <module>\`: a module's requirements and objects`,
+    `- \`${cmd} show <name>\`: one object in full; \`${cmd} dependents <name>\`: what rests on it`,
+    `- \`${cmd} help\`: every command`,
   );
   return out.join("\n");
 }
 
-/** For each agent with stories, what a fresh session of it reads, so it can pick the right one. */
-function agentGuides(graph: Graph, cmd: string): string[] {
-  const byName = (a: KnowledgeObject, b: KnowledgeObject): number =>
-    cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!);
+/** For each agent with stories, the names of the guides and pages a fresh session of it reads. */
+function agentGuides(graph: Graph): string[] {
+  const byName = (a: KnowledgeObject, b: KnowledgeObject): number => cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!);
   const led = new Map<KnowledgeObject, Set<Guide | Page>>();
   for (const story of graph.objs) {
     if (!(story instanceof Story)) continue;
@@ -101,34 +77,55 @@ function agentGuides(graph: Graph, cmd: string): string[] {
     }
   }
   const out: string[] = [];
-  for (const agent of [...led.keys()].sort(byName)) {
-    const guides = [...led.get(agent)!].sort(byName);
-    if (guides.length) out.push(`### ${graph.nameOf.get(agent)}`);
-    for (const g of guides) {
-      const read = g instanceof Guide ? `${cmd} guide ${guideName(g)}` : g.path;
-      out.push(`- \`${read}\`: ${g.summary}`);
-    }
+  const agents = [...led.keys()].sort(byName);
+  const labels = shortNames(graph, agents);
+  for (const agent of agents) {
+    const names = [...led.get(agent)!]
+      .sort(byName)
+      .map((g) => (g instanceof Guide ? guideName(g) : g.path));
+    if (names.length) out.push(`- ${labels.get(agent)}: ${names.map((n) => `\`${n}\``).join(", ")}`);
   }
   return out.length ? ["", "## Agent guides", ...out] : [];
 }
 
-function tally(found: ReadonlyArray<readonly [string, string]>, label: string): string {
-  const counts = new Map<string, number>();
-  for (const [subject] of found) {
-    counts.set(subject, (counts.get(subject) ?? 0) + 1);
+/** The short section naming the requirements to read before designing a change. */
+function requirementsTopics(graph: Graph, cmd: string): string[] {
+  const topics = graph.objs
+    .filter((o): o is Topic => o instanceof Topic)
+    .sort((a, b) => cmpStr(graph.nameOf.get(a)!, graph.nameOf.get(b)!));
+  if (!topics.length) {
+    return ["", "## Requirements", `Before designing a change, read \`${cmd} requirements\` for what binds it.`];
   }
-  const shown = [...counts.entries()]
-    .sort((a, b) => cmpStr(a[0], b[0]))
-    .map(([s, n]) => `${s} (${n})`);
-  const more = shown.length > 10 ? `, +${shown.length - 10} more` : "";
-  return `${found.length} ${label}: ${shown.slice(0, 10).join(", ")}${more}`;
+  const labels = shortNames(graph, topics);
+  return [
+    "",
+    "## Requirements",
+    `Before designing a change, read \`${cmd} requirements <topic>\` for every topic it touches:`,
+    ...topics.map((t) => `- ${labels.get(t)}: ${t.summary}`),
+  ];
 }
 
+/** One line with the failing and warning counts and the command that lists them. */
 export function health(
+  _graph: Graph,
   found: ReadonlyArray<readonly [string, string]>,
-  warned: ReadonlyArray<readonly [string, string]> = [],
+  warned: ReadonlyArray<readonly [string, string]>,
+  cmd: string,
 ): string {
-  if (!found.length && !warned.length) return "clean";
-  const head = found.length ? `${tally(found, "failing")}. Run \`check\` for the details.` : "no failures";
-  return [head, ...warned.map(([subject, note]) => `warning: ${subject}: ${note}`)].join("\n");
+  const parts: string[] = [];
+  if (found.length) parts.push(`${found.length} failing`);
+  if (warned.length) parts.push(`${warned.length} ${warned.length === 1 ? "warning" : "warnings"}`);
+  if (!parts.length) return "clean";
+  return `${parts.join(", ")}: \`${cmd} check\` lists them`;
+}
+
+/** What `python -m knowledge` prints: the first layer and its health block. */
+export function briefingText(
+  graph: Graph,
+  layer: string,
+  found: ReadonlyArray<readonly [string, string]>,
+  warned: ReadonlyArray<readonly [string, string]>,
+  cmd: string,
+): string {
+  return `${layer}\n\n## Health\n${health(graph, found, warned, cmd)}`;
 }

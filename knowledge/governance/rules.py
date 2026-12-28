@@ -14,7 +14,9 @@ from .._meta import (
     objects,
     tests_of,
 )
+from .._meta.core.runtime import NODE_LIMIT
 from ..architecture import decisions, strategies
+from ..requirements import product
 from ..requirements.features import engineering, governance
 
 
@@ -120,20 +122,44 @@ class EveryFixtureCaseIsReferenced(Rule):
         return found
 
 
+class EntryFitsANode(Rule):
+    """SKILL.md, which every session loads whole, is one node."""
+
+    class_kind = GovernanceKind.KNOWLEDGE
+
+    def check(self):
+        size = len((ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        return (
+            []
+            if size <= NODE_LIMIT
+            else [
+                f"SKILL.md has {size} characters, over {NODE_LIMIT}: keep what applies at all times and move the rest to the guide of its moment"
+            ]
+        )
+
+
+entry_fits_a_node = EntryFitsANode(
+    summary="SKILL.md stays within the node limit.",
+    because=(product.briefing_read_whole,),
+    why="Every session loads it whole, so what only some moments need costs all of them and buries what every one needs.",
+)
 copy_is_current = CopyIsCurrent(
     summary="knowledge/_meta/ is a byte-for-byte copy of meta/python/_meta/.",
     because=(decisions.plain_overwrite,),
+    why="The project runs the meta-code's checks against its own objects, so a copy that differs hides which behaviour it has.",
 )
 every_path_has_part = EveryPathHasPart(
     summary="Every tracked top-level path belongs to a declared module.",
 )
 routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",
-    because=(strategies.routed_guidance, governance.public),
+    because=(strategies.routed_guidance, governance.front_page),
+    why="The routing table is the one place a fresh session is sent to a guide, and the README is where a person reads what each guide covers.",
 )
 every_test_is_referenced = EveryFixtureCaseIsReferenced(
     summary="Every fixture case under meta/fixtures/ is referenced by a verifiable claim object, every `tests` entry points to one, and no expected file is orphaned.",
     because=(engineering.admitted, decisions.fixtures_define),
+    why="A fixture case that no criterion names is a test with no claim behind it, so it leaves as the suite is tidied.",
 )
 file_lines = FileLineLimit(
     summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",

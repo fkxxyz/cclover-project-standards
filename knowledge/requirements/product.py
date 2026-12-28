@@ -48,9 +48,12 @@ maintainable = Goal(
 
 briefing_read_whole = Quality(
     summary="A session reads the knowledge it needs in full, and what matters is not buried, so it judges correctly.",
-    text="Fewer tokens serve this, and where saving words conflicts with saying it clearly, clarity wins.",
+    text=(
+        "Fewer tokens serve this, and where saving words conflicts with saying it clearly, clarity wins.",
+        "All knowledge is disclosed as a tree the reader descends only where its task leads, never as a flat list, a page or a truncated output.",
+    ),
     kind=QualityKind.UX,
-    target="The first layer stays within the project's budget, measured on every run.",
+    target="Each agent-facing node stays within 6000 characters, measured by the check.",
 )
 fast_gate = Quality(
     summary="The gate every change runs is fast enough that parallel sessions do not occupy the machine.",

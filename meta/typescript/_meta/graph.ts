@@ -182,7 +182,9 @@ export class Graph implements LoadedGraph {
   }
 
   /** How an entry reaches a code file, or that none does; null for a file whose use is not checked. */
-  usedBecause(path: string): string | null {
+  /** How an entry reaches a code file, or that none does; null for a file whose use is not checked. `folded` keeps the
+   * first and the last file of the chain, with how many hops it has. */
+  usedBecause(path: string, folded = false): string | null {
     return caching(() => {
       if (!codeFiles().has(path)) return null;
       const reached = this._reached();
@@ -190,6 +192,9 @@ export class Graph implements LoadedGraph {
       const chain = [path];
       for (let before = reached.get(path)![0]; before !== null; before = reached.get(before)![0]) chain.unshift(before);
       chain[0] = `${chain[0]} (${reached.get(chain[0]!)![1]})`;
+      if (folded && chain.length > 2) {
+        return `used: ${chain[0]} > ${chain[chain.length - 1]} (${chain.length - 1} hops)`;
+      }
       return `used: ${chain.join(" > ")}`;
     });
   }
@@ -255,11 +260,26 @@ export class Graph implements LoadedGraph {
     );
   }
 
-  find(name: string): KnowledgeObject {
+  matches(name: string): KnowledgeObject[] {
     let hits = this.objs.filter((o) => this.nameOf.get(o) === name);
     if (!hits.length) {
       hits = this.objs.filter((o) => this.nameOf.get(o)!.endsWith("." + name));
     }
+    if (!hits.length) {
+      hits = this.objs.filter((o) => {
+        const rule = (o as unknown as { rule?: unknown }).rule;
+        return (
+          o.summary.includes(name) ||
+          (typeof rule === "string" && rule.includes(name)) ||
+          o.binding().some((line) => line.includes(name))
+        );
+      });
+    }
+    return hits;
+  }
+
+  find(name: string): KnowledgeObject {
+    const hits = this.matches(name);
     if (hits.length !== 1) {
       fail(
         `${!hits.length ? "no object" : "ambiguous name"}: ${name}` +

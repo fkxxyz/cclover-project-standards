@@ -1,0 +1,17 @@
+src/part.py belongs to views.part, part of views.root
+used: src/part.py (`entries` of views.part)
+## Area views.part: The quick part
+
+### Above (1), open each with `python -m knowledge area <name>`, a number with `python -m knowledge area <name> <n>`
+- views.root: 1 rule
+  - 1. Buying goods
+  - 2. Sell goods
+
+### Requirements (1), open each with `python -m knowledge area views.part <n>`
+1. Sell goods (1 rule, 3 needs)
+  1.1.1. The first page loads quickly (1 rule, 0 criteria)
+
+### Rules naming src/part.py (2)
+- The first page loads quickly
+  - The part answers src/part.py queries from memory.
+  - Every part reads src/part.py once before it answers.

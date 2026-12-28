@@ -65,3 +65,10 @@ weighed = Section(
         Code("python", ("for i in range(3):", "    print(i)")),
     ),
 )
+
+optional = Section(
+    of=working,
+    summary="Optional",
+    opens="the optional case holds",
+    items=("Optional content.",),
+)

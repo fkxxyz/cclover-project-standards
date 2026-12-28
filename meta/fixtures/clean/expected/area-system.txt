@@ -1,19 +1,7 @@
-## Area (whole system)
-
-### Customer (1)
-- architecture.goals.shopper: A person who buys
-
-### Constraint (1)
-- architecture.goals.one_currency: Prices are in one currency
-
-### Evidence (1)
-- architecture.modules.latency: A page renders in 120 ms on one core
-
-### Section (1)
-- entry.start: Start here
-
-### Strategy (1)
-- architecture.goals.monolith: One deployable web application
-
-### Term (1)
-- architecture.goals.terms: Cart: the goods a shopper has chosen and not yet paid for
+## Area (whole system), open each with `python -m knowledge area system <Class>`
+- Constraint (1)
+- Customer (1)
+- Evidence (1)
+- Section (1)
+- Strategy (1)
+- Term (1)

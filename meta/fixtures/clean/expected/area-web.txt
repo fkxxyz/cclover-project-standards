@@ -1,27 +1,18 @@
 ## Area architecture.modules.web: Serves pages to shoppers
 Depends on: architecture.modules.store
 
-### Parts (1)
-- architecture.modules.cart [src/web]: Keeps a shopper's cart
+### Customer (1)
+- architecture.modules.web_customer: A customer of the web application
 
-### Concept (1)
-- architecture.modules.cache: Reads go through a cache
+### Requirements (3), open each with `python -m knowledge area architecture.modules.web <n>`
+1. Sell goods to shoppers (1 rule, 0 criteria)
+2. Buying what is in the cart (2 rules, 3 stories)
+  2.1. Read cart totals as structured JSON (0 rules, 1 criterion)
+  2.2. Paying for the cart (2 rules, 1 story)
+    2.2.1. Pay without creating an account (2 rules, 3 criteria)
+  2.3. See current order status (0 rules, 1 criterion)
+3. A page answers quickly (2 rules, 0 criteria)
+4. Rules that reach no requirement (1)
 
-### Decision (1)
-- architecture.modules.server_side: Pages are rendered on the server
-
-### Directory (3)
-- architecture.modules.cart [src/web]: Keeps a shopper's cart
-- architecture.modules.price [src/web]: Prices a cart
-- architecture.modules.web [src/web]: Serves pages to shoppers
-
-### Node (1)
-- architecture.modules.host: The machine that runs the application
-
-### Scenario (1)
-- architecture.modules.pay: A shopper pays
-
-### Story (3)
-- requirements.check_cart: Inspect cart totals in JSON
-- requirements.checkout: Pay for the cart in one page
-- requirements.view_order: Check order status from CLI or page
+### Parts (1), open each with `python -m knowledge area <name>`
+- architecture.modules.cart: Keeps a shopper's cart (0 rules, 0 debts)

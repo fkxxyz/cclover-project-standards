@@ -1,0 +1,6 @@
+## topics.shared: The first concern named shared, read when checking that colliding short names stay distinct.
+
+### Qualities
+- A page answers quickly
+
+`python -m knowledge show <a few words of a line>` opens one with its rules; `python -m knowledge dependents <words>` lists what rests on it.

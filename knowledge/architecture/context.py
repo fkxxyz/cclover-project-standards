@@ -40,13 +40,13 @@ reader = Party(
 session = Scenario(
     summary="An agent loads SKILL.md, runs the project's briefing, then prints each guide the routing table names as its task reaches that moment.",
     involves=(modules.router, modules.guides),
-    serves=(governance.always_loaded, knowledge_system.one_command),
+    serves=(governance.loaded_first, knowledge_system.first_layer),
 )
 
 meta_update = Scenario(
     summary="A meta-code change updates requirements, decisions, and a `meta/fixtures/` case here, verifies with `meta/test <fixture>[/<case>]`, and copies to projects via `meta/update <project>...`.",
     involves=(modules.meta,),
-    serves=(knowledge_system.own_language,),
+    serves=(knowledge_system.updated,),
 )
 
 linked_directory = Node(

@@ -19,6 +19,7 @@ export abstract class Rule extends CodeObject.with(
   {
     kind: field<GovernanceKind | null>(null),
     because: field<readonly ReasonItem[]>([]),
+    why: field<string>(""),
     tests: field<readonly string[]>([]),
   },
   { relations: { because: RESTS_ON } },
@@ -44,6 +45,7 @@ export class Standard extends KnowledgeObject.with(
   {
     rule: field<string>(),
     because: field<readonly ReasonItem[]>(),
+    why: field<string>(""),
     kind: field<GovernanceKind | null>(null),
   },
   { relations: { because: RESTS_ON } },
@@ -73,6 +75,7 @@ export class Placement extends CodeObject.with(
     path: field<string>(),
     because: field<readonly ReasonItem[]>(),
     rule: field<string>(""),
+    why: field<string>(""),
     optional: field<boolean>(false),
   },
   { relations: { because: RESTS_ON } },

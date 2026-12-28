@@ -3,27 +3,32 @@
 import queue
 import threading
 
-from ..core.runtime import Project, evaluating
+from ..core.runtime import NODE_LIMIT, Project, evaluating
 from ..graph import Graph
 from ..schema.architecture import HelpCommand, run_help_together
+from ..views.briefing import briefing_text, first_layer
 from .claims import claim_problems, requirement_problems, undelivered
 from .commands import command_problems
-from .completeness import completeness, where_budget_warnings
+from .completeness import completeness
+from .nodes import node_problems
 from .reasons import own_reason, reason_structure, shared_reasons
 from .shape import (
     cycles,
     dependency_problems,
     join_problems,
     naming_problems,
+    sequence_problems,
     unattached,
 )
 from .writing import shared_guide_names, writing_problems
 
 
 def evaluate(
-    graph: Graph, project: Project, limit, size: int
+    graph: Graph, project: Project, limit
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
-    """(failures, sorted warnings) of the whole graph, giving each `check()` and `warn()` `limit` seconds."""
+    """(failures, sorted warnings) of the whole graph, giving each `check()` and `warn()` `limit` seconds. The briefing is
+    measured with the health it prints, so its failure is one more line in that health.
+    """
     with evaluating(graph, project):
         found = (
             naming_problems(graph)
@@ -32,6 +37,7 @@ def evaluate(
             + shared_guide_names(graph)
             + join_problems(graph)
             + unattached(graph)
+            + sequence_problems(graph)
             + undelivered(graph)
         )
         reason_failed, warned = reason_structure(graph, project)
@@ -43,9 +49,23 @@ def evaluate(
             found += failed
             warned += noted
         calls.close()
-        found += cycles(graph) + completeness(graph, project, size)
-        warned += where_budget_warnings(graph, project)
-        return found, sorted(warned)
+        found += cycles(graph) + completeness(graph) + node_problems(graph, project)
+        warned = sorted(warned)
+        layer = first_layer(graph, project)
+        if (
+            len(briefing_text(graph, layer, found, warned, project.command))
+            > NODE_LIMIT
+        ):
+            probe = briefing_text(
+                graph, layer, [*found, ("briefing node", "")], warned, project.command
+            )
+            found.append(
+                (
+                    "briefing node",
+                    f"{len(probe)} characters, over {NODE_LIMIT}: the goals, standards, areas, guides or health it prints are too long",
+                )
+            )
+        return found, warned
 
 
 def _object_problems(
