@@ -108,7 +108,7 @@ burdens = Section(
     items=(
         Case(
             when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",
-            do="Do not fix it on sight; restraint says when to fix it and when to put it to the user",
+            do="Do not fix it on sight; the rule on problems outside your task says when to fix it and when to put it to the user",
             see=lambda: guides.coding.restraint,
         ),
         Case(
@@ -177,7 +177,8 @@ always = Section(
 
 reflect = Section(
     of=reporting,
-    summary="Reflect before reporting",
+    summary="Before any result, answer what debt and knowledge problems your work left or found",
+    opens="you are about to reply with the result of any work or investigation",
     items=(
         "Answer these about your own work before writing, and put every answer in the report.",
         "Debt and knowledge problems are always present, so an answer of nothing means you have not looked yet.",
@@ -187,7 +188,6 @@ reflect = Section(
 debt_introduced = Section(
     of=reflect,
     summary="Technical debt you introduced",
-    opens="the change took a shortcut, added a copy, flag or fallback, or grew the gate or a file",
     items=(
         Question(
             "Where did I take the cheap path: a shortcut, a copy, a special case, a wrapper, a fallback, a flag, a hard-coded value, a skipped edge case?"
@@ -204,7 +204,6 @@ debt_introduced = Section(
 debt_discovered = Section(
     of=reflect,
     summary="Technical debt you discovered",
-    opens="you tripped over a cost outside the change",
     items=(
         Question(
             "What did I trip over that costs every later change: a duplicated definition, an unexplained restriction, a slow or flaky check, an asset nobody can retire, a leaking boundary?"
@@ -218,7 +217,6 @@ debt_discovered = Section(
 knowledge_introduced = Section(
     of=reflect,
     summary="Knowledge problems you introduced",
-    opens="the change altered knowledge, a placement or a norm",
     items=(
         Question(
             "Which strings in my objects are a closed vocabulary, repeat across objects, or are checked by searching text, and what should they be instead?",
@@ -245,7 +243,6 @@ knowledge_introduced = Section(
 knowledge_discovered = Section(
     of=reflect,
     summary="Knowledge problems you discovered",
-    opens="you found a document, fact or convention that was false, unrouted or unstated",
     items=(
         Question(
             "Which document was false, contradictory, duplicated, unrouted, missing, bloated, a copy of the code, or a rule with a name or a date where its reason should be?"

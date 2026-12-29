@@ -73,7 +73,7 @@ every_fact = Section(
 
 what_an_object_buys = Section(
     of=objects,
-    summary="What an object buys, and how to find them",
+    summary="Should a claim be an object or prose, and how to find candidates",
     opens="you decide whether a claim should be an object or stay prose",
     items=(
         Point(
@@ -124,7 +124,7 @@ what_an_object_buys = Section(
 
 layers = Section(
     of=objects,
-    summary="Two layers",
+    summary="What belongs in the opening briefing and what in a query",
     opens="you change what the briefing prints or where a fact is queried from",
     items=(
         Point(
@@ -154,7 +154,7 @@ layers = Section(
 
 lifecycles = Section(
     of=objects,
-    summary="Lifecycles",
+    summary="When to delete or re-judge a knowledge object",
     opens="an object may be leaving, or a premise's meaning changes",
     items=(
         Point(

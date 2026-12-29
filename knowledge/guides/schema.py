@@ -204,5 +204,12 @@ rendering = Section(
         Point(
             "`see` renders parenthetical citations (`guide <name>` and heading, page path and heading, or document path), and `Anchor` checks that a cited heading or bold opening still exists in a hand-written file.",
         ),
+        Point(
+            "Name a section and write its opening condition, or a Situation, for an agent that has not read the content: what it holds in words it knows, and when in facts it can see.",
+            why="Measured 2026-12-29: a section named by a coined term and opened on the judgment it taught was opened by none of 191 defect sessions in two weeks.",
+            more=(
+                "Make the condition as wide as the content's use, not the moment of the one incident that prompted it.",
+            ),
+        ),
     ),
 )

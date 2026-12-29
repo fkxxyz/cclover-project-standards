@@ -61,8 +61,8 @@ working_out = Section(
 
 disagreeing = Section(
     of=requirements,
-    summary="When your judgment and the user's choice differ",
-    opens="you and the user disagree, or a choice trades soundness for effort",
+    summary="Check that what the user asks will not damage the project",
+    opens="you are about to act on an instruction or choice of the user's, or you disagree with it",
     items=(
         Point(
             "Do not argue over who decides: ask for the reason and separate the disagreement, and until the two are separated, stop and ask.",

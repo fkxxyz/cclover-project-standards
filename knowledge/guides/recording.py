@@ -174,8 +174,8 @@ records = Section(
 
 at_birth = Section(
     of=recording,
-    summary="At the moment knowledge is born",
-    opens="a session is learning something no document states",
+    summary="You just learned something no document states",
+    opens="the user corrects you or gives a reason, an attempt fails, or a fact turns up that no document states",
     items=(
         "Note what was learned and where it belongs as it happens, not at the end.",
         Case(

@@ -55,8 +55,8 @@ define = Section(
 
 localize = Section(
     of=defects,
-    summary="Localize",
-    opens="the place where the discrepancy arises is not yet known",
+    summary="Find where it first goes wrong",
+    opens="you have not observed the first wrong state yourself",
     items=(
         "Narrow the discrepancy along three dimensions: time, space, and cause.",
         Point(
@@ -123,10 +123,10 @@ explain = Section(
 
 trace_upstream = Section(
     of=defects,
-    summary="Trace upstream",
-    opens="the located fault may recur elsewhere, or a repair at this place would fix only this instance",
+    summary="Required for every defect: find what let it happen, not just the broken line",
+    opens="you face any defect, before you explain it or suggest anything",
     items=(
-        "Before fixing, use the defect as a counterexample: the located fault explains how this instance happened, not that the system's constraints, boundaries, or intent were sufficient.",
+        "Before explaining or fixing it, use the defect as a counterexample: the located fault explains how this instance happened, not that the system's constraints, boundaries, or intent were sufficient.",
         "Read only what could express, constrain, own, detect, contain, or explain this mechanism, read-only, with no new reproduction and no general review, asking upward from the code:",
         Point(
             "Implementation:",
@@ -202,7 +202,7 @@ fix = Section(
         Point(
             "Fix the highest-layer improvement your change is authorized to make, inside the code and documents it affects, not the first line that turns the test green.",
             more=(
-                "Replace the faulty mechanism instead of wrapping it, and put the constraint in the strongest form from Trace upstream.",
+                "Replace the faulty mechanism instead of wrapping it, and put the constraint in the strongest form its layer allows.",
             ),
             see=(lambda: guides.coding.coding, lambda: trace_upstream),
         ),

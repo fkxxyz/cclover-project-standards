@@ -18,7 +18,7 @@ refactoring = Guide(
 
 diagnosing = Section(
     of=refactoring,
-    summary="Diagnosing",
+    summary="How to investigate a suspected structural flaw",
     opens="a flaw is suspected and its cost, cause or scope is not yet known",
     items=(
         Point(
@@ -46,7 +46,7 @@ diagnosing = Section(
 
 deciding = Section(
     of=refactoring,
-    summary="Deciding",
+    summary="What to do with a flaw you cannot fix now",
     opens="a flaw is found that cannot be repaired inside your change",
     items=(
         Point(
@@ -136,7 +136,7 @@ briefing_breaks = Section(
 
 closing = Section(
     of=refactoring,
-    summary="Closing",
+    summary="What must hold before a repair is done",
     opens="a repair is ready to close",
     items=(
         Point(
@@ -156,7 +156,7 @@ closing = Section(
 holding_control = Section(
     of=refactoring,
     summary="Keeping control while you work",
-    opens="something in the work suggests control is slipping",
+    opens="a small task needs much reading, a document proves wrong, or a rule without a reason forces a costlier path",
     items=(
         Point(
             "Watch for it: a small task needing wide exploration, a document's claim found false, a rule without a reason forcing a costlier path, a node over its limit.",

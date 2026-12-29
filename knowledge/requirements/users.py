@@ -89,25 +89,25 @@ knowledge_schema = Situation(
     summary="An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page."
 )
 code_change = Situation(
-    summary="An agent is about to design or change code, or to recommend a change to an interface, as an investigation does."
+    summary="An agent is about to design or change code, or to suggest how, even when only investigating."
 )
 checking = Situation(
     summary="An agent is about to run a check, add or remove a test, or tidy the tests."
 )
 learned = Situation(
-    summary="A session learns what no document states: a failed attempt, a convention in practice, a purpose, or a trade-off."
+    summary="The user corrects the agent or gives a reason, an attempt fails, or a fact no document states turns up."
 )
 machine_fact = Situation(
     summary="A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there."
 )
 out_of_control = Situation(
-    summary="An agent finds a project, its briefing, or the area of its task out of control, or the user orders a repair, a refactor, or a hunt for problems."
+    summary="A small change needs much reading, a briefing or document is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt."
 )
 defect = Situation(
     summary="Behaviour differs from what is expected: a bug report, a failing test, or any error."
 )
 reporting = Situation(
-    summary="An agent is about to report to the user, including when it believes the task is complete."
+    summary="An agent is about to reply with a work or investigation result."
 )
 node_over_limit = Situation(
     summary="A check reports a node over the size limit, or a group named by a sequence number."

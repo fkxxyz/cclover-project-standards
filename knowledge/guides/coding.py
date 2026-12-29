@@ -63,7 +63,7 @@ reassess = Section(
 settle = Section(
     of=coding,
     summary="Settling unknowns",
-    opens="the design rests on a fact nobody has established",
+    opens="you design any change, before you choose how: list what it assumes that nobody has observed",
     items=(
         Step(
             "Settle the unknowns the design rests on.",
@@ -180,7 +180,7 @@ one_source = Section(
 
 extend_model = Section(
     of=design_rules,
-    summary="Extend the model, not the exception",
+    summary="Before adding a special case or branch",
     opens="the change adds a case, an override, a branch or platform-specific behaviour",
     items=(
         Point(
@@ -272,14 +272,14 @@ fail_legibly = Section(
 
 restraint = Section(
     of=coding,
-    summary="Restraint",
+    summary="Which problems outside your task to leave alone",
     opens="the change finds a defect or cost outside the area its design covers",
     items=(
         Point(
             "Outside the area the design covers, size, duplication, a manual step, an unusual dependency, a complex algorithm or a missing abstraction is not a defect by itself.",
             why="Fix it only when the repair is cheap, low-risk and inside your change; otherwise leave it and, if it matters, put it to the user.",
             more=(
-                "This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave and goes to Deciding.",
+                "This covers what is unrelated to a defect in hand: a design flaw that produced a defect is not a burden to leave, and is decided like any flaw you cannot fix now.",
             ),
             see=lambda: guides.refactoring.deciding,
         ),

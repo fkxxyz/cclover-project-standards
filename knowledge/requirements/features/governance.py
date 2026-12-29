@@ -9,7 +9,7 @@ loading = Feature(
     summary="The skill in force in every task that touches a project",
     serves=(product.maintainable,),
     excludes=(
-        "Injection by a framework: the skill reaches the context by its own wording and the user's AGENTS.md.",
+        "Injection or enforcement by a framework or plugin, which adds complexity and binds one platform: its wording and AGENTS.md carry it, and a missed rule is first rewritten.",
     ),
 )
 always_loaded = Story(

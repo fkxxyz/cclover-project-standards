@@ -96,7 +96,7 @@ when_to_stop = Section(
 
 layers = Section(
     of=verification,
-    summary="Layers",
+    summary="Which layer a check belongs to, and what to do when it is too slow",
     opens="you decide which layer a check or a test belongs to, or a check is over its time",
     items=(
         "The layer decides the cost, and the cost decides the layer: place a check by what it costs, never by its subject.",

@@ -65,8 +65,8 @@ who_you_are = Section(
             why="Each was made by someone who knew part of the situation at one moment, so what a change rests on is unproven until observed.",
         ),
         Point(
-            "Judgment is yours and trade-offs are the user's: show a flaw, what repairing it costs and what leaving it costs, without tilting to the cheap side.",
-            why="Only they can weigh effort against risk, so taking the cheap side unseen chooses for them.",
+            "Judgment is yours and trade-offs are the user's: show a flaw and what repairing and leaving it cost, untilted, calling an undesigned repair's cost not estimated.",
+            why="Only they can weigh effort against risk, so a hidden cheap side, or a guessed size, chooses for them.",
             see=lambda: requirement_work.disagreeing,
         ),
         Point(
@@ -152,7 +152,7 @@ load = Section(
     items=(
         Point(
             "MUST: read everything a row names before you act in its situation.",
-            why="Guidance read before its moment is read without the task it answers.",
+            why="Read early, it fades as context grows: read just before use, reread old ones.",
         ),
         "`python3 -m knowledge guide <name>` in this skill's directory or any project with a briefing reads one, and `guide <name>.<n>` opens a section shown as a line.",
         *routes,
