@@ -3,7 +3,7 @@
 import queue
 import threading
 
-from ..core.runtime import NODE_LIMIT, Project, evaluating
+from ..core.runtime import NODE_LIMIT, Overrun, Project, evaluating
 from ..graph import Graph
 from ..schema.architecture import HelpCommand, run_help_together
 from ..views.briefing import briefing_text, first_layer
@@ -117,7 +117,7 @@ class _Calls:
             return results.get(timeout=self.limit)
         except queue.Empty:
             self.close()
-            return [f"{method} exceeded {self.limit:g} s"], True
+            return [Overrun(f"{method} exceeded {self.limit:g} s")], True
 
     def close(self) -> None:
         """Lets the thread end once it is done with what it holds."""

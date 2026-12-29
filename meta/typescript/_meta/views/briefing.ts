@@ -1,7 +1,7 @@
 /** The first layer of the briefing and its health block. */
 
 import { KnowledgeObject } from "../core/model.ts";
-import { Project } from "../core/runtime.ts";
+import { OVERRUNS, Project } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { Module, Topic } from "../schema/architecture.ts";
@@ -106,16 +106,24 @@ function requirementsTopics(graph: Graph, cmd: string): string[] {
   ];
 }
 
-/** One line with the failing and warning counts and the command that lists them. */
+/**
+ * One line with the failing and warning counts and the command that lists them. A check cut off at its time limit is
+ * counted apart, because it may have found nothing or a hundred failures.
+ */
 export function health(
   _graph: Graph,
   found: ReadonlyArray<readonly [string, string]>,
   warned: ReadonlyArray<readonly [string, string]>,
   cmd: string,
 ): string {
+  const cut = found.filter((failure) => OVERRUNS.has(failure)).length;
   const parts: string[] = [];
-  if (found.length) parts.push(`${found.length} failing`);
+  if (found.length > cut) parts.push(`${found.length - cut} failing`);
   if (warned.length) parts.push(`${warned.length} ${warned.length === 1 ? "warning" : "warnings"}`);
+  if (cut) {
+    parts.push(`${cut} ${cut === 1 ? "check" : "checks"} did not finish in time, so the counts are incomplete`);
+    return `${parts.join(", ")}: \`${cmd} check\` runs every check to the end`;
+  }
   if (!parts.length) return "clean";
   return `${parts.join(", ")}: \`${cmd} check\` lists them`;
 }

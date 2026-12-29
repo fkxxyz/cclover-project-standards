@@ -20,4 +20,4 @@ Before designing a change, read `python -m knowledge requirements` for what bind
 - `python -m knowledge help`: every command
 
 ## Health
-88 failing: `python -m knowledge check` lists them
+87 failing, 1 check did not finish in time, so the counts are incomplete: `python -m knowledge check` runs every check to the end

@@ -167,11 +167,13 @@ object_inspection = Criterion(
     ),
 )
 never_fails = Criterion(
-    summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line.",
+    summary="The briefing prints whatever a check does, raising or hanging included, and reports it in one health line that counts a check cut off apart and says the counts are then incomplete.",
     of=one_command,
     tests=(
         F + "broken/cases::briefing 0",
         F + "broken/expected/area-failing.txt::## Area faults.failing",
+        F
+        + "broken/expected/briefing.txt::did not finish in time, so the counts are incomplete",
     ),
 )
 mapped = Criterion(

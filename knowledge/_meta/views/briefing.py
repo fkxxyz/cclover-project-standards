@@ -1,6 +1,6 @@
 """The first layer of the briefing and its health block."""
 
-from ..core.runtime import Project
+from ..core.runtime import Overrun, Project
 from ..graph import Graph
 from ..schema.architecture import Topic
 from ..schema.documents import Guide, guide_name
@@ -94,13 +94,22 @@ def _requirements_topics(graph: Graph, cmd: str) -> list[str]:
 
 
 def health(graph: Graph, found, warned, cmd: str) -> str:
-    """One line with the failing and warning counts and the command that lists them."""
+    """One line with the failing and warning counts and the command that lists them. A check cut off at its time limit is
+    counted apart, because it may have found nothing or a hundred failures.
+    """
+    cut = sum(isinstance(problem, Overrun) for _, problem in found)
     parts = []
-    if found:
-        parts.append(f"{len(found)} failing")
+    if len(found) > cut:
+        parts.append(f"{len(found) - cut} failing")
     if warned:
         noun = "warning" if len(warned) == 1 else "warnings"
         parts.append(f"{len(warned)} {noun}")
+    if cut:
+        noun = "check" if cut == 1 else "checks"
+        parts.append(
+            f"{cut} {noun} did not finish in time, so the counts are incomplete"
+        )
+        return f"{', '.join(parts)}: `{cmd} check` runs every check to the end"
     if not parts:
         return "clean"
     return f"{', '.join(parts)}: `{cmd} check` lists them"

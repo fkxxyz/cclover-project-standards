@@ -13,6 +13,10 @@ PACKAGE = META.rsplit(".", 1)[0]  # the knowledge package holding it
 NODE_LIMIT = 6000  # characters one agent-facing node may print; not configurable, a node over it fails the check
 
 
+class Overrun(str):
+    """The failure of a check cut off at its time limit: what it would have found is unknown."""
+
+
 @dataclasses.dataclass(frozen=True)
 class Project:
     name: str

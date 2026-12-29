@@ -10,6 +10,9 @@ export const ROOT: string = pathMod.dirname(PACKAGE);
 /** Characters one agent-facing node may print; not configurable, a node over it fails the check. */
 export const NODE_LIMIT = 6000;
 
+/** The failures of checks cut off at their time limit: what they would have found is unknown. */
+export const OVERRUNS = new WeakSet<object>();
+
 export function isMeta(file: string): boolean {
   return file.startsWith(META + pathMod.sep);
 }

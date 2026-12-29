@@ -79,7 +79,7 @@ connected = Section(
             "A whole-project invariant is a `Rule` subclass whose `check()` scans what it governs; override `warn()` on a `CodeObject` or `Rule` only for a notice that violates no requirement yet.",
             why="A warning keeps a soft limit or a reason many objects name visible in every briefing's health line, while what a requirement forbids fails.",
             more=(
-                "A check or `warn()` that raises or exceeds `check_timeout` reports as a failure in the health line without breaking the briefing.",
+                "A check or `warn()` that raises reports as a failure in the health line, and one that exceeds `check_timeout` is counted apart as unfinished, neither breaking the briefing.",
             ),
         ),
         Point(

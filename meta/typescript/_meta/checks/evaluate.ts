@@ -8,7 +8,7 @@ import { ownReason, reasonStructure, sharedReasons } from "./reasons.ts";
 import { cycles, dependencyProblems, joinProblems, namingProblems, sequenceProblems, unattached } from "./shape.ts";
 import { sharedGuideNames, writingProblems } from "./writing.ts";
 import { KnowledgeObject } from "../core/model.ts";
-import { NODE_LIMIT, Project, evaluating } from "../core/runtime.ts";
+import { NODE_LIMIT, OVERRUNS, Project, evaluating } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { HelpCommand, runHelpTogether } from "../schema/architecture.ts";
@@ -65,10 +65,15 @@ async function objectProblems(
   const name = graph.nameOf.get(obj)!;
   const found: Array<[string, string]> = writingProblems(obj).map((p) => [name, p]);
   const warned: Array<[string, string]> = [];
-  const [checked] = await callWithin(obj, "check", limitSeconds);
-  for (const p of checked) found.push([name, p]);
-  const [items, raised] = await callWithin(obj, "warn", limitSeconds);
-  for (const p of items) (raised ? found : warned).push([name, p]);
+  const record = (list: Array<[string, string]>, problem: string, overran: boolean) => {
+    const failure: [string, string] = [name, problem];
+    if (overran) OVERRUNS.add(failure);
+    list.push(failure);
+  };
+  const [checked, , checkOverran] = await callWithin(obj, "check", limitSeconds);
+  for (const p of checked) record(found, p, checkOverran);
+  const [items, raised, warnOverran] = await callWithin(obj, "warn", limitSeconds);
+  for (const p of items) record(raised ? found : warned, p, warnOverran);
   found.push(...claimProblems(graph, obj));
   found.push(...ownReason(graph, obj));
   for (const p of commandProblems(graph, project, obj)) found.push([name, p]);
@@ -82,23 +87,23 @@ async function callWithin(
   obj: KnowledgeObject,
   method: "check" | "warn",
   limitSeconds: number | null,
-): Promise<[string[], boolean]> {
-  const call = async (): Promise<[string[], boolean]> => {
+): Promise<[string[], boolean, boolean]> {
+  const call = async (): Promise<[string[], boolean, boolean]> => {
     try {
       const res = await obj[method]();
-      return [[...res], false];
+      return [[...res], false, false];
     } catch (err: unknown) {
       const e = err as { constructor?: { name?: string }; message?: string };
       const eName = e?.constructor?.name ?? "Error";
       const eMsg = e?.message ?? String(err);
-      return [[`${method} raised ${eName}: ${eMsg}`], true];
+      return [[`${method} raised ${eName}: ${eMsg}`], true, false];
     }
   };
   if (limitSeconds === null) return call();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeoutPromise = new Promise<[string[], boolean]>((resolveTimeout) => {
+  const timeoutPromise = new Promise<[string[], boolean, boolean]>((resolveTimeout) => {
     timer = setTimeout(
-      () => resolveTimeout([[`${method} exceeded ${Number(limitSeconds.toPrecision(6))} s`], true]),
+      () => resolveTimeout([[`${method} exceeded ${Number(limitSeconds.toPrecision(6))} s`], true, true]),
       limitSeconds * 1000,
     );
   });
