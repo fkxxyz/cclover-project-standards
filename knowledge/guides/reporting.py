@@ -157,10 +157,6 @@ always = Section(
             ),
         ),
         Point(
-            "Guides read:",
-            why="each guide you read and the moment you read it, so a moment whose guide was skipped shows.",
-        ),
-        Point(
             "Open risks and unfinished work:",
             why="anything you could not confirm, left undone, or are unsure of.",
         ),

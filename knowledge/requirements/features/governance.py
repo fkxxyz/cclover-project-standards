@@ -179,3 +179,15 @@ never_none = Criterion(
     of=debts_reported,
     manual="Read a session's report.",
 )
+skipped_shows = Story(
+    summary="Skipped guidance shows before approval",
+    of=reports,
+    user=users.user,
+    want="Each proposal and report to name the guides the agent read for it and when.",
+    so_that="I catch work resting on unread guidance before I approve it.",
+)
+guides_named = Criterion(
+    summary="A proposal and a report each name the guides read for them, matching the session's tool calls.",
+    of=skipped_shows,
+    manual="Read a session's proposal and report, and compare the guides they name with its tool calls.",
+)

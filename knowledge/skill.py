@@ -151,10 +151,10 @@ load = Section(
     summary="Load what your task needs",
     items=(
         Point(
-            "MUST: read everything a row names before you act in its situation.",
-            why="Read early, it fades as context grows: read just before use, reread old ones.",
+            "MUST: read what a row names just before acting; proposals and reports list what you read and when.",
+            why="Unread or faded, it leaves defaults whose faults you cannot see; a missing name shows before approval.",
         ),
-        "`python3 -m knowledge guide <name>` in this skill's directory or any project with a briefing reads one, and `guide <name>.<n>` opens a section shown as a line.",
+        "`python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one, and `guide <name>.<n>` a listed section.",
         *routes,
     ),
 )

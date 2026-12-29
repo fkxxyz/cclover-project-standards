@@ -248,6 +248,7 @@ router = Part(
         governance.always_loaded,
         governance.judgment,
         governance.stop_for_control,
+        governance.skipped_shows,
         governance.capture,
         knowledge_system.no_briefing,
         product.briefing_read_whole,
