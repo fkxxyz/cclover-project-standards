@@ -12,7 +12,7 @@ environment = Guide(
         "Tracked files hold requirements and roles, untracked files hold local bindings, and a mechanism rather than memory keeps them apart because a rule only agents read is broken by the next session.",
         "The outcome: a clone carries nothing of any machine, while on the machine a fresh session finds what this place provides, checks each fact with one command, and runs deploy scripts without being told a host.",
     ),
-    serves=(governance.routed_outside,),
+    serves=(governance.routed_outside, governance.index_lean),
 )
 
 what_is_machines = Section(
@@ -21,9 +21,11 @@ what_is_machines = Section(
     items=(
         Point(
             "A statement is the machine's when it would be false in a clone that never ran here.",
+            why="That keeps it out of Git without making it worth keeping, so it still passes the tests all knowledge passes before it is written.",
+            see=lambda: guides.recording.what_stays,
             more=(
                 "Identity belongs to the machine: a host, ssh alias, address, domain, account, or absolute path.",
-                "State belongs to the machine: what runs or trades there, which instances exist, whether a backup or timer is present, or what happened on a given day.",
+                "State belongs to the machine: what runs or trades there, which instances exist, or whether a backup or timer is present.",
             ),
         ),
         Point(
@@ -48,9 +50,14 @@ the_files = Section(
         Point(
             "Index (`environment.md`, untracked): holds what this place provides and what is bound to each requirement, including roles, services, paths, resources, and known gaps.",
             more=(
+                "It opens with which machine runs what and what can do damage if touched, because a session needs both before its first command.",
                 "A fact lives in one place: a value a script reads lives only in the bindings, and the index says what it means and how to probe it.",
                 "Every fact carries a probe; when probe and text disagree the probe wins and the text is corrected on the spot, because environment facts decay silently and an unprobed one is a guess.",
+                "Where a value changes on its own, such as a version, a size or a list of what runs, write only the probe that prints it.",
+                "History, measurements and how the software behaves are not bindings: they go to the project's records, manuals and debts.",
                 "Ask the user for a missing fact and write what they tell you or you dig out in the same session, creating the index with the first fact dug out when none exists.",
+                "Rewrite the entry a new fact changes and delete what it makes stale, since an index only appended to becomes a log that hides what matters.",
+                "Past 6000 characters, the limit of every knowledge node, move detail into files split by the task that needs it, each with one line in the index.",
                 "Where the project forbids writing, put the fact and its proposed home in the report instead.",
                 "State where the index's one copy is recovered from, or that there is none.",
                 "Where two environments must be equivalent (two operating systems, two hosts), a table lists what makes them so, each with a probe, and says what is separate on each side (user units, ssh config).",
@@ -87,6 +94,7 @@ the_files = Section(
 retrofit = Section(
     of=environment,
     summary="Retrofit",
+    opens="an existing repository has machine facts in its tracked files or history",
     items=(
         Step(
             "Scan the tree and the history for the shapes and the values you know.",

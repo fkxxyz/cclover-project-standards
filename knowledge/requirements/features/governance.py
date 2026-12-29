@@ -145,6 +145,11 @@ routed_outside = Criterion(
     of=environment,
     manual="Ask a fresh session where the project is deployed, then search the tracked files for the host.",
 )
+index_lean = Criterion(
+    summary="The ignored file opens with what can do damage, holds only current bindings and their probes, and splits into detail files past the node limit.",
+    of=environment,
+    manual="Read a project's ignored file for what it opens with, for history, measurements or values a probe prints, and for its length.",
+)
 self_applied = Story(
     summary="The skill follows itself",
     of=upkeep,
