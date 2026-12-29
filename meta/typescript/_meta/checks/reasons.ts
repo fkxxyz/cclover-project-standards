@@ -4,7 +4,7 @@ import { KnowledgeObject, REFINE, RESTS_ON, many, resolve } from "../core/model.
 import { Project, runnerCommand } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Debt, Decision, Strategy } from "../schema/architecture.ts";
+import { Decision, Strategy } from "../schema/architecture.ts";
 import { Document, Guide, Page, Section } from "../schema/documents.ts";
 import { Criterion, Feature, Goal, Problem, Quality, Story } from "../schema/requirements.ts";
 
@@ -176,8 +176,7 @@ function needsReached(graph: Graph, obj: KnowledgeObject): Array<Feature | Story
   return needs;
 }
 
-/** Hand-written prose is a standing exception: a document fails until a Decision that only it rests on says why.
- * One whose prose is still to leave is warned as such instead. */
+/** Hand-written prose is a standing exception: a document fails until a Decision that only it rests on says why. */
 export function sharedReasons(graph: Graph): Array<[string, string]> {
   const reasons = new Map(
     graph.objs
@@ -186,7 +185,6 @@ export function sharedReasons(graph: Graph): Array<[string, string]> {
   );
   const failed: Array<[string, string]> = [];
   for (const [doc, given] of reasons) {
-    if (doc.unmigrated.length || given.some((g) => g instanceof Debt)) continue;
     const decisions = given.filter((g): g is Decision => g instanceof Decision);
     const shared = decisions.filter((d) => [...reasons].some(([o, other]) => o !== doc && other.includes(d)));
     if (!decisions.length || shared.length < decisions.length) continue;

@@ -25,4 +25,4 @@ Before designing a change, read `node knowledge/main.ts requirements` for what b
 - `node knowledge/main.ts help`: every command
 
 ## Health
-9 warnings: `node knowledge/main.ts check` lists them
+11 failing: `node knowledge/main.ts check` lists them

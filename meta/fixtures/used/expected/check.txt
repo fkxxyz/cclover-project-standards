@@ -1,4 +1,6 @@
+modules.every_used: whitelist for shop/owed.py must reference a Decision
 modules.every_used: whitelist for shop/pricing.py is stale
+modules.tests_kept: 1 test files match tests/test_*.py and no claim names them, first: tests/test_old.py
 modules.tests_kept: test checks/smoke.py::smoke does not match any EveryTestIsReferenced glob
 structure: no module owns knowledge
 modules.web: `entries` glob matches no file: web/plugins/**
@@ -7,6 +9,7 @@ jobs/unlisted.py: nothing uses it: delete it, or declare what loads it with a Co
 shop/ghost.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 shop/loop_a.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 shop/loop_b.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+shop/owed.py: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 web/ghost.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 web/outside/index.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 web/packages/ui/src/dead.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
@@ -21,5 +24,3 @@ structure: arc42 chapter 10 has no object
 structure: arc42 chapter 12 has no object
 structure: governance kind layout has no object
 structure: governance kind knowledge has no object
-warning: modules.every_used: 1 Debt-whitelisted unused file, first: shop/owed.py
-warning: modules.tests_kept: 1 test file under unmigrated still lacks a claim

@@ -9,8 +9,9 @@ from ..core.model import (
     KnowledgeObject,
     REFINE,
     many,
+    resolve,
 )
-from ..core.runtime import ROOT
+from ..core.runtime import ROOT, objects
 
 # Only what still holds a month later: no status, priority, task, or test result. Whether a criterion is met is derived
 # from the tests it names, never stored. A requirement may reference only requirements, facts, and terms; the
@@ -21,10 +22,10 @@ class Premise(KnowledgeObject):
     """What the architecture and the guides rest on: a requirement or a fact."""
 
     provisional: bool = (
-        False  # inferred by an agent and not yet confirmed by the user: warned in every briefing
+        False  # inferred by an agent and not yet confirmed by the user: fails the check
     )
 
-    def warn(self):
+    def check(self):
         return (
             ["provisional: inferred by an agent, not yet confirmed by the user"]
             if self.provisional
@@ -68,7 +69,7 @@ class Agent(Need):
 
     def check(self):
         acts = [u for u in many(self.acts_for) if u is not None]
-        return (
+        return super().check() + (
             [] if acts else ["acts_for is empty: an agent acts for at least one user"]
         )
 
@@ -87,7 +88,7 @@ class Circumstance(Need):
     def check(self):
         users = [u for u in many(self.user) if u is not None]
         agents = [a for a in many(self.agent) if a is not None]
-        found = []
+        found = super().check()
         if not users and not agents:
             found.append(
                 "user and agent are both empty: name who this circumstance applies to"
@@ -127,7 +128,9 @@ class Quality(Need):
     acyclic = True
     relations = {"refines": REFINE}
     kind: "QualityKind | None" = None
-    target: str = ""  # measurable; without one it is warned
+    target: str = (
+        ""  # measurable; without one it fails unless another quality refines it
+    )
     tests: tuple = ()
     refines: "Goal | Quality | None" = (
         None  # the broader need this one is one dimension of, so each dimension carries its own target
@@ -136,10 +139,17 @@ class Quality(Need):
     def tag(self) -> str:
         return self.kind.name if self.kind else ""
 
-    def warn(self):
-        return super().warn() + (
-            ["has no measurable target"] if not self.target else []
+    def check(self):
+        found = super().check()
+        refined = any(
+            isinstance(o, Quality) and any(resolve(r) is self for r in many(o.refines))
+            for o in objects()
         )
+        if not self.target and not refined:
+            found.append(
+                "has no measurable target: state one, or refine it into qualities that each carry one"
+            )
+        return found
 
 
 class Feature(Need):
@@ -177,7 +187,7 @@ class Story(Need):
     def check(self):
         users = [u for u in many(self.user) if u is not None]
         agents = [a for a in many(self.agent) if a is not None]
-        found = []
+        found = super().check()
         if not users and not agents:
             found.append("user and agent are both empty: name who operates this story")
         found += [
@@ -230,22 +240,16 @@ class Criterion(Need):
 
     question = "How does one observe that a story is met?"
     relations = {"of": COMPOSITION}
-    of: "Story | None" = None  # only a provisional criterion may belong to no story yet
+    of: "Story | None" = None  # the story it observes; a criterion with none fails
     tests: tuple = ()
     manual: str = ""  # one sentence: how a person checks it, when no test can
 
     def check(self):
-        return check_tests(self.tests, require_name=True)
+        return super().check() + check_tests(self.tests, require_name=True)
 
     def tag(self):
         n = len(self.tests)
         return f"{n} test{'s' * (n != 1)}" if n else "manual" if self.manual else "gap"
-
-    def warn(self):
-        out = super().warn()
-        if self.of is None and self.provisional:
-            out.append("belongs to no story yet")
-        return out
 
 
 class Fact(Premise):

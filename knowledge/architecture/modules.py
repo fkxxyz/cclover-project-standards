@@ -95,7 +95,6 @@ rules = Layer(
     depends_on=(core, schema),
     because=(
         decisions.reasoned_whitelist,
-        decisions.size_ratchet,
         decisions.lightweight_test_guard,
         decisions.stale_prose_is_caught_lightly,
         decisions.default_document_guard,

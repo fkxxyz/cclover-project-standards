@@ -66,7 +66,6 @@ export const tests_kept = new EveryTestIsReferenced({
   summary: "Every test is referenced",
   because: [sold],
   glob: "tests/test_*.py",
-  unmigrated: ["tests/test_old.py"],
 });
 export const kept = new Decision({
   summary: "An operator loads it by hand",

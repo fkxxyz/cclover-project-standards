@@ -16,7 +16,6 @@ from ._meta import (
     GovernanceKind,
     Module,
     Node,
-    Oversize,
     Rejected,
     Page,
     Problem,
@@ -154,15 +153,12 @@ file_lines = FileLineLimit(
     globs=("src/**/*.py",),
     whitelist={
         "src/decided.py": decided_long,
-        "src/indebted.py": Oversize(split_indebted, 850),
-        "src/bad_exempt.py": "convenient",
-        "src/small.py": Oversize(split_indebted, 10),
+        "src/hard.py": decided_long,
+        "src/small.py": decided_long,
         "src/gone.py": stale_decision,
-        "src/g*.py": Oversize(split_indebted, 900),
-        "src/grown.py": Oversize(split_indebted, 820),
-        "src/hard.py": Oversize(decided_long, 810),
-        "src/shrunk.py": Oversize(split_indebted, 850),
-        "src/uncounted.py": split_indebted,
+        "src/indebted.py": split_indebted,
+        "src/g*.py": split_indebted,
+        "src/bad_exempt.py": "convenient",
     },
 )
 dir_entries = DirectoryFileLimit(

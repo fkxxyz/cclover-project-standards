@@ -11,6 +11,7 @@ import {
   RESTS_ON,
   VERIFY,
   many,
+  objects,
   registerClass,
   resolve,
   type OneOrMany,
@@ -21,7 +22,7 @@ import { pyRepr } from "../core/text.ts";
 export class Premise extends KnowledgeObject.with({
   provisional: field<boolean>(false),
 }) {
-  override warn(): string[] {
+  override check(): string[] {
     return this.provisional ? ["provisional: inferred by an agent, not yet confirmed by the user"] : [];
   }
 }
@@ -75,7 +76,7 @@ export class Agent extends Need.with(
     const acts = many(this.acts_for)
       .map(resolve)
       .filter((u) => u !== null && u !== undefined);
-    return acts.length ? [] : ["acts_for is empty: an agent acts for at least one user"];
+    return [...super.check(), ...(acts.length ? [] : ["acts_for is empty: an agent acts for at least one user"])];
   }
 
   override binding(): string[] {
@@ -106,7 +107,7 @@ export class Circumstance extends Need.with(
     const agents = many(this.agent)
       .map(resolve)
       .filter((a): a is KnowledgeObject => a instanceof KnowledgeObject);
-    const found: string[] = [];
+    const found: string[] = super.check();
     if (!users.length && !agents.length) {
       found.push("user and agent are both empty: name who this circumstance applies to");
     }
@@ -154,8 +155,13 @@ export class Quality extends Need.with(
     return this.kind ? this.kind.name : "";
   }
 
-  override warn(): string[] {
-    return [...super.warn(), ...(this.target ? [] : ["has no measurable target"])];
+  override check(): string[] {
+    const found = super.check();
+    const refined = objects().some((o) => o instanceof Quality && resolve(o.refines) === this);
+    if (!this.target && !refined) {
+      found.push("has no measurable target: state one, or refine it into qualities that each carry one");
+    }
+    return found;
   }
 }
 registerClass(Quality);
@@ -205,7 +211,7 @@ export class Story extends Need.with(
     const agents = many(this.agent)
       .map(resolve)
       .filter((a): a is KnowledgeObject => a instanceof KnowledgeObject);
-    const found: string[] = [];
+    const found: string[] = super.check();
     if (!users.length && !agents.length) {
       found.push("user and agent are both empty: name who operates this story");
     }
@@ -275,20 +281,12 @@ export class Criterion extends Need.with(
   static override question = "How does one observe that a story is met?";
 
   override check(): string[] {
-    return checkTests(this.tests, true);
+    return [...super.check(), ...checkTests(this.tests, true)];
   }
 
   override tag(): string {
     const n = this.tests.length;
     return n ? `${n} test${n !== 1 ? "s" : ""}` : this.manual ? "manual" : "gap";
-  }
-
-  override warn(): string[] {
-    const out = super.warn();
-    if (resolve(this.of) === null && this.provisional) {
-      out.push("belongs to no story yet");
-    }
-    return out;
   }
 }
 registerClass(Criterion);

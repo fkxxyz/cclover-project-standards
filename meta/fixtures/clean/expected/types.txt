@@ -1,4 +1,4 @@
-## Types (11 groups), open each with `python -m knowledge types <group>`
+## Types (10 groups), open each with `python -m knowledge types <group>`
 - architecture (14): Actor, Command, Concept, Constraint, Debt, Decision, Evidence, HelpCommand, Module, Node, Scenario, Strategy, Term, Topic
 - coverage (4): EveryFileIsDocument, EveryFileIsUsed, EveryPathHasPart, EveryTestIsReferenced
 - documents (6): Anchor, Document, Generated, Guide, Page, Section
@@ -9,4 +9,3 @@
 - relations (8): composition, use, satisfy, verify, applies_to, refine, rests_on, trace
 - requirements (13): Agent, Circumstance, Criterion, Fact, Feature, Goal, Need, Premise, Problem, Quality, Situation, Story, User
 - types (3): Customer, Directory, Practice
-- whitelist (1): Oversize

@@ -232,15 +232,18 @@ derived_status = Decision(
 
 warnings_listed = Decision(
     summary="The briefing says in one line how many checks fail and how many warn, with the command that lists them.",
-    because=(knowledge_system.inferred_warned, facts.postponed),
+    because=(knowledge_system.inferred_fails, facts.postponed),
     options=(
         Rejected(
-            "Listing every warning in the briefing, which grows without bound",
-            why="Listing every warning in the briefing grows without bound until the briefing exceeds its node limit.",
+            "Listing every failure and warning in the briefing, which grows without bound",
+            why="Listing every failure and warning in the briefing grows without bound until the briefing exceeds its node limit.",
         ),
     ),
-    why="A briefing that lists every warning grows without bound, while one line with the command that lists them stays inside the node limit.",
-    tests=(F + "migrating/expected/check.txt",),
+    why="A briefing that lists every failure and warning grows without bound, while one line with the command that lists them stays inside the node limit.",
+    tests=(
+        F + "migrating/expected/briefing.txt::11 failing",
+        F + "limits/expected/briefing.txt::6 warnings:",
+    ),
 )
 
 public_surface = Decision(
@@ -359,11 +362,11 @@ used_from_declared_entries = Decision(
             why="Python's `ast` and the TypeScript compiler are a dependency in one copy or missing in the other.",
         ),
         Rejected(
-            "An exemption list of its own beside the `Decision` and `Debt` whitelist",
-            why="A second exemption list beside the Decision and Debt whitelist repeats the same idea and drifts from it.",
+            "An exemption list of its own beside the `Decision` whitelist",
+            why="A second exemption list beside the Decision whitelist repeats the same idea and drifts from it.",
         ),
     ),
-    why="A file nothing reaches is still read and maintained, so it leaves unless a recorded Decision or Debt carries it.",
+    why="A file nothing reaches is still read and maintained, so it leaves unless a Decision says why it is right as it is.",
     text=(
         "Only whole files are judged, and only Python, TypeScript, JavaScript and `python`, `node`, `bun`, `deno`, `tsx` or `bash` shebang scripts, so an unused function or another language passes.",
         "A string or shell word naming a project file from the file's directory or the root, or after a variable's `/` in a shell, is an edge outside the knowledge package.",

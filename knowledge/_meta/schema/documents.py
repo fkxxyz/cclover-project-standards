@@ -19,7 +19,7 @@ from ..core.model import (
     say,
 )
 from ..core.runtime import ROOT, current_graph, objects, runner_command, scanned
-from .architecture import Debt, Decision
+from .architecture import Decision
 from .governance import Placement, Rule, Standard
 from .requirements import Agent, Situation, User
 
@@ -37,46 +37,16 @@ class Document(CodeObject):
     relations = {"when": APPLIES_TO, "because": RESTS_ON}
     path: str  # under the project root
     when: object  # the situations it is read in, one or a tuple, each a Situation or, before requirements exist, a sentence
-    because: (
-        object
-    ) = ()  # Decision (human/external-tool entrypoint or manual) or Debt (unmigrated prose)
-    unmigrated: tuple[
-        int, ...
-    ] = ()  # arc42 chapters whose prose this still holds and which are to become objects
+    because: object = ()  # Decision: why the file stays hand-written prose
 
     def check(self):
         found = missing_path(self.path)
         reasons = [resolve(b) for b in many(self.because)]
-        if not any(isinstance(r, (Decision, Debt)) for r in reasons):
+        if not any(isinstance(r, Decision) for r in reasons):
             found.append(
-                f"{self.path}: requires a Decision or Debt in `because` explaining why it stays hand-written prose"
-            )
-        elif self.unmigrated and not any(isinstance(r, Debt) for r in reasons):
-            found.append(
-                f"{self.path}: unmigrated Document must reference a Debt in `because`"
+                f"{self.path}: requires a Decision in `because` explaining why it stays hand-written prose"
             )
         return found
-
-    def warn(self):
-        """Prose still to leave is counted until it is gone."""
-        reasons = [resolve(b) for b in many(self.because)]
-        is_debt = any(isinstance(r, Debt) for r in reasons)
-        if not self.unmigrated and not is_debt:
-            return (
-                []
-            )  # whether its reason is its own takes the other documents: see checks/reasons
-        path = ROOT / self.path
-        if not path.exists():
-            return []
-        files = len(list(path.rglob("*.md"))) if path.is_dir() else 1
-        if self.unmigrated:
-            chapters = ", ".join(map(str, self.unmigrated))
-            return [
-                f"{files} file{'s' * (files != 1)} still {'hold' if files != 1 else 'holds'} the prose of arc42 chapter {chapters}, to become objects"
-            ]
-        return [
-            f"{files} Debt-backed document{'s' * (files != 1)} at {self.path}, to become objects or retire"
-        ]
 
     def covered_paths(self):
         path = Path(self.path).as_posix().rstrip("/")

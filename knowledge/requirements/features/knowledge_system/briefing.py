@@ -331,7 +331,7 @@ failures_grouped = Criterion(
         + "failures/expected/check-kind.txt::open each with `python -m knowledge check 1 <group>`",
         F + "failures/cases::check-group 1 check 1 g0",
         F + "failures/expected/check-group.txt::rule_00: belongs to no module",
-        F + "limits/expected/briefing.txt::10 warnings:",
+        F + "limits/expected/briefing.txt::6 warnings:",
     ),
 )
 requirements_whole = Criterion(

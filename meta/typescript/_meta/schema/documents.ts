@@ -2,7 +2,7 @@
 
 import { Element, runKind, itemProblems, unsayable } from "../core/element.ts";
 import { field } from "../core/fields.ts";
-import { isDir, missingPath, normRel, pathExists, readText } from "../core/files.ts";
+import { missingPath, normRel, pathExists, readText } from "../core/files.ts";
 import {
   APPLIES_TO,
   COMPOSITION,
@@ -19,10 +19,9 @@ import {
   type Ref,
   type RunKind,
 } from "../core/model.ts";
-import { fs, pathMod } from "../core/node.ts";
-import { ROOT, currentGraph, runnerCommand } from "../core/runtime.ts";
+import { currentGraph, runnerCommand } from "../core/runtime.ts";
 import { escapeRegExp } from "../core/text.ts";
-import { Debt, Decision, type Command, type ReasonItem } from "./architecture.ts";
+import { Decision, type Command, type ReasonItem } from "./architecture.ts";
 import { Placement, Rule, Standard } from "./governance.ts";
 import { Agent, Situation, User } from "./requirements.ts";
 
@@ -31,25 +30,11 @@ export const BRIEFING_RULE =
   "Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed`, `awk`, `cut`, `less` or any partial read: " +
   "a cut leaves no mark, and work from an incomplete map is where a project's loss of control starts.";
 
-function countMarkdownFiles(absDir: string): number {
-  let total = 0;
-  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-    const full = pathMod.join(absDir, entry.name);
-    if (entry.isDirectory()) {
-      total += countMarkdownFiles(full);
-    } else if (entry.isFile() && entry.name.endsWith(".md")) {
-      total++;
-    }
-  }
-  return total;
-}
-
 export class Document extends CodeObject.with(
   {
     path: field<string>(),
     when: field<OneOrMany<string | Ref<KnowledgeObject>>>(),
     because: field<OneOrMany<ReasonItem>>([]),
-    unmigrated: field<readonly number[]>([]),
   },
   { relations: { when: APPLIES_TO, because: RESTS_ON } },
 ) {
@@ -59,29 +44,10 @@ export class Document extends CodeObject.with(
   override check(): string[] {
     const found = missingPath(this.path);
     const reasons = many(this.because).map(resolve);
-    if (!reasons.some((r) => r instanceof Decision || r instanceof Debt)) {
-      found.push(`${this.path}: requires a Decision or Debt in \`because\` explaining why it stays hand-written prose`);
-    } else if (this.unmigrated.length > 0 && !reasons.some((r) => r instanceof Debt)) {
-      found.push(`${this.path}: unmigrated Document must reference a Debt in \`because\``);
+    if (!reasons.some((r) => r instanceof Decision)) {
+      found.push(`${this.path}: requires a Decision in \`because\` explaining why it stays hand-written prose`);
     }
     return found;
-  }
-
-  override warn(): string[] {
-    const reasons = many(this.because).map(resolve);
-    const isDebt = reasons.some((r) => r instanceof Debt);
-    if (!this.unmigrated.length && !isDebt) {
-      return []; // whether its reason is its own takes the other documents: see checks/reasons
-    }
-    if (!pathExists(this.path)) return [];
-    const files = isDir(this.path) ? countMarkdownFiles(pathMod.join(ROOT, this.path)) : 1;
-    if (this.unmigrated.length) {
-      const chapters = this.unmigrated.join(", ");
-      return [
-        `${files} file${files !== 1 ? "s" : ""} still ${files !== 1 ? "hold" : "holds"} the prose of arc42 chapter ${chapters}, to become objects`,
-      ];
-    }
-    return [`${files} Debt-backed document${files !== 1 ? "s" : ""} at ${this.path}, to become objects or retire`];
   }
 
   override coveredPaths(): string[] {

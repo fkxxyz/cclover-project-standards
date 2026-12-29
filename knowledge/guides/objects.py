@@ -166,7 +166,10 @@ lifecycles = Section(
         ),
         Point(
             "Debts reference what they concern and carry the condition that makes them worth paying.",
-            more=("Delete a debt once paid; `list debt` is the sole overview.",),
+            more=(
+                "Delete a debt once paid; `list debt` is the sole overview.",
+                "A debt records an accepted cost and exempts nothing, so no check passes on it.",
+            ),
         ),
         Point(
             "A changed premise is judged by whoever changes it.",
@@ -217,6 +220,9 @@ requirements = Section(
         Point(
             "A requirement states what users need, never its status, priority, or test results.",
             why="Whether a criterion is met is derived from `tests` (`path::name`) or `manual`—one with neither fails the check—and a known product defect is a `Debt`.",
+            more=(
+                "A `Quality` with no measurable target fails the check, unless another quality refines it and its parts carry the targets.",
+            ),
         ),
         Point(
             "Write requirements for everyone who uses the product, never for the person directing the session or for those who build or maintain it.",
@@ -229,7 +235,7 @@ requirements = Section(
         Point(
             "Requirements carry the user's reason, and facts hold by mechanism or `evidence`.",
             more=(
-                "Mark an agent-inferred requirement `provisional=True` so every briefing lists it until confirmed; only a provisional criterion may lack a story.",
+                "Mark an agent-inferred requirement `provisional=True` so the check fails until the user confirms it, and give every criterion the story it observes.",
                 "Finding the user's words in a session shows provenance rather than proof that a claim still holds.",
             ),
             see=(lambda: skill.who_you_are, lambda: guides.recording.what_stays),

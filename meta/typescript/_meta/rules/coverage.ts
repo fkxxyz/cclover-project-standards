@@ -2,11 +2,11 @@
 
 import { field, fieldFactory } from "../core/fields.ts";
 import { globMatch, isFile, normRel, projectFiles } from "../core/files.ts";
-import { RESTS_ON, many, objects, registerClass, resolve, testsOf, type OneOrMany } from "../core/model.ts";
+import { RESTS_ON, many, objects, registerClass, testsOf, type OneOrMany } from "../core/model.ts";
 import { currentGraph } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
-import { validateWhitelist, whitelistHit } from "./whitelist.ts";
-import { Debt, type ReasonItem } from "../schema/architecture.ts";
+import { validateWhitelist } from "./whitelist.ts";
+import { type ReasonItem } from "../schema/architecture.ts";
 import { GovernanceKind, Rule } from "../schema/governance.ts";
 import * as control from "../schema/control.ts";
 
@@ -57,7 +57,7 @@ export function unusedCode(): string[] {
 }
 
 /** The exceptions to every code file being reached from an entry, which is checked without this rule: a project declares
- * it to whitelist a file with a `Decision` or `Debt`. */
+ * it to whitelist a file with a `Decision`. */
 export class EveryFileIsUsed extends Rule.with(
   {
     whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
@@ -71,16 +71,6 @@ export class EveryFileIsUsed extends Rule.with(
 
   override check(): string[] {
     return validateWhitelist(new Set(currentGraph().unused()), this.whitelist)[0];
-  }
-
-  override warn(): string[] {
-    const entries = Object.entries(this.whitelist);
-    const debtItems = currentGraph()
-      .unused()
-      .filter((p) => entries.some(([target, reason]) => whitelistHit(p, target) && resolve(reason) instanceof Debt));
-    if (!debtItems.length) return [];
-    const noun = debtItems.length === 1 ? "file" : "files";
-    return [`${debtItems.length} Debt-whitelisted unused ${noun}, first: ${debtItems.slice(0, 3).join(", ")}`];
   }
 }
 registerClass(EveryFileIsUsed);
@@ -112,23 +102,12 @@ export class EveryFileIsDocument extends Rule.with(
     }
     return found;
   }
-
-  override warn(): string[] {
-    const entries = Object.entries(this.whitelist);
-    const debtItems = this._candidates().filter((p) =>
-      entries.some(([target, reason]) => whitelistHit(p, target) && resolve(reason) instanceof Debt),
-    );
-    if (!debtItems.length) return [];
-    const noun = debtItems.length === 1 ? "document" : "documents";
-    return [`${debtItems.length} Debt-whitelisted ${noun}, first: ${debtItems.slice(0, 3).join(", ")}`];
-  }
 }
 registerClass(EveryFileIsDocument);
 
 export class EveryTestIsReferenced extends Rule.with(
   {
     glob: field<string>(),
-    unmigrated: field<readonly string[]>([]),
   },
   {
   },
@@ -147,15 +126,9 @@ export class EveryTestIsReferenced extends Rule.with(
     return new Set(objects().flatMap(testsOf).map((t) => normRel(t.split("::")[0]!)));
   }
 
-  private _underUnmigrated(p: string): boolean {
-    return this.unmigrated.some((u) => p === u || p.startsWith(u.replace(/\/+$/, "") + "/"));
-  }
-
   override check(): string[] {
     const named = this._named();
-    const loose = [...this._matches()]
-      .filter((p) => !named.has(p) && !this._underUnmigrated(p))
-      .sort(cmpStr);
+    const loose = [...this._matches()].filter((p) => !named.has(p)).sort(cmpStr);
     const found: string[] = loose.length
       ? [
           `${loose.length} test files match ${this.glob} and no claim names them, first: ${loose.slice(0, 3).join(", ")}`,
@@ -178,20 +151,11 @@ export class EveryTestIsReferenced extends Rule.with(
     }
     return found;
   }
-
-  override warn(): string[] {
-    if (!this.unmigrated.length) return [];
-    const named = this._named();
-    const legacy = [...this._matches()].filter((p) => !named.has(p) && this._underUnmigrated(p));
-    if (!legacy.length) return [];
-    const n = legacy.length;
-    return [`${n} test file${n !== 1 ? "s" : ""} under unmigrated still ${n !== 1 ? "lack" : "lacks"} a claim`];
-  }
 }
 registerClass(EveryTestIsReferenced);
 
 /** The exceptions to every top-level path belonging to a module, which is checked without this rule: a project declares it
- * to exclude paths or to whitelist one with a `Decision` or `Debt`. */
+ * to exclude paths or to whitelist one with a `Decision`. */
 export class EveryPathHasPart extends Rule.with(
   {
     exclude: field<readonly string[]>([]),
@@ -213,17 +177,6 @@ export class EveryPathHasPart extends Rule.with(
       }
     }
     return found;
-  }
-
-  override warn(): string[] {
-    const debtItems = unowned(this.exclude).filter((top) =>
-      Object.entries(this.whitelist).some(
-        ([target, reason]) => whitelistHit(top, target) && resolve(reason) instanceof Debt,
-      ),
-    );
-    if (!debtItems.length) return [];
-    const noun = debtItems.length === 1 ? "path" : "paths";
-    return [`${debtItems.length} Debt-whitelisted unowned ${noun}, first: ${debtItems.slice(0, 3).join(", ")}`];
   }
 }
 registerClass(EveryPathHasPart);

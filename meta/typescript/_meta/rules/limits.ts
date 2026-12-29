@@ -4,7 +4,7 @@ import { field, fieldFactory } from "../core/fields.ts";
 import { globMatch, normRel, projectFiles, readText } from "../core/files.ts";
 import { RESTS_ON, objects, registerClass } from "../core/model.ts";
 import { scanned } from "../core/runtime.ts";
-import { Oversize, checkLimit, checkRatchet, warnOverLimit } from "./whitelist.ts";
+import { checkLimit, warnOverLimit } from "./whitelist.ts";
 import { type ReasonItem } from "../schema/architecture.ts";
 import { Generated } from "../schema/documents.ts";
 import { GovernanceKind, Rule } from "../schema/governance.ts";
@@ -17,14 +17,14 @@ function countPythonSplitlines(text: string): number {
   return lines.length;
 }
 
-// Files matching `globs` stay within the maximum unless a Decision says the size is right or `Oversize` carries it as a shrinking debt.
+// Files matching `globs` stay within the maximum unless a Decision says the size is right.
 export class FileLineLimit extends Rule.with(
   {
     globs: field<readonly string[]>(),
     warn_lines: field<number>(500),
     max_lines: field<number | null>(800),
     exclude: field<readonly string[]>([]),
-    whitelist: fieldFactory<Record<string, ReasonItem | Oversize>>(() => ({})),
+    whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
   },
   {
     relations: { whitelist: RESTS_ON },
@@ -52,14 +52,17 @@ export class FileLineLimit extends Rule.with(
   }
 
   override check(): string[] {
-    return checkRatchet(new Map(this._scan()), this.warn_lines, this.max_lines, this.whitelist);
+    return checkLimit(
+      this._scan(),
+      this.warn_lines,
+      this.max_lines,
+      this.whitelist,
+      (t, n, m) => `${t} has ${n} lines, over ${m}: split it, or whitelist it with a Decision that the size is right`,
+    );
   }
 
   override warn(): string[] {
-    const reasons = Object.fromEntries(
-      Object.entries(this.whitelist).map(([t, e]) => [t, e instanceof Oversize ? e.debt : e]),
-    );
-    return warnOverLimit(this._scan(), this.warn_lines, this.max_lines, reasons, "file", "files", "lines");
+    return warnOverLimit(this._scan(), this.warn_lines, this.max_lines, this.whitelist, "file", "files", "lines");
   }
 }
 registerClass(FileLineLimit);
@@ -116,9 +119,10 @@ export class DirectoryFileLimit extends Rule.with(
   override check(): string[] {
     return checkLimit(
       this._scan(),
+      this.warn_files,
       this.max_files,
       this.whitelist,
-      (d, n, m) => `${d} has ${n} entries, over ${m}: split into subdirectories or whitelist with a Decision or Debt`,
+      (d, n, m) => `${d} has ${n} entries, over ${m}: split into subdirectories or whitelist with a Decision`,
     );
   }
 

@@ -39,7 +39,7 @@ rendered_only = Criterion(
     tests=(F + "broken/expected/check.txt::differs from its objects",),
 )
 one_sentence = Criterion(
-    summary="A statement padded past one sentence fails the check, during a migration too, rather than waiting as a warning.",
+    summary="A statement padded past one sentence fails the check, during a migration too.",
     of=all_objects,
     tests=(F + "broken/expected/check.txt::over 240; say less",),
 )
@@ -99,15 +99,15 @@ evidence_covers_its_files = Criterion(
     of=all_objects,
     tests=(
         F
-        + "limits/expected/check.txt::1 file matches **/*.md and no Document or Generated names them",
+        + "limits/expected/check.txt::2 files match **/*.md and no Document or Generated names them, first: docs/bad.md, docs/indebted.md",
     ),
 )
 unregistered_docs_fail = Criterion(
-    summary="Any tracked or unignored Markdown file outside `Generated` fails unless backed by a `Decision` or `Debt` via `Document` or `EveryFileIsDocument.whitelist`.",
+    summary="Any tracked or unignored Markdown file outside `Generated` fails unless a `Decision` backs it through `Document` or `EveryFileIsDocument.whitelist`.",
     of=all_objects,
     tests=(
         F + "broken/expected/check.txt::no Document or Generated names them",
-        F + "broken/expected/check.txt::requires a Decision or Debt in `because`",
+        F + "broken/expected/check.txt::requires a Decision in `because`",
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )

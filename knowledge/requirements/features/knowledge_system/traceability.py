@@ -19,12 +19,21 @@ downward = Criterion(
     of=needs_below,
     tests=(F + "broken/expected/check.txt::from a Feature cannot reach",),
 )
-inferred_warned = Criterion(
-    summary="A requirement an agent inferred is listed in every briefing until the user confirms it.",
+inferred_fails = Criterion(
+    summary="A requirement an agent inferred fails the check until the user confirms it.",
     of=needs_below,
     tests=(
         F + "migrating/expected/check.txt::provisional: inferred by an agent",
-        F + "migrating/cases::briefing",
+        F + "migrating/cases::check 1 check",
+    ),
+)
+qualities_measured = Criterion(
+    summary="A quality with no measurable target fails the check, unless another quality refines it, since its parts carry the targets.",
+    of=needs_below,
+    tests=(
+        F + "migrating/expected/check.txt::has no measurable target",
+        F + "clean/expected/requirements.txt::The shop stays quick and tidy to change",
+        F + "clean/cases::check 0 check",
     ),
 )
 traced = Story(
@@ -34,6 +43,20 @@ traced = Story(
     situation=users.knowledge_change,
     want="Every choice to lead back to a confirmed need, every need delivered and verified, and every code file reached from something declared, the check failing where any of these breaks.",
     so_that="Nothing is built for nobody, no need goes undelivered, and no file is left without an owner, which puts a project out of control.",
+)
+unmet_fails = Criterion(
+    summary="An unmet requirement fails the check, and no record of a debt or of a migration still to do lets it pass.",
+    of=traced,
+    tests=(
+        F + "migrating/expected/check.txt::requires a Decision in `because`",
+        F + "migrating/expected/check.txt::and no claim names them",
+        F + "migrating/expected/check.txt::arc42 chapter 6 has no object",
+        F
+        + "limits/expected/check.txt::whitelist for src/indebted.py must reference a Decision",
+        F
+        + "used/expected/check.txt::whitelist for shop/owed.py must reference a Decision",
+        F + "migrating/cases::check 1 check",
+    ),
 )
 grounded_choices = Criterion(
     summary="A choice whose reasons reach no confirmed feature, story, criterion or quality fails the check.",

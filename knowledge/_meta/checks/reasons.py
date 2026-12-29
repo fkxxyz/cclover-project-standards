@@ -3,7 +3,7 @@
 from ..core.model import REFINE, RESTS_ON, KnowledgeObject, many, resolve
 from ..core.runtime import Project, runner_command
 from ..graph import Graph
-from ..schema.architecture import Debt, Decision, Strategy
+from ..schema.architecture import Decision, Strategy
 from ..schema.documents import Document, Guide, Page, Section
 from ..schema.requirements import (
     Criterion,
@@ -174,9 +174,7 @@ def _needs_reached(graph: Graph, obj) -> set:
 
 
 def shared_reasons(graph: Graph) -> list[tuple[str, str]]:
-    """Hand-written prose is a standing exception: a document fails until a Decision that only it rests on says why.
-    One whose prose is still to leave is
-    warned as such instead."""
+    """Hand-written prose is a standing exception: a document fails until a Decision that only it rests on says why."""
     reasons = {
         o: [resolve(b) for b in many(o.because)]
         for o in graph.objs
@@ -184,8 +182,6 @@ def shared_reasons(graph: Graph) -> list[tuple[str, str]]:
     }
     failed = []
     for doc, given in reasons.items():
-        if doc.unmigrated or any(isinstance(g, Debt) for g in given):
-            continue
         decisions = [g for g in given if isinstance(g, Decision)]
         shared = [
             d

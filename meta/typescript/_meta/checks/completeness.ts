@@ -4,7 +4,7 @@ import { globMatch, isFile, projectFiles, readText } from "../core/files.ts";
 import { KnowledgeObject } from "../core/model.ts";
 import { Graph } from "../graph.ts";
 import { DOCUMENT_GLOB, unguardedDocuments, unguardedPaths, unusedCode } from "../rules/coverage.ts";
-import { BRIEFING_RULE, Document } from "../schema/documents.ts";
+import { BRIEFING_RULE } from "../schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "../schema/governance.ts";
 
 /** What the project as a whole still lacks or exceeds. */
@@ -68,9 +68,6 @@ function emptyChapters(graph: Graph): Array<[string, string]> {
   for (const o of graph.objs) {
     // what the meta-code carries is every project's alike, so it answers no chapter for one of them
     for (const c of o.isCarried() ? [] : (o.constructor as typeof KnowledgeObject).chapter) answered.add(c);
-    if (o instanceof Document) {
-      for (const c of o.unmigrated) answered.add(c);
-    }
   }
   const found: Array<[string, string]> = [];
   for (let n = 1; n <= 12; n++) {

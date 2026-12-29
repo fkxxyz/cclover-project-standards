@@ -45,7 +45,6 @@ from .rules.coverage import (
     EveryTestIsReferenced,
 )
 from .rules.limits import DirectoryFileLimit, FileLineLimit
-from .rules.whitelist import Oversize
 from .schema.architecture import (
     Actor,
     Command,
@@ -133,7 +132,6 @@ __all__ = [
     "Module",
     "Need",
     "Node",
-    "Oversize",
     "Page",
     "Placement",
     "Point",

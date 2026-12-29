@@ -4,12 +4,11 @@ import dataclasses
 from pathlib import Path, PurePosixPath
 
 from ..core.files import glob_match, project_files
-from ..core.model import RESTS_ON, many, resolve, tests_of
+from ..core.model import RESTS_ON, many, tests_of
 from ..core.runtime import ROOT, current_graph, objects
 from ..schema import control
-from ..schema.architecture import Debt
 from ..schema.governance import GovernanceKind, Rule
-from .whitelist import validate_whitelist, whitelist_hit
+from .whitelist import validate_whitelist
 
 DOCUMENT_GLOB = (
     "**/*.md"  # what must be registered even when no rule of the project asks for more
@@ -71,7 +70,7 @@ def unused_code() -> list[str]:
 
 class EveryFileIsUsed(Rule):
     """The exceptions to every code file being reached from an entry, which is checked without this rule: a project
-    declares it to whitelist a file with a `Decision` or `Debt`."""
+    declares it to whitelist a file with a `Decision`."""
 
     own_need = control.nothing_unused
     class_kind = GovernanceKind.WORKFLOW
@@ -81,26 +80,10 @@ class EveryFileIsUsed(Rule):
     def check(self):
         return validate_whitelist(set(current_graph().unused()), self.whitelist)[0]
 
-    def warn(self):
-        debt_items = [
-            p
-            for p in current_graph().unused()
-            if any(
-                whitelist_hit(p, target) and isinstance(resolve(reason), Debt)
-                for target, reason in self.whitelist.items()
-            )
-        ]
-        if not debt_items:
-            return []
-        noun = "file" if len(debt_items) == 1 else "files"
-        return [
-            f"{len(debt_items)} Debt-whitelisted unused {noun}, first: {', '.join(debt_items[:3])}"
-        ]
-
 
 class EveryFileIsDocument(Rule):
     """Every tracked or unignored file matching `glob` is a `Generated` or `Document` object unless whitelisted
-    with a `Decision` or `Debt`."""
+    with a `Decision`."""
 
     own_need = control.knowledge_true
     relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
@@ -122,34 +105,15 @@ class EveryFileIsDocument(Rule):
             )
         return found
 
-    def warn(self):
-        debt_items = [
-            p
-            for p in self._candidates()
-            if any(
-                whitelist_hit(p, target) and isinstance(resolve(reason), Debt)
-                for target, reason in self.whitelist.items()
-            )
-        ]
-        if not debt_items:
-            return []
-        noun = "document" if len(debt_items) == 1 else "documents"
-        return [
-            f"{len(debt_items)} Debt-whitelisted {noun}, first: {', '.join(debt_items[:3])}"
-        ]
-
 
 class EveryTestIsReferenced(Rule):
-    """Every test file matching `glob` (relative to the root, outside `unmigrated` prefixes) is named in `tests` on a
-    verifiable claim object, and every `tests` path matches a declared test rule's `glob`.
+    """Every test file matching `glob` is named in `tests` on a verifiable claim object, and every `tests` path matches a
+    declared test rule's `glob`.
     """
 
     own_need = control.proofs_anchored
     class_kind = GovernanceKind.WORKFLOW
     glob: str
-    unmigrated: (
-        tuple
-    ) = ()  # directory or path prefixes whose unreferenced test files are warned until migrated
 
     def _matches(self) -> set[str]:
         return {p for p in project_files() if glob_match(p, self.glob)}
@@ -166,18 +130,9 @@ class EveryTestIsReferenced(Rule):
             for t in tests_of(o)
         }
 
-    def _under_unmigrated(self, path: str) -> bool:
-        return any(
-            path == p or path.startswith(p.rstrip("/") + "/") for p in self.unmigrated
-        )
-
     def check(self):
         named = self._named()
-        loose = sorted(
-            p
-            for p in self._matches()
-            if p not in named and not self._under_unmigrated(p)
-        )
+        loose = sorted(p for p in self._matches() if p not in named)
         found = (
             [
                 f"{len(loose)} test files match {self.glob} and no claim names them, first: {', '.join(loose[:3])}"
@@ -197,24 +152,10 @@ class EveryTestIsReferenced(Rule):
                         )
         return found
 
-    def warn(self):
-        if not self.unmigrated:
-            return []
-        named = self._named()
-        legacy = [
-            p for p in self._matches() if p not in named and self._under_unmigrated(p)
-        ]
-        if not legacy:
-            return []
-        n = len(legacy)
-        return [
-            f"{n} test file{'s' * (n != 1)} under unmigrated still {'lack' if n != 1 else 'lacks'} a claim"
-        ]
-
 
 class EveryPathHasPart(Rule):
     """The exceptions to every top-level path belonging to a module, which is checked without this rule: a project
-    declares it to exclude paths or to whitelist one with a `Decision` or `Debt`."""
+    declares it to exclude paths or to whitelist one with a `Decision`."""
 
     own_need = control.found_directly
     class_kind = GovernanceKind.LAYOUT
@@ -229,19 +170,3 @@ class EveryPathHasPart(Rule):
             if top not in exempt:
                 found.append(f"no module owns {top}")
         return found
-
-    def warn(self):
-        debt_items = [
-            top
-            for top in unowned(self.exclude)
-            if any(
-                whitelist_hit(top, target) and isinstance(resolve(reason), Debt)
-                for target, reason in self.whitelist.items()
-            )
-        ]
-        if not debt_items:
-            return []
-        noun = "path" if len(debt_items) == 1 else "paths"
-        return [
-            f"{len(debt_items)} Debt-whitelisted unowned {noun}, first: {', '.join(debt_items[:3])}"
-        ]

@@ -9,13 +9,12 @@ from ..core.runtime import ROOT, objects, scanned
 from ..schema import control
 from ..schema.documents import Generated
 from ..schema.governance import GovernanceKind, Rule
-from .whitelist import Oversize, check_limit, check_ratchet, warn_over_limit
+from .whitelist import check_limit, warn_over_limit
 
 
 class FileLineLimit(Rule):
-    """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted: a
-    `Decision` says the size is right, and `Oversize(debt, lines)` carries a wrong size that may only shrink.
-    """
+    """Source files matching `globs` stay within `warn_lines` warned and `max_lines` maximum unless whitelisted with a
+    `Decision` that the size is right."""
 
     own_need = control.bounded
     class_kind = GovernanceKind.WORKFLOW
@@ -46,8 +45,12 @@ class FileLineLimit(Rule):
         return hits
 
     def check(self):
-        return check_ratchet(
-            dict(self._scan()), self.warn_lines, self.max_lines, self.whitelist
+        return check_limit(
+            self._scan(),
+            self.warn_lines,
+            self.max_lines,
+            self.whitelist,
+            lambda t, n, m: f"{t} has {n} lines, over {m}: split it, or whitelist it with a Decision that the size is right",
         )
 
     def warn(self):
@@ -55,10 +58,7 @@ class FileLineLimit(Rule):
             self._scan(),
             self.warn_lines,
             self.max_lines,
-            {
-                t: e.debt if isinstance(e, Oversize) else e
-                for t, e in self.whitelist.items()
-            },
+            self.whitelist,
             "file",
             "files",
             "lines",
@@ -67,7 +67,7 @@ class FileLineLimit(Rule):
 
 class DirectoryFileLimit(Rule):
     """Tracked directories stay within `warn_files` direct entries warned and `max_files` maximum unless whitelisted
-    with a `Decision` or `Debt`."""
+    with a `Decision` that the count is right."""
 
     own_need = control.bounded
     class_kind = GovernanceKind.LAYOUT
@@ -107,10 +107,11 @@ class DirectoryFileLimit(Rule):
     def check(self):
         return check_limit(
             self._scan(),
+            self.warn_files,
             self.max_files,
             self.whitelist,
             lambda d, n, m: (
-                f"{d} has {n} entries, over {m}: split into subdirectories or whitelist with a Decision or Debt"
+                f"{d} has {n} entries, over {m}: split into subdirectories or whitelist with a Decision"
             ),
         )
 

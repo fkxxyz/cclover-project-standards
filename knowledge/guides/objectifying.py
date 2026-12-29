@@ -40,8 +40,8 @@ building = Section(
             "Start minimal.",
             how="Copy the meta-code, create `requirements/`, `architecture/` and `governance/` with goals, constraints, modules, placements, workflow and maintenance standards, and reduce `AGENTS.md` to the briefing command and `BRIEFING_RULE`.",
             more=(
-                "Register legacy prose with `Document(..., because=debt, unmigrated=(...))` so every unmigrated file stays warned under a `Debt` until retired or replaced by objects.",
-                "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` or `Debt`, and a `Document` fails until its `Decision` is its own.",
+                "Objectifying an existing project migrates all its prose in that change, or the user decides how to stage it, since a `Debt` records an accepted cost and exempts nothing and a part-migrated project fails its check.",
+                "Every tracked or unignored Markdown file outside `Generated` fails by default, so a hand-written `Document` or whitelist pattern needs a `Decision` saying why it stays prose, and a `Document` fails until its `Decision` is its own.",
                 "Every code file no entry reaches fails too, so declare in `Module.entries` only what something really loads and delete the rest.",
                 "A top-level path no module owns fails too; add `FileLineLimit` and `DirectoryFileLimit` rules alongside `Placement` objects so layout and sizes cannot drift as sessions add code.",
             ),
@@ -52,7 +52,7 @@ building = Section(
             how="Before generating objects from a body of similar documents, show the user the objects, their attributes and types, and their references with direction that the four questions found.",
             more=(
                 "Then turn the area's documents into objects, cutting what restates the code, and retire the old navigation for that area.",
-                "Each area is usable on its own, and the next is chosen on the user's instruction.",
+                "Each area is complete on its own, while the check fails until the last area is converted, and the next is chosen on the user's instruction.",
             ),
             see=(
                 objects.what_an_object_buys,
@@ -152,7 +152,8 @@ elements = Section(
         ),
         Case(when="Context a reader needs before the rest", do="A plain sentence"),
         Case(
-            when="A known gap, a limitation, or work left for later", do="A debt object"
+            when="A known cost carried until someone acts, a limitation or work left for later",
+            do="A debt object, which records the cost and exempts nothing",
         ),
         Case(when="The meaning of a word", do="A term object"),
         Case(

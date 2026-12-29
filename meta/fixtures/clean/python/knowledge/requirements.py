@@ -2,7 +2,8 @@ from ._meta import Agent, Circumstance, Criterion, Fact, Feature, Problem, Quali
 from .architecture import goals
 
 abandoned = Problem(summary="Shoppers leave when paying takes more than one page")
-fast = Quality(summary="A page answers quickly", kind=QualityKind.PERF, target="95% of pages under 300 ms")
+changeable = Quality(summary="The shop stays quick and tidy to change", kind=QualityKind.MAINT)
+fast = Quality(summary="A page answers quickly", kind=QualityKind.PERF, target="95% of pages under 300 ms", refines=changeable)
 shopper = User(summary="A person buying from a phone")
 assistant = Agent(
     summary="An assistant automating cart checks for the shopper",
@@ -21,6 +22,7 @@ tidy = Quality(
     summary="The history says what each change did",
     kind=QualityKind.MAINT,
     target="Every commit message is one line in English",
+    refines=changeable,
 )
 checkout = Story(
     summary="Pay for the cart in one page",

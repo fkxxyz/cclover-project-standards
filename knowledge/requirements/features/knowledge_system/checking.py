@@ -45,20 +45,20 @@ commands_current = Criterion(
     ),
 )
 extensible_warnings = Story(
-    summary="Custom checks that warn without blocking",
+    summary="Custom checks that warn where no requirement is violated yet",
     of=objects,
     user=users.user,
     situation=users.knowledge_schema,
-    want="Rules and code objects to emit non-blocking warnings in every briefing alongside built-in knowledge gaps.",
-    so_that="Structural and migration pressures stay visible every session without halting unrelated commits.",
+    want="Rules and code objects to emit warnings in every briefing for pressures that violate no requirement yet, such as a soft size threshold.",
+    so_that="A soft limit stays visible every session without failing a change that meets every requirement.",
 )
 custom_warnings = Criterion(
     summary="An object's `warn()` output appears in every briefing's health line without failing `check`, while a raising or hanging `warn()` fails safely.",
     of=extensible_warnings,
     tests=(
         F + "limits/cases::briefing 0",
-        F + "limits/expected/briefing.txt::10 warnings:",
-        F + "limits/expected/briefing.txt::17 failing",
+        F + "limits/expected/briefing.txt::6 warnings:",
+        F + "limits/expected/briefing.txt::19 failing",
         F + "limits/expected/check.txt::warn raised",
     ),
 )

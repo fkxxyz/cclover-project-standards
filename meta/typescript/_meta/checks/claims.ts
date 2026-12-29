@@ -21,8 +21,8 @@ export function requirementProblems(graph: Graph): Array<[string, string]> {
     if (obj instanceof Criterion && !obj.tests.length && !obj.manual) {
       found.push([name, "no test or manual check verifies it: name one"]);
     }
-    if (obj instanceof Criterion && resolve(obj.of) === null && !obj.provisional) {
-      found.push([name, "belongs to no story; only a provisional criterion may wait for one"]);
+    if (obj instanceof Criterion && resolve(obj.of) === null) {
+      found.push([name, "belongs to no story: name the story it observes"]);
     }
     if (obj instanceof Feature && resolve(obj.parent) === null && !obj.serves.length) {
       found.push([name, "is a top-level feature serving no goal"]);

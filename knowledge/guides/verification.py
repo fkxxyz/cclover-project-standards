@@ -39,7 +39,7 @@ coverage = Section(
             "The test suite guards itself structurally: every test is anchored to a verifiable claim, never to a `Module`, and a run where every test was skipped fails.",
             why="Only verifiable claims (`Criterion`, `Quality`, `Constraint`, `Scenario`, `Concept`, `Decision`, `Rule`) state what is being proved, whereas a `Module` is a structural noun that becomes a catch-all drawer.",
             more=(
-                "Declare `EveryTestIsReferenced(glob, unmigrated=...)` so unreferenced test files fail the gate, legacy files warn until migrated, and fake paths outside declared globs fail.",
+                "Declare `EveryTestIsReferenced(glob)` so unreferenced test files fail the gate, and fake paths outside declared globs fail too.",
                 "When a claim is retired, its anchored tests become orphans in the same check so they leave with it.",
             ),
             see=lambda: guides.schema.connected,

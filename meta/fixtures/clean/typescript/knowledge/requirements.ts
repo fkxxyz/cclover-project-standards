@@ -14,10 +14,15 @@ import {
 import * as goals from "./architecture/goals.ts";
 
 export const abandoned = new Problem({ summary: "Shoppers leave when paying takes more than one page" });
+export const changeable = new Quality({
+  summary: "The shop stays quick and tidy to change",
+  kind: QualityKind.MAINT,
+});
 export const fast = new Quality({
   summary: "A page answers quickly",
   kind: QualityKind.PERF,
   target: "95% of pages under 300 ms",
+  refines: changeable,
 });
 export const shopper = new User({ summary: "A person buying from a phone" });
 export const assistant = new Agent({
@@ -45,6 +50,7 @@ export const tidy = new Quality({
   summary: "The history says what each change did",
   kind: QualityKind.MAINT,
   target: "Every commit message is one line in English",
+  refines: changeable,
 });
 export const checkout = new Story({
   summary: "Pay for the cart in one page",

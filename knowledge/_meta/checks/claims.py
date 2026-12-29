@@ -26,13 +26,8 @@ def requirement_problems(graph: Graph) -> list[tuple[str, str]]:
             found.append((name, "has no criterion: say how one observes it is met"))
         if isinstance(obj, Criterion) and not obj.tests and not obj.manual:
             found.append((name, "no test or manual check verifies it: name one"))
-        if isinstance(obj, Criterion) and obj.of is None and not obj.provisional:
-            found.append(
-                (
-                    name,
-                    "belongs to no story; only a provisional criterion may wait for one",
-                )
-            )
+        if isinstance(obj, Criterion) and obj.of is None:
+            found.append((name, "belongs to no story: name the story it observes"))
         if isinstance(obj, Feature) and obj.parent is None and not obj.serves:
             found.append((name, "is a top-level feature serving no goal"))
     return found + topic_problems(graph)

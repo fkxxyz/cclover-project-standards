@@ -58,21 +58,21 @@ plain_overwrite = Decision(
 )
 
 object_warnings = Decision(
-    summary="Objects emit warnings through `warn()`, keeping `check()` for blocking failures and aggregating rule warnings so briefings stay within the node limit.",
+    summary="Objects warn through `warn()` only where no requirement is violated yet, keep `check()` for what fails, and aggregate rule warnings so briefings stay within the node limit.",
     because=(knowledge_system.custom_warnings, knowledge_system.measured),
     options=(
         Rejected(
             "Adding severity levels to `check()` return values",
-            why="Keeping `check()` as a list of failure strings preserves compatibility with existing projects.",
+            why="A failure carrying a severity lets a violated requirement pass as a warning.",
         ),
         Rejected(
-            "Listing every oversized file on its own briefing line",
-            why="Aggregating per rule stops a large legacy tree from blowing the node limit.",
+            "Listing every file over the soft limit on its own briefing line",
+            why="Aggregating per rule stops a large tree from blowing the node limit.",
         ),
     ),
-    why="A warning that blocks the commit stops work a project can carry, while a separate `warn()` keeps `check()` for what blocks.",
+    why="A notice that violates no requirement yet does not stop a commit, while `check()` stays for what fails.",
     text=(
-        "Keeping `check()` as a list of failure strings preserves compatibility with existing projects, while aggregating per rule stops a large legacy tree from blowing the node limit.",
+        "A warning is one briefing line per rule, so a large tree stays inside the node limit, and a soft size threshold or a reason many objects name is what remains to warn about.",
     ),
     tests=(F + "limits/expected/briefing.txt", F + "limits/expected/check.txt"),
 )

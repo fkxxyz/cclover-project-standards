@@ -7,6 +7,7 @@
 - Prices are in one currency
 
 ### Qualities
+- The shop stays quick and tidy to change
 - A page answers quickly
 - The history says what each change did
 

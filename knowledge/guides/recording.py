@@ -122,11 +122,11 @@ placing = Section(
         ),
         Case(
             when="Long-term knowledge with no stated home yet",
-            do="Record it in the closest class marked `provisional`, rather than asking or dropping it (never for Environment facts)",
+            do="Record it in the closest class marked `provisional`, failing until the user confirms it, rather than dropping it (never for Environment facts)",
         ),
         Point(
             "Recording takes one write: the object, whose references the language checks and whose queries reach it by area and class.",
-            why="An existing project keeps its paths and justifies any surviving prose via `Document` or `EveryFileIsDocument.whitelist` referencing a `Decision` or `Debt`.",
+            why="An existing project keeps its paths and justifies any surviving prose via `Document` or `EveryFileIsDocument.whitelist` referencing a `Decision`.",
             see=objects.what_an_object_buys,
         ),
         Point(

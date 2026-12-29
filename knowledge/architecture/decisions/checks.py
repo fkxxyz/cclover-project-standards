@@ -50,10 +50,9 @@ stale_prose_is_caught_lightly = Decision(
 )
 
 lightweight_test_guard = Decision(
-    summary="Orphan and fake test paths are checked by a lightweight rule over declared globs with optional `unmigrated` prefixes, rather than parsing runner configs or scanning the whole tree.",
+    summary="Orphan and fake test paths are checked by a lightweight rule over declared globs, rather than parsing runner configs or scanning the whole tree.",
     because=(
         engineering.orphan_tests_fail,
-        engineering.legacy_tests_warned,
         product.fast_gate,
     ),
     options=(
@@ -70,7 +69,7 @@ lightweight_test_guard = Decision(
 )
 
 reasoned_whitelist = Decision(
-    summary="File and directory limit whitelists accept only `Decision` (silent) or `Debt` (warned) objects over `git ls-files` paths, and fail when stale.",
+    summary="File and directory limit whitelists accept only a `Decision` that the thing is right as it is, over `git ls-files` paths, and fail when stale.",
     because=(
         engineering.reasoned_whitelist,
         governance.reasons,
@@ -82,42 +81,19 @@ reasoned_whitelist = Decision(
             why="A free-text string lets an agent self-exempt with a trivial diff.",
         ),
         Rejected(
+            "Accepting a `Debt` entry, which lets a wrong size pass as a warning while the debt is carried",
+            why="A size no Decision calls right violates the limit, so a debt carrying it must not let it pass.",
+        ),
+        Rejected(
             "Hard-coded directory ignore lists instead of `.gitignore` via `git ls-files`",
             why="A hard-coded ignore list drifts from what Git tracks, so an entry names a path that is not there or misses one that is.",
         ),
     ),
-    why="A free-text string lets an agent self-exempt with a trivial diff, whereas a `Decision` or `Debt` carries checked premises and leaves automatically when the entry is retired.",
+    why="A free-text string lets an agent self-exempt with a trivial diff, whereas a `Decision` carries checked premises and leaves automatically when the entry is retired.",
     text=(
-        "A free-text string lets an agent self-exempt with a trivial diff, whereas a `Decision` or `Debt` carries checked premises and leaves automatically when the whitelist entry is retired.",
+        "A free-text string lets an agent self-exempt with a trivial diff, whereas a `Decision` carries checked premises and leaves automatically when the whitelist entry is retired.",
     ),
     tests=(F + "limits/expected/briefing.txt", F + "limits/expected/check.txt"),
-)
-
-size_ratchet = Decision(
-    summary="In `FileLineLimit` a `Decision` excuses a file bare, while a `Debt` is `Oversize(debt, lines)` and holds it at exactly that count.",
-    because=(engineering.file_lines_ratcheted, reasoned_whitelist),
-    options=(
-        Rejected(
-            "A Debt entry that excuses a file from any limit",
-            why="Without a recorded count one such file went from 630 to 1448 lines in 18 days.",
-        ),
-        Rejected(
-            "A recorded count on every entry, which freezes a file whose size is right",
-            why="A file whose size a Decision says is right should still be allowed to shrink.",
-        ),
-        Rejected(
-            "A second mapping from the same paths to their counts",
-            why="A second mapping repeats the whitelist paths and drifts from them.",
-        ),
-        Rejected(
-            "A recorded count used as a ceiling, leaving a shrunk file room to grow back",
-            why="A file that shrinks would keep the room to grow back to where its Debt once stood.",
-        ),
-    ),
-    why="A Debt says the size is wrong and carried, so its count may only shrink while a Decision excuses a file as it stands.",
-    text=(
-        "A Debt says the size is wrong and carried, and without a count one such file went from 630 to 1448 lines in 18 days.",
-    ),
 )
 
 document_fails_until_its_reason_is_its_own = Decision(
@@ -214,7 +190,7 @@ why_where_it_surprises = Decision(
 )
 
 default_document_guard = Decision(
-    summary="Unowned by default fails: Markdown that no `Generated`, `Document` or `Evidence` names, and a top-level path no module owns, excused only by a `Decision` or `Debt`.",
+    summary="Unowned by default fails: Markdown that no `Generated`, `Document` or `Evidence` names, and a top-level path no module owns, excused only by a `Decision`.",
     because=(
         knowledge_system.unregistered_docs_fail,
         knowledge_system.evidence_covers_its_files,
@@ -238,12 +214,13 @@ default_document_guard = Decision(
     why="Unobjectified prose and unowned paths accumulate silently unless the default is to fail and only a recorded reason excuses a file.",
     text=(
         "Leaving the guard opt-in or letting `Document` and `exclude` skip reasons lets unobjectified prose and unowned paths accumulate silently, and what has no owner is out of control.",
-        "Every surviving hand-written Markdown file requires either a `Decision` proving why it stays a human/external manual or a `Debt` keeping it visible until retired.",
+        "Every surviving hand-written Markdown file requires a `Decision` proving why it stays a human or external-tool manual.",
     ),
     tests=(
         F + "broken/expected/check.txt::no Document or Generated names them",
-        F + "broken/expected/check.txt::requires a Decision or Debt in `because`",
-        F + "limits/expected/check.txt::Debt-whitelisted document",
+        F + "broken/expected/check.txt::requires a Decision in `because`",
+        F
+        + "limits/expected/check.txt::whitelist for docs/indebted.md must reference a Decision",
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )

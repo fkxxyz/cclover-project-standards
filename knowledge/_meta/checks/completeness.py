@@ -9,7 +9,7 @@ from ..rules.coverage import (
     unguarded_paths,
     unused_code,
 )
-from ..schema.documents import BRIEFING_RULE, Document
+from ..schema.documents import BRIEFING_RULE
 from ..schema.governance import GovernanceKind
 
 
@@ -79,11 +79,10 @@ def _reading_rule() -> list[tuple[str, str]]:
 def _empty_chapters(graph: Graph) -> list[tuple[str, str]]:
     # what the meta-code carries is every project's alike, so it answers no chapter for one of them
     answered = {c for o in graph.objs if not o.is_carried() for c in o.chapter}
-    covered = {c for o in graph.objs if isinstance(o, Document) for c in o.unmigrated}
     return [
         ("structure", f"arc42 chapter {n} has no object")
         for n in range(1, 13)
-        if n not in answered and n not in covered
+        if n not in answered
     ]
 
 

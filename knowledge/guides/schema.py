@@ -76,8 +76,8 @@ connected = Section(
             ),
         ),
         Point(
-            "A whole-project invariant is a `Rule` subclass whose `check()` scans what it governs; override `warn()` on a `CodeObject` or `Rule` for non-blocking pressures.",
-            why="Warnings keep structural debt and migration gaps visible in every briefing's health line without halting unrelated commits.",
+            "A whole-project invariant is a `Rule` subclass whose `check()` scans what it governs; override `warn()` on a `CodeObject` or `Rule` only for a notice that violates no requirement yet.",
+            why="A warning keeps a soft limit or a reason many objects name visible in every briefing's health line, while what a requirement forbids fails.",
             more=(
                 "A check or `warn()` that raises or exceeds `check_timeout` reports as a failure in the health line without breaking the briefing.",
             ),
@@ -90,10 +90,10 @@ connected = Section(
                 'A string or shell word in them, or in a reached shell script, that names a project file from its directory or the root is followed too, as is a shell word after `$here/` or `$(dirname "$0")/`.',
                 "Paths written inside the knowledge package are mentions, not uses, so a file its code runs is named in that module's `entries`.",
                 "A workspace package's name and a `#` import are followed through `package.json`, only to files the project has.",
-                "`where` names the entry that reaches a file, and `EveryFileIsUsed.whitelist` carries an exception with a `Decision` or `Debt`.",
+                "`where` names the entry that reaches a file, and `EveryFileIsUsed.whitelist` carries an exception with a `Decision`.",
                 "`EveryFileIsDocument` and `EveryPathHasPart` add reasoned whitelists to the first two, and the latter `exclude` globs.",
                 "A meta-code rule class rests on the `control.*` quality it protects, so declare it with parameters and exceptions only; a project's own `Rule` subclass, of one of them too, needs `because`.",
-                "Use `EveryTestIsReferenced(glob, unmigrated)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
+                "Use `EveryTestIsReferenced(glob)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
                 "Every project must cover all three `GovernanceKind` pillars (`layout`, `workflow`, `knowledge`) via `Placement`, `Standard`, or `Rule`, or `check` fails just like an unanswered arc42 chapter.",
             ),
             see=lambda: guides.verification.coverage,
@@ -103,10 +103,10 @@ connected = Section(
             why="Knowledge-system conventions left undocumented make later sessions edit rendered files by hand or misplace new objects.",
         ),
         Point(
-            "A known gap is a warning, never silence.",
-            why="A silent gap mistakes an unfinished knowledge system for a complete one, while failing the gate teaches projects to hide it.",
+            "A known gap fails the check, never waiting as a warning.",
+            why="A gap that only warns mistakes an unfinished knowledge system for a complete one, and a project part-way migrated is a project whose check fails.",
             more=(
-                "Register pending prose with `Document(..., unmigrated=(...))` naming its arc42 chapters so those chapters pass while the warning stays visible until files leave; `clean` appears only with zero warnings.",
+                "A hand-written file therefore holds a `Decision` saying why it stays prose, and a file no object names fails until it becomes objects or is deleted.",
                 "What no check can see is whether a summary still matches the code.",
             ),
             see=lambda: skill.briefing,
@@ -132,14 +132,14 @@ classes = Section(
         ),
         Point(
             "Class flags set lifecycle and visibility: `chapter` binds an arc42 chapter, `collect` fails unreferenced objects, `acyclic` forbids cycles, `full` prints every instance in the briefing, and `anywhere` allows module-less objects.",
-            why="An arc42 chapter with no object fails unless an unmigrated `Document` covers it, and `anywhere` is reserved for system-wide objects or self-checked pointers.",
+            why="An arc42 chapter with no object fails, and `anywhere` is reserved for system-wide objects or self-checked pointers.",
             see=(lambda: guides.objects.lifecycles, lambda: guides.objects.layers),
         ),
         Point(
             "`reasoned` names the field requiring an object reference, and on a `grounded` class that field must lead to a confirmed feature, story, criterion or quality.",
             why="A goal, fact or unconfirmed requirement grounds nothing, so a choice nobody needs fails instead of passing on whatever object it names.",
             more=(
-                "An inferred requirement is `provisional`, warned and grounding nothing until the user confirms it, and a product need that no requirement states is asked for, never invented.",
+                "An inferred requirement is `provisional`, failing the check and grounding nothing until the user confirms it, and a product need that no requirement states is asked for, never invented.",
             ),
         ),
         Point(

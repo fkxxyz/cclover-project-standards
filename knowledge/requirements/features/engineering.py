@@ -66,7 +66,7 @@ bounded_structure = Story(
     of=coding,
     user=users.user,
     situation=users.code_change,
-    want="Oversized source files and flat directories with too many entries warned and gated automatically unless whitelisted with a recorded reason.",
+    want="Oversized source files and flat directories with too many entries warned and gated automatically unless a recorded Decision says the size is right.",
     so_that="Agents split modules and directories instead of endlessly appending lines or piling files flat.",
 )
 file_lines_guarded = Criterion(
@@ -75,17 +75,6 @@ file_lines_guarded = Criterion(
     tests=(
         F + "limits/expected/check.txt::over 500 lines",
         F + "limits/expected/check.txt::over 800: split it",
-    ),
-)
-file_lines_ratcheted = Criterion(
-    summary="A long file carried as `Debt` fails `check` when it differs from its recorded line count, is within the limit, or records none.",
-    of=bounded_structure,
-    tests=(
-        F + "limits/expected/check.txt::do not raise the number",
-        F + "limits/expected/check.txt::so it cannot grow back",
-        F + "limits/expected/check.txt::remove its whitelist entry",
-        F + "limits/expected/check.txt::must record the lines its Debt carries",
-        F + "limits/expected/show.txt::850 lines, limits.split_indebted",
     ),
 )
 directory_entries_guarded = Criterion(
@@ -97,12 +86,13 @@ directory_entries_guarded = Criterion(
     ),
 )
 reasoned_whitelist = Criterion(
-    summary="A whitelist entry requires a `Decision` or `Debt`, fails when stale or untyped, and keeps `Debt` entries visible as warnings.",
+    summary="A whitelist entry requires a `Decision` that the thing is right as it is, and fails when stale or unreasoned.",
     of=bounded_structure,
     tests=(
-        F + "limits/expected/check.txt::Debt-whitelisted",
-        F + "limits/expected/check.txt::must reference a Decision or Debt",
-        F + "limits/expected/check.txt::is stale",
+        F
+        + "limits/expected/check.txt::whitelist for src/indebted.py must reference a Decision",
+        F + "limits/expected/check.txt::whitelist for src/small.py is stale",
+        F + "limits/expected/show.txt::src/decided.py: limits.decided_long",
     ),
 )
 
@@ -148,11 +138,6 @@ orphan_tests_fail = Criterion(
         F + "broken/expected/check.txt::and no claim names them",
         F + "broken/expected/check.txt::does not match any EveryTestIsReferenced glob",
     ),
-)
-legacy_tests_warned = Criterion(
-    summary="Unreferenced test files under an unmigrated prefix are listed as warnings in every briefing until migrated, without failing the check.",
-    of=anchored_tests,
-    tests=(F + "migrating/expected/check.txt::under unmigrated still lacks a claim",),
 )
 three_layers_covered = Criterion(
     summary="Knowledge checks run in the lightweight gate, product proofs bind to criteria or invariants rather than line coverage, and the test harness guards itself against orphans and all-skip passes.",

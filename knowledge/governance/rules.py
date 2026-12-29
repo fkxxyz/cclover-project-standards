@@ -162,15 +162,15 @@ every_test_is_referenced = EveryFixtureCaseIsReferenced(
     why="A fixture case that no criterion names is a test with no claim behind it, so it leaves as the suite is tidied.",
 )
 file_lines = FileLineLimit(
-    summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless whitelisted with a reason.",
+    summary="Hand-maintained Python and TypeScript files and meta scripts outside fixtures stay within 500 lines warned and 800 lines maximum unless a `Decision` says the size is right.",
     globs=("**/*.py", "**/*.ts", "meta/test", "meta/update"),
     exclude=("knowledge/_meta/**", "meta/fixtures/**"),
 )
 directory_entries = DirectoryFileLimit(
-    summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless whitelisted with a reason.",
+    summary="Tracked directories outside fixtures stay within 12 direct entries warned and 20 maximum unless a `Decision` says the count is right.",
     exclude=("meta/fixtures/**",),
 )
 every_doc = EveryFileIsDocument(
-    summary="Every tracked or unignored Markdown file outside `Generated` is covered by a `Decision`- or `Debt`-backed `Document` or whitelist entry.",
+    summary="Every tracked or unignored Markdown file outside `Generated` is covered by a `Decision`-backed `Document` or whitelist entry.",
     whitelist={"meta/fixtures/**": decisions.fixtures_define},
 )

@@ -128,7 +128,7 @@ written = Criterion(
     manual="Check that acting sessions save rules before edits and account for scripts or methods with the change, read-only investigations propose them, and pure discussion omits them without prompting.",
 )
 no_home = Criterion(
-    summary="Long-term knowledge with no stated home is recorded in the closest class, marked provisional, not asked about.",
+    summary="Long-term knowledge with no stated home is recorded in the closest class, marked provisional so the check fails until the user confirms it, not asked about.",
     of=capture,
     manual="Read where a session put knowledge no document placed.",
 )

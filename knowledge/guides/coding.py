@@ -47,7 +47,7 @@ reassess = Section(
             more=(
                 "Read the existing system to learn what is true, not what is right, and delete or replace what is unreasonable, bloated or unnecessary.",
                 "Before deleting or merging anything, find why it was added and whether that reason still holds, in the knowledge and the code, and remove it only when it does not; what looks unused to you is often unread.",
-                "Keep compatibility only for a named consumer that exists and cannot be changed in the same change.",
+                "Keep compatibility only when the user decides it, for a named consumer that exists and cannot be changed in the same change.",
                 "The area is whatever the task's essence reaches, not the lines you expect to edit.",
                 "A change that leaves its area as wrong as it found it, or wrong in one more place, is not finished, though the repair stays within the mechanism the work revealed and beyond your task waits for the user.",
                 "A design judgment names its mechanism, not a taste, so never rewrite what you have not understood, and never change user-visible behaviour, stored data or money silently.",
@@ -140,7 +140,19 @@ implement = Section(
 design_rules = Section(
     of=coding,
     summary="Design rules",
-    items=("The design and the code satisfy these rules.",),
+    items=(
+        "The design and the code satisfy these rules.",
+        Point(
+            "Code accepts only the target form: data a requirement says exists is never optional, defaulted or shown as a placeholder, and its absence fails by name.",
+            why="Whatever runs with the gap in it removes every reason to close the gap.",
+            more=(
+                "A value is empty only where its concept does not apply, never because it is not filled in yet.",
+                "A changed requirement and the migration of the data it binds are one change, and what cannot be migrated goes to the user before the commit.",
+                "A check fails on everything its requirement binds, old as well as new, and warns only of what breaks none yet, such as a file nearing its limit.",
+                "A transition, an exemption or a tolerated old form is a trade-off the user decides, never one the agent adds.",
+            ),
+        ),
+    ),
 )
 
 bound_additions = Section(
@@ -222,7 +234,7 @@ keep_local = Section(
             "For hand-maintained files: under 300 lines needs no check, 300 to 500 observe, over 500 check cohesion, over 800 split unless cohesion clearly justifies size, and over 1,000 review first.",
             why="A cohesive long file can be cheaper than fragmented indirection.",
             more=(
-                "Enforce the limits with `FileLineLimit`: whitelist a size that is right with a `Decision`, and carry a wrong one as `Oversize(debt, lines)`, which may only shrink.",
+                "Enforce the limits with `FileLineLimit`: whitelist a size that is right with a `Decision`, and split a file over the maximum.",
             ),
         ),
         Point(
