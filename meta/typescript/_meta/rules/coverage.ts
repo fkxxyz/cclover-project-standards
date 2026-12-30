@@ -3,15 +3,18 @@
 import { field, fieldFactory } from "../core/fields.ts";
 import { globMatch, isFile, normRel, projectFiles } from "../core/files.ts";
 import { RESTS_ON, many, objects, registerClass, testsOf, type OneOrMany } from "../core/model.ts";
-import { currentGraph } from "../core/runtime.ts";
+import { currentGraph, scanned } from "../core/runtime.ts";
 import { cmpStr } from "../core/text.ts";
 import { validateWhitelist } from "./whitelist.ts";
-import { type ReasonItem } from "../schema/architecture.ts";
+import { Module, above, type ReasonItem } from "../schema/architecture.ts";
+import { Generated, sectionsOf } from "../schema/documents.ts";
 import { GovernanceKind, Rule } from "../schema/governance.ts";
 import * as control from "../schema/control.ts";
 
 /** What must be registered even when no rule of the project asks for more. */
 export const DOCUMENT_GLOB = "**/*.md";
+/** Recursive non-generated files above which a module needs guide sections. */
+export const DEFAULT_GUIDE_FILES = 20;
 
 /** The project files matching a glob that no object accounts for. */
 export function unregistered(globs: readonly string[]): string[] {
@@ -153,6 +156,80 @@ export class EveryTestIsReferenced extends Rule.with(
   }
 }
 registerClass(EveryTestIsReferenced);
+
+/** Count of non-generated tracked files owned by each module or any descendant below it. */
+export function recursiveFileCounts(exclude: readonly string[] = []): Map<Module, number> {
+  return scanned(`module_files:${exclude.join(",")}`, () => {
+    const graph = currentGraph();
+    const generated = new Set(
+      objects()
+        .filter((o): o is Generated => o instanceof Generated)
+        .map((o) => normRel(o.path)),
+    );
+    const totals = new Map<Module, number>();
+    for (const path of projectFiles()) {
+      if (generated.has(path) || exclude.some((pat) => globMatch(path, pat))) continue;
+      const owner = graph.owner(path);
+      if (owner === null) continue;
+      totals.set(owner, (totals.get(owner) ?? 0) + 1);
+      for (const whole of above(owner)) {
+        totals.set(whole, (totals.get(whole) ?? 0) + 1);
+      }
+    }
+    return totals;
+  });
+}
+
+/** Large modules without guide sections in a project that declares no `EveryLargeModuleHasGuide`. */
+export function unguardedLargeModules(): Array<[string, string]> {
+  if (objects().some((o) => o instanceof EveryLargeModuleHasGuide)) return [];
+  const graph = currentGraph();
+  const counts = recursiveFileCounts();
+  return graph.modules
+    .filter((m) => (counts.get(m) ?? 0) > DEFAULT_GUIDE_FILES && sectionsOf(m).length === 0)
+    .map((m): [string, string] => [
+      graph.nameOf.get(m)!,
+      `has ${counts.get(m)} files, over ${DEFAULT_GUIDE_FILES}, and no guide sections: add Section(of=...) citing code with Source, or whitelist it in EveryLargeModuleHasGuide with a Decision`,
+    ]);
+}
+
+/** Every module with more than `max_files` recursive non-generated files carries guide sections citing its code unless
+ * whitelisted with a `Decision`. */
+export class EveryLargeModuleHasGuide extends Rule.with(
+  {
+    max_files: field<number>(DEFAULT_GUIDE_FILES),
+    exclude: field<readonly string[]>([]),
+    whitelist: fieldFactory<Record<string, ReasonItem>>(() => ({})),
+  },
+  {
+    relations: { whitelist: RESTS_ON },
+  },
+) {
+  static own_need = control.found_directly;
+  static override class_kind: GovernanceKind | null = GovernanceKind.KNOWLEDGE;
+
+  override check(): string[] {
+    const graph = currentGraph();
+    const counts = recursiveFileCounts(this.exclude);
+    const active = new Map<string, number>();
+    for (const m of graph.modules) {
+      const n = counts.get(m) ?? 0;
+      if (n > this.max_files && sectionsOf(m).length === 0) {
+        active.set(graph.nameOf.get(m)!, n);
+      }
+    }
+    const [found, exempt] = validateWhitelist(new Set(active.keys()), this.whitelist);
+    for (const name of [...active.keys()].sort(cmpStr)) {
+      if (!exempt.has(name)) {
+        found.push(
+          `${name} has ${active.get(name)} files, over ${this.max_files}, and no guide sections: add Section(of=...) citing code with Source, or whitelist it with a Decision`,
+        );
+      }
+    }
+    return found;
+  }
+}
+registerClass(EveryLargeModuleHasGuide);
 
 /** The exceptions to every top-level path belonging to a module, which is checked without this rule: a project declares it
  * to exclude paths or to whitelist one with a `Decision`. */

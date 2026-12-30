@@ -92,6 +92,7 @@ connected = Section(
                 "A workspace package's name and a `#` import are followed through `package.json`, only to files the project has.",
                 "`where` names the entry that reaches a file, and `EveryFileIsUsed.whitelist` carries an exception with a `Decision`.",
                 "`EveryFileIsDocument` and `EveryPathHasPart` add reasoned whitelists to the first two, and the latter `exclude` globs.",
+                "Every module over 20 recursive non-generated files fails without guide sections citing its code with `Source` unless whitelisted in `EveryLargeModuleHasGuide` with a `Decision`.",
                 "A meta-code rule class rests on the `control.*` quality it protects, so declare it with parameters and exceptions only; a project's own `Rule` subclass, of one of them too, needs `because`.",
                 "Use `EveryTestIsReferenced(glob)` for tests, and `FileLineLimit` / `DirectoryFileLimit` for size bounds.",
                 "Every project must cover all three `GovernanceKind` pillars (`layout`, `workflow`, `knowledge`) via `Placement`, `Standard`, or `Rule`, or `check` fails just like an unanswered arc42 chapter.",
@@ -187,7 +188,7 @@ rendering = Section(
         ),
         Point(
             "A `Guide` is agent-only (`guide <name>`), while a `Page` (`Generated`) renders a tracked file for a framework or person and fails `check` if missing or stale.",
-            why="Both compose `Section` objects whose `of` is the guide, page, or parent section and whose summary is the heading; edit objects and run `render`.",
+            why="Both compose `Section` objects whose `of` is the guide, page, module, or parent section and whose summary is the heading; edit objects and run `render`.",
             see=lambda: guides.objectifying.files,
         ),
         Point(
@@ -198,11 +199,11 @@ rendering = Section(
             "Sections render in creation order, and consecutive items of one kind form a single block.",
             more=(
                 "Sentences form a paragraph, points and questions a list, steps a numbered list, and principles a bold claim with numbered premises and `so`.",
-                "`Command` objects form a bash block, `Code` a fenced block in its language, `Case`/`Rejected`/`Measure` tables, and guides or documents a situation routing table.",
+                "`Command` objects form a bash block, `Code` a fenced block in its language, `Source` a code-index table, `Case`/`Rejected`/`Measure` tables, and guides or documents a situation routing table.",
             ),
         ),
         Point(
-            "`see` renders parenthetical citations (`guide <name>` and heading, page path and heading, or document path), and `Anchor` checks that a cited heading or bold opening still exists in a hand-written file.",
+            "`see` renders parenthetical citations (`guide <name>`, `area <module> guide`, page or document path, or verified `Source`), and `Anchor` checks cited headings in hand-written files.",
         ),
         Point(
             "Name a section and write its opening condition, or a Situation, for an agent that has not read the content: what it holds in words it knows, and when in facts it can see.",

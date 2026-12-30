@@ -1,0 +1,5 @@
+# Guide: modules.shop
+
+## Editing pitfalls
+
+- **Keep helpers pure.** Entry replays checkout during retries. (`src/shop/entry.py` (`checkout`))

@@ -1,0 +1,17 @@
+# Guide: modules.shop
+
+Checkout implementation and helpers
+
+## How checkout runs
+
+1. **Build cart and validate totals.** Entry constructs the cart before running helpers. (`src/shop/entry.py` (`Cart`))
+
+| Code | Role |
+| --- | --- |
+| `src/shop/entry.py` (`checkout`) | Checkout entry point |
+| `src/shop/helpers/` | Pure helper modules for checkout |
+
+- Editing pitfalls: open when you change checkout helpers or totals; `python -m knowledge area modules.shop guide.2`
+
+## Scenarios (1), open each with `python -m knowledge show <name>`
+- modules.checkout_flow: Shopper checks out a cart

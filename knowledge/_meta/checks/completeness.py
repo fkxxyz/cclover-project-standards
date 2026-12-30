@@ -6,10 +6,11 @@ from ..graph import Graph
 from ..rules.coverage import (
     DOCUMENT_GLOB,
     unguarded_documents,
+    unguarded_large_modules,
     unguarded_paths,
     unused_code,
 )
-from ..schema.documents import BRIEFING_RULE
+from ..schema.documents import BRIEFING_RULE, module_sources, sections_of
 from ..schema.governance import GovernanceKind
 
 
@@ -21,6 +22,8 @@ def completeness(graph: Graph) -> list[tuple[str, str]]:
         + _reading_rule()
         + _empty_entries(graph)
         + _unused_code()
+        + _large_modules()
+        + _empty_module_guides(graph)
         + _empty_chapters(graph)
         + _empty_pillars(graph)
     )
@@ -59,6 +62,21 @@ def _unused_code() -> list[tuple[str, str]]:
             "nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`",
         )
         for path in unused_code()
+    ]
+
+
+def _large_modules() -> list[tuple[str, str]]:
+    return unguarded_large_modules()
+
+
+def _empty_module_guides(graph: Graph) -> list[tuple[str, str]]:
+    return [
+        (
+            graph.name_of[m],
+            "module guide cites no code: add a `Source` pointing to a file or directory this module owns",
+        )
+        for m in graph.modules
+        if sections_of(m) and not module_sources(m)
     ]
 
 

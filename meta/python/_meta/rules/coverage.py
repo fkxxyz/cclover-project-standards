@@ -5,13 +5,18 @@ from pathlib import Path, PurePosixPath
 
 from ..core.files import glob_match, project_files
 from ..core.model import RESTS_ON, many, tests_of
-from ..core.runtime import ROOT, current_graph, objects
+from ..core.runtime import ROOT, current_graph, objects, scanned
 from ..schema import control
+from ..schema.architecture import above
+from ..schema.documents import Generated, sections_of
 from ..schema.governance import GovernanceKind, Rule
 from .whitelist import validate_whitelist
 
 DOCUMENT_GLOB = (
     "**/*.md"  # what must be registered even when no rule of the project asks for more
+)
+DEFAULT_GUIDE_FILES = (
+    20  # recursive non-generated files above which a module needs guide sections
 )
 
 
@@ -150,6 +155,73 @@ class EveryTestIsReferenced(Rule):
                         found.append(
                             f"test {t} does not match any EveryTestIsReferenced glob"
                         )
+        return found
+
+
+def recursive_file_counts(exclude: tuple = ()) -> dict:
+    """Count of non-generated tracked files owned by each module or any descendant below it."""
+
+    def count():
+        graph = current_graph()
+        generated = {
+            Path(o.path).as_posix() for o in objects() if isinstance(o, Generated)
+        }
+        totals: dict = {}
+        for path in project_files():
+            if path in generated or any(glob_match(path, pat) for pat in exclude):
+                continue
+            owner = graph.owner(path)
+            if owner is None:
+                continue
+            totals[owner] = totals.get(owner, 0) + 1
+            for whole in above(owner):
+                totals[whole] = totals.get(whole, 0) + 1
+        return totals
+
+    return scanned(("module_files", exclude), count)
+
+
+def unguarded_large_modules() -> list[tuple[str, str]]:
+    """Large modules without guide sections in a project that declares no `EveryLargeModuleHasGuide`."""
+    if any(isinstance(o, EveryLargeModuleHasGuide) for o in objects()):
+        return []
+    graph = current_graph()
+    counts = recursive_file_counts()
+    return [
+        (
+            graph.name_of[m],
+            f"has {counts[m]} files, over {DEFAULT_GUIDE_FILES}, and no guide sections: add Section(of=...) citing code with Source, or whitelist it in EveryLargeModuleHasGuide with a Decision",
+        )
+        for m in graph.modules
+        if counts.get(m, 0) > DEFAULT_GUIDE_FILES and not sections_of(m)
+    ]
+
+
+class EveryLargeModuleHasGuide(Rule):
+    """Every module with more than `max_files` recursive non-generated files carries guide sections citing its code
+    unless whitelisted with a `Decision`."""
+
+    own_need = control.found_directly
+    class_kind = GovernanceKind.KNOWLEDGE
+    relations = {"because": RESTS_ON, "whitelist": RESTS_ON}
+    max_files: int = DEFAULT_GUIDE_FILES
+    exclude: tuple = ()
+    whitelist: dict = dataclasses.field(default_factory=dict)
+
+    def check(self):
+        graph = current_graph()
+        counts = recursive_file_counts(self.exclude)
+        active = {
+            graph.name_of[m]: counts[m]
+            for m in graph.modules
+            if counts.get(m, 0) > self.max_files and not sections_of(m)
+        }
+        found, exempt = validate_whitelist(set(active), self.whitelist)
+        for name in sorted(active):
+            if name not in exempt:
+                found.append(
+                    f"{name} has {active[name]} files, over {self.max_files}, and no guide sections: add Section(of=...) citing code with Source, or whitelist it with a Decision"
+                )
         return found
 
 

@@ -1,10 +1,14 @@
 """The statements an object is written in, each rendering its own run in a guide and showing itself."""
 
 import dataclasses
+from pathlib import Path
+import re
 from typing import ClassVar
 
 from .element import Element, cite_all, more_lines, reason_label
+from .files import project_files, read_source
 from .model import RESTS_ON, TRACE, KnowledgeObject, say
+from .runtime import ROOT
 
 # A reason (a principle's premise, a point's why, a step's how, a guide's why) may be an object instead of a sentence,
 # printed as its summary. `see` holds what the element cites: an object, a tuple of them, or `lambda: module.name` for
@@ -201,3 +205,61 @@ class Code(Element):
         for n, code in enumerate(run):
             out += ([""] if n else []) + [f"```{code.language}", *code.lines, "```"]
         return out
+
+
+@dataclasses.dataclass(frozen=True)
+class Source(Element):
+    """A verified reference to a project file (optionally naming a symbol inside it) or a non-empty directory."""
+
+    relations: ClassVar[dict] = {"see": TRACE}
+    path: str
+    role: str = ""
+    symbol: str = ""
+    see: object = None
+
+    def norm_path(self) -> str:
+        return self.path.strip().removeprefix("./").rstrip("/")
+
+    def label(self) -> str:
+        return f"`{self.path}` (`{self.symbol}`)" if self.symbol else f"`{self.path}`"
+
+    def cite(self, whole) -> str:
+        return self.label()
+
+    def shown(self, names):
+        head = f"{self.path} ({self.symbol})" if self.symbol else self.path
+        return f"{head}: {self.role}" if self.role else head
+
+    def problems(self, field: str, inline: bool = False) -> list[str]:
+        norm = self.norm_path()
+        if not norm:
+            return [f"{field}: path must not be empty"]
+        parts = Path(norm).parts
+        if Path(norm).is_absolute() or ".." in parts:
+            return [f"{field}: path escapes project root: {self.path}"]
+        target = ROOT / norm
+        if not target.exists():
+            return [f"{field}: path does not exist: {self.path}"]
+        found = []
+        if not inline and not self.role.strip():
+            found.append(
+                f"{field}: Source in a section needs `role` saying what it holds"
+            )
+        if target.is_dir():
+            if not any(p.startswith(norm + "/") for p in project_files()):
+                found.append(f"{field}: directory has no tracked files: {self.path}")
+            if self.symbol.strip():
+                found.append(
+                    f"{field}: symbol `{self.symbol}` cannot be checked on directory `{self.path}`"
+                )
+        elif target.is_file() and self.symbol.strip():
+            text = read_source(norm)
+            if not re.search(rf"(?<![\w$]){re.escape(self.symbol)}(?![\w$])", text):
+                found.append(f"{field}: `{self.symbol}` is not found in `{self.path}`")
+        return found
+
+    @classmethod
+    def render_run(cls, run, whole):
+        return ["| Code | Role |", "| --- | --- |"] + [
+            f"| {s.label()} | {s.role}{cite_all(s.see, whole)} |" for s in run
+        ]

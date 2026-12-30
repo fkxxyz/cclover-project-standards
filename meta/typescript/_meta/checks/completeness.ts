@@ -3,8 +3,14 @@
 import { globMatch, isFile, projectFiles, readText } from "../core/files.ts";
 import { KnowledgeObject } from "../core/model.ts";
 import { Graph } from "../graph.ts";
-import { DOCUMENT_GLOB, unguardedDocuments, unguardedPaths, unusedCode } from "../rules/coverage.ts";
-import { BRIEFING_RULE } from "../schema/documents.ts";
+import {
+  DOCUMENT_GLOB,
+  unguardedDocuments,
+  unguardedLargeModules,
+  unguardedPaths,
+  unusedCode,
+} from "../rules/coverage.ts";
+import { BRIEFING_RULE, moduleSources, sectionsOf } from "../schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "../schema/governance.ts";
 
 /** What the project as a whole still lacks or exceeds. */
@@ -15,6 +21,8 @@ export function completeness(graph: Graph): Array<[string, string]> {
     ...readingRule(),
     ...emptyEntries(graph),
     ...unusedFiles(),
+    ...largeModules(),
+    ...emptyModuleGuides(graph),
     ...emptyChapters(graph),
     ...emptyPillars(graph),
   ];
@@ -49,6 +57,19 @@ function unusedFiles(): Array<[string, string]> {
     path,
     "nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`",
   ]);
+}
+
+function largeModules(): Array<[string, string]> {
+  return unguardedLargeModules();
+}
+
+function emptyModuleGuides(graph: Graph): Array<[string, string]> {
+  return graph.modules
+    .filter((m) => sectionsOf(m).length > 0 && moduleSources(m).length === 0)
+    .map((m): [string, string] => [
+      graph.nameOf.get(m)!,
+      "module guide cites no code: add a `Source` pointing to a file or directory this module owns",
+    ]);
 }
 
 function readingRule(): Array<[string, string]> {

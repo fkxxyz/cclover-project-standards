@@ -8,7 +8,14 @@ from ..core.runtime import NODE_LIMIT, Project, runner_command
 from ..graph import Graph
 from ..core.element import Element
 from ..schema.architecture import Topic
-from ..schema.documents import Guide, compose, guide_name, section_numbers, unprintable
+from ..schema.documents import (
+    Guide,
+    compose,
+    guide_name,
+    section_numbers,
+    sections_of,
+    unprintable,
+)
 from ..schema.governance import GovernanceKind
 from ..schema.requirements import Feature, Situation, Story
 from ..views import areas, queries
@@ -37,6 +44,15 @@ def _module_nodes(graph: Graph):
         name = graph.name_of[area]
         node = areas.node_of(graph, area)
         yield "module", f"{cmd} area {name}", "\n".join(node.lines())
+        if sections_of(area) and not unprintable(area):
+            yield "module", f"{cmd} area {name} guide", "\n".join(
+                areas.module_guide_lines(graph, area)
+            )
+            for section, number in section_numbers(area).items():
+                if section.opens:
+                    yield "module", f"{cmd} area {name} guide.{number}", "\n".join(
+                        areas.module_guide_lines(graph, area, number)
+                    )
         for number in node.numbers():
             yield "module", f"{cmd} area {name} {number}", "\n".join(
                 areas.child_lines(node, number)

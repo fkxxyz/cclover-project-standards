@@ -1,6 +1,6 @@
 from .._meta import Guide, Point, Section, Step
 from .. import guides, skill
-from ..requirements.features import engineering
+from ..requirements.features import engineering, knowledge_system
 from ..requirements import product, users
 
 coding = Guide(
@@ -11,7 +11,11 @@ coding = Guide(
         product.rot,
         "Code is the last step of a change, not the first: each rule here stops a project from quietly becoming unmaintainable at a cost borne by users and later sessions.",
     ),
-    serves=(engineering.complexity, engineering.users_first),
+    serves=(
+        engineering.complexity,
+        engineering.users_first,
+        knowledge_system.module_guides,
+    ),
 )
 
 design_before_code = Section(
@@ -26,7 +30,7 @@ design_before_code = Section(
                 "If the requested change is a symptom-level request rather than the right way to meet the need, propose the better way before implementing.",
                 "When the task conflicts with an existing requirement or constraint, or missing motivation would change the design, stop before editing and put the conflict or likely motives with concrete options to the user.",
                 "Infer only a reason, never who uses a change or what for: proceed on one you can infer safely without conflict, mark it `provisional=True`, which fails the check until the user confirms it, and invent none.",
-                "Find who uses what you will change and what they want done (`where <path>`, `requirements`), because a design without them delivers the function asked for and misses what its user needs around it.",
+                "Read the module view (`area <module>`, `area <module> guide`), `where <path>` and `requirements` before searching code, and update the guide when its flow, map or pitfalls change.",
                 "Read every topic the change touches with `requirements <topic>`, open each requirement down to its criteria, and state how each is still met, because a line in a list does not say what it asks and one left unopened breaks unseen.",
                 "When the change alters what someone sees or does and no story records it, your next message asks the user to confirm who uses it, what each wants done and how to tell it worked, before any design question.",
                 "Follow each story past the function asked for, to what its user does next, how it fails and how they learn of it, and propose the missing pieces yourself so the user does not have to find them.",

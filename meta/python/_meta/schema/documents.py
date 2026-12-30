@@ -5,8 +5,9 @@ import re
 from abc import abstractmethod
 from pathlib import Path
 
-from ..core.element import item_problems, run_kind, unsayable
-from ..core.files import missing_path
+from ..core.element import item_problems, item_value_problems, run_kind, unsayable
+from ..core.elements import Source
+from ..core.files import missing_path, project_files
 from ..core.model import (
     APPLIES_TO,
     COMPOSITION,
@@ -19,7 +20,7 @@ from ..core.model import (
     say,
 )
 from ..core.runtime import ROOT, current_graph, objects, runner_command, scanned
-from .architecture import Decision
+from .architecture import Decision, Module
 from .governance import Placement, Rule, Standard
 from .requirements import Agent, Situation, User
 
@@ -192,7 +193,7 @@ class Section(KnowledgeObject):
         "of": COMPOSITION,
         "items": TRACE,
     }  # an element among the items refers by its own fields' relations
-    of: "Guide | Page | Section"
+    of: "Guide | Page | Module | Section"
     items: (
         tuple
     ) = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
@@ -203,8 +204,10 @@ class Section(KnowledgeObject):
     def said(self):
         return (("opens", self.opens),) if self.opens else ()
 
-    def whole(self) -> "Guide | Page":
-        return self.of if isinstance(self.of, (Guide, Page)) else self.of.whole()
+    def whole(self) -> "Guide | Page | Module":
+        return (
+            self.of if isinstance(self.of, (Guide, Page, Module)) else self.of.whole()
+        )
 
     def lines(self, whole, level: int, numbers: dict | None = None) -> list[str]:
         for i, item in enumerate(self.items):
@@ -223,19 +226,51 @@ class Section(KnowledgeObject):
 
     def opening(self, whole, numbers: dict) -> str:
         """The one line a reader meets for a section it opens on a condition."""
+        if isinstance(whole, Module):
+            return f"- {self.summary}: open when {self.opens}; `{runner_command()} area {current_graph().name_of[whole]} guide.{numbers[self]}`"
         return f"- {self.summary}: open when {self.opens}; `guide {guide_name(whole)}.{numbers[self]}`"
 
-    def check(self):
+    def render_problems(self) -> list[str]:
         return [
             p
             for i, item in enumerate(self.items)
             for p in item_problems(f"items[{i}]", item)
         ]
 
+    def check(self):
+        found = self.render_problems()
+        for i, item in enumerate(self.items):
+            found += item_value_problems(f"items[{i}]", item)
+        home = self.whole()
+        if isinstance(home, Module):
+            graph = current_graph()
+            inside = graph.within(home)
+            for field, src in section_sources(self):
+                norm = src.norm_path()
+                target = ROOT / norm
+                if not norm or not target.exists():
+                    continue
+                if target.is_file():
+                    if graph.owner(norm) not in inside:
+                        found.append(
+                            f"{field}: `{src.path}` does not belong to {graph.name_of[home]}"
+                        )
+                elif target.is_dir():
+                    dir_files = [p for p in project_files() if p.startswith(norm + "/")]
+                    if dir_files and not all(
+                        graph.owner(p) in inside for p in dir_files
+                    ):
+                        found.append(
+                            f"{field}: `{src.path}` does not belong to {graph.name_of[home]}"
+                        )
+        return found
+
     def cite(self, whole):
         home = self.whole()
         if home is whole:
             return f'"{self.summary}"'
+        if isinstance(home, Module):
+            return f'`area {current_graph().name_of[home]} guide`, "{self.summary}"'
         return f'{home.cite(whole)}, "{self.summary}"'
 
 
@@ -276,9 +311,103 @@ def section_numbers(whole) -> dict:
     return {section: i for i, section in enumerate(order, 1)}
 
 
-def _numbered(whole) -> list:
+def numbered_sections(whole) -> list:
     numbers = section_numbers(whole)
     return sorted(numbers, key=numbers.__getitem__)
+
+
+_numbered = numbered_sections
+
+
+def guide_directory(area: Module) -> list[str]:
+    """Compact guide heading and section lines for a module's first-screen view."""
+    sections = sections_of(area)
+    if not sections:
+        return []
+    name, cmd = current_graph().name_of[area], runner_command()
+    numbers = section_numbers(area)
+    noun = "section" if len(sections) == 1 else "sections"
+    return [
+        "",
+        f"### Guide ({len(sections)} {noun}), open with `{cmd} area {name} guide`",
+        *[s.opening(area, numbers) if s.opens else f"- {s.summary}" for s in sections],
+    ]
+
+
+def guide_arg(arg: str | None, prefix: str) -> tuple[bool, int | None]:
+    """(is_guide_query, optional_section_number) from `area <module> [arg] [prefix]`."""
+    if arg == "guide":
+        if not prefix:
+            return True, None
+        if not prefix.isdecimal():
+            raise SystemExit(f"invalid section number: {prefix}")
+        return True, int(prefix)
+    if arg is not None and arg.startswith("guide."):
+        tail = arg.split(".", 1)[1]
+        if not tail.isdecimal():
+            raise SystemExit(f"invalid section number: {tail}")
+        return True, int(tail)
+    return False, None
+
+
+def compose_module(
+    area: Module, scenarios: list, number: int | None = None
+) -> list[str]:
+    """What `area <module> guide[.<n>]` prints: the module's guide sections and any scenarios involving it."""
+    graph = current_graph()
+    name = graph.name_of[area]
+    sections = sections_of(area)
+    if not sections:
+        raise SystemExit(f"no guide for {name}")
+    numbers = section_numbers(area)
+    if number is not None:
+        ordered = numbered_sections(area)
+        if not 1 <= number <= len(ordered):
+            raise SystemExit(
+                f"no section {number} in {name} guide: it has {len(ordered)}"
+            )
+        return [f"# Guide: {name}", *ordered[number - 1].lines(area, 2, numbers)]
+    out = [f"# Guide: {name}", "", " ".join([area.summary, *area.prose()])]
+    for section in sections:
+        if section.opens:
+            out += ["", section.opening(area, numbers)]
+        else:
+            out += section.lines(area, 2, numbers)
+    if scenarios:
+        cmd = runner_command()
+        out += [
+            "",
+            f"## Scenarios ({len(scenarios)}), open each with `{cmd} show <name>`",
+            *[f"- {graph.name_of[s]}: {s.summary}" for s in scenarios],
+        ]
+    return out
+
+
+def section_sources(section: Section) -> list[tuple[str, Source]]:
+    """Every (field, Source) placed directly in `section.items` or cited in an item's `see`."""
+    found: list[tuple[str, Source]] = []
+    for i, raw in enumerate(section.items):
+        item = resolve(raw)
+        if isinstance(item, Source):
+            found.append((f"items[{i}]", item))
+        try:
+            see = resolve(getattr(item, "see", None))
+            targets = [] if see is None else [resolve(t) for t in many(see)]
+        except Exception:
+            targets = []
+        for target in targets:
+            if isinstance(target, Source):
+                found.append((f"items[{i}].see", target))
+    return found
+
+
+def module_sources(whole) -> list[Source]:
+    """Every `Source` inside the sections beneath `whole`, recursively."""
+    found: list[Source] = []
+    for section in sections_of(whole):
+        found += [src for _, src in section_sources(section)]
+        found += module_sources(section)
+    return found
 
 
 def sections_of(whole) -> list:
@@ -303,7 +432,7 @@ def unprintable(whole) -> list[str]:
     """Why a guide or a rendered file cannot be composed: its own problems and those of every section in it."""
     found = _said_problems(whole)
     for section in sections_of(whole):
-        found += Section.check(section) + unprintable(section)
+        found += section.render_problems() + unprintable(section)
     return found
 
 

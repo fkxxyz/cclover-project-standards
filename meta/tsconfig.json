@@ -8,7 +8,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "esnext",
-    "rootDirs": ["typescript", "fixtures/clean/typescript/knowledge", "fixtures/used/typescript/knowledge", "fixtures/wide/typescript/knowledge"]
+    "rootDirs": ["typescript", "fixtures/clean/typescript/knowledge", "fixtures/used/typescript/knowledge", "fixtures/wide/typescript/knowledge", "fixtures/module_guides/typescript/knowledge"]
   },
-  "include": ["typescript/_meta/index.ts", "fixtures/clean/typescript/knowledge", "fixtures/used/typescript/knowledge", "fixtures/wide/typescript/knowledge"]
+  "include": ["typescript/_meta/index.ts", "fixtures/clean/typescript/knowledge", "fixtures/used/typescript/knowledge", "fixtures/wide/typescript/knowledge", "fixtures/module_guides/typescript/knowledge"]
 }

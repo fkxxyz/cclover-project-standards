@@ -14,6 +14,7 @@ from .core.elements import (
     Principle,
     Question,
     Rejected,
+    Source,
     Step,
 )
 from .core.files import glob_match, project_files, relative_path
@@ -41,6 +42,7 @@ from .schema import control
 from .rules.coverage import (
     EveryFileIsDocument,
     EveryFileIsUsed,
+    EveryLargeModuleHasGuide,
     EveryPathHasPart,
     EveryTestIsReferenced,
 )
@@ -115,6 +117,7 @@ __all__ = [
     "Document",
     "EveryFileIsDocument",
     "EveryFileIsUsed",
+    "EveryLargeModuleHasGuide",
     "EveryPathHasPart",
     "EveryTestIsReferenced",
     "Evidence",
@@ -152,6 +155,7 @@ __all__ = [
     "Scenario",
     "Section",
     "Situation",
+    "Source",
     "Standard",
     "Step",
     "Story",

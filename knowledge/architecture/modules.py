@@ -78,6 +78,7 @@ schema = Layer(
         decisions.document_fails_until_its_reason_is_its_own,
         decisions.three_pillar_governance,
         decisions.commands_are_objects,
+        decisions.module_guides_on_modules,
     ),
     satisfies=(
         knowledge_system.all_objects,
@@ -98,6 +99,7 @@ rules = Layer(
         decisions.lightweight_test_guard,
         decisions.stale_prose_is_caught_lightly,
         decisions.default_document_guard,
+        decisions.module_guides_on_modules,
     ),
     satisfies=(
         engineering.bounded_structure,
@@ -126,8 +128,13 @@ views = Layer(
         decisions.binding_and_show,
         decisions.warnings_listed,
         decisions.node_limit,
+        decisions.module_guides_on_modules,
     ),
-    satisfies=(knowledge_system.one_command, product.briefing_read_whole),
+    satisfies=(
+        knowledge_system.one_command,
+        knowledge_system.module_guides,
+        product.briefing_read_whole,
+    ),
 )
 checks = Layer(
     summary="What fails or warns across the whole graph, beyond what each object checks about itself.",
@@ -143,6 +150,7 @@ checks = Layer(
         decisions.three_pillar_governance,
         decisions.requirements_ground,
         decisions.why_where_it_surprises,
+        decisions.module_guides_on_modules,
     ),
     satisfies=(
         knowledge_system.collected,

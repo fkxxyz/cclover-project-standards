@@ -1,8 +1,8 @@
 ## Types (10 groups), open each with `python -m knowledge types <group>`
 - architecture (14): Actor, Command, Concept, Constraint, Debt, Decision, Evidence, HelpCommand, Module, Node, Scenario, Strategy, Term, Topic
-- coverage (4): EveryFileIsDocument, EveryFileIsUsed, EveryPathHasPart, EveryTestIsReferenced
+- coverage (5): EveryFileIsDocument, EveryFileIsUsed, EveryLargeModuleHasGuide, EveryPathHasPart, EveryTestIsReferenced
 - documents (6): Anchor, Document, Generated, Guide, Page, Section
-- elements (8): Case, Code, Measure, Point, Principle, Question, Rejected, Step
+- elements (9): Case, Code, Measure, Point, Principle, Question, Rejected, Source, Step
 - governance (3): Placement, Rule, Standard
 - limits (2): DirectoryFileLimit, FileLineLimit
 - model (1): CodeObject

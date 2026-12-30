@@ -71,7 +71,7 @@ export const JOINS: ReadonlyMap<Relation, ReadonlyArray<readonly [JoinSide, Join
       [Feature, Feature],
       [Story, Feature],
       [Criterion, Story],
-      [Section, [Guide, Page, Section]],
+      [Section, [Guide, Page, Module, Section]],
       [Command, Module],
     ],
   ],

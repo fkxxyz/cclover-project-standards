@@ -5,7 +5,7 @@ render: Writes every rendered file whose content differs from its objects, and n
 guide <name> [n]: Prints a guide as Markdown, named by the last part of its object's name; with a section number, that section alone.
 requirements [name] [prefix]: Prints every requirement and constraint that binds a change, or the topics to read them by when they do not fit; a topic opens what it holds, a feature its sub-features and stories, a story its criteria and modules, a situation the stories in it.
 governance [kind] [prefix]: Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.
-area <module|system> [Class|n] [prefix]: Prints a module's node: its actors, its numbered requirements with counts, and its counted objects and parts; a number opens that requirement, a class lists its objects, `system` prints counts per class.
+area <module|system> [guide[.n]|Class|n] [prefix]: Prints a module's node: its guide directory, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide, a number opens that requirement, a class lists its objects, `system` prints counts per class.
 where <path> [n|prefix]: Names the module chain of a file with each module's counts, and prints the rules naming it in full, or opens a numbered requirement or the rules under a prefix.
 show <name> [field]: Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, folding a list field the node would not fit; with a field name, lists its items one line each.
 list <class> [prefix]: Prints the objects of a class by name, folded by name segments.

@@ -2,6 +2,7 @@
 
 from ...._meta import Criterion, Story
 from ... import users
+from .briefing import briefing
 from .objects import objects
 
 F = "meta/fixtures/"
@@ -99,4 +100,43 @@ chapters_held = Criterion(
     summary="An arc42 chapter with no object fails the check.",
     of=arc42,
     tests=(F + "broken/expected/check.txt::has no object",),
+)
+module_guides = Story(
+    summary="Large modules carry a code-checked developer guide in their module view",
+    of=briefing,
+    agent=users.agent,
+    situation=users.code_change,
+    want="Every large module to carry a developer guide inside its module view that cites real files, directories or symbols it owns, failing check when a large module lacks one or a cited target drifts.",
+    so_that="I understand a module's flow, code map and pitfalls top-down from its view instead of blindly searching its files.",
+)
+large_module_gated = Criterion(
+    summary="A module whose recursive non-generated file count exceeds `EveryLargeModuleHasGuide.max_files` (default 20) fails the check when it has no guide sections, unless whitelisted with a `Decision`.",
+    of=module_guides,
+    tests=(
+        F + "module_guides/cases::check",
+        F + "module_guides_broken/expected/check.txt::over 20, and no guide sections",
+    ),
+)
+source_refs_checked = Criterion(
+    summary="A module's guide must cite at least one `Source` it owns, and every `Source` fails when its path is missing, its directory has no tracked files, its symbol is absent, or in a module guide it lies outside the module.",
+    of=module_guides,
+    tests=(
+        F + "module_guides_broken/expected/check.txt::module guide cites no code",
+        F + "module_guides_broken/expected/check.txt::path does not exist",
+        F + "module_guides_broken/expected/check.txt::is not found in",
+        F + "module_guides_broken/expected/check.txt::does not belong to",
+        F + "module_guides_broken/expected/check.txt::cannot be checked on directory",
+    ),
+)
+module_guide_viewed = Criterion(
+    summary="`area <module>` lists the module's guide sections at the top, and `area <module> guide` prints unconditional sections with any scenarios involving the module while folding conditional sections to `guide.<n>`.",
+    of=module_guides,
+    tests=(
+        F + "module_guides/cases::area",
+        F + "module_guides/expected/area.txt::### Guide",
+        F + "module_guides/cases::area-guide",
+        F + "module_guides/expected/area-guide.txt::| Code | Role |",
+        F + "module_guides/expected/area-guide.txt::## Scenarios",
+        F + "module_guides/cases::area-guide-section",
+    ),
 )

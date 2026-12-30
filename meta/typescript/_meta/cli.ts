@@ -311,8 +311,8 @@ registerCommand(
 );
 
 registerCommand(
-  "area <module|system> [Class|n] [prefix]",
-  "Prints a module's node: its actors, its numbered requirements with counts, and its counted objects and parts; a number opens that requirement, a class lists its objects, `system` prints counts per class.",
+  "area <module|system> [guide[.n]|Class|n] [prefix]",
+  "Prints a module's node: its guide directory, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide, a number opens that requirement, a class lists its objects, `system` prints counts per class.",
   [1, 3],
   (graph, _project, args) => {
     printLine(areaLines(graph, args[0]!, args[1] ?? null, args[2] ?? "").join("\n"));

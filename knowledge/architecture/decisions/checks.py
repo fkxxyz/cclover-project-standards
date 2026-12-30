@@ -224,3 +224,36 @@ default_document_guard = Decision(
         F + "limits/expected/check.txt::whitelist for docs/bad.md",
     ),
 )
+
+module_guides_on_modules = Decision(
+    summary="Large modules carry `Section` guide objects attached directly to the `Module` with `Source` code references, gated by default over 20 recursive files and opened via `area <module> guide`.",
+    because=(
+        knowledge_system.large_module_gated,
+        knowledge_system.source_refs_checked,
+        knowledge_system.module_guide_viewed,
+        control.found_directly,
+    ),
+    options=(
+        Rejected(
+            "A separate `ModuleGuide` object class beside `Section`",
+            why="`Section` already composes guides and pages with elements and folding, so a wrapper object only adds naming boilerplate without a new boundary.",
+        ),
+        Rejected(
+            "Inlining full module guide prose into the first screen of `area <module>`",
+            why="Large modules in real projects already sit near the 6000-character node limit from requirements alone, so inlining overflows them.",
+        ),
+        Rejected(
+            "Requiring 100% file coverage in every module guide",
+            why="Multi-hundred-file UI and test modules would be forced into file-by-file boilerplate or vacuous globs instead of curated entry maps.",
+        ),
+    ),
+    why="Attaching sections directly to a module keeps one source of truth, puts a compact directory at the top of `area <module>`, and verifies cited files, directories and symbols across languages.",
+    text=(
+        "Default enforcement over 20 recursive non-generated files matches real-project module sizes without forcing guides on small focused modules, and projects may tune `max_files` or whitelist with a `Decision`.",
+    ),
+    tests=(
+        F + "module_guides/expected/area.txt",
+        F + "module_guides/expected/area-guide.txt",
+        F + "module_guides_broken/expected/check.txt",
+    ),
+)

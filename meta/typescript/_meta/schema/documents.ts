@@ -1,8 +1,9 @@
 /** Files and guidance: hand-written documents, rendered files, guides and their sections, and cited places. */
 
-import { Element, runKind, itemProblems, unsayable } from "../core/element.ts";
+import { Element, runKind, itemProblems, itemValueProblems, unsayable } from "../core/element.ts";
+import { Source } from "../core/elements.ts";
 import { field } from "../core/fields.ts";
-import { missingPath, normRel, pathExists, readText } from "../core/files.ts";
+import { isDir, isFile, missingPath, normRel, pathExists, projectFiles, readText } from "../core/files.ts";
 import {
   APPLIES_TO,
   COMPOSITION,
@@ -19,9 +20,10 @@ import {
   type Ref,
   type RunKind,
 } from "../core/model.ts";
+import { fail } from "../core/node.ts";
 import { currentGraph, runnerCommand } from "../core/runtime.ts";
 import { escapeRegExp } from "../core/text.ts";
-import { Decision, type Command, type ReasonItem } from "./architecture.ts";
+import { Decision, Module, type Command, type ReasonItem, type Scenario } from "./architecture.ts";
 import { Placement, Rule, Standard } from "./governance.ts";
 import { Agent, Situation, User } from "./requirements.ts";
 
@@ -206,7 +208,7 @@ type SectionItem = string | Element | Ref<Command | Guide | Document>;
 
 export class Section extends KnowledgeObject.with(
   {
-    of: field<Ref<Guide | Page | Section>>(),
+    of: field<Ref<Guide | Page | Module | Section>>(),
     items: field<readonly SectionItem[]>([]),
     opens: field<string>(""), // the condition under which a reader opens it, as a phrase; a guide shows it as one line until then
   },
@@ -218,12 +220,12 @@ export class Section extends KnowledgeObject.with(
     return this.opens ? [["opens", this.opens]] : [];
   }
 
-  whole(): Guide | Page {
-    const parent = resolve(this.of) as Guide | Page | Section;
-    return parent instanceof Guide || parent instanceof Page ? parent : parent.whole();
+  whole(): Guide | Page | Module {
+    const parent = resolve(this.of) as Guide | Page | Module | Section;
+    return parent instanceof Guide || parent instanceof Page || parent instanceof Module ? parent : parent.whole();
   }
 
-  lines(whole: Guide | Page, level: number, numbers: Map<Section, number> | null = null): string[] {
+  lines(whole: Guide | Page | Module, level: number, numbers: Map<Section, number> | null = null): string[] {
     const [problem] = this.items.flatMap((item, i) => itemProblems(`items[${i}]`, item));
     if (problem) throw new TypeError(`${currentGraph().nameOf.get(this)}: ${problem}`);
     const out: string[] = ["", `${"#".repeat(level)} ${this.summary}`];
@@ -236,24 +238,60 @@ export class Section extends KnowledgeObject.with(
       out.push("", ...kind.renderRun!(items.slice(start, i), whole));
     }
     for (const sub of sectionsOf(this)) {
-      if (numbers !== null && sub.opens) out.push("", sub.opening(whole as Guide, numbers));
+      if (numbers !== null && sub.opens) out.push("", sub.opening(whole as Guide | Module, numbers));
       else out.push(...sub.lines(whole, level + 1, numbers));
     }
     return out;
   }
 
   /** The one line a reader meets for a section it opens on a condition. */
-  opening(whole: Guide, numbers: Map<Section, number>): string {
+  opening(whole: Guide | Module, numbers: Map<Section, number>): string {
+    if (whole instanceof Module) {
+      return `- ${this.summary}: open when ${this.opens}; \`${runnerCommand()} area ${currentGraph().nameOf.get(whole)} guide.${numbers.get(this)}\``;
+    }
     return `- ${this.summary}: open when ${this.opens}; \`guide ${guideName(whole)}.${numbers.get(this)}\``;
   }
 
-  override check(): string[] {
+  renderProblems(): string[] {
     return this.items.flatMap((item, i) => itemProblems(`items[${i}]`, item));
+  }
+
+  override check(): string[] {
+    const found = this.renderProblems();
+    for (let i = 0; i < this.items.length; i++) {
+      found.push(...itemValueProblems(`items[${i}]`, this.items[i]));
+    }
+    const home = this.whole();
+    if (home instanceof Module) {
+      const graph = currentGraph();
+      const inside = graph.within(home);
+      for (const [fieldName, src] of sectionSources(this)) {
+        const norm = src.normPath();
+        if (!norm || !pathExists(norm)) continue;
+        if (isFile(norm)) {
+          const owner = graph.owner(norm);
+          if (owner === null || !inside.has(owner)) {
+            found.push(`${fieldName}: \`${src.path}\` does not belong to ${graph.nameOf.get(home)}`);
+          }
+        } else if (isDir(norm)) {
+          const dirFiles = projectFiles().filter((p) => p.startsWith(norm + "/"));
+          if (dirFiles.length && !dirFiles.every((p) => {
+            const owner = graph.owner(p);
+            return owner !== null && inside.has(owner);
+          })) {
+            found.push(`${fieldName}: \`${src.path}\` does not belong to ${graph.nameOf.get(home)}`);
+          }
+        }
+      }
+    }
+    return found;
   }
 
   override cite(whole: KnowledgeObject): string {
     const home = this.whole();
-    return home === whole ? `"${this.summary}"` : `${home.cite(whole)}, "${this.summary}"`;
+    if (home === whole) return `"${this.summary}"`;
+    if (home instanceof Module) return `\`area ${currentGraph().nameOf.get(home)} guide\`, "${this.summary}"`;
+    return `${home.cite(whole)}, "${this.summary}"`;
   }
 }
 registerClass(Section);
@@ -279,16 +317,16 @@ export class Anchor extends CodeObject.with({
 }
 registerClass(Anchor);
 
-function sectionsOf(whole: Guide | Page | Section): Section[] {
+export function sectionsOf(whole: Guide | Page | Module | Section): Section[] {
   return objects()
     .filter((o): o is Section => o instanceof Section && resolve(o.of) === whole)
     .sort((a, b) => a.creationOrder() - b.creationOrder());
 }
 
 /** Each section of a guide, every level, numbered in the order a reader walks them: `guide <name>.<n>` opens it. */
-export function sectionNumbers(whole: Guide | Page | Section): Map<Section, number> {
+export function sectionNumbers(whole: Guide | Page | Module | Section): Map<Section, number> {
   const order: Section[] = [];
-  const walk = (parent: Guide | Page | Section): void => {
+  const walk = (parent: Guide | Page | Module | Section): void => {
     for (const section of sectionsOf(parent)) {
       order.push(section);
       walk(section);
@@ -298,8 +336,98 @@ export function sectionNumbers(whole: Guide | Page | Section): Map<Section, numb
   return new Map(order.map((section, i) => [section, i + 1]));
 }
 
-function numberedSections(whole: Guide | Page): Section[] {
+export function numberedSections(whole: Guide | Page | Module): Section[] {
   return [...sectionNumbers(whole)].sort((a, b) => a[1] - b[1]).map(([section]) => section);
+}
+
+/** Every (field, Source) placed directly in `section.items` or cited in an item's `see`. */
+export function sectionSources(section: Section): Array<[string, Source]> {
+  const found: Array<[string, Source]> = [];
+  for (let i = 0; i < section.items.length; i++) {
+    const item = resolve(section.items[i]);
+    if (item instanceof Source) found.push([`items[${i}]`, item]);
+    let targets: unknown[] = [];
+    try {
+      const see = resolve((item as { see?: unknown }).see);
+      targets = see === null || see === undefined ? [] : many(see).map((t) => resolve(t));
+    } catch {
+      // handled by graph checks
+    }
+    for (const target of targets) {
+      if (target instanceof Source) found.push([`items[${i}].see`, target]);
+    }
+  }
+  return found;
+}
+
+/** Every `Source` inside the sections beneath `whole`, recursively. */
+export function moduleSources(whole: Module | Section): Source[] {
+  const found: Source[] = [];
+  for (const section of sectionsOf(whole)) {
+    found.push(...sectionSources(section).map(([, src]) => src));
+    found.push(...moduleSources(section));
+  }
+  return found;
+}
+
+/** Compact guide heading and section lines for a module's first-screen view. */
+export function guideDirectory(area: Module): string[] {
+  const sections = sectionsOf(area);
+  if (!sections.length) return [];
+  const name = currentGraph().nameOf.get(area)!;
+  const cmd = runnerCommand();
+  const numbers = sectionNumbers(area);
+  const noun = sections.length === 1 ? "section" : "sections";
+  return [
+    "",
+    `### Guide (${sections.length} ${noun}), open with \`${cmd} area ${name} guide\``,
+    ...sections.map((s) => (s.opens ? s.opening(area, numbers) : `- ${s.summary}`)),
+  ];
+}
+
+/** [isGuideQuery, optionalSectionNumber] from `area <module> [arg] [prefix]`. */
+export function guideArg(arg: string | null, prefix: string): [boolean, number | null] {
+  if (arg === "guide") {
+    if (!prefix) return [true, null];
+    if (!/^\d+$/.test(prefix)) fail(`invalid section number: ${prefix}`);
+    return [true, Number(prefix)];
+  }
+  if (arg !== null && arg.startsWith("guide.")) {
+    const tail = arg.slice("guide.".length);
+    if (!/^\d+$/.test(tail)) fail(`invalid section number: ${tail}`);
+    return [true, Number(tail)];
+  }
+  return [false, null];
+}
+
+/** What `area <module> guide[.<n>]` prints: the module's guide sections and any scenarios involving it. */
+export function composeModule(area: Module, scenarios: readonly Scenario[], number: number | null = null): string[] {
+  const graph = currentGraph();
+  const name = graph.nameOf.get(area)!;
+  const sections = sectionsOf(area);
+  if (!sections.length) fail(`no guide for ${name}`);
+  const numbers = sectionNumbers(area);
+  if (number !== null) {
+    const ordered = numberedSections(area);
+    if (number < 1 || number > ordered.length) {
+      fail(`no section ${number} in ${name} guide: it has ${ordered.length}`);
+    }
+    return [`# Guide: ${name}`, ...ordered[number - 1]!.lines(area, 2, numbers)];
+  }
+  const out = [`# Guide: ${name}`, "", [area.summary, ...area.prose()].join(" ")];
+  for (const section of sections) {
+    if (section.opens) out.push("", section.opening(area, numbers));
+    else out.push(...section.lines(area, 2, numbers));
+  }
+  if (scenarios.length) {
+    const cmd = runnerCommand();
+    out.push(
+      "",
+      `## Scenarios (${scenarios.length}), open each with \`${cmd} show <name>\``,
+      ...scenarios.map((s) => `- ${graph.nameOf.get(s)}: ${s.summary}`),
+    );
+  }
+  return out;
 }
 
 /** The kind of a guide or a document placed among a section's items: a run of them is a table of what to read when. */
@@ -343,10 +471,10 @@ function saidProblems(obj: KnowledgeObject): string[] {
 }
 
 /** Why a guide or a rendered file cannot be composed: its own problems and those of every section in it. */
-export function unprintable(whole: Guide | Page | Section | Generated): string[] {
+export function unprintable(whole: Guide | Page | Module | Section | Generated): string[] {
   const found = saidProblems(whole);
-  for (const section of sectionsOf(whole as Guide | Page | Section)) {
-    found.push(...Section.prototype.check.call(section), ...unprintable(section));
+  for (const section of sectionsOf(whole as Guide | Page | Module | Section)) {
+    found.push(...section.renderProblems(), ...unprintable(section));
   }
   return found;
 }

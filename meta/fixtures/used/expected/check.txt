@@ -14,6 +14,8 @@ web/ghost.ts: nothing uses it: delete it, or declare what loads it with a Comman
 web/outside/index.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 web/packages/ui/src/dead.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
 web/pn/libs/old/index.ts: nothing uses it: delete it, or declare what loads it with a Command, a test reference or `Module.entries`
+modules.shop: has 34 files, over 20, and no guide sections: add Section(of=...) citing code with Source, or whitelist it in EveryLargeModuleHasGuide with a Decision
+modules.web: has 36 files, over 20, and no guide sections: add Section(of=...) citing code with Source, or whitelist it in EveryLargeModuleHasGuide with a Decision
 structure: arc42 chapter 2 has no object
 structure: arc42 chapter 3 has no object
 structure: arc42 chapter 4 has no object

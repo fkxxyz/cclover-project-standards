@@ -1,0 +1,7 @@
+modules.bad_section: items[0]: path does not exist: src/bad_refs/missing.py
+modules.bad_section: items[1]: `ghost_fn` is not found in `src/bad_refs/app.py`
+modules.bad_section: items[2]: symbol `real_fn` cannot be checked on directory `src/bad_refs/`
+modules.bad_section: items[4]: Source in a section needs `role` saying what it holds
+modules.bad_section: items[3]: `src/other/other.py` does not belong to modules.bad_refs
+modules.big: has 21 files, over 20, and no guide sections: add Section(of=...) citing code with Source, or whitelist it in EveryLargeModuleHasGuide with a Decision
+modules.prose_only: module guide cites no code: add a `Source` pointing to a file or directory this module owns

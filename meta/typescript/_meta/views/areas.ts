@@ -9,7 +9,8 @@ import { fail } from "../core/node.ts";
 import { NODE_LIMIT, runnerCommand, scanned } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Actor, Debt, Module, above } from "../schema/architecture.ts";
+import { Actor, Debt, Module, Scenario, above } from "../schema/architecture.ts";
+import { Section, composeModule, guideArg, guideDirectory } from "../schema/documents.ts";
 import { Feature, Need, Story } from "../schema/requirements.ts";
 import { childrenOf, criteriaOf, needsUnder, reached, rootOf, satisfied, storiesUnder, text } from "./needs.ts";
 import { ruleLines, rulesLines } from "./rules.ts";
@@ -26,13 +27,14 @@ function cascades(obj: KnowledgeObject): boolean {
   return (obj.constructor as typeof KnowledgeObject).cascades;
 }
 
-function rulesOf(objs: KnowledgeObject[]): KnowledgeObject[] {
-  return objs.filter((o) => !(o instanceof Need || o instanceof Module || o instanceof Actor) && cascades(o));
+function isRuleItem(o: KnowledgeObject): boolean {
+  return !(o instanceof Need || o instanceof Module || o instanceof Actor || o instanceof Section);
 }
-
-/** Objects of classes that do not cascade to a module's parts: counted per class, listed by their class's command. */
+function rulesOf(objs: KnowledgeObject[]): KnowledgeObject[] {
+  return objs.filter((o) => isRuleItem(o) && cascades(o));
+}
 function countedOf(objs: KnowledgeObject[]): KnowledgeObject[] {
-  return objs.filter((o) => !(o instanceof Need || o instanceof Module || o instanceof Actor) && !cascades(o));
+  return objs.filter((o) => isRuleItem(o) && !cascades(o));
 }
 
 function stringsOf(obj: KnowledgeObject): string[] {
@@ -94,6 +96,7 @@ export class Node {
   readonly graph: Graph;
   readonly area: Module;
   readonly members: KnowledgeObject[];
+  readonly scenarios: Scenario[];
   readonly actors: KnowledgeObject[];
   readonly rules: KnowledgeObject[];
   readonly counted: KnowledgeObject[];
@@ -110,6 +113,7 @@ export class Node {
     this.area = area;
     const members = graph.objs.filter((o) => !(o instanceof Module) && graph.touching(o).includes(area));
     this.members = members;
+    this.scenarios = members.filter((o): o is Scenario => o instanceof Scenario);
     this.actors = members.filter((o) => o instanceof Actor);
     this.rules = rulesOf(members);
     this.counted = countedOf(members);
@@ -268,6 +272,7 @@ export class Node {
         out.push(`- ${graph.nameOf.get(whole)} (${count(rules, "rule")}, ${count(reqs, "requirement")})`);
       }
     }
+    out.push(...guideDirectory(area));
     for (const [cls, group] of byClass(this.actors)) {
       out.push("", `### ${cls} (${group.length})`);
       out.push(...group.map((o) => `- ${graph.nameOf.get(o)}: ${o.summary}`));
@@ -403,17 +408,19 @@ export function childLines(node: Node, number: string): string[] {
   return fits(lines) ? lines : node.child(number, true);
 }
 
-/** What `area <module|system>` prints: the module node, one of its numbered requirements, or the objects of a class. */
+export function moduleGuideLines(graph: Graph, area: Module, number: number | null = null): string[] {
+  return composeModule(area, nodeOf(graph, area).scenarios, number);
+}
+
+/** What `area <module|system>` prints: the module node, its guide, one of its numbered requirements, or the objects of a class. */
 export function areaLines(graph: Graph, name: string, arg: string | null = null, prefix = ""): string[] {
-  if (name === "system") {
-    if (arg === null) return systemCounts(graph);
-    return treeNode(...classSpec(graph, classNamed(arg)), prefix)[0];
-  }
+  if (name === "system") return arg === null ? systemCounts(graph) : treeNode(...classSpec(graph, classNamed(arg)), prefix)[0];
   const area = graph.find(name);
   if (!(area instanceof Module)) fail(`not a module: ${name}`);
   if (arg === null) return nodeOf(graph, area).lines();
-  if (NUMBER.test(arg)) return childLines(nodeOf(graph, area), arg);
-  return treeNode(...classSpec(graph, classNamed(arg), area), prefix)[0];
+  const [isGuide, secNum] = guideArg(arg, prefix);
+  if (isGuide) return moduleGuideLines(graph, area, secNum);
+  return NUMBER.test(arg) ? childLines(nodeOf(graph, area), arg) : treeNode(...classSpec(graph, classNamed(arg), area), prefix)[0];
 }
 
 /** The path's line and how it is used; `folded` keeps only the first and last file of a long chain. */

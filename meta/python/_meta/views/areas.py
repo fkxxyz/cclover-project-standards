@@ -9,7 +9,8 @@ from collections import Counter
 from ..core.model import classes, resolve
 from ..core.runtime import NODE_LIMIT, runner_command, scanned
 from ..graph import Graph
-from ..schema.architecture import Actor, Debt, Module, above
+from ..schema.architecture import Actor, Debt, Module, Scenario, above
+from ..schema.documents import Section, compose_module, guide_arg, guide_directory
 from ..schema.requirements import Feature, Need, Story
 from .needs import (
     children_of,
@@ -34,19 +35,16 @@ def _count(n: int, noun: str, plural: str = "") -> str:
     return f"{n} {noun if n == 1 else plural or noun + 's'}"
 
 
+_SKIP = (Need, Module, Actor, Section)
+
+
 def _rules(objs: list) -> list:
-    return [
-        o for o in objs if not isinstance(o, (Need, Module, Actor)) and type(o).cascades
-    ]
+    return [o for o in objs if not isinstance(o, _SKIP) and type(o).cascades]
 
 
 def _counted(objs: list) -> list:
     """Objects counted per class and listed by their class's command instead of listed as rules."""
-    return [
-        o
-        for o in objs
-        if not isinstance(o, (Need, Module, Actor)) and not type(o).cascades
-    ]
+    return [o for o in objs if not isinstance(o, _SKIP) and not type(o).cascades]
 
 
 def _strings(obj) -> list[str]:
@@ -102,6 +100,7 @@ class Node:
             if not isinstance(o, Module) and area in graph.touching(o)
         ]
         self.members = members
+        self.scenarios = [o for o in members if isinstance(o, Scenario)]
         self.actors = [o for o in members if isinstance(o, Actor)]
         self.rules = _rules(members)
         self.counted = _counted(members)
@@ -253,6 +252,7 @@ class Node:
                 out.append(
                     f"- {graph.name_of[whole]} ({_count(rules, 'rule')}, {_count(reqs, 'requirement')})"
                 )
+        out += guide_directory(area)
         for cls, group in _by_class(self.actors):
             out += ["", f"### {cls} ({len(group)})"]
             out += [f"- {graph.name_of[o]}: {o.summary}" for o in group]
@@ -393,10 +393,16 @@ def child_lines(node: Node, number: str) -> list[str]:
     return lines if _fits(lines) else node.child(number, True)
 
 
+def module_guide_lines(
+    graph: Graph, area: Module, number: int | None = None
+) -> list[str]:
+    return compose_module(area, node_of(graph, area).scenarios, number)
+
+
 def area_lines(
     graph: Graph, name: str, arg: str | None = None, prefix: str = ""
 ) -> list[str]:
-    """What `area <module|system>` prints: the module node, one of its numbered requirements, or the objects of a class."""
+    """What `area <module|system>` prints: the module node, its guide, one of its numbered requirements, or the objects of a class."""
     if name == "system":
         if arg is None:
             return system_counts(graph)
@@ -406,6 +412,9 @@ def area_lines(
         raise SystemExit(f"not a module: {name}")
     if arg is None:
         return node_of(graph, area).lines()
+    is_guide, sec_num = guide_arg(arg, prefix)
+    if is_guide:
+        return module_guide_lines(graph, area, sec_num)
     if NUMBER.match(arg):
         return child_lines(node_of(graph, area), arg)
     return tree_node(*class_spec(graph, _class(arg), area), prefix)[0]

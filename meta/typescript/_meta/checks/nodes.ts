@@ -9,7 +9,7 @@ import { KnowledgeObject, Relation, classes } from "../core/model.ts";
 import { NODE_LIMIT, Project, runnerCommand } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Guide, guideName, sectionNumbers, unprintable } from "../schema/documents.ts";
+import { Guide, guideName, sectionNumbers, sectionsOf, unprintable } from "../schema/documents.ts";
 import { Topic } from "../schema/architecture.ts";
 import { GOVERNANCE_KIND_LIST, GovernanceKind } from "../schema/governance.ts";
 import { Feature, Situation, Story } from "../schema/requirements.ts";
@@ -37,6 +37,14 @@ function* moduleNodes(graph: Graph): Generator<Measured> {
     const name = graph.nameOf.get(area)!;
     const node = areas.nodeOf(graph, area);
     yield ["module", `${cmd} area ${name}`, node.lines().join("\n")];
+    if (sectionsOf(area).length && !unprintable(area).length) {
+      yield ["module", `${cmd} area ${name} guide`, areas.moduleGuideLines(graph, area).join("\n")];
+      for (const [section, number] of sectionNumbers(area)) {
+        if (section.opens) {
+          yield ["module", `${cmd} area ${name} guide.${number}`, areas.moduleGuideLines(graph, area, number).join("\n")];
+        }
+      }
+    }
     for (const number of node.numbers()) {
       yield ["module", `${cmd} area ${name} ${number}`, areas.childLines(node, number).join("\n")];
     }

@@ -1,6 +1,6 @@
 """The base of every element, and what reads any element: its kind in a section, its citation and how `show` prints it."""
 
-from typing import cast
+from typing import Any, cast
 
 from .model import Kind, KnowledgeObject, many, resolve
 
@@ -23,6 +23,10 @@ class Element:
         """What renders the element: only a kind with a `render_run` prints anything."""
         return type(self)
 
+    def problems(self, field: str, inline: bool = False) -> list[str]:
+        """Checks of this element's values against the project, beyond structural renderability."""
+        return []
+
 
 class _Sentences:
     @staticmethod
@@ -44,8 +48,7 @@ def cite_all(see, whole) -> str:
     if see is None:
         return ""
     cites = [
-        cast(KnowledgeObject, target).cite(whole)
-        for target in map(resolve, many(resolve(see)))
+        cast(Any, target).cite(whole) for target in map(resolve, many(resolve(see)))
     ]
     return f" ({'; '.join(cites)})"
 
@@ -96,10 +99,27 @@ def item_problems(field: str, raw) -> list[str]:
     except Exception:
         targets = []  # the graph reports a reference that does not resolve
     for target in targets:
-        if not isinstance(target, KnowledgeObject):
+        if not (isinstance(target, KnowledgeObject) or hasattr(target, "cite")):
             found.append(
                 f"{field}.see: holds {_held(target)}, which cannot be cited: name an object"
             )
+    return found
+
+
+def item_value_problems(field: str, raw) -> list[str]:
+    """Checks of an element item and any cited elements against the project."""
+    item = resolve(raw)
+    if isinstance(item, str):
+        return []
+    found = item.problems(field) if isinstance(item, Element) else []
+    try:
+        see = resolve(getattr(item, "see", None))
+        targets = [] if see is None else [resolve(t) for t in many(see)]
+    except Exception:
+        targets = []
+    for target in targets:
+        if isinstance(target, Element):
+            found += target.problems(f"{field}.see", inline=True)
     return found
 
 

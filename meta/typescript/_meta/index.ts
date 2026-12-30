@@ -11,7 +11,7 @@ import { reportImportErrors } from "./cli.ts";
 reportImportErrors();
 
 export { importError, load, main } from "./cli.ts";
-export { Case, Code, Measure, Point, Principle, Question, Rejected, Step } from "./core/elements.ts";
+export { Case, Code, Measure, Point, Principle, Question, Rejected, Source, Step } from "./core/elements.ts";
 export { field, type FieldSpec, type SchemaRecord } from "./core/fields.ts";
 export { globMatch, isDir, isFile, pathExists, projectFiles, readText, relativePath } from "./core/files.ts";
 export {
@@ -38,7 +38,13 @@ export {
 export { ROOT, Project, type ProjectInit, currentGraph } from "./core/runtime.ts";
 export { Graph } from "./graph.ts";
 export * as control from "./schema/control.ts";
-export { EveryFileIsDocument, EveryFileIsUsed, EveryPathHasPart, EveryTestIsReferenced } from "./rules/coverage.ts";
+export {
+  EveryFileIsDocument,
+  EveryFileIsUsed,
+  EveryLargeModuleHasGuide,
+  EveryPathHasPart,
+  EveryTestIsReferenced,
+} from "./rules/coverage.ts";
 export { DirectoryFileLimit, FileLineLimit } from "./rules/limits.ts";
 export {
   Actor,

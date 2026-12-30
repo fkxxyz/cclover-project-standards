@@ -35,10 +35,15 @@ class LoadedGraph(Protocol):
     """What the layers up to the graph's need of it; `graph.Graph` implements it."""
 
     objs: list
+    modules: list
     name_of: dict
 
     def owner(self, path: str) -> Any:
         """The module that claims a project-relative path most specifically, or None."""
+        ...
+
+    def within(self, area: Any) -> set:
+        """The module and every part below it, at any depth."""
         ...
 
     def unused(self) -> list[str]:

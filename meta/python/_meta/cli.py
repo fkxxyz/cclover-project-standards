@@ -343,8 +343,8 @@ def _governance_command(graph, project, args):
 
 
 @_command(
-    "area <module|system> [Class|n] [prefix]",
-    "Prints a module's node: its actors, its numbered requirements with counts, and its counted objects and parts; a number opens that requirement, a class lists its objects, `system` prints counts per class.",
+    "area <module|system> [guide[.n]|Class|n] [prefix]",
+    "Prints a module's node: its guide directory, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide, a number opens that requirement, a class lists its objects, `system` prints counts per class.",
     (1, 3),
 )
 def _area_command(graph, project, args):

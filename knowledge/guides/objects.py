@@ -143,7 +143,7 @@ layers = Section(
             ),
         ),
         Point(
-            "The second layer queries `requirements`, `governance [kind]`, `area <module> [Class]`, `list <Class>`, `where <path>` for edit bounds, and `show <name>` for full fields.",
+            "The second layer queries `requirements`, `governance [kind]`, `area <module> [guide|Class]`, `list <Class>`, `where <path>` for edit bounds, and `show <name>` for full fields.",
             why="Deeper material such as a debt's mechanism or a decision's evidence is fetched on demand with `show <name>` rather than loaded into every `where` call.",
             more=(
                 "Write a summary as a line a reader chooses by: what the module is responsible for, or what the rule requires.",
@@ -280,6 +280,10 @@ modules = Section(
                 "When a part of one whole depends on a part of another, the parts just below their nearest common whole must depend the same way; comparing `depends_on` with real imports is the project's `check()`.",
             ),
             see=lambda: guides.schema.connected,
+        ),
+        Point(
+            "Attach developer guide sections directly to a `Module` (`Section(of=module)`) citing real files, directories or symbols with `Source`.",
+            why="A module over 20 recursive non-generated files fails the check without a code-checked guide unless whitelisted in `EveryLargeModuleHasGuide` with a `Decision`.",
         ),
     ),
 )

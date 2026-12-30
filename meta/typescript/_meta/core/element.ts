@@ -69,6 +69,11 @@ export abstract class Element {
   runKind(): Partial<RunKind> {
     return this.constructor as unknown as Partial<RunKind>;
   }
+
+  /** Checks of this element's values against the project, beyond structural renderability. */
+  problems(_field: string, _inline = false): string[] {
+    return [];
+  }
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -84,12 +89,21 @@ export function runKind(item: unknown): Partial<RunKind> {
   return ((item as object | null | undefined)?.constructor ?? {}) as Partial<RunKind>;
 }
 
+type Citable = { cite(whole: KnowledgeObject): string };
+
+function isCitable(target: unknown): target is Citable {
+  return (
+    target instanceof KnowledgeObject ||
+    (typeof target === "object" && target !== null && typeof (target as { cite?: unknown }).cite === "function")
+  );
+}
+
 /** The parenthetical citation of what `see` holds. */
 export function citeAll(see: unknown, whole: KnowledgeObject): string {
   if (see === null || see === undefined) return "";
   const cites = many(resolve(see))
     .map((raw) => resolve(raw))
-    .filter((target): target is KnowledgeObject => target instanceof KnowledgeObject)
+    .filter(isCitable)
     .map((target) => target.cite(whole));
   return cites.length ? ` (${cites.join("; ")})` : "";
 }
@@ -130,8 +144,28 @@ export function itemProblems(field: string, raw: unknown): string[] {
     // the graph reports a reference that does not resolve
   }
   for (const target of targets) {
-    if (!(target instanceof KnowledgeObject)) {
+    if (!isCitable(target)) {
       found.push(`${field}.see: holds ${held(target)}, which cannot be cited: name an object`);
+    }
+  }
+  return found;
+}
+
+/** Checks of an element item and any cited elements against the project. */
+export function itemValueProblems(field: string, raw: unknown): string[] {
+  const item = resolve(raw);
+  if (typeof item === "string") return [];
+  const found = item instanceof Element ? item.problems(field) : [];
+  let targets: unknown[] = [];
+  try {
+    const see = resolve((item as { see?: unknown }).see);
+    targets = see === null || see === undefined ? [] : many(see).map((t) => resolve(t));
+  } catch {
+    // the graph reports a reference that does not resolve
+  }
+  for (const target of targets) {
+    if (target instanceof Element) {
+      found.push(...target.problems(`${field}.see`, true));
     }
   }
   return found;

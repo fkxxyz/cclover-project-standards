@@ -45,9 +45,12 @@ export class Project {
 /** What the layers up to the graph's need of it; `graph.Graph` implements it. */
 export interface LoadedGraph {
   readonly objs: readonly any[];
+  readonly modules: readonly any[];
   readonly nameOf: ReadonlyMap<any, string>;
   /** The module that claims a project-relative path most specifically, or null. */
   owner(path: string): any;
+  /** The module and every part below it, at any depth. */
+  within(area: any): Set<any>;
   /** The code files no entry reaches. */
   unused(): string[];
 }
