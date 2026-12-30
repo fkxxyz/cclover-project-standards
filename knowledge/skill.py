@@ -90,7 +90,7 @@ largest_risk = Section(
             see=lambda: refactoring.holding_control,
         ),
         Point(
-            "Later is nobody: an unmet requirement fails and never just warns, only what the user decides to defer waits, and propose other repairs now.",
+            "Later is nobody: what is unmet or half-made fails, never just warns; only next steps and user deferrals wait; propose other repairs now.",
             why="This session holds the context that makes it cheapest.",
             see=lambda: coding.design_rules,
         ),

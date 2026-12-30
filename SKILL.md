@@ -18,7 +18,7 @@ Keep the project under control across sessions, in its code and in the knowledge
 ## The largest risk is losing control
 
 - **Losing control of the code or its knowledge is worse than a production bug, so where finishing and soundness pull apart, stop and ask.** A bug gets noticed, while wrong knowledge fails nothing and bends every later decision. (`guide refactoring`, "Keeping control while you work")
-- **Later is nobody: an unmet requirement fails and never just warns, only what the user decides to defer waits, and propose other repairs now.** This session holds the context that makes it cheapest. (`guide coding`, "Design rules")
+- **Later is nobody: what is unmet or half-made fails, never just warns; only next steps and user deferrals wait; propose other repairs now.** This session holds the context that makes it cheapest. (`guide coding`, "Design rules")
 
 ## The briefing is the defense
 
