@@ -5,4 +5,3 @@ area-narrow 0 area parts.narrow.narrow
 where-chain 0 where src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py
 area-narrow-child 0 area parts.narrow.narrow 1
 show-hub 0 show parts.hub.hub
-show-hub-field 0 show parts.hub.hub depends_on

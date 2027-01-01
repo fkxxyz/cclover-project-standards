@@ -1,4 +1,4 @@
-/** Failures grouped by kind: one line per message template, and a kind opened as a folded name tree. */
+/** Failures grouped by kind: one line per message template, and a kind opened as a name tree. */
 
 import { NODE_LIMIT } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
@@ -93,7 +93,7 @@ export function checkText(
   return [...lines, ...warningLines, ...closing].join("\n");
 }
 
-/** A failure kind in full, folded as a name tree like other listings. */
+/** A failure kind in full, grouped as a name tree like other listings. */
 export function kindLines(graph: Graph, group: Group, cmd: string, prefix = ""): string[] {
   const heading = [`## ${group.count} ${group.message}`];
   const entries = group.items.map(([subject, problem]) => [subject, problem] as const);

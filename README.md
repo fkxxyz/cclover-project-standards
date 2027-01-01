@@ -29,7 +29,7 @@ A project's own `guide <name>` command finds these guides under `~/.agents/skill
 | A small change needs much reading, a briefing is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
 | Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts. | `guide over_limit` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |
-| An agent writes or changes knowledge objects or documents. | `guide objects`, `guide recording` |
+| An agent writes or changes knowledge objects or documents. | `guide recording` |
 | The user gives a reason, an attempt fails, or a fact no document states turns up. | `guide recording` |
 | An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page. | `guide schema` |
 | The user orders a project's knowledge built or migrated. | `guide objectifying` |

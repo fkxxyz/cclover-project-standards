@@ -236,7 +236,7 @@ module_guides_on_modules = Decision(
     options=(
         Rejected(
             "A separate `ModuleGuide` object class beside `Section`",
-            why="`Section` already composes guides and pages with elements and folding, so a wrapper object only adds naming boilerplate without a new boundary.",
+            why="`Section` already composes guides and pages with elements, so a wrapper object only adds naming boilerplate without a new boundary.",
         ),
         Rejected(
             "Inlining full module guide prose into the first screen of `area <module>`",

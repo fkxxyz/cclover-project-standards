@@ -27,9 +27,9 @@ class Layer(Part):
 
 one_moment_per_guide = Concept(
     summary="A guide serves one moment of a task",
-    rule="A guide says which moment of a task it serves and runs in the order the task meets its steps.",
+    rule="A guide holds all its moment reads, says which moment that is, runs in the order the task meets its steps, and no moment has a second guide.",
     because=(facts.context_cost, strategies.routed_guidance),
-    why="A guide holding two moments is read in full for one of them, and its second half buries what the reader came for.",
+    why="A second moment is read in full for nothing, and a second guide hides that one moment has outgrown what a reader takes in.",
 )
 
 meta = Part(

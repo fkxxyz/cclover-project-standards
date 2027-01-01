@@ -67,22 +67,26 @@ bounded_structure = Story(
     user=users.user,
     situation=users.code_change,
     want="Oversized source files and flat directories with too many entries warned and gated automatically unless a recorded Decision says the size is right.",
-    so_that="Agents split modules and directories instead of endlessly appending lines or piling files flat.",
+    so_that="Agents redesign a module or directory that has grown, instead of endlessly appending lines or piling files flat.",
 )
 file_lines_guarded = Criterion(
-    summary="Files matching a `FileLineLimit` rule warn over its soft line threshold and fail `check` over its hard limit unless whitelisted.",
+    summary="Files matching a `FileLineLimit` rule warn over its soft line threshold and fail `check` over its hard limit unless whitelisted, each with the design-fault sentence and `guide over_limit`.",
     of=bounded_structure,
     tests=(
         F + "limits/expected/check.txt::over 500 lines",
-        F + "limits/expected/check.txt::over 800: split it",
+        F + "limits/expected/check.txt::src/indebted.py has 850 lines, over 800",
+        F + "limits/expected/check.txt::This is no simple error but a design fault",
+        F + "limits/expected/check.txt::guide over_limit",
     ),
 )
 directory_entries_guarded = Criterion(
-    summary="Directories checked by `DirectoryFileLimit` warn over its soft entry threshold and fail `check` over its hard limit unless whitelisted.",
+    summary="Directories checked by `DirectoryFileLimit` warn over its soft entry threshold and fail `check` over its hard limit unless whitelisted, each with the design-fault sentence and `guide over_limit`.",
     of=bounded_structure,
     tests=(
         F + "limits/expected/check.txt::over 12 entries",
-        F + "limits/expected/check.txt::over 20: split into subdirectories",
+        F + "limits/expected/check.txt::flat_hard has 21 entries, over 20",
+        F + "limits/expected/check.txt::This is no simple error but a design fault",
+        F + "limits/expected/check.txt::guide over_limit",
     ),
 )
 reasoned_whitelist = Criterion(

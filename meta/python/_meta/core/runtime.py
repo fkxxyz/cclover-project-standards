@@ -11,6 +11,10 @@ ROOT = (
 META = __name__.rsplit(".", 2)[0]  # the meta-code's own package
 PACKAGE = META.rsplit(".", 1)[0]  # the knowledge package holding it
 NODE_LIMIT = 6000  # characters one agent-facing node may print; not configurable, a node over it fails the check
+DESIGN_FAULT = (
+    "This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; "
+    "trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task."
+)  # the one sentence every finding of something over a size limit carries
 
 
 class Overrun(str):

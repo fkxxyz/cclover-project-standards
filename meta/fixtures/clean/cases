@@ -34,7 +34,6 @@ governance 0 governance
 governance-layout 0 governance layout
 governance-bad 1 governance bogus
 guide-standards 0 guide working
-guide-standards-section 0 guide working.5
 guide-missing 1 guide nothing
 show-kind 0 show commit_rule
 requirements-story 0 requirements checkout

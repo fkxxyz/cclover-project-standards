@@ -69,6 +69,5 @@ weighed = Section(
 optional = Section(
     of=working,
     summary="Optional",
-    opens="the optional case holds",
     items=("Optional content.",),
 )

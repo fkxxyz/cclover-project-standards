@@ -61,7 +61,7 @@ whole = Section(
             "Set what exists aside, design what the need requires today, and only then compare: nothing is right because it exists, recorded decisions and names included.",
             why="Starting from what exists yields its smallest change, which keeps whatever is wrong with it.",
             more=(
-                "Replace instead of adding beside: the old goes in the same change, each fact keeps one definition, and whatever you add names what ends it.",
+                "Replace instead of adding beside: the old goes in the same change, each fact has one definition or a named source and sync, and what you add names its end.",
                 "Before deleting or merging, find why it was added and whether that still holds, because what looks unused to you is often unread.",
                 "Never change user-visible behaviour, stored data or money silently, and keep compatibility only when the user decides it for a consumer that exists.",
             ),
@@ -100,7 +100,7 @@ record = Section(
                 "Query `governance` for a `Placement` before creating a file, directory or new kind of artifact.",
                 "Whatever an agent is meant to use includes what a fresh one reads to get from nothing to its outcome.",
             ),
-            see=(lambda: guides.objects.every_fact, lambda: guides.recording.placing),
+            see=lambda: guides.recording.placing,
         ),
     ),
 )
@@ -128,6 +128,10 @@ design_rules = Section(
     of=coding,
     summary="Design rules",
     items=(
+        Point(
+            "What you write tighter than usual to stay under a size limit is over it: redesign what it joins.",
+            why="The limit guards what a reader takes in, which denser writing leaves unchanged.",
+        ),
         Point(
             "Data a requirement says exists is never optional, defaulted or a placeholder: its absence fails by name, and a value is empty only where its concept does not apply.",
             why="Whatever runs with the gap in it removes every reason to close the gap.",

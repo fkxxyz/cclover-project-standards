@@ -1,38 +1,39 @@
 src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py belongs to parts.chained.chained
-used: src/chain/step_40_a_long_name_for_the_chain_file_that_imports_the_next_one.py (`entries` of parts.chained.chained) > src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py (40 hops)
+used: src/chain/step_40_a_long_name_for_the_chain_file_that_imports_the_next_one.py (`entries` of parts.chained.chained) > src/chain/step_39_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_38_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_37_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_36_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_35_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_34_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_33_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_32_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_31_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_30_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_29_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_28_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_27_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_26_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_25_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_24_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_23_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_22_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_21_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_20_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_19_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_18_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_17_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_16_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_15_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_14_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_13_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_12_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_11_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_10_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_09_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_08_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_07_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_06_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_05_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_04_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_03_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_02_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/step_01_a_long_name_for_the_chain_file_that_imports_the_next_one.py > src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py
 ## Modules (1), open each with `python -m knowledge area <name>`
 - parts.chained.chained: The part that reaches its leaf through a long chain of files. (30 rules, 1 requirement)
 Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.
 
-### Rules naming src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py, open each with `python -m knowledge show <name>`
+### Rules naming src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py (30)
 - Reaching the shelves through the chain of instances
-  - chain_rules.concept_01: The chained part reaches the leaf, case 01. — Every reader would otherwise see a different shelf on each call.
-  - chain_rules.concept_02: The chained part reaches the leaf, case 02.
-  - chain_rules.concept_03: The chained part reaches the leaf, case 03.
-  - chain_rules.concept_04: The chained part reaches the leaf, case 04.
-  - chain_rules.concept_05: The chained part reaches the leaf, case 05.
-  - chain_rules.concept_06: The chained part reaches the leaf, case 06.
-  - chain_rules.concept_07: The chained part reaches the leaf, case 07.
-  - chain_rules.concept_08: The chained part reaches the leaf, case 08.
-  - chain_rules.concept_09: The chained part reaches the leaf, case 09.
-  - chain_rules.concept_10: The chained part reaches the leaf, case 10.
-  - chain_rules.concept_11: The chained part reaches the leaf, case 11.
-  - chain_rules.concept_12: The chained part reaches the leaf, case 12.
-  - chain_rules.concept_13: The chained part reaches the leaf, case 13.
-  - chain_rules.concept_14: The chained part reaches the leaf, case 14.
-  - chain_rules.concept_15: The chained part reaches the leaf, case 15.
-  - chain_rules.concept_16: The chained part reaches the leaf, case 16.
-  - chain_rules.concept_17: The chained part reaches the leaf, case 17.
-  - chain_rules.concept_18: The chained part reaches the leaf, case 18.
-  - chain_rules.concept_19: The chained part reaches the leaf, case 19.
-  - chain_rules.concept_20: The chained part reaches the leaf, case 20.
-  - chain_rules.concept_21: The chained part reaches the leaf, case 21.
-  - chain_rules.concept_22: The chained part reaches the leaf, case 22.
-  - chain_rules.concept_23: The chained part reaches the leaf, case 23.
-  - chain_rules.concept_24: The chained part reaches the leaf, case 24.
-  - chain_rules.concept_25: The chained part reaches the leaf, case 25.
-  - chain_rules.concept_26: The chained part reaches the leaf, case 26.
-  - chain_rules.concept_27: The chained part reaches the leaf, case 27.
-  - chain_rules.concept_28: The chained part reaches the leaf, case 28.
-  - chain_rules.concept_29: The chained part reaches the leaf, case 29.
-  - chain_rules.concept_30: The chained part reaches the leaf, case 30.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+    why: Every reader would otherwise see a different shelf on each call.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.
+  - Every reader of src/chain/leaf_of_the_chain_that_every_step_above_it_imports.py reads the leaf it keeps, and the leaf it keeps answers the same for every hop of the chain that asks it, so no reader of the chained part ever sees two answers for one leaf.

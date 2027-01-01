@@ -10,12 +10,12 @@ import { COMMANDS, PACKAGE, Project, ROOT, activate, isMeta } from "./core/runti
 import { cmpStr } from "./core/text.ts";
 import { Graph } from "./graph.ts";
 import * as control from "./schema/control.ts";
-import { Generated, Guide, guideName, sectionNumbers, unprintable } from "./schema/documents.ts";
+import { Generated, Guide, guideName, unprintable } from "./schema/documents.ts";
 import { GOVERNANCE_KIND_LIST } from "./schema/governance.ts";
 import { areaLines, whereLines } from "./views/areas.ts";
 import { briefingText, firstLayer } from "./views/briefing.ts";
 import { checkText, failureGroups, kindLines } from "./views/failures.ts";
-import { describeTypes, show, showField } from "./views/inspect.ts";
+import { describeTypes, show } from "./views/inspect.ts";
 import * as queries from "./views/queries.ts";
 import { listing } from "./views/tree.ts";
 
@@ -225,27 +225,12 @@ function printed(project: Project, what: string, whole: Guide | Generated, compo
   return fail(`${hint}: ${broken[0]}`);
 }
 
-/** [guide name, section number] from `guide <name>[.<n>] [n]`: the dotted form is one argument, so an older
- * meta-code's fallthrough forwards the section number too. */
-function guideArgs(args: readonly string[]): [string, number | null] {
-  const dot = args[0]!.lastIndexOf(".");
-  const base = dot > 0 ? args[0]!.slice(0, dot) : args[0]!;
-  const tail = dot > 0 ? args[0]!.slice(dot + 1) : "";
-  const dotted = base && /^\d+$/.test(tail) ? Number(tail) : null;
-  const name = dotted === null ? args[0]! : base;
-  if (args.length === 2) {
-    if (!/^\d+$/.test(args[1]!)) fail(`invalid section number: ${args[1]}`);
-    return [name, Number(args[1])];
-  }
-  return [name, dotted];
-}
-
 registerCommand(
-  "guide <name> [n]",
-  "Prints a guide as Markdown, named by the last part of its object's name; with a section number, that section alone.",
-  [1, 2],
+  "guide <name>",
+  "Prints a guide as Markdown, named by the last part of its object's name, every section of it in full.",
+  [1, 1],
   (graph, project, args) => {
-    const [name, number] = guideArgs(args);
+    const name = args[0]!;
     const guides = graph.objs
       .filter((o): o is Guide => o instanceof Guide)
       .sort((a, b) => cmpStr(guideName(a), guideName(b)));
@@ -257,11 +242,7 @@ registerCommand(
     }
     if (hits.length === 1) {
       const guide = hits[0]!;
-      const sections = sectionNumbers(guide).size;
-      if (number !== null && !(number >= 1 && number <= sections)) {
-        fail(`no section ${number} in ${name}: it has ${sections}`);
-      }
-      proc.stdout.write(printed(project, `guide ${name}`, guide, () => guide.markdown(number)));
+      proc.stdout.write(printed(project, `guide ${name}`, guide, () => guide.markdown()));
       return;
     }
     const own = guides.map(guideName).join(", ") || "none";
@@ -311,8 +292,8 @@ registerCommand(
 );
 
 registerCommand(
-  "area <module|system> [guide[.n]|Class|n] [prefix]",
-  "Prints a module's node: its guide directory, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide, a number opens that requirement, a class lists its objects, `system` prints counts per class.",
+  "area <module|system> [guide|Class|n] [prefix]",
+  "Prints a module's node: its guide section titles, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide in full, a number opens that requirement, a class lists its objects, `system` prints counts per class.",
   [1, 3],
   (graph, _project, args) => {
     printLine(areaLines(graph, args[0]!, args[1] ?? null, args[2] ?? "").join("\n"));
@@ -330,19 +311,17 @@ registerCommand(
 );
 
 registerCommand(
-  "show <name> [field]",
-  "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, folding a list field the node would not fit; with a field name, lists its items one line each.",
-  [1, 2],
+  "show <name>",
+  "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, every list field in full.",
+  [1, 1],
   (graph, _project, args) => {
-    const obj = graph.find(args[0]!);
-    const lines = args.length > 1 ? showField(graph, obj, args[1]!) : show(graph, obj);
-    printLine(lines.join("\n"));
+    printLine(show(graph, graph.find(args[0]!)).join("\n"));
   },
 );
 
 registerCommand(
   "list <class> [prefix]",
-  "Prints the objects of a class by name, folded by name segments.",
+  "Prints the objects of a class by name, grouped by name segment when they would not fit one node.",
   [1, 2],
   (graph, _project, args) => {
     const known = classes();

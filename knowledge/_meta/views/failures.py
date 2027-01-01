@@ -1,4 +1,4 @@
-"""Failures grouped by kind: one line per message template, and a kind opened as a folded name tree."""
+"""Failures grouped by kind: one line per message template, and a kind opened as a name tree."""
 
 import re
 
@@ -92,7 +92,7 @@ def check_text(
 
 
 def kind_lines(graph: Graph, group: Group, cmd: str, prefix: str = "") -> list[str]:
-    """A failure kind in full, folded as a name tree like other listings."""
+    """A failure kind in full, grouped as a name tree like other listings."""
     heading = [f"## {group.count} {group.message}"]
     entries = [(subject, problem) for subject, problem in group.items]
     return tree_node(heading, entries, f"{cmd} check {group.index}", prefix)[0]

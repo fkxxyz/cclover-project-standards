@@ -1,6 +1,7 @@
 """What excuses a rule's finding: whitelist validation and the soft limit warnings."""
 
 from ..core.files import glob_match
+from ..core.runtime import DESIGN_FAULT, runner_command
 from ..core.model import resolve
 from ..schema.architecture import Decision
 
@@ -70,4 +71,7 @@ def warn_over_limit(
         return []
     noun = singular if len(soft) == 1 else plural
     worst = ", ".join(f"{t} ({n})" for t, n in soft[:3])
-    return [f"{len(soft)} {noun} over {warn_limit} {unit}, worst: {worst}"]
+    return [
+        f"{len(soft)} {noun} over {warn_limit} {unit}, worst: {worst}. {DESIGN_FAULT} "
+        f"Run `{runner_command()} guide over_limit`"
+    ]

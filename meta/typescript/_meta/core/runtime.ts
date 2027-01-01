@@ -9,6 +9,10 @@ export const PACKAGE: string = pathMod.dirname(META);
 export const ROOT: string = pathMod.dirname(PACKAGE);
 /** Characters one agent-facing node may print; not configurable, a node over it fails the check. */
 export const NODE_LIMIT = 6000;
+/** The one sentence every finding of something over a size limit carries. */
+export const DESIGN_FAULT =
+  "This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; " +
+  "trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task.";
 
 /** The failures of checks cut off at their time limit: what they would have found is unknown. */
 export const OVERRUNS = new WeakSet<object>();

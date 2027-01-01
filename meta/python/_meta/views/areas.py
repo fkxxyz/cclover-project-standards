@@ -4,13 +4,12 @@ requirement.
 """
 
 import re
-from collections import Counter
 
 from ..core.model import classes, resolve
-from ..core.runtime import NODE_LIMIT, runner_command, scanned
+from ..core.runtime import runner_command, scanned
 from ..graph import Graph
 from ..schema.architecture import Actor, Debt, Module, Scenario, above
-from ..schema.documents import Section, compose_module, guide_arg, guide_directory
+from ..schema.documents import Section, compose_module, guide_directory
 from ..schema.requirements import Feature, Need, Story
 from .needs import (
     children_of,
@@ -56,24 +55,11 @@ def _strings(obj) -> list[str]:
     return out
 
 
-def _fits(lines: list[str]) -> bool:
-    """Whether the printed lines stay within the node limit."""
-    return len("\n".join(lines)) <= NODE_LIMIT
-
-
 def _by_class(objs: list) -> list[tuple[str, list]]:
     groups: dict = {}
     for obj in objs:
         groups.setdefault(type(obj).__name__, []).append(obj)
     return sorted(groups.items())
-
-
-def _folded(graph: Graph, label: str, modules: list, tail: str) -> str:
-    """A module list folded to counts by the modules' parent name, for a node that would not fit the limit."""
-    names = [graph.name_of[m] for m in modules]
-    groups = Counter(n.rpartition(".")[0] or n for n in names)
-    listed = ", ".join(f"{p} ({n})" for p, n in sorted(groups.items()))
-    return f"{label} {_count(len(modules), 'module')}: {listed}; {tail}"
 
 
 class Item:
@@ -202,33 +188,20 @@ class Node:
         return f"{pad}{item.number}. {text(req)} ({rules}, {criteria})"
 
     def lines(self) -> list[str]:
-        """The node's lines; only while it would not fit, its dependency lists fold, then the deepest levels of its
-        requirement tree, each remaining line counting what lies beneath."""
+        """The node's lines, everything it holds printed in full."""
         if self._lines is None:
-            deepest = max((n.count(".") + 1 for n in self.numbers()), default=1)
-            out = self._header_and_body(False, deepest)
-            for levels in range(deepest, 0, -1):
-                if _fits(out):
-                    break
-                out = self._header_and_body(True, levels)
-            self._lines = out
+            self._lines = self._header_and_body()
         return self._lines
 
-    def _head(self, deps: list, uses: list, folded: bool) -> list[str]:
+    def _head(self, deps: list, uses: list) -> list[str]:
         graph, area = self.graph, self.area
-        cmd = runner_command()
         out = [f"## Area {graph.name_of[area]}: {area.summary}", *area.binding()]
-        for label, modules, tail in (
-            ("Depends on", deps, f"`{cmd} show <module>` lists them"),
-            ("Used by", uses, f"`{cmd} chain <module>` lists them"),
-        ):
+        for label, modules in (("Depends on", deps), ("Used by", uses)):
             if modules:
-                named = f"{label}: {', '.join(graph.name_of[m] for m in modules)}"
-                counts = _folded(graph, label, modules, tail)
-                out.append(counts if folded and len(counts) < len(named) else named)
+                out.append(f"{label}: {', '.join(graph.name_of[m] for m in modules)}")
         return out
 
-    def _header_and_body(self, folded: bool, levels: int) -> list[str]:
+    def _header_and_body(self) -> list[str]:
         graph, area = self.graph, self.area
         name, cmd = graph.name_of[area], runner_command()
         deps = [resolve(m) for m in area.depends_on]
@@ -267,8 +240,7 @@ class Node:
         def emit(items: list[Item], depth: int) -> None:
             for item in items:
                 out.append(self._item_line(item, depth))
-                if depth + 1 < levels:
-                    emit(item.children, depth + 1)
+                emit(item.children, depth + 1)
 
         emit(self.items, 0)
         for cls, group in _by_class(self.counted):
@@ -289,14 +261,13 @@ class Node:
                     f"- {graph.name_of[part]}: {part.summary} "
                     f"({_count(len(_rules(held)), 'rule')}, {sum(isinstance(o, Debt) for o in held)} debts)"
                 )
-        return self._head(deps, uses, folded) + out
+        return self._head(deps, uses) + out
 
-    def child(self, number: str, folded: bool = False) -> list[str]:
-        """Numbered requirement `number`, opened; `folded` prints its rules one line each instead of full entries."""
-        key = (number, folded)
-        if key not in self._children_text:
-            self._children_text[key] = self._child_body(number, folded)
-        return self._children_text[key]
+    def child(self, number: str) -> list[str]:
+        """Numbered requirement `number`, opened, its rules printed in full."""
+        if number not in self._children_text:
+            self._children_text[number] = self._child_body(number)
+        return self._children_text[number]
 
     def _find(self, number: str) -> Item:
         def walk(items):
@@ -315,14 +286,12 @@ class Node:
             )
         return found
 
-    def _child_body(self, number: str, folded: bool) -> list[str]:
+    def _child_body(self, number: str) -> list[str]:
         graph, area = self.graph, self.area
         item = self._find(number)
         req = item.req
         if req is None:
-            return rule_lines(
-                graph, self.loose, "## Rules that reach no requirement", folded
-            )
+            return rule_lines(graph, self.loose, "## Rules that reach no requirement")
         rules = self.rested.get(req, [])
         out = [f"## {graph.name_of[req]}: {text(req)}"]
         children = children_of(graph, req)
@@ -347,7 +316,7 @@ class Node:
             criteria = criteria_of(graph, req)
             out += ["", f"### Criteria ({len(criteria)})"]
             out += [f"- {c.summary} ({c.tag()})" for c in criteria]
-        return out + ["", *rule_lines(graph, rules, "### Rules", folded)]
+        return out + ["", *rule_lines(graph, rules, "### Rules")]
 
 
 def node_of(graph: Graph, area: Module) -> Node:
@@ -387,16 +356,8 @@ def class_spec(graph: Graph, cls: type, area: Module | None = None):
     )
 
 
-def child_lines(node: Node, number: str) -> list[str]:
-    """Numbered requirement `number`, its rule entries folded to one line each when it would not fit the limit."""
-    lines = node.child(number)
-    return lines if _fits(lines) else node.child(number, True)
-
-
-def module_guide_lines(
-    graph: Graph, area: Module, number: int | None = None
-) -> list[str]:
-    return compose_module(area, node_of(graph, area).scenarios, number)
+def module_guide_lines(graph: Graph, area: Module) -> list[str]:
+    return compose_module(area, node_of(graph, area).scenarios)
 
 
 def area_lines(
@@ -412,18 +373,21 @@ def area_lines(
         raise SystemExit(f"not a module: {name}")
     if arg is None:
         return node_of(graph, area).lines()
-    is_guide, sec_num = guide_arg(arg, prefix)
-    if is_guide:
-        return module_guide_lines(graph, area, sec_num)
+    if arg == "guide":
+        if prefix:
+            raise SystemExit(
+                f"a guide has no sections to open: `{runner_command()} area {graph.name_of[area]} guide` prints it whole"
+            )
+        return module_guide_lines(graph, area)
     if NUMBER.match(arg):
-        return child_lines(node_of(graph, area), arg)
+        return node_of(graph, area).child(arg)
     return tree_node(*class_spec(graph, _class(arg), area), prefix)[0]
 
 
-def _where_head(graph: Graph, path: str, part: Module, folded: bool) -> list[str]:
-    """The path's line and how it is used; `folded` keeps only the first and last file of a long chain."""
+def _where_head(graph: Graph, path: str, part: Module) -> list[str]:
+    """The path's line and how it is used."""
     within = " < ".join(graph.name_of[m] for m in above(part))
-    used = graph.used_because(path, folded)
+    used = graph.used_because(path)
     line = f"{path} belongs to {graph.name_of[part]}" + (
         f", part of {within}" if within else ""
     )
@@ -455,7 +419,7 @@ def _chain_lines(graph: Graph, part: Module) -> list[str]:
     return out
 
 
-def where_parts(graph: Graph, path: str, folded: bool = False):
+def where_parts(graph: Graph, path: str):
     """The owning module, its node, the rules of it or a whole above naming the file, and the header lines."""
     part = _owner(graph, path)
     node = node_of(graph, part)
@@ -468,30 +432,19 @@ def where_parts(graph: Graph, path: str, folded: bool = False):
     matched = [
         r for r in candidates if any(path in s or file in s for s in node.strings(r))
     ]
-    return node, matched, _where_head(graph, path, part, folded)
+    return node, matched, _where_head(graph, path, part)
 
 
 def where_lines(graph: Graph, path: str, arg: str | None = None) -> list[str]:
     """What `where <path>` prints: the path lines, one line per module of the chain with its counts, and the rules
-    naming the file; folding takes the rules to one line each, then the `used` chain, while it would not fit.
+    naming the file in full; an argument opens one numbered requirement or names a prefix of rules to print.
     """
     node, matched, head = where_parts(graph, path)
     if arg is not None and NUMBER.match(arg):
-        return child_lines(node, arg)
+        return node.child(arg)
     if arg is not None:
-        return rules_lines(graph, path, matched, True, arg)
-    short_head = _where_head(graph, path, _owner(graph, path), True)
-    chain = _chain_lines(graph, node.area)
-
-    def printed(used: list[str], fold_rules: bool) -> list[str]:
-        out = [*used, *chain]
-        if matched:
-            out += ["", *rules_lines(graph, path, matched, fold_rules)]
-        return out
-
-    out: list[str] = []
-    for used, fold_rules in ((head, False), (head, True), (short_head, True)):
-        out = printed(used, fold_rules)
-        if _fits(out):
-            return out
+        return rules_lines(graph, path, matched, arg)
+    out = [*head, *_chain_lines(graph, node.area)]
+    if matched:
+        out += ["", *rules_lines(graph, path, matched)]
     return out

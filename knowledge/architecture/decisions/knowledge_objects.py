@@ -165,18 +165,27 @@ elements_are_values = Decision(
 )
 
 node_limit = Decision(
-    summary="Every agent-facing node is measured in characters against a fixed limit of 6000, and oversized nodes fail the check.",
+    summary="Every agent-facing node is measured in characters against a fixed limit of 6000 that bounds all a reader must take in at one moment, and an oversized node fails the check.",
     because=(knowledge_system.measured, fixtures_define),
     options=(
         Rejected(
             "A configurable token budget, which lets oversized views pass by raising it",
             why="A configurable budget lets an oversized view pass by raising it.",
         ),
+        Rejected(
+            "Folding a node that outgrows the limit, its rules to one line each or its lists to counts, so that it fits",
+            why="Folding hides growth from the limit: content keeps arriving while the check stays green, and the reader still takes in all of it.",
+        ),
     ),
     why="Characters make the limit independent of tokenizers and apply equally to each language's output.",
     text=(
         "Characters make the limit independent of tokenizers and apply equally to each language's output.",
         "Every view is one node of a tree, its own conclusion and one line per child that opens in turn, so a node holds nothing that splitting the project's knowledge cannot shrink.",
+        "Every node prints what it holds whole, only listings of distinct objects grouping by name, and every finding over a size limit carries one shared sentence naming it a design fault.",
+    ),
+    tests=(
+        F + "nodes/expected/check.txt::This is no simple error but a design fault",
+        F + "deep/cases::area-full",
     ),
 )
 

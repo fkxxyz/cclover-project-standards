@@ -4,7 +4,7 @@ import dataclasses
 
 from ..core.element import Element, show_item
 from ..core.model import Kind, KnowledgeObject, Relation, classes, relations_of, resolve
-from ..core.runtime import NODE_LIMIT, runner_command
+from ..core.runtime import runner_command
 from ..graph import Graph
 from ..schema.joins import JOINS, class_names
 from .needs import served, text
@@ -20,11 +20,6 @@ def _kind(obj) -> Kind | None:
     return kind if isinstance(kind, Kind) else None
 
 
-def _listed(val) -> bool:
-    """Whether a field's value prints as a list of items, which a node over the limit folds to one line."""
-    return isinstance(val, (tuple, list, dict)) and bool(val)
-
-
 def _items(graph: Graph, val) -> list[str]:
     """A list field's items, one line each."""
     if isinstance(val, dict):
@@ -32,8 +27,8 @@ def _items(graph: Graph, val) -> list[str]:
     return [show_item(graph.name_of, item) for item in val]
 
 
-def _object(graph: Graph, obj: KnowledgeObject, folded=()) -> list[str]:
-    """The object's heading, fields and dependents; a list field named in `folded` prints as one line with its count."""
+def _object(graph: Graph, obj: KnowledgeObject) -> list[str]:
+    """The object's heading, fields and dependents, every list field printed whole."""
     cls = type(obj)
     name = graph.name_of[obj]
     out = [f"## {name} ({cls.__name__})", obj.summary]
@@ -49,13 +44,8 @@ def _object(graph: Graph, obj: KnowledgeObject, folded=()) -> list[str]:
         if isinstance(val, (tuple, list, dict)):
             if not val:
                 continue
-            if f.name in folded:
-                out.append(
-                    f"{f.name} ({len(val)}), listed by `{runner_command()} show {name} {f.name}`"
-                )
-            else:
-                out.append(f"{f.name}:")
-                out += [f"  - {item}" for item in _items(graph, val)]
+            out.append(f"{f.name}:")
+            out += [f"  - {item}" for item in _items(graph, val)]
         else:
             v = resolve(val)
             if v is None or v == "" or v is False:
@@ -94,57 +84,13 @@ def _serves(graph: Graph, obj: KnowledgeObject, printed: set) -> list[str]:
     ]
 
 
-def _show_lines(graph: Graph, obj: KnowledgeObject, folded=()) -> list[str]:
+def show(graph: Graph, obj: KnowledgeObject) -> list[str]:
+    """The object in full, then one line for each requirement it serves that its fields did not already print."""
     printed = set()
     for f in dataclasses.fields(obj):
         if f.name != "summary":
             _printed_objects(getattr(obj, f.name), printed)
-    return [*_object(graph, obj, folded), *_serves(graph, obj, printed)]
-
-
-def _long_fields(graph: Graph, obj: KnowledgeObject) -> list[str]:
-    """The object's list fields, the longest printed first, which a node over the limit folds in that order."""
-    sized = []
-    for f in dataclasses.fields(obj):
-        val = getattr(obj, f.name)
-        if _listed(val):
-            sized.append((len("\n".join(_items(graph, val))), f.name))
-    return [name for _, name in sorted(sized, key=lambda pair: (-pair[0], pair[1]))]
-
-
-def show_view(graph: Graph, obj: KnowledgeObject) -> tuple[list[str], list[str]]:
-    """(lines, the list fields they fold) of `show <name>`: folds the longest fields while the node would not fit."""
-    folded: list[str] = []
-    lines = _show_lines(graph, obj, folded)
-    if len("\n".join(lines)) <= NODE_LIMIT:
-        return lines, folded
-    for field in _long_fields(graph, obj):
-        folded.append(field)
-        lines = _show_lines(graph, obj, folded)
-        if len("\n".join(lines)) <= NODE_LIMIT:
-            break
-    return lines, folded
-
-
-def show(graph: Graph, obj: KnowledgeObject) -> list[str]:
-    """The object in full, then one line for each requirement it serves that its fields did not already print."""
-    return show_view(graph, obj)[0]
-
-
-def show_field(graph: Graph, obj: KnowledgeObject, field: str) -> list[str]:
-    """One list field of an object, one line per item, as `show <name> <field>` prints it."""
-    name = graph.name_of[obj]
-    for f in dataclasses.fields(obj):
-        if f.name == field:
-            val = getattr(obj, f.name)
-            items = (
-                _items(graph, val) if _listed(val) else [show_item(graph.name_of, val)]
-            )
-            return [
-                f"## {name} {field} ({len(items)})",
-                *(f"- {item}" for item in items),
-            ]
-    raise SystemExit(f"no field {field} in {name}")
+    return [*_object(graph, obj), *_serves(graph, obj, printed)]
 
 
 def parameters(cls) -> str:

@@ -21,13 +21,13 @@ Keep the project under control across sessions, in its code and in the knowledge
 
 ## The briefing is the defense
 
-- **Before any other action run what the project's `AGENTS.md` names (`python -m knowledge` or `node knowledge/main.ts`), and open your first reply with its health line.** Anything else you start from is a picture you assembled from searches; search only for what it and its queries do not hold. (`guide objects`)
+- **Before any other action run what the project's `AGENTS.md` names (`python -m knowledge` or `node knowledge/main.ts`), and open your first reply with its health line.** Anything else you start from is a picture you assembled from searches; search only for what it and its queries do not hold. (`guide recording`, "Writing an object")
 - **Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed` or any partial read.** A cut leaves no mark, so what you did not see reads as what does not exist.
 - **With no briefing, say so first, ask before broad or risky blind edits, and in a maintained project recommend building one.** Nothing then catches drift, and every judgment rests on searches. (`guide objectifying`, "Building a briefing")
 
 ## Knowledge born in a session
 
-- **Write down, at the moment it appears, what still holds a month later and is costly to redo: a reason, a failed attempt, a convention, a purpose, a correction.** It exists only in this conversation and dies with it, while progress and plans belong in your report alone. (`guide recording`, "You just learned something no document states")
+- **Write down, at the moment it appears, what still holds a month later and is costly to redo: a reason, a failed attempt, a convention, a purpose, a correction.** It exists only in this conversation and dies with it, while progress and plans belong in your report alone. (`guide recording`, "Write it when it appears")
 - **Without an authorized change write nothing to the repository; with one, write needs and decisions into the knowledge before the code, and report where.** Unacted discussion is still forming, and writing first checks understanding against what already binds.
 
 ## Done means documents and code are coherent
@@ -38,7 +38,7 @@ Keep the project under control across sessions, in its code and in the knowledge
 
 - **MUST: match the user's message to a row and read its guide before you explore or answer, then match again before each later step; name in your answer what you read.** A question or a complaint needs its guide as much as a change does: once you explore without it, your defaults have already chosen what you look for.
 
-`python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one, and `guide <name>.<n>` a listed section.
+`python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one.
 
 | When | Read |
 | --- | --- |
@@ -48,7 +48,7 @@ Keep the project under control across sessions, in its code and in the knowledge
 | A small change needs much reading, a briefing is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
 | Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts. | `guide over_limit` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |
-| An agent writes or changes knowledge objects or documents. | `guide objects`, `guide recording` |
+| An agent writes or changes knowledge objects or documents. | `guide recording` |
 | The user gives a reason, an attempt fails, or a fact no document states turns up. | `guide recording` |
 | An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page. | `guide schema` |
 | The user orders a project's knowledge built or migrated. | `guide objectifying` |

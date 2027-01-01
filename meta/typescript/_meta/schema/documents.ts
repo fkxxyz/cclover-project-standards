@@ -109,15 +109,10 @@ export abstract class Generated extends CodeObject.with(
 registerClass(Generated);
 
 /**
- * A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created. A
- * guide's section whose `opens` names a condition is one line, opened by `guide <name> <n>`; `number` prints that section
- * alone, its own sub-sections folded the same way.
+ * A guide's or a page's Markdown: its title, its summary and why, then every section in the order they were created,
+ * printed whole.
  */
-function compose(whole: Guide | Page, number: number | null = null): string {
-  if (number !== null) {
-    const section = numberedSections(whole)[number - 1]!;
-    return [`# ${whole.title}`, ...section.lines(whole, 2, sectionNumbers(whole))].join("\n") + "\n";
-  }
+function compose(whole: Guide | Page): string {
   const frontPairs = whole instanceof Page ? whole.front : [];
   const frontLines = frontPairs.map(([k, v]) => `${k}: ${v}`);
   const out: string[] = [
@@ -129,11 +124,7 @@ function compose(whole: Guide | Page, number: number | null = null): string {
     out.push(`Read when: ${many(whole.when).map(say).join(" ")}`, "");
   }
   out.push([whole.summary, ...whole.why].map(say).join(" "));
-  const numbers = whole instanceof Guide ? sectionNumbers(whole) : null;
-  for (const section of sectionsOf(whole)) {
-    if (numbers !== null && section.opens) out.push("", section.opening(whole as Guide, numbers));
-    else out.push(...section.lines(whole, 2, numbers));
-  }
+  for (const section of sectionsOf(whole)) out.push(...section.lines(whole, 2));
   return out.join("\n") + "\n";
 }
 
@@ -151,8 +142,8 @@ export class Guide extends KnowledgeObject.with(
   static override grounded = true;
   static override anywhere = true;
 
-  markdown(number: number | null = null): string {
-    return compose(this, number);
+  markdown(): string {
+    return compose(this);
   }
 
   override cite(_whole: KnowledgeObject): string {
@@ -210,22 +201,17 @@ export class Section extends KnowledgeObject.with(
   {
     of: field<Ref<Guide | Page | Module | Section>>(),
     items: field<readonly SectionItem[]>([]),
-    opens: field<string>(""), // the condition under which a reader opens it, as a phrase; a guide shows it as one line until then
   },
   { relations: { of: COMPOSITION, items: TRACE } },
 ) {
   static override question = "Which part of a guide is this, and what does it hold?";
-
-  override said(): Array<[string, unknown]> {
-    return this.opens ? [["opens", this.opens]] : [];
-  }
 
   whole(): Guide | Page | Module {
     const parent = resolve(this.of) as Guide | Page | Module | Section;
     return parent instanceof Guide || parent instanceof Page || parent instanceof Module ? parent : parent.whole();
   }
 
-  lines(whole: Guide | Page | Module, level: number, numbers: Map<Section, number> | null = null): string[] {
+  lines(whole: Guide | Page | Module, level: number): string[] {
     const [problem] = this.items.flatMap((item, i) => itemProblems(`items[${i}]`, item));
     if (problem) throw new TypeError(`${currentGraph().nameOf.get(this)}: ${problem}`);
     const out: string[] = ["", `${"#".repeat(level)} ${this.summary}`];
@@ -237,19 +223,8 @@ export class Section extends KnowledgeObject.with(
       while (i < items.length && runKind(items[i]) === kind) i++;
       out.push("", ...kind.renderRun!(items.slice(start, i), whole));
     }
-    for (const sub of sectionsOf(this)) {
-      if (numbers !== null && sub.opens) out.push("", sub.opening(whole as Guide | Module, numbers));
-      else out.push(...sub.lines(whole, level + 1, numbers));
-    }
+    for (const sub of sectionsOf(this)) out.push(...sub.lines(whole, level + 1));
     return out;
-  }
-
-  /** The one line a reader meets for a section it opens on a condition. */
-  opening(whole: Guide | Module, numbers: Map<Section, number>): string {
-    if (whole instanceof Module) {
-      return `- ${this.summary}: open when ${this.opens}; \`${runnerCommand()} area ${currentGraph().nameOf.get(whole)} guide.${numbers.get(this)}\``;
-    }
-    return `- ${this.summary}: open when ${this.opens}; \`guide ${guideName(whole)}.${numbers.get(this)}\``;
   }
 
   renderProblems(): string[] {
@@ -323,23 +298,6 @@ export function sectionsOf(whole: Guide | Page | Module | Section): Section[] {
     .sort((a, b) => a.creationOrder() - b.creationOrder());
 }
 
-/** Each section of a guide, every level, numbered in the order a reader walks them: `guide <name>.<n>` opens it. */
-export function sectionNumbers(whole: Guide | Page | Module | Section): Map<Section, number> {
-  const order: Section[] = [];
-  const walk = (parent: Guide | Page | Module | Section): void => {
-    for (const section of sectionsOf(parent)) {
-      order.push(section);
-      walk(section);
-    }
-  };
-  walk(whole);
-  return new Map(order.map((section, i) => [section, i + 1]));
-}
-
-export function numberedSections(whole: Guide | Page | Module): Section[] {
-  return [...sectionNumbers(whole)].sort((a, b) => a[1] - b[1]).map(([section]) => section);
-}
-
 /** Every (field, Source) placed directly in `section.items` or cited in an item's `see`. */
 export function sectionSources(section: Section): Array<[string, Source]> {
   const found: Array<[string, Source]> = [];
@@ -370,55 +328,28 @@ export function moduleSources(whole: Module | Section): Source[] {
   return found;
 }
 
-/** Compact guide heading and section lines for a module's first-screen view. */
+/** Compact guide heading and section titles for a module's first-screen view. */
 export function guideDirectory(area: Module): string[] {
   const sections = sectionsOf(area);
   if (!sections.length) return [];
   const name = currentGraph().nameOf.get(area)!;
   const cmd = runnerCommand();
-  const numbers = sectionNumbers(area);
   const noun = sections.length === 1 ? "section" : "sections";
   return [
     "",
     `### Guide (${sections.length} ${noun}), open with \`${cmd} area ${name} guide\``,
-    ...sections.map((s) => (s.opens ? s.opening(area, numbers) : `- ${s.summary}`)),
+    ...sections.map((s) => `- ${s.summary}`),
   ];
 }
 
-/** [isGuideQuery, optionalSectionNumber] from `area <module> [arg] [prefix]`. */
-export function guideArg(arg: string | null, prefix: string): [boolean, number | null] {
-  if (arg === "guide") {
-    if (!prefix) return [true, null];
-    if (!/^\d+$/.test(prefix)) fail(`invalid section number: ${prefix}`);
-    return [true, Number(prefix)];
-  }
-  if (arg !== null && arg.startsWith("guide.")) {
-    const tail = arg.slice("guide.".length);
-    if (!/^\d+$/.test(tail)) fail(`invalid section number: ${tail}`);
-    return [true, Number(tail)];
-  }
-  return [false, null];
-}
-
-/** What `area <module> guide[.<n>]` prints: the module's guide sections and any scenarios involving it. */
-export function composeModule(area: Module, scenarios: readonly Scenario[], number: number | null = null): string[] {
+/** What `area <module> guide` prints: the module's guide sections whole, and any scenarios involving it. */
+export function composeModule(area: Module, scenarios: readonly Scenario[]): string[] {
   const graph = currentGraph();
   const name = graph.nameOf.get(area)!;
   const sections = sectionsOf(area);
   if (!sections.length) fail(`no guide for ${name}`);
-  const numbers = sectionNumbers(area);
-  if (number !== null) {
-    const ordered = numberedSections(area);
-    if (number < 1 || number > ordered.length) {
-      fail(`no section ${number} in ${name} guide: it has ${ordered.length}`);
-    }
-    return [`# Guide: ${name}`, ...ordered[number - 1]!.lines(area, 2, numbers)];
-  }
   const out = [`# Guide: ${name}`, "", [area.summary, ...area.prose()].join(" ")];
-  for (const section of sections) {
-    if (section.opens) out.push("", section.opening(area, numbers));
-    else out.push(...section.lines(area, 2, numbers));
-  }
+  for (const section of sections) out.push(...section.lines(area, 2));
   if (scenarios.length) {
     const cmd = runnerCommand();
     out.push(

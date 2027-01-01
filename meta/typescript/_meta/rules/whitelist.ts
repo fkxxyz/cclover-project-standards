@@ -1,6 +1,7 @@
 /** What excuses a rule's finding: whitelist validation and the soft limit warnings. */
 
 import { globMatch } from "../core/files.ts";
+import { DESIGN_FAULT, runnerCommand } from "../core/runtime.ts";
 import { resolve } from "../core/model.ts";
 import { cmpStr } from "../core/text.ts";
 import { Decision, type ReasonItem } from "../schema/architecture.ts";
@@ -87,5 +88,8 @@ export function warnOverLimit(
     .slice(0, 3)
     .map(([t, n]) => `${t} (${n})`)
     .join(", ");
-  return [`${soft.length} ${noun} over ${warnThreshold} ${unit}, worst: ${worst}`];
+  return [
+    `${soft.length} ${noun} over ${warnThreshold} ${unit}, worst: ${worst}. ${DESIGN_FAULT} ` +
+      `Run \`${runnerCommand()} guide over_limit\``,
+  ];
 }

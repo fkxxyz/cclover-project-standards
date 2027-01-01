@@ -3,7 +3,7 @@
 import { field, fieldFactory } from "../core/fields.ts";
 import { globMatch, normRel, projectFiles, readText } from "../core/files.ts";
 import { RESTS_ON, objects, registerClass } from "../core/model.ts";
-import { scanned } from "../core/runtime.ts";
+import { DESIGN_FAULT, runnerCommand, scanned } from "../core/runtime.ts";
 import { checkLimit, warnOverLimit } from "./whitelist.ts";
 import { type ReasonItem } from "../schema/architecture.ts";
 import { Generated } from "../schema/documents.ts";
@@ -52,12 +52,13 @@ export class FileLineLimit extends Rule.with(
   }
 
   override check(): string[] {
+    const cmd = runnerCommand();
     return checkLimit(
       this._scan(),
       this.warn_lines,
       this.max_lines,
       this.whitelist,
-      (t, n, m) => `${t} has ${n} lines, over ${m}: split it, or whitelist it with a Decision that the size is right`,
+      (t, n, m) => `${t} has ${n} lines, over ${m}. ${DESIGN_FAULT} Run \`${cmd} guide over_limit\``,
     );
   }
 
@@ -117,12 +118,13 @@ export class DirectoryFileLimit extends Rule.with(
   }
 
   override check(): string[] {
+    const cmd = runnerCommand();
     return checkLimit(
       this._scan(),
       this.warn_files,
       this.max_files,
       this.whitelist,
-      (d, n, m) => `${d} has ${n} entries, over ${m}: split into subdirectories or whitelist with a Decision`,
+      (d, n, m) => `${d} has ${n} entries, over ${m}. ${DESIGN_FAULT} Run \`${cmd} guide over_limit\``,
     );
   }
 

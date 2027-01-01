@@ -1,4 +1,4 @@
-/** The one way every flat set of named objects is printed: a one-line listing that folds by name segments when it would not fit a node. */
+/** The one way every flat set of named objects is printed: a one-line listing that groups by name segments when it would not fit a node. */
 
 import { NODE_LIMIT } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
@@ -74,7 +74,7 @@ export function acceptedName(
 }
 
 /**
- * The printed lines of a listing under `prefix`, and the prefixes it folds into. One line each:
+ * The printed lines of a listing under `prefix`, and the prefixes it groups into. One line each:
  * `- <name relative to the base the names share>: <text>`, the base printed after the heading. When the lines would not
  * fit NODE_LIMIT, the heading states the command once and each deeper group becomes one line with its count. A group
  * that cannot be split is printed whole, so the check fails on it.
@@ -94,7 +94,7 @@ export function node(
   const groups = [...new Set(lines.filter(([rel]) => rel.includes(".")).map(([rel]) => rel.split(".")[0]!))].sort(cmpStr);
   if (charLength(whole.join("\n")) <= NODE_LIMIT || !groups.length) return [whole, []];
   const groupPrefix = base ? `${base}.` : "";
-  const foldedHead = [
+  const groupedHead = [
     heading[0]! + (base ? ` (names under ${base})` : "") + `, open each with \`${command} ${groupPrefix}<group>\``,
     ...heading.slice(1),
   ];
@@ -103,7 +103,7 @@ export function node(
     const count = lines.filter(([rel]) => rel.split(".")[0] === segment).length;
     return `- ${segment} (${count})`;
   });
-  return [[...foldedHead, ...leaves, ...opens], groups.map((segment) => joined(base, segment))];
+  return [[...groupedHead, ...leaves, ...opens], groups.map((segment) => joined(base, segment))];
 }
 
 /** The printed lines of `node`. */

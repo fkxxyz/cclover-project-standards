@@ -10,11 +10,14 @@ from .._meta import (
     GovernanceKind,
     Guide,
     Rule,
+    Situation,
     guide_name,
+    many,
     objects,
+    resolve,
     tests_of,
 )
-from .._meta.core.runtime import NODE_LIMIT
+from .._meta.core.runtime import DESIGN_FAULT, NODE_LIMIT, runner_command
 from ..architecture import decisions, strategies
 from ..requirements import product
 from ..requirements.features import engineering, governance
@@ -66,6 +69,25 @@ class RoutesNameEveryGuide(Rule):
                 for f in sorted(named - expected)
             ]
         return found
+
+
+class OneGuidePerMoment(Rule):
+    """No situation is served by two guides, which would be read together as one text no limit measures."""
+
+    class_kind = GovernanceKind.KNOWLEDGE
+
+    def check(self):
+        guides: dict = {}
+        for guide in (o for o in objects() if isinstance(o, Guide)):
+            for moment in many(guide.when):
+                situation = resolve(moment)
+                assert isinstance(situation, Situation)
+                guides.setdefault(situation.summary, []).append(guide_name(guide))
+        return [
+            f"guides {' and '.join(sorted(names))} serve one moment, so merge them: {moment}"
+            for moment, names in sorted(guides.items())
+            if len(names) > 1
+        ]
 
 
 class EveryFixtureCaseIsReferenced(Rule):
@@ -133,7 +155,7 @@ class EntryFitsANode(Rule):
             []
             if size <= NODE_LIMIT
             else [
-                f"SKILL.md has {size} characters, over {NODE_LIMIT}: keep what applies at all times and move the rest to the guide of its moment"
+                f"SKILL.md has {size} characters, over {NODE_LIMIT}. {DESIGN_FAULT} Run `{runner_command()} guide over_limit`"
             ]
         )
 
@@ -155,6 +177,11 @@ routes_name_every_guide = RoutesNameEveryGuide(
     summary="The routing tables in SKILL.md and README.md name every guide, and nothing else.",
     because=(strategies.routed_guidance, governance.front_page),
     why="The routing table is the one place a fresh session is sent to a guide, and the README is where a person reads what each guide covers.",
+)
+one_guide_per_moment = OneGuidePerMoment(
+    summary="No two guides serve one moment of a task.",
+    because=(strategies.routed_guidance,),
+    why="Two guides read at one moment are one text that the node limit measures as two.",
 )
 every_test_is_referenced = EveryFixtureCaseIsReferenced(
     summary="Every fixture case under meta/fixtures/ is referenced by a verifiable claim object, every `tests` entry points to one, and no expected file is orphaned.",

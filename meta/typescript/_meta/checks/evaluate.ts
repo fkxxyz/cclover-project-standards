@@ -8,7 +8,7 @@ import { ownReason, reasonStructure, sharedReasons } from "./reasons.ts";
 import { cycles, dependencyProblems, joinProblems, namingProblems, sequenceProblems, unattached } from "./shape.ts";
 import { sharedGuideNames, writingProblems } from "./writing.ts";
 import { KnowledgeObject } from "../core/model.ts";
-import { NODE_LIMIT, OVERRUNS, Project, evaluating } from "../core/runtime.ts";
+import { DESIGN_FAULT, NODE_LIMIT, OVERRUNS, Project, evaluating } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
 import { HelpCommand, runHelpTogether } from "../schema/architecture.ts";
@@ -49,7 +49,8 @@ export async function evaluate(
       const probe = briefingText(graph, layer, [...found, ["briefing node", ""]], warned, project.command);
       found.push([
         "briefing node",
-        `${charLength(probe)} characters, over ${NODE_LIMIT}: the goals, standards, areas, guides or health it prints are too long`,
+        `${charLength(probe)} characters, over ${NODE_LIMIT}: the goals, standards, areas, guides or health it prints are too long. ` +
+          `${DESIGN_FAULT} Run \`${project.command} guide over_limit\``,
       ]);
     }
     return [found, warned];

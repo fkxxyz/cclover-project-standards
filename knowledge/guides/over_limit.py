@@ -19,7 +19,7 @@ redesigning = Section(
     summary="Redesign it",
     items=(
         Point(
-            "When your task adds to something that is over its limit, folded parts counted, redesigning it is how the task is done.",
+            "When your task adds to something that is over its limit, however it is divided, redesigning it is how the task is done.",
             why="Adding one more the way the last ones were added is what brought it here, even where a rule of the project says to, so that rule is part of what you redesign.",
         ),
         Point(
@@ -50,7 +50,7 @@ not_a_repair = Section(
     summary="What only hides it",
     items=(
         Point(
-            "Everything one task needs counts as one text, however many folds, numbers, pages, files or commands it is spread over.",
+            "Everything one task needs counts as one text, however many sections, guides, pages, files or commands it is spread over.",
             why="The reader needs just as much, in more steps and with parts to miss, and the sign that something is wrong is gone, which is worse than being over.",
         ),
         Point(

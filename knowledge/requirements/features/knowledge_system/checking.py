@@ -129,14 +129,15 @@ source_refs_checked = Criterion(
     ),
 )
 module_guide_viewed = Criterion(
-    summary="`area <module>` lists the module's guide sections at the top, and `area <module> guide` prints unconditional sections with any scenarios involving the module while folding conditional sections to `guide.<n>`.",
+    summary="`area <module>` lists the module's guide section titles at the top, and `area <module> guide` prints every section in full with any scenarios involving the module.",
     of=module_guides,
     tests=(
         F + "module_guides/cases::area",
         F + "module_guides/expected/area.txt::### Guide",
+        F + "module_guides/expected/area.txt::- Editing pitfalls",
         F + "module_guides/cases::area-guide",
         F + "module_guides/expected/area-guide.txt::| Code | Role |",
+        F + "module_guides/expected/area-guide.txt::## Editing pitfalls",
         F + "module_guides/expected/area-guide.txt::## Scenarios",
-        F + "module_guides/cases::area-guide-section",
     ),
 )

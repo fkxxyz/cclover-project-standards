@@ -4,28 +4,15 @@ and fails once per kind of node, with how many are over and the three worst with
 
 from ..core.files import project_files
 from ..core.model import Relation, classes
-from ..core.runtime import NODE_LIMIT, Project, runner_command
+from ..core.runtime import DESIGN_FAULT, NODE_LIMIT, Project, runner_command
 from ..graph import Graph
 from ..core.element import Element
 from ..schema.architecture import Topic
-from ..schema.documents import (
-    Guide,
-    compose,
-    guide_name,
-    section_numbers,
-    sections_of,
-    unprintable,
-)
+from ..schema.documents import Guide, compose, guide_name, sections_of, unprintable
 from ..schema.governance import GovernanceKind
 from ..schema.requirements import Feature, Situation, Story
 from ..views import areas, queries
-from ..views.inspect import (
-    RELATIONS,
-    describe_types,
-    show_field,
-    show_view,
-    type_groups,
-)
+from ..views.inspect import RELATIONS, describe_types, show, type_groups
 from ..views.tree import node as tree_node
 
 
@@ -48,15 +35,8 @@ def _module_nodes(graph: Graph):
             yield "module", f"{cmd} area {name} guide", "\n".join(
                 areas.module_guide_lines(graph, area)
             )
-            for section, number in section_numbers(area).items():
-                if section.opens:
-                    yield "module", f"{cmd} area {name} guide.{number}", "\n".join(
-                        areas.module_guide_lines(graph, area, number)
-                    )
         for number in node.numbers():
-            yield "module", f"{cmd} area {name} {number}", "\n".join(
-                areas.child_lines(node, number)
-            )
+            yield "module", f"{cmd} area {name} {number}", "\n".join(node.child(number))
         for cls in sorted(
             {type(o) for o in graph.members(area)}, key=lambda c: c.__name__
         ):
@@ -72,12 +52,7 @@ def _where_nodes(graph: Graph):
         yield "where", f"{cmd} where {path}", "\n".join(areas.where_lines(graph, path))
         for rule in matched:
             name = graph.name_of[rule]
-            lines, folded = show_view(graph, rule)
-            yield "show", f"{cmd} show {name}", "\n".join(lines)
-            for field in folded:
-                yield "show", f"{cmd} show {name} {field}", "\n".join(
-                    show_field(graph, rule, field)
-                )
+            yield "show", f"{cmd} show {name}", "\n".join(show(graph, rule))
 
 
 def _listing_nodes(graph: Graph):
@@ -145,9 +120,6 @@ def _guide_nodes(graph: Graph):
             continue  # an unprintable guide is failed by its own check, and has no node to measure
         name = guide_name(guide)
         yield "guide", f"{cmd} guide {name}", compose(guide)
-        for section, number in section_numbers(guide).items():
-            if section.opens:
-                yield "guide", f"{cmd} guide {name} {number}", compose(guide, number)
 
 
 def node_nodes(graph: Graph, project: Project):
@@ -176,8 +148,8 @@ def node_problems(graph: Graph, project: Project) -> list[tuple[str, str]]:
         found.append(
             (
                 f"{kind} node",
-                f"{len(over[kind])} over {NODE_LIMIT} characters; worst: {listed}; "
-                f"run `{cmd} guide over_limit`",
+                f"{len(over[kind])} over {NODE_LIMIT} characters; worst: {listed}. "
+                f"{DESIGN_FAULT} Run `{cmd} guide over_limit`",
             )
         )
     return found

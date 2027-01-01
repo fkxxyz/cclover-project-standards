@@ -156,7 +156,7 @@ record_before_acting_only = Decision(
 )
 
 binding_and_show = Decision(
-    summary="Render a module's requirements as a numbered tree, fold flat object sets and oversized dependency lists, and open matching file rules in full only while they fit.",
+    summary="Render a module's requirements as a numbered tree, print every rule, list and field of a view whole, and let a node over the limit fail the check.",
     because=(
         knowledge_system.object_inspection,
         knowledge_system.where_measured,
@@ -175,18 +175,22 @@ binding_and_show = Decision(
             "Configurable output budgets and warnings, which permit unreadable nodes to pass the check",
             why="A configurable budget permits unreadable nodes to pass by raising it.",
         ),
+        Rejected(
+            "Folding an oversized node, its rules to one line each or its lists to counts, so that it fits the limit",
+            why="Folding hides growth from the limit: content keeps arriving while the check stays green, and the reader still takes in all of it in more steps.",
+        ),
     ),
-    why="A node that folds before it overflows keeps a reader choosing a branch instead of opening every part to find anything.",
+    why="A node that prints all it holds keeps the limit a real signal: what outgrows it fails and is redesigned, never made to fit by hiding part of it.",
     text=(
         "A feature the module satisfies is expanded into its sub-features and stories, while below a top line a goal shows every requirement the module claims and every one a rule of the module rests on, with the lines above them.",
         "A story a rule rests on is nested under its feature, and no intermediate line gives way to its child, because a requirement sentence that disappeared would hide what the module claims.",
         "A nested line keeps the number it has in the feature's own listing.",
-        "A requirement tree over the limit leaves out its deepest levels first, each remaining line counting what lies beneath it and opening by its number.",
+        "A requirement tree prints every level whatever the node's size, so a tree over the limit fails the check.",
         "A child module's node holds its own objects and one line per module above that has something, while `where` prints the path lines, one line per module of the chain with its counts, and the rules naming the file, never a requirement tree.",
         "Every section heading states the command that opens its children once, never on each child line.",
-        "A node over the limit folds its `Depends on:` and `Used by:` names into counts by parent module, and `types` groups classes by their defining file, so a node holds nothing splitting cannot shrink.",
-        "`where` folds the file's rules to one line each, then the `used` chain to its first and last hop, so it is over only when its chain lines with one line per rule cannot fit beside the path lines.",
-        "`show` prints every non-empty field and relation by reflection, including rejected option reasons, and folds a list field to its count and `show <name> <field>` when the node would not fit.",
+        "A node lists every module it depends on and every module that uses it by name, and `types` groups classes by their defining file, so a node over the limit fails the check.",
+        "`where` prints its rules and `used` chain whole, and `show` lists every item of a list field on a line of its own.",
+        "`show` prints every non-empty field and relation by reflection, including rejected option reasons.",
         "Compact entries omit structured rejected option reasons, retain plain strings whole and render referenced options by summary.",
         "`Debt` and `Evidence` set `cascades = False` so a module counts them among its counted objects instead of listing them as its rules.",
     ),
@@ -195,7 +199,7 @@ binding_and_show = Decision(
         F + "clean/expected/where-roomy.txt",
         F + "limits/expected/check.txt",
         F + "broken/expected/check.txt",
-        F + "deep/expected/area-folded.txt",
+        F + "deep/expected/area-full.txt",
         F + "deep/expected/area-opened.txt",
     ),
 )

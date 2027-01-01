@@ -4,35 +4,36 @@ used: src/hub.py (`entries` of parts.hub.hub)
 - parts.hub.hub: The hub every shop instance reports to. (30 rules, 2 requirements)
 Requirements are read at design time with `python -m knowledge requirements <topic>` and `python -m knowledge area <name>`.
 
-### Rules naming src/hub.py, open each with `python -m knowledge show <name>`
+### Rules naming src/hub.py (30)
 - The shop stays open for its buyers
-  - rules.concept_01: The hub reports what its instances serve, case 01. — Every reader would otherwise see a different shelf on each call.
-  - rules.concept_02: The hub reports what its instances serve, case 02.
-  - rules.concept_03: The hub reports what its instances serve, case 03.
-  - rules.concept_04: The hub reports what its instances serve, case 04.
-  - rules.concept_05: The hub reports what its instances serve, case 05.
-  - rules.concept_06: The hub reports what its instances serve, case 06.
-  - rules.concept_07: The hub reports what its instances serve, case 07.
-  - rules.concept_08: The hub reports what its instances serve, case 08.
-  - rules.concept_09: The hub reports what its instances serve, case 09.
-  - rules.concept_10: The hub reports what its instances serve, case 10.
-  - rules.concept_11: The hub reports what its instances serve, case 11.
-  - rules.concept_12: The hub reports what its instances serve, case 12.
-  - rules.concept_13: The hub reports what its instances serve, case 13.
-  - rules.concept_14: The hub reports what its instances serve, case 14.
-  - rules.concept_15: The hub reports what its instances serve, case 15.
-  - rules.concept_16: The hub reports what its instances serve, case 16.
-  - rules.concept_17: The hub reports what its instances serve, case 17.
-  - rules.concept_18: The hub reports what its instances serve, case 18.
-  - rules.concept_19: The hub reports what its instances serve, case 19.
-  - rules.concept_20: The hub reports what its instances serve, case 20.
-  - rules.concept_21: The hub reports what its instances serve, case 21.
-  - rules.concept_22: The hub reports what its instances serve, case 22.
-  - rules.concept_23: The hub reports what its instances serve, case 23.
-  - rules.concept_24: The hub reports what its instances serve, case 24.
-  - rules.concept_25: The hub reports what its instances serve, case 25.
-  - rules.concept_26: The hub reports what its instances serve, case 26.
-  - rules.concept_27: The hub reports what its instances serve, case 27.
-  - rules.concept_28: The hub reports what its instances serve, case 28.
-  - rules.concept_29: The hub reports what its instances serve, case 29.
-  - rules.concept_30: The hub reports what its instances serve, case 30.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+    why: Every reader would otherwise see a different shelf on each call.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.
+  - Every instance reads src/hub.py before it serves a buyer, so what the hub reports is what the shelves hold, what each instance counts, and what the shop answers, and no reader of the shop ever sees a stale answer from a shelf that changed.

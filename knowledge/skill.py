@@ -9,7 +9,6 @@ from .guides import (
     environment,
     irreversible,
     objectifying,
-    objects,
     over_limit,
     recording,
     refactoring,
@@ -43,7 +42,6 @@ routes = (
     lambda: refactoring.refactoring,
     lambda: over_limit.over_limit,
     lambda: verification.verification,
-    lambda: objects.objects,
     lambda: recording.recording,
     lambda: schema.schema,
     lambda: objectifying.objectifying,
@@ -100,7 +98,7 @@ briefing = Section(
         Point(
             "Before any other action run what the project's `AGENTS.md` names (`python -m knowledge` or `node knowledge/main.ts`), and open your first reply with its health line.",
             why="Anything else you start from is a picture you assembled from searches; search only for what it and its queries do not hold.",
-            see=lambda: objects.objects,
+            see=lambda: recording.writing,
         ),
         Point(
             "Never cut its output, or a subcommand's, with `head`, `tail`, `grep`, `sed` or any partial read.",
@@ -150,7 +148,7 @@ load = Section(
             "MUST: match the user's message to a row and read its guide before you explore or answer, then match again before each later step; name in your answer what you read.",
             why="A question or a complaint needs its guide as much as a change does: once you explore without it, your defaults have already chosen what you look for.",
         ),
-        "`python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one, and `guide <name>.<n>` a listed section.",
+        "`python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one.",
         *routes,
     ),
 )

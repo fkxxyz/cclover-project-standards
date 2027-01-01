@@ -1,4 +1,3 @@
-from .. import guides
 from .._meta import Guide, Point, Section
 from ..requirements.features import engineering
 from ..requirements import users
@@ -52,9 +51,32 @@ working_out = Section(
             "Record what is only not built yet as wanted, and as excluded only what the user rules out.",
             why="An exclusion tells every later session not to build it.",
         ),
+    ),
+)
+
+writing = Section(
+    of=requirements,
+    summary="Writing requirement objects",
+    items=(
+        "Write them only once a change is authorized.",
         Point(
-            "Once a change is authorized, write the result as requirement objects.",
-            see=lambda: guides.objects.requirements,
+            "A requirement states what users need, never its status, priority or test results, which come from its `tests` or `manual`.",
+            why="A status inside a statement goes stale long before the need does.",
+            more=(
+                "Write for those who use the product: a builder's need is a `Quality` with a measurable target, how work is done a `Constraint`, a work moment a `Situation`.",
+                "When a user is an agent, record in a `Circumstance` how it consumes the product: what it reads, what it remembers and how it takes a flag or an error.",
+            ),
+        ),
+        Point(
+            "Mark what you inferred `provisional` until the user confirms it, and invent no need.",
+            why="The check then asks, where silence would turn a guess into a requirement.",
+            more=(
+                "Staying under control is already every project's requirement as the built-in `control.*` qualities, so rest soundness rules on them without restating or asking.",
+            ),
+        ),
+        Point(
+            "When the requirements no longer fit one node, group them into topics by the kind of change that must read them, repeating one wherever such a change could break it.",
+            why="A session reads only the topics its change touches, so what one leaves out is broken unseen.",
         ),
     ),
 )
@@ -62,7 +84,6 @@ working_out = Section(
 disagreeing = Section(
     of=requirements,
     summary="Check that what the user asks will not damage the project",
-    opens="you are about to act on an instruction or choice of the user's, or you disagree with it",
     items=(
         Point(
             "Do not argue over who decides: ask for the reason and separate the disagreement, and until the two are separated, stop and ask.",

@@ -135,7 +135,6 @@ shop_flow = Section(
 shop_pitfalls = Section(
     summary="Editing pitfalls",
     of=shop,
-    opens="you change checkout helpers or totals",
     items=(
         Point(
             "Keep helpers pure.",

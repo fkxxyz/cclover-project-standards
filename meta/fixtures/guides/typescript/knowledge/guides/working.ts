@@ -58,6 +58,5 @@ export const weighed = new Section({
 export const optional = new Section({
   of: working,
   summary: "Optional",
-  opens: "the optional case holds",
   items: ["Optional content."],
 });

@@ -137,7 +137,6 @@ export const shop_flow = new Section({
 export const shop_pitfalls = new Section({
   summary: "Editing pitfalls",
   of: shop,
-  opens: "you change checkout helpers or totals",
   items: [
     new Point("Keep helpers pure.", {
       why: "Entry replays checkout during retries.",

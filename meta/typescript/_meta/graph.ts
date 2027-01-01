@@ -182,9 +182,8 @@ export class Graph implements LoadedGraph {
   }
 
   /** How an entry reaches a code file, or that none does; null for a file whose use is not checked. */
-  /** How an entry reaches a code file, or that none does; null for a file whose use is not checked. `folded` keeps the
-   * first and the last file of the chain, with how many hops it has. */
-  usedBecause(path: string, folded = false): string | null {
+  /** How an entry reaches a code file, or that none does; null for a file whose use is not checked. */
+  usedBecause(path: string): string | null {
     return caching(() => {
       if (!codeFiles().has(path)) return null;
       const reached = this._reached();
@@ -192,9 +191,6 @@ export class Graph implements LoadedGraph {
       const chain = [path];
       for (let before = reached.get(path)![0]; before !== null; before = reached.get(before)![0]) chain.unshift(before);
       chain[0] = `${chain[0]} (${reached.get(chain[0]!)![1]})`;
-      if (folded && chain.length > 2) {
-        return `used: ${chain[0]} > ${chain[chain.length - 1]} (${chain.length - 1} hops)`;
-      }
       return `used: ${chain.join(" > ")}`;
     });
   }

@@ -5,8 +5,8 @@ import { schemaOf, type SchemaRecord } from "../core/fields.ts";
 import { projectFiles, readText, toPosix } from "../core/files.ts";
 import { Kind, KnowledgeObject, Relation, abstractMethodsOf, classes, relationsOf, resolve } from "../core/model.ts";
 import { fail } from "../core/node.ts";
-import { NODE_LIMIT, PACKAGE, ROOT, runnerCommand, scanned } from "../core/runtime.ts";
-import { charLength, cmpStr } from "../core/text.ts";
+import { PACKAGE, ROOT, runnerCommand, scanned } from "../core/runtime.ts";
+import { cmpStr } from "../core/text.ts";
 import { pathMod } from "../core/node.ts";
 import { Graph } from "../graph.ts";
 import { JOINS, classNames } from "../schema/joins.ts";
@@ -24,19 +24,6 @@ function kindOf(obj: KnowledgeObject): Kind | null {
   return fromClass instanceof Kind ? fromClass : null;
 }
 
-/** Whether a field's value prints as a list of items, which a node over the limit folds to one line. */
-function listed(val: unknown): boolean {
-  if (Array.isArray(val)) return val.length > 0;
-  return (
-    typeof val === "object" &&
-    val !== null &&
-    !(val instanceof KnowledgeObject) &&
-    !(val instanceof Element) &&
-    !(val instanceof Kind) &&
-    Object.keys(val as Record<string, unknown>).length > 0
-  );
-}
-
 /** A list field's items, one line each. */
 function items(graph: Graph, val: unknown): string[] {
   if (Array.isArray(val)) return val.map((item) => showItem(graph.nameOf, item));
@@ -46,8 +33,14 @@ function items(graph: Graph, val: unknown): string[] {
     .map((k) => `${k}: ${showItem(graph.nameOf, rec[k])}`);
 }
 
-/** The object's heading, fields and dependents; a list field named in `folded` prints as one line with its count. */
-function objectLines(graph: Graph, obj: KnowledgeObject, folded: readonly string[] = []): string[] {
+/** Whether a list field's value holds anything to print. */
+function nonEmptyList(val: unknown): boolean {
+  if (Array.isArray(val)) return val.length > 0;
+  return Object.keys(val as Record<string, unknown>).length > 0;
+}
+
+/** The object's heading, fields and dependents, every list field printed whole. */
+function objectLines(graph: Graph, obj: KnowledgeObject): string[] {
   const cls = obj.constructor as typeof KnowledgeObject;
   const name = graph.nameOf.get(obj)!;
   const out: string[] = [`## ${name} (${cls.name})`, obj.summary];
@@ -67,12 +60,7 @@ function objectLines(graph: Graph, obj: KnowledgeObject, folded: readonly string
         !(val instanceof Element) &&
         !(val instanceof Kind));
     if (isList) {
-      if (!listed(val)) continue;
-      if (folded.includes(fieldName)) {
-        const count = Array.isArray(val) ? val.length : Object.keys(val as object).length;
-        out.push(`${fieldName} (${count}), listed by \`${runnerCommand()} show ${name} ${fieldName}\``);
-        continue;
-      }
+      if (!nonEmptyList(val)) continue;
       out.push(`${fieldName}:`);
       for (const item of items(graph, val)) out.push(`  - ${item}`);
     } else {
@@ -113,54 +101,14 @@ function serves(graph: Graph, obj: KnowledgeObject, printed: Set<KnowledgeObject
   ];
 }
 
-function showLines(graph: Graph, obj: KnowledgeObject, folded: readonly string[] = []): string[] {
+/** The object in full, then one line for each requirement it serves that its fields did not already print. */
+export function show(graph: Graph, obj: KnowledgeObject): string[] {
   const printed = new Set<KnowledgeObject>();
   const rec = obj as unknown as Record<string, unknown>;
   for (const fieldName of Object.keys(schemaOf(obj.constructor as typeof KnowledgeObject))) {
     if (fieldName !== "summary") printedObjects(rec[fieldName], printed);
   }
-  return [...objectLines(graph, obj, folded), ...serves(graph, obj, printed)];
-}
-
-/** The object's list fields, the longest printed first, which a node over the limit folds in that order. */
-function longFields(graph: Graph, obj: KnowledgeObject): string[] {
-  const rec = obj as unknown as Record<string, unknown>;
-  const sized: Array<[number, string]> = [];
-  for (const fieldName of Object.keys(schemaOf(obj.constructor as typeof KnowledgeObject))) {
-    const val = rec[fieldName];
-    if (listed(val)) sized.push([charLength(items(graph, val).join("\n")), fieldName]);
-  }
-  return sized.sort((a, b) => b[0] - a[0] || cmpStr(a[1], b[1])).map(([, fieldName]) => fieldName);
-}
-
-/** (lines, the list fields they fold) of `show <name>`: folds the longest fields while the node would not fit. */
-export function showView(graph: Graph, obj: KnowledgeObject): [string[], string[]] {
-  const folded: string[] = [];
-  let lines = showLines(graph, obj, folded);
-  if (charLength(lines.join("\n")) <= NODE_LIMIT) return [lines, folded];
-  for (const fieldName of longFields(graph, obj)) {
-    folded.push(fieldName);
-    lines = showLines(graph, obj, folded);
-    if (charLength(lines.join("\n")) <= NODE_LIMIT) break;
-  }
-  return [lines, folded];
-}
-
-/** The object in full, then one line for each requirement it serves that its fields did not already print. */
-export function show(graph: Graph, obj: KnowledgeObject): string[] {
-  return showView(graph, obj)[0];
-}
-
-/** One list field of an object, one line per item, as `show <name> <field>` prints it. */
-export function showField(graph: Graph, obj: KnowledgeObject, field: string): string[] {
-  const name = graph.nameOf.get(obj)!;
-  const rec = obj as unknown as Record<string, unknown>;
-  if (!Object.prototype.hasOwnProperty.call(schemaOf(obj.constructor as typeof KnowledgeObject), field)) {
-    return fail(`no field ${field} in ${name}`);
-  }
-  const val = rec[field];
-  const lines = listed(val) ? items(graph, val) : [showItem(graph.nameOf, resolve(val))];
-  return [`## ${name} ${field} (${lines.length})`, ...lines.map((line) => `- ${line}`)];
+  return [...objectLines(graph, obj), ...serves(graph, obj, printed)];
 }
 
 function parameterList(schema: SchemaRecord): string {

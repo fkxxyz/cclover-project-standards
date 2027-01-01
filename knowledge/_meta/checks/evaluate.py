@@ -3,7 +3,7 @@
 import queue
 import threading
 
-from ..core.runtime import NODE_LIMIT, Overrun, Project, evaluating
+from ..core.runtime import DESIGN_FAULT, NODE_LIMIT, Overrun, Project, evaluating
 from ..graph import Graph
 from ..schema.architecture import HelpCommand, run_help_together
 from ..views.briefing import briefing_text, first_layer
@@ -62,7 +62,8 @@ def evaluate(
             found.append(
                 (
                     "briefing node",
-                    f"{len(probe)} characters, over {NODE_LIMIT}: the goals, standards, areas, guides or health it prints are too long",
+                    f"{len(probe)} characters, over {NODE_LIMIT}: the goals, standards, areas, guides or health it prints are too long. "
+                    f"{DESIGN_FAULT} Run `{project.command} guide over_limit`",
                 )
             )
         return found, warned

@@ -6,15 +6,15 @@
 import { Element } from "../core/element.ts";
 import { projectFiles } from "../core/files.ts";
 import { KnowledgeObject, Relation, classes } from "../core/model.ts";
-import { NODE_LIMIT, Project, runnerCommand } from "../core/runtime.ts";
+import { DESIGN_FAULT, NODE_LIMIT, Project, runnerCommand } from "../core/runtime.ts";
 import { charLength, cmpStr } from "../core/text.ts";
 import { Graph } from "../graph.ts";
-import { Guide, guideName, sectionNumbers, sectionsOf, unprintable } from "../schema/documents.ts";
+import { Guide, guideName, sectionsOf, unprintable } from "../schema/documents.ts";
 import { Topic } from "../schema/architecture.ts";
 import { GOVERNANCE_KIND_LIST, GovernanceKind } from "../schema/governance.ts";
 import { Feature, Situation, Story } from "../schema/requirements.ts";
 import * as areas from "../views/areas.ts";
-import { RELATIONS, describeTypes, showField, showView, typeGroups } from "../views/inspect.ts";
+import { RELATIONS, describeTypes, show, typeGroups } from "../views/inspect.ts";
 import * as queries from "../views/queries.ts";
 import { node as treeNode } from "../views/tree.ts";
 
@@ -39,14 +39,9 @@ function* moduleNodes(graph: Graph): Generator<Measured> {
     yield ["module", `${cmd} area ${name}`, node.lines().join("\n")];
     if (sectionsOf(area).length && !unprintable(area).length) {
       yield ["module", `${cmd} area ${name} guide`, areas.moduleGuideLines(graph, area).join("\n")];
-      for (const [section, number] of sectionNumbers(area)) {
-        if (section.opens) {
-          yield ["module", `${cmd} area ${name} guide.${number}`, areas.moduleGuideLines(graph, area, number).join("\n")];
-        }
-      }
     }
     for (const number of node.numbers()) {
-      yield ["module", `${cmd} area ${name} ${number}`, areas.childLines(node, number).join("\n")];
+      yield ["module", `${cmd} area ${name} ${number}`, node.child(number).join("\n")];
     }
     const held = [...new Set(graph.members(area).map((o) => o.constructor as typeof KnowledgeObject))];
     for (const cls of byName(held)) yield* walk("listing", areas.classSpec(graph, cls, area));
@@ -61,11 +56,7 @@ function* whereNodes(graph: Graph): Generator<Measured> {
     yield ["where", `${cmd} where ${path}`, areas.whereLines(graph, path).join("\n")];
     for (const rule of matched) {
       const name = graph.nameOf.get(rule)!;
-      const [lines, folded] = showView(graph, rule);
-      yield ["show", `${cmd} show ${name}`, lines.join("\n")];
-      for (const field of folded) {
-        yield ["show", `${cmd} show ${name} ${field}`, showField(graph, rule, field).join("\n")];
-      }
+      yield ["show", `${cmd} show ${name}`, show(graph, rule).join("\n")];
     }
   }
 }
@@ -127,9 +118,6 @@ function* guideNodes(graph: Graph): Generator<Measured> {
     if (!(guide instanceof Guide) || unprintable(guide).length) continue; // an unprintable guide is failed by its own check
     const name = guideName(guide);
     yield ["guide", `${cmd} guide ${name}`, guide.markdown()];
-    for (const [section, number] of sectionNumbers(guide)) {
-      if (section.opens) yield ["guide", `${cmd} guide ${name} ${number}`, guide.markdown(number)];
-    }
   }
 }
 
@@ -166,7 +154,7 @@ export function nodeProblems(graph: Graph, project: Project): Array<[string, str
       .map(([command, size]) => `\`${command}\` (${size})`);
     found.push([
       `${kind} node`,
-      `${byCommand.size} over ${NODE_LIMIT} characters; worst: ${worst.join(", ")}; run \`${cmd} guide over_limit\``,
+      `${byCommand.size} over ${NODE_LIMIT} characters; worst: ${worst.join(", ")}. ${DESIGN_FAULT} Run \`${cmd} guide over_limit\``,
     ]);
   }
   return found;

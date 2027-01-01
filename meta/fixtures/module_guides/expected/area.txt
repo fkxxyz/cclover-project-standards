@@ -2,7 +2,7 @@
 
 ### Guide (2 sections), open with `python -m knowledge area modules.shop guide`
 - How checkout runs
-- Editing pitfalls: open when you change checkout helpers or totals; `python -m knowledge area modules.shop guide.2`
+- Editing pitfalls
 
 ### Requirements (3), open each with `python -m knowledge area modules.shop <n>`
 1. Checkout (1 rule, 1 story)

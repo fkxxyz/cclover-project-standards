@@ -14,4 +14,4 @@ structure: arc42 chapter 11 has no object
 structure: governance kind layout has no object
 structure: governance kind workflow has no object
 structure: governance kind knowledge has no object
-listing node: 2 over 6000 characters; worst: `python -m knowledge area system Term live` (6256), `python -m knowledge list Term live` (6236); run `python -m knowledge guide over_limit`
+listing node: 2 over 6000 characters; worst: `python -m knowledge area system Term live` (6256), `python -m knowledge list Term live` (6236). This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`

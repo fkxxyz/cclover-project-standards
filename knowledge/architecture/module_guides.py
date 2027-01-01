@@ -66,7 +66,6 @@ meta_map = Section(
 meta_pitfalls = Section(
     summary="Parity and layering pitfalls",
     of=modules.meta,
-    opens="you add a class, element, rule, or command in meta-code",
     items=(
         Point(
             "Keep Python and TypeScript mirrors in lockstep and export new symbols from both surfaces.",

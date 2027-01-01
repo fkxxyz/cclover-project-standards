@@ -2,13 +2,13 @@
 check [n] [prefix]: Lists every failure and then every warning, or opens one failure kind in full, and exits non-zero when anything fails.
 types [group|name]: Groups every class and element by the file that defines it, with the relations; a group lists its classes with their questions, a class, element or relation opens with its fields, flags and relations.
 render: Writes every rendered file whose content differs from its objects, and names them.
-guide <name> [n]: Prints a guide as Markdown, named by the last part of its object's name; with a section number, that section alone.
+guide <name>: Prints a guide as Markdown, named by the last part of its object's name, every section of it in full.
 requirements [name] [prefix]: Prints every requirement and constraint that binds a change, or the topics to read them by when they do not fit; a topic opens what it holds, a feature its sub-features and stories, a story its criteria and modules, a situation the stories in it.
 governance [kind] [prefix]: Prints repository governance: standards, placements, automated rules and managed files; given a kind (`layout`, `workflow`, `knowledge`), only that pillar.
-area <module|system> [guide[.n]|Class|n] [prefix]: Prints a module's node: its guide directory, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide, a number opens that requirement, a class lists its objects, `system` prints counts per class.
+area <module|system> [guide|Class|n] [prefix]: Prints a module's node: its guide section titles, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide in full, a number opens that requirement, a class lists its objects, `system` prints counts per class.
 where <path> [n|prefix]: Names the module chain of a file with each module's counts, and prints the rules naming it in full, or opens a numbered requirement or the rules under a prefix.
-show <name> [field]: Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, folding a list field the node would not fit; with a field name, lists its items one line each.
-list <class> [prefix]: Prints the objects of a class by name, folded by name segments.
+show <name>: Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, every list field in full.
+list <class> [prefix]: Prints the objects of a class by name, grouped by name segment when they would not fit one node.
 dependents <name> [prefix]: Prints everything resting on an object named by name or unique summary or rule phrase, directly or not, each with its distance, for judging a change to a premise.
 chain <name> [prefix]: Prints what rests directly on an object, each with how many rest on it, so each is opened by its own `chain`.
 help: Describes every command.

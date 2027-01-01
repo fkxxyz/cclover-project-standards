@@ -49,37 +49,41 @@ first_layer = Criterion(
     ),
 )
 measured = Criterion(
-    summary="The briefing stays within 6000 characters without printing its size, and the check fails for oversized nodes with counts, the three largest commands per kind, and the command that opens `guide over_limit`.",
+    summary="The briefing stays within 6000 characters without printing its size, and the check fails for an oversized node with what is over, its size, the three largest commands per kind, the design-fault sentence and `guide over_limit`.",
     of=one_command,
+    text=(
+        "The design-fault sentence is one shared constant of the meta-code, carried by every failure and warning about something over a size limit.",
+    ),
     tests=(
         F + "nodes/expected/check.txt::over 6000 characters",
+        F + "nodes/expected/check.txt::This is no simple error but a design fault",
         F + "nodes/expected/check.txt::guide over_limit",
+        F + "topics-bad/expected/check.txt::requirements node: 1 over 6000 characters",
         F + "nodes/cases::briefing",
     ),
 )
 where_measured = Criterion(
-    summary="`where` prints no requirement tree and decides its folding on what it prints: the file's rules to one line each, then the `used` chain to its first and last hop with the count.",
+    summary="`where` prints no requirement tree, and prints the rules naming the file and its `used` chain whole, never folded or cut.",
     of=one_command,
     text=(
-        "An opened requirement folds its rule entries to one line each when it would not fit the limit.",
-        "A module node folds its `Depends on:` and `Used by:` lists into counts by parent module when it would not fit the limit.",
-        "A `where` is over the limit only when its path lines, one line per module of the chain and one line per rule naming the file cannot fit together.",
+        "A `where` over the limit fails the check like any other node, so nothing about its size decides what it prints.",
     ),
     tests=(
         F + "limits/expected/where.txt::src/soft.py belongs to limits.area",
         F + "clean/expected/where-roomy.txt::belongs to",
         F + "wide/cases::where-hub",
-        F + "wide/expected/where-hub.txt::Rules naming src/hub.py, open each with",
+        F + "wide/expected/where-hub.txt::### Rules naming src/hub.py (30)",
         F + "wide/cases::area-narrow",
         F + "wide/expected/area-narrow.txt::Depends on: parts.chained.chained",
         F + "wide/cases::where-chain",
-        F + "wide/expected/where-chain.txt::(40 hops)",
+        F
+        + "wide/expected/where-chain.txt::step_39_a_long_name_for_the_chain_file_that_imports_the_next_one.py",
         F + "wide/cases::area-narrow-child",
-        F + "wide/expected/area-narrow-child.txt::### Rules (30), open each with",
+        F + "wide/expected/area-narrow-child.txt::### Rules (30)",
     ),
 )
 name_tree = Criterion(
-    summary="Listings fold by successive name segments when their one-line entries do not fit, the heading stating the opening command once and each group line its count, never pages or truncation.",
+    summary="Listings group by successive name segments when their one-line entries do not fit one node, the heading stating the opening command once and each group line its count, never pages or truncation.",
     of=one_command,
     text=(
         "A module or package segment of an object's name ending in a sequence number, never the object's own name, fails the check naming `guide over_limit`, in one line per segment.",
@@ -129,12 +133,11 @@ types_tree = Criterion(
     ),
 )
 object_inspection = Criterion(
-    summary="`show` prints an object's full fields and relations, lists each requirement it serves on one line, collapses a list field the node would not fit, and every name-taking query accepts a unique phrase when no name matches.",
+    summary="`show` prints every field, relation and listed item of an object in full, lists each requirement it serves on one line, and every name-taking query accepts a unique phrase when no name matches.",
     of=one_command,
     text=(
         "Each requirement the object serves whose sentence the fields above did not already print is one line of its name and sentence, opened with its own `show`.",
-        "A list field the node would not fit beside prints as one line with its count and the `show <name> <field>` command that lists its items one per line.",
-        "That child node is printed whole, so a field too long for one node fails the check rather than paging or cutting a sentence.",
+        "A list field prints every item on a line of its own, so an object over the node limit fails the check rather than folding a field to its count.",
         "The heading names the object and its class only, because the arc42 chapters a class answers are the writer's and `types` prints them.",
         "The object's kind prints once, as its readable value, and the `tag:` line only when it says something the kind does not.",
     ),
@@ -150,9 +153,7 @@ object_inspection = Criterion(
         + "rules/expected/show-decision.txt::- views.fast: Answers stay under a second",
         F + "wide/cases::show-hub",
         F
-        + "wide/expected/show-hub.txt::depends_on (40), listed by `python -m knowledge show parts.hub.hub depends_on`",
-        F + "wide/cases::show-hub-field",
-        F + "wide/expected/show-hub-field.txt::## parts.hub.hub depends_on (40)",
+        + "wide/expected/show-hub.txt::- parts.live.backend_of_the_shop_that_keeps_the_shelves_and_answers_the_hub_01: Keeps the shelves the hub asks about.",
         F + "rules/cases::show-child",
         F + "rules/expected/show-child.txt::## views.child (Part)",
         F + "guides/cases::show-order",
@@ -188,7 +189,7 @@ second_layer = Criterion(
         "A feature the module itself satisfies is expanded into its sub-features and stories.",
         "Below a top line a goal or other requirement prints a nested line when the module claims it or a rule of the module rests on it or beneath it, with every line above it printed too.",
         "A quality reached by `refines` to a goal is nested under that goal, and a story a rule rests on is nested under its feature.",
-        "Every requirement line between a root and a requirement shown is printed too and every number the node opens is contiguous; only over the limit are the deepest levels left out, each remaining line counting what lies beneath.",
+        "Every requirement line between a root and a requirement shown is printed too and every number the node opens is contiguous; every level of the tree prints whatever the size of its node, so a node over the limit fails the check.",
         "A need nested under a goal is numbered and counted like a story under a feature, opening the goal shows it and its nested needs, and needs under no goal stay top-level.",
         "Numbering runs `1.`, `1.1`, `1.2` in one fixed order, so a nested line keeps the number it has when its parent is opened.",
         "A feature line shows its rule total and story count, a refined need shows its rule total and need count, and a story line its rule and criterion counts.",
@@ -266,8 +267,10 @@ second_layer = Criterion(
         F + "rules/expected/where-app.txt::### Rules naming src/app.py (6)",
         F + "rules/expected/where-app.txt::- Answers stay under a second",
         F + "rules/expected/where-app.txt::- Answers stay under a second; Open a page",
-        F + "deep/cases::area-folded",
-        F + "deep/expected/area-folded.txt::(0 rules, 15 needs)",
+        F + "deep/cases::area-full",
+        F + "deep/expected/area-full.txt::(0 rules, 15 needs)",
+        F
+        + "deep/expected/area-full.txt::A buyer paying for an order from shelf A is answered before they lose interest",
         F + "deep/cases::area-opened",
         F + "rules/expected/where-app.txt::The app reads src/app.py once.",
         F
@@ -279,17 +282,16 @@ second_layer = Criterion(
         + "wide/expected/where-hub.txt::Every reader would otherwise see a different shelf on each call.",
     ),
 )
-dependencies_folded = Criterion(
-    summary="A node over the limit folds its `Depends on:` and `Used by:` name lists into counts grouped by the modules' parent name with the command that lists them.",
+dependencies_listed = Criterion(
+    summary="A module node lists every module it depends on and every module that uses it by name, whatever the size of the node.",
     of=one_command,
     text=(
-        "While the node fits, both lists keep their names.",
-        "A list whose folded form would be longer keeps its names.",
+        "A module list over the node limit fails the check instead of folding into counts by parent module.",
     ),
     tests=(
         F + "wide/cases::area-hub",
         F
-        + "wide/expected/area-hub.txt::Used by 40 modules: parts.live (20), parts.live_server (20)",
+        + "wide/expected/area-hub.txt::Used by: parts.live.instance_of_the_shop_that_serves_its_buyers_from_the_shelves_it_keeps_01",
         F + "wide/cases::area-instance",
         F + "wide/expected/area-instance.txt::Depends on: parts.hub.hub",
     ),
@@ -300,19 +302,19 @@ actors_first = Criterion(
     tests=(F + "clean/expected/area-web.txt::### Customer",),
 )
 standards_reachable = Criterion(
-    summary="A guide shows unconditional sections in full and conditional sections as numbered children whose line opens the section in one argument, even through an older meta-code's fallthrough.",
+    summary="A guide prints every section whole in one text and `area <module>` lists a module's guide sections by title alone, so a guide over the node limit fails the check.",
     of=one_command,
     text=(
-        "The section line names `guide <name>.<n>` and the skill's directory is computed at run time, never stored as a machine path.",
+        "The skill's directory is computed at run time, never stored as a machine path.",
+        "A guide has no numbered sections and no one-line form for a section, so nothing is folded to fit.",
     ),
     tests=(
         F + "clean/cases::guide-standards",
-        F + "clean/cases::guide-standards-section",
-        F + "clean/expected/guide-standards.txt::`guide working.5`",
-        F + "clean/expected/guide-standards-section.txt::Optional content.",
-        F + "guides/cases::guide-section",
-        F + "guides/expected/guide.txt::`guide working.5`",
-        F + "guides/expected/guide-section.txt::Optional content.",
+        F + "clean/expected/guide-standards.txt::## Optional",
+        F + "clean/expected/guide-standards.txt::Optional content.",
+        F + "guides/cases::guide",
+        F + "guides/expected/guide.txt::## Optional",
+        F + "guides/expected/guide.txt::Optional content.",
         F + "clean/cases::guide-missing 1 guide nothing",
     ),
 )

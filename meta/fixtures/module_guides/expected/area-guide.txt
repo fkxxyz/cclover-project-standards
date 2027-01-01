@@ -11,7 +11,9 @@ Checkout implementation and helpers
 | `src/shop/entry.py` (`checkout`) | Checkout entry point |
 | `src/shop/helpers/` | Pure helper modules for checkout |
 
-- Editing pitfalls: open when you change checkout helpers or totals; `python -m knowledge area modules.shop guide.2`
+## Editing pitfalls
+
+- **Keep helpers pure.** Entry replays checkout during retries. (`src/shop/entry.py` (`checkout`))
 
 ## Scenarios (1), open each with `python -m knowledge show <name>`
 - modules.checkout_flow: Shopper checks out a cart

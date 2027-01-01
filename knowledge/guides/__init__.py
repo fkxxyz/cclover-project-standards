@@ -7,7 +7,6 @@ if TYPE_CHECKING:
         environment as environment,
         irreversible as irreversible,
         objectifying as objectifying,
-        objects as objects,
         over_limit as over_limit,
         recording as recording,
         refactoring as refactoring,

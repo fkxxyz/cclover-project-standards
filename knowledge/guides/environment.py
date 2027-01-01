@@ -10,7 +10,6 @@ environment = Guide(
     why=(
         "A repository is cloned by people and sessions that do not share your machine, so what is true only here (hosts, roles, disks) misleads or leaks elsewhere and stays in history once committed.",
         "Tracked files hold requirements and roles, untracked files hold local bindings, and a mechanism rather than memory keeps them apart because a rule only agents read is broken by the next session.",
-        "The outcome: a clone carries nothing of any machine, while on the machine a fresh session finds what this place provides, checks each fact with one command, and runs deploy scripts without being told a host.",
     ),
     serves=(governance.routed_outside, governance.index_lean),
 )
@@ -44,7 +43,7 @@ the_files = Section(
     items=(
         "A strong default: the names are free, the separation is not.",
         Point(
-            "Route (tracked): a standard the briefing prints, saying that the files below exist, their language, when to read them, and what to do when a fact is missing.",
+            "Route (tracked): a standard the briefing prints, saying which ignored files exist, their language, when to read them, how to recover them, and what to do when a fact is missing.",
             see=lambda: guides.recording.placing,
         ),
         Point(
@@ -58,8 +57,6 @@ the_files = Section(
                 "Ask the user for a missing fact and write what they tell you or you dig out in the same session, creating the index with the first fact dug out when none exists.",
                 "Rewrite the entry a new fact changes and delete what it makes stale, since an index only appended to becomes a log that hides what matters.",
                 "Past 6000 characters, the limit of every knowledge node, move detail into files split by the task that needs it, each with one line in the index.",
-                "Where the project forbids writing, put the fact and its proposed home in the report instead.",
-                "State where the index's one copy is recovered from, or that there is none.",
                 "Where two environments must be equivalent (two operating systems, two hosts), a table lists what makes them so, each with a probe, and says what is separate on each side (user units, ssh config).",
             ),
         ),
@@ -94,7 +91,6 @@ the_files = Section(
 retrofit = Section(
     of=environment,
     summary="Retrofit",
-    opens="an existing repository has machine facts in its tracked files or history",
     items=(
         Step(
             "Scan the tree and the history for the shapes and the values you know.",

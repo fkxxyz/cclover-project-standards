@@ -1,5 +1,5 @@
 limits.dir_entries: whitelist for flat_indebted must reference a Decision
-limits.dir_entries: flat_hard has 21 entries, over 20: split into subdirectories or whitelist with a Decision
+limits.dir_entries: flat_hard has 21 entries, over 20. This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
 limits.docs_guarded: whitelist for docs/bad.md must reference a Decision
 limits.docs_guarded: whitelist for docs/indebted.md must reference a Decision
 limits.docs_guarded: whitelist for docs/missing.md is stale
@@ -9,17 +9,17 @@ limits.file_lines: whitelist for src/g*.py must reference a Decision
 limits.file_lines: whitelist for src/gone.py is stale
 limits.file_lines: whitelist for src/indebted.py must reference a Decision
 limits.file_lines: whitelist for src/small.py is stale
-limits.file_lines: src/indebted.py has 850 lines, over 800: split it, or whitelist it with a Decision that the size is right
-limits.file_lines: src/grown.py has 830 lines, over 800: split it, or whitelist it with a Decision that the size is right
-limits.file_lines: src/bad_exempt.py has 820 lines, over 800: split it, or whitelist it with a Decision that the size is right
-limits.file_lines: src/uncounted.py has 815 lines, over 800: split it, or whitelist it with a Decision that the size is right
+limits.file_lines: src/indebted.py has 850 lines, over 800. This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
+limits.file_lines: src/grown.py has 830 lines, over 800. This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
+limits.file_lines: src/bad_exempt.py has 820 lines, over 800. This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
+limits.file_lines: src/uncounted.py has 815 lines, over 800. This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
 limits.paths_guarded: whitelist for flat_indebted must reference a Decision
 limits.paths_guarded: no module owns flat_hard
 limits.paths_guarded: no module owns flat_indebted
 limits.raising_warn: warn raised ValueError: boom
 warning: limits.catch_all: 3 objects name it as their reason (3 Standard), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
-warning: limits.dir_entries: 2 directories over 12 entries, worst: flat_indebted (15), flat_soft (13)
+warning: limits.dir_entries: 2 directories over 12 entries, worst: flat_indebted (15), flat_soft (13). This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
 warning: limits.fast: 4 objects name it as their reason (1 Constraint, 1 Concept, 1 Standard, 1 Strategy), more than the 2 a reason may carry, so it is probably several dimensions: refine it into one quality for each, and move each dependent to the one it rests on
-warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520)
+warning: limits.file_lines: 1 file over 500 lines, worst: src/soft.py (520). This is no simple error but a design fault, a refactoring signal: solve it by redesigning from its purpose; trimming, folding, splitting or exempting to pass it is no fix; tell the user first when that reaches beyond your task. Run `python -m knowledge guide over_limit`
 warning: limits.one_file: 3 objects name it as their reason (3 Decision), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on
 warning: limits.told: 5 objects name it as their reason (3 Decision, 1 Concept, 1 Scenario), more than the 2 a reason may carry, so it is probably several dimensions: give each dependent the reason it really rests on

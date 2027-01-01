@@ -1,4 +1,4 @@
-"""The one way every flat set of named objects is printed: a one-line listing that folds by name segments when it would not fit a node."""
+"""The one way every flat set of named objects is printed: a one-line listing that groups by name segments when it would not fit a node."""
 
 from ..core.runtime import NODE_LIMIT
 
@@ -68,7 +68,7 @@ def accepted_name(graph, obj) -> str:
 def node(
     heading: list[str], entries, command: str, prefix: str = ""
 ) -> tuple[list[str], list[str]]:
-    """(printed lines, the prefixes it folds into) for the names under prefix.
+    """(printed lines, the prefixes it groups into) for the names under prefix.
 
     One line each: `- <name relative to the base the names share>: <text>`, the base printed after the heading. When the
     lines would not fit NODE_LIMIT, the heading states the command once and each deeper group becomes one line with its
@@ -85,7 +85,7 @@ def node(
     if len("\n".join(whole)) <= NODE_LIMIT or not groups:
         return whole, []
     prefix = f"{base}." if base else ""
-    folded_head = [
+    grouped_head = [
         heading[0]
         + (f" (names under {base})" if base else "")
         + f", open each with `{command} {prefix}<group>`",
@@ -96,7 +96,9 @@ def node(
         f"- {segment} ({sum(rel.split('.', 1)[0] == segment for rel, _ in lines)})"
         for segment in groups
     ]
-    return [*folded_head, *leaves, *opens], [_join(base, segment) for segment in groups]
+    return [*grouped_head, *leaves, *opens], [
+        _join(base, segment) for segment in groups
+    ]
 
 
 def listing(heading: list[str], entries, command: str, prefix: str = "") -> list[str]:

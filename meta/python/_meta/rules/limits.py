@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 
 from ..core.files import glob_match, project_files
 from ..core.model import RESTS_ON
-from ..core.runtime import ROOT, objects, scanned
+from ..core.runtime import DESIGN_FAULT, ROOT, objects, runner_command, scanned
 from ..schema import control
 from ..schema.documents import Generated
 from ..schema.governance import GovernanceKind, Rule
@@ -45,12 +45,13 @@ class FileLineLimit(Rule):
         return hits
 
     def check(self):
+        cmd = runner_command()
         return check_limit(
             self._scan(),
             self.warn_lines,
             self.max_lines,
             self.whitelist,
-            lambda t, n, m: f"{t} has {n} lines, over {m}: split it, or whitelist it with a Decision that the size is right",
+            lambda t, n, m: f"{t} has {n} lines, over {m}. {DESIGN_FAULT} Run `{cmd} guide over_limit`",
         )
 
     def warn(self):
@@ -105,14 +106,13 @@ class DirectoryFileLimit(Rule):
         return hits
 
     def check(self):
+        cmd = runner_command()
         return check_limit(
             self._scan(),
             self.warn_files,
             self.max_files,
             self.whitelist,
-            lambda d, n, m: (
-                f"{d} has {n} entries, over {m}: split into subdirectories or whitelist with a Decision"
-            ),
+            lambda d, n, m: f"{d} has {n} entries, over {m}. {DESIGN_FAULT} Run `{cmd} guide over_limit`",
         )
 
     def warn(self):

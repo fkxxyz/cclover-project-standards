@@ -94,18 +94,9 @@ class Generated(CodeObject):
         return []
 
 
-def compose(whole, number: int | None = None) -> str:
-    """A guide's or a page's Markdown: its title, its summary and why, then its sections in the order they were created.
-    A guide's sections whose `opens` names a condition are one line each, opened by `guide <name>.<n>`; `number` prints
-    that section alone, its own sub-sections folded the same way."""
-    if number is not None:
-        section = _numbered(whole)[number - 1]
-        return (
-            "\n".join(
-                [f"# {whole.title}", *section.lines(whole, 2, section_numbers(whole))]
-            )
-            + "\n"
-        )
+def compose(whole) -> str:
+    """A guide's or a page's Markdown: its title, its summary and why, then every section in the order they were
+    created, printed whole."""
     front = [f"{key}: {value}" for key, value in getattr(whole, "front", ())]
     out = (["---", *front, "---", ""] if front else []) + [f"# {whole.title}", ""]
     out += (
@@ -114,12 +105,8 @@ def compose(whole, number: int | None = None) -> str:
         else []
     )
     out += [" ".join(map(say, (whole.summary,) + tuple(whole.why)))]
-    numbers = section_numbers(whole) if isinstance(whole, Guide) else None
     for section in sections_of(whole):
-        if numbers is not None and section.opens:
-            out += ["", section.opening(whole, numbers)]
-        else:
-            out += section.lines(whole, 2, numbers)
+        out += section.lines(whole, 2)
     return "\n".join(out) + "\n"
 
 
@@ -155,8 +142,8 @@ class Guide(KnowledgeObject):
             found.append("`when` names no situation, user or agent")
         return found
 
-    def markdown(self, number: int | None = None) -> str:
-        return compose(self, number)
+    def markdown(self) -> str:
+        return compose(self)
 
 
 class Page(Generated):
@@ -197,19 +184,13 @@ class Section(KnowledgeObject):
     items: (
         tuple
     ) = ()  # sentences and elements, rendered in order: runs of one kind form a paragraph, list or table
-    opens: str = (
-        ""  # the condition under which a reader opens it, as a phrase; a guide shows it as one line until then
-    )
-
-    def said(self):
-        return (("opens", self.opens),) if self.opens else ()
 
     def whole(self) -> "Guide | Page | Module":
         return (
             self.of if isinstance(self.of, (Guide, Page, Module)) else self.of.whole()
         )
 
-    def lines(self, whole, level: int, numbers: dict | None = None) -> list[str]:
+    def lines(self, whole, level: int) -> list[str]:
         for i, item in enumerate(self.items):
             for problem in item_problems(f"items[{i}]", item):
                 raise TypeError(f"{current_graph().name_of[self]}: {problem}")
@@ -218,17 +199,8 @@ class Section(KnowledgeObject):
             out.append("")
             out += kind.render_run(list(run), whole)
         for section in sections_of(self):
-            if numbers is not None and section.opens:
-                out += ["", section.opening(whole, numbers)]
-            else:
-                out += section.lines(whole, level + 1, numbers)
+            out += section.lines(whole, level + 1)
         return out
-
-    def opening(self, whole, numbers: dict) -> str:
-        """The one line a reader meets for a section it opens on a condition."""
-        if isinstance(whole, Module):
-            return f"- {self.summary}: open when {self.opens}; `{runner_command()} area {current_graph().name_of[whole]} guide.{numbers[self]}`"
-        return f"- {self.summary}: open when {self.opens}; `guide {guide_name(whole)}.{numbers[self]}`"
 
     def render_problems(self) -> list[str]:
         return [
@@ -298,81 +270,30 @@ class Anchor(CodeObject):
         )
 
 
-def section_numbers(whole) -> dict:
-    """Each section of a guide, every level, numbered in the order a reader walks them: `guide <name>.<n>` opens it."""
-    order: list = []
-
-    def walk(parent):
-        for section in sections_of(parent):
-            order.append(section)
-            walk(section)
-
-    walk(whole)
-    return {section: i for i, section in enumerate(order, 1)}
-
-
-def numbered_sections(whole) -> list:
-    numbers = section_numbers(whole)
-    return sorted(numbers, key=numbers.__getitem__)
-
-
-_numbered = numbered_sections
-
-
 def guide_directory(area: Module) -> list[str]:
-    """Compact guide heading and section lines for a module's first-screen view."""
+    """Compact guide heading and section titles for a module's first-screen view."""
     sections = sections_of(area)
     if not sections:
         return []
     name, cmd = current_graph().name_of[area], runner_command()
-    numbers = section_numbers(area)
     noun = "section" if len(sections) == 1 else "sections"
     return [
         "",
         f"### Guide ({len(sections)} {noun}), open with `{cmd} area {name} guide`",
-        *[s.opening(area, numbers) if s.opens else f"- {s.summary}" for s in sections],
+        *[f"- {s.summary}" for s in sections],
     ]
 
 
-def guide_arg(arg: str | None, prefix: str) -> tuple[bool, int | None]:
-    """(is_guide_query, optional_section_number) from `area <module> [arg] [prefix]`."""
-    if arg == "guide":
-        if not prefix:
-            return True, None
-        if not prefix.isdecimal():
-            raise SystemExit(f"invalid section number: {prefix}")
-        return True, int(prefix)
-    if arg is not None and arg.startswith("guide."):
-        tail = arg.split(".", 1)[1]
-        if not tail.isdecimal():
-            raise SystemExit(f"invalid section number: {tail}")
-        return True, int(tail)
-    return False, None
-
-
-def compose_module(
-    area: Module, scenarios: list, number: int | None = None
-) -> list[str]:
-    """What `area <module> guide[.<n>]` prints: the module's guide sections and any scenarios involving it."""
+def compose_module(area: Module, scenarios: list) -> list[str]:
+    """What `area <module> guide` prints: the module's guide sections whole, and any scenarios involving it."""
     graph = current_graph()
     name = graph.name_of[area]
     sections = sections_of(area)
     if not sections:
         raise SystemExit(f"no guide for {name}")
-    numbers = section_numbers(area)
-    if number is not None:
-        ordered = numbered_sections(area)
-        if not 1 <= number <= len(ordered):
-            raise SystemExit(
-                f"no section {number} in {name} guide: it has {len(ordered)}"
-            )
-        return [f"# Guide: {name}", *ordered[number - 1].lines(area, 2, numbers)]
     out = [f"# Guide: {name}", "", " ".join([area.summary, *area.prose()])]
     for section in sections:
-        if section.opens:
-            out += ["", section.opening(area, numbers)]
-        else:
-            out += section.lines(area, 2, numbers)
+        out += section.lines(area, 2)
     if scenarios:
         cmd = runner_command()
         out += [

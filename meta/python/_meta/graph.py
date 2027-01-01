@@ -156,10 +156,8 @@ class Graph(LoadedGraph):
             reached = self._reached()
             return [p for p in code_files() if p not in reached]
 
-    def used_because(self, path: str, folded: bool = False) -> str | None:
-        """How an entry reaches a code file, or that none does; None for a file whose use is not checked. `folded` keeps
-        the first and the last file of the chain, with how many hops it has.
-        """
+    def used_because(self, path: str) -> str | None:
+        """How an entry reaches a code file, or that none does; None for a file whose use is not checked."""
         with caching():
             if path not in code_files():
                 return None
@@ -170,8 +168,6 @@ class Graph(LoadedGraph):
         while (before := reached[chain[0]][0]) is not None:
             chain.insert(0, before)
         chain[0] = f"{chain[0]} ({reached[chain[0]][1]})"
-        if folded and len(chain) > 2:
-            return f"used: {chain[0]} > {chain[-1]} ({len(chain) - 1} hops)"
         return f"used: {' > '.join(chain)}"
 
     def owner(self, path: str) -> Module | None:

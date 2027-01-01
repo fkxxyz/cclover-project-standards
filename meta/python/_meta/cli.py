@@ -17,12 +17,12 @@ from .core.model import KnowledgeObject, classes
 from .core.runtime import COMMANDS, META, PACKAGE, ROOT, Project, activate
 from .graph import Graph
 from .schema import control
-from .schema.documents import Generated, Guide, guide_name, section_numbers, unprintable
+from .schema.documents import Generated, Guide, guide_name, unprintable
 from .schema.governance import GovernanceKind
 from .views.areas import area_lines, where_lines
 from .views.briefing import briefing_text, first_layer
 from .views.failures import check_text, failure_groups, kind_lines
-from .views.inspect import describe_types, show, show_field
+from .views.inspect import describe_types, show
 from .views.queries import (
     chain_spec,
     class_listing,
@@ -249,27 +249,13 @@ def _printed(project, what: str, whole, compose) -> str:
     raise SystemExit(f"{hint}: {broken[0]}")
 
 
-def _guide_args(args):
-    """(guide name, section number) from `guide <name>[.<n>] [n]`: the dotted form is one argument, so an older
-    meta-code's fallthrough forwards the section number too."""
-    name, _, tail = args[0].rpartition(".")
-    dotted = int(tail) if name and tail.isdecimal() else None
-    if dotted is None:
-        name = args[0]
-    if len(args) == 2:
-        if not args[1].isdecimal():
-            raise SystemExit(f"invalid section number: {args[1]}")
-        return name, int(args[1])
-    return name, dotted
-
-
 @_command(
-    "guide <name> [n]",
-    "Prints a guide as Markdown, named by the last part of its object's name; with a section number, that section alone.",
-    (1, 2),
+    "guide <name>",
+    "Prints a guide as Markdown, named by the last part of its object's name, every section of it in full.",
+    (1, 1),
 )
 def _guide(graph, project, args):
-    name, number = _guide_args(args)
+    name = args[0]
     guides = sorted((o for o in graph.objs if isinstance(o, Guide)), key=guide_name)
     hits = [g for g in guides if guide_name(g) == name]
     if not hits:
@@ -281,12 +267,8 @@ def _guide(graph, project, args):
             hits = [obj]
     if len(hits) == 1:
         guide = hits[0]
-        if number is not None and not 1 <= number <= len(_sections(guide)):
-            raise SystemExit(
-                f"no section {number} in {name}: it has {len(_sections(guide))}"
-            )
         print(
-            _printed(project, f"guide {name}", guide, lambda: guide.markdown(number)),
+            _printed(project, f"guide {name}", guide, guide.markdown),
             end="",
         )
         return
@@ -311,10 +293,6 @@ def _guide(graph, project, args):
     raise SystemExit(
         f"no guide {name}; guides: {own}; standards skill guides: {theirs}"
     )
-
-
-def _sections(guide) -> list:
-    return list(section_numbers(guide))
 
 
 @_command(
@@ -343,8 +321,8 @@ def _governance_command(graph, project, args):
 
 
 @_command(
-    "area <module|system> [guide[.n]|Class|n] [prefix]",
-    "Prints a module's node: its guide directory, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide, a number opens that requirement, a class lists its objects, `system` prints counts per class.",
+    "area <module|system> [guide|Class|n] [prefix]",
+    "Prints a module's node: its guide section titles, actors, numbered requirements with counts, and counted objects and parts; `guide` opens its developer guide in full, a number opens that requirement, a class lists its objects, `system` prints counts per class.",
     (1, 3),
 )
 def _area_command(graph, project, args):
@@ -371,19 +349,17 @@ def _where(graph, project, args):
 
 
 @_command(
-    "show <name> [field]",
-    "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, folding a list field the node would not fit; with a field name, lists its items one line each.",
-    (1, 2),
+    "show <name>",
+    "Prints every field, relation and dependent count of an object named by name or unique summary or rule phrase, every list field in full.",
+    (1, 1),
 )
 def _show_command(graph, project, args):
-    obj = graph.find(args[0])
-    lines = show_field(graph, obj, args[1]) if len(args) > 1 else show(graph, obj)
-    print("\n".join(lines))
+    print("\n".join(show(graph, graph.find(args[0]))))
 
 
 @_command(
     "list <class> [prefix]",
-    "Prints the objects of a class by name, folded by name segments.",
+    "Prints the objects of a class by name, grouped by name segment when they would not fit one node.",
     (1, 2),
 )
 def _list(graph, project, args):
