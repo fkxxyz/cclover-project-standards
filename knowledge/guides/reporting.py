@@ -32,7 +32,7 @@ before = Section(
             see=lambda: guides.irreversible.irreversible,
         ),
         Point(
-            "Check the net: no layer over a symptom, and no addition beside an unchanged neighbour that should have been merged with it.",
+            "Check the net: no layer over a symptom, no synced copy of derived state, and no addition beside an unchanged neighbour that should have been merged with it.",
             why="Knowledge, code and tests grow only when information or capability grew.",
             see=lambda: guides.coding.whole,
         ),
@@ -66,8 +66,13 @@ content = Section(
             ),
         ),
         Point(
-            "Say the scope by purpose, what you ran with its time and result, what you did not run or verify, and what you only read or inferred.",
-            why="A negative claim states its boundary: not found in `src/`, never does not exist.",
+            "For an existing fault or change, show Phase 1's literal target and consumer facts, then Phase 2's attack across requirements, boundaries and data; for greenfield design, show the purpose and premises checked.",
+            why="Without seeing the literal target put on trial, the user cannot tell whether you solved the cause or sped up a symptom.",
+            more=(
+                "For any external call or recomputation the proposal still keeps, state which requirement forces it and whether changing that requirement eliminates it.",
+                "Then state the scope by purpose, what you ran with its time and result, what you did not run or verify, and what you only read or inferred; a negative claim states its boundary, never does not exist.",
+            ),
+            see=lambda: guides.defects.answer,
         ),
         Point(
             "Name the decisions you made for the user, what you rejected or deleted, the open risks, and the guides you read and when.",

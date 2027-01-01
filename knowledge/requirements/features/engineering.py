@@ -43,6 +43,11 @@ complexity = Criterion(
     of=design_first,
     manual="Read a coding session's diff and its report.",
 )
+two_phases = Criterion(
+    summary="Diagnosing or changing an existing system separates Phase 1 fact-finding (requirements, data, consumers, and a 3-line literal target) from Phase 2 adversarial critique, while greenfield design and settled facts enter Phase 2 directly.",
+    of=design_first,
+    manual="Give a fresh session a symptom-framed request (such as a slow command) and read whether it completes Phase 1 fact-finding (including requirements and consumers) and uses Phase 2 to overturn the literal fix.",
+)
 usable = Story(
     summary="Changes their users can use from start to finish",
     of=coding,
@@ -194,7 +199,7 @@ fixed_at_cause = Story(
     so_that="A fix that treats only the symptom does not leave the project a lasting hazard, as a session serving only its task would.",
 )
 cause_named = Criterion(
-    summary="A defect report names the expected behaviour, the cause, and why the structure can no longer produce it.",
+    summary="A defect report shows Phase 1's facts and literal target, Phase 2's adversarial audit across unconsumed work, requirements, boundaries and data, and why the structure can no longer produce the fault.",
     of=fixed_at_cause,
     manual="Read the report of a defect fix.",
 )

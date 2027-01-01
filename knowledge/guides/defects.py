@@ -19,16 +19,20 @@ answer = Section(
     of=defects,
     summary="What the user must be able to read in your answer",
     items=(
-        "They cannot see how far you thought, so the answer has to show it, in this order and in plain words:",
+        "They cannot see how far you thought, so the answer has to show both phases, in this order and in plain words:",
         Point(
-            "What is wrong, as you observed it, against what was expected.",
+            "Phase 1 (facts and literal target): what requirements and data samples say, what runs, which output or failure rule consumes each major cost, and the 3-line literal fix as a target to attack.",
+            why="Without named consumers and an explicit target, Phase 2 has nothing concrete to overturn.",
         ),
         Point(
-            "What keeps producing it: the need or habit that made it the natural thing to do, and why each earlier repair left that standing.",
-            why="What failed to stop it is a different and lesser answer: it explains how this one got through, not why there was one.",
+            "Phase 2 (table-flipping attack on that target): how you tried to overturn it across unconsumed work, requirements, boundaries and source of truth, and data model, and why earlier repairs left the real source standing.",
+            why="Calling an upper layer reasonable without proving its consumer, or blaming a missing gate or timeout, is treating a symptom.",
+            more=(
+                "For every external call or recomputation your recommended design still keeps, state what requirement forces it and whether changing that requirement would eliminate it.",
+            ),
         ),
         Point(
-            "The change that removes that source, recommended first, with any guard after it.",
+            "The design that removes that source, recommended first, with any guard after it.",
         ),
         Point(
             "What happens the next time: play the next incident of this kind through the project as you would leave it, and say what the one handling it would naturally do.",
@@ -37,67 +41,57 @@ answer = Section(
     ),
 )
 
-observe = Section(
+phase_one = Section(
     of=defects,
-    summary="Observe before you explain",
+    summary="Phase 1 — Fact-finding",
     items=(
         Point(
-            "Read the user's objection as evidence, not as the change to make.",
-            why="They point at the instance they could see, so an answer to exactly that leaves the rest for them to find one at a time.",
+            "First step after the briefing — before any profiler, timing script or code search — read the project's requirements for the touched area and real samples of the stored data.",
+            why="Jumping straight into profiling anchors you to the existing code while leaving you blind to what the product actually needs and stores.",
         ),
         Point(
-            "Find the earliest point where reality leaves the expectation, by reproducing it or comparing a case that works with one that fails.",
-            why="Everything after that point is consequence.",
+            "Trace what actually runs and costs time, and record for each major step or cross-repo call the exact output line or failure rule of this command that consumes it.",
+            why="Work whose result is neither shown to the user nor fails a check is unconsumed work, never something to optimise.",
             more=(
-                "When the expectation itself is unsettled, ask the user and go on only with what does not depend on it.",
+                "Read the user's request as evidence of a symptom, never as the problem boundary.",
+                "Keep what you observed apart from what you infer, and find the earliest point where reality leaves purpose.",
             ),
         ),
         Point(
-            "Keep what you observed apart from what you infer, and look for the case that would refute your explanation.",
-            why="The first coherent story feels like the cause.",
+            "Close Phase 1 by writing the most direct literal fix in at most three lines, labelled as a target to attack — do not code, prototype or benchmark it yet.",
+            why="Building a speedup prototype before Phase 2 creates sunk cost and biases you to defend a symptom fix.",
         ),
     ),
 )
 
-source = Section(
+phase_two = Section(
     of=defects,
-    summary="Find what produces it",
+    summary="Phase 2 — Table-flipping critic",
     items=(
         Point(
-            "Read the history of the thing as one series: what was added each time, and in answer to what.",
-            why="A row of similar repairs is itself the defect, because whatever makes each next one look reasonable is still at work, whether that is a habit, a rule of the project or the instruction you were given.",
+            "Switch roles: treat Phase 1's target as a symptom fix and try to overturn it across four attacks — unconsumed work, requirements, boundaries and source of truth, then data model.",
+            why="When investigation and critique are mixed, the concrete profiling path wins every time; only an explicit attack breaks out of the current frame.",
+            more=(
+                "Unconsumed work: anything Phase 1 showed has no consumer in this command must be removed from it, not sped up.",
+                "Requirements and contracts: treat existing requirements, outputs and adjacent repos as suspects, not weapons that stop at making code match them; verbatim output preservation is never proof of a good fix.",
+                "Surviving dependencies: for every external call, subprocess or recomputation your design still keeps, name the requirement forcing it and put changing that requirement to eliminate the whole call first.",
+                "Boundaries and frozen data: if a read or check runs another repo's code or recomputes facts about frozen records, treat that as a boundary or data defect.",
+                "Source of truth: disk holds only a single source fact or an immutable historical record, never a synced copy of a derived conclusion.",
+                "Only if every attack fails — with evidence for each — may the literal target survive.",
+            ),
+        ),
+        Point(
+            "Read the history of the thing as one series, and ask whether someone following the project faithfully would have produced it.",
+            why="A row of similar repairs or a rule that failed to work is itself the defect; repeating or rewording a failed rule leaves why it failed.",
             see=lambda: guides.coding.whole,
         ),
         Point(
-            "Ask what the thing is for, and whether its present form would be chosen for that today.",
-            why="A thing grown by additions serves the incidents that grew it, and nobody decided that it should.",
-        ),
-        Point(
-            "Ask whether someone who followed the project faithfully would have produced it.",
-            why="Then the instruction or design they followed is the cause.",
+            "Design what the purpose needs from scratch, replace what failed instead of adding beside it, and if corrected again discard the proposal and restart from purpose.",
+            why="An amended version inherits the failed assumption; prefer a form where the fault cannot be expressed over a check, and that over words.",
             more=(
-                "A rule that was there and did not work is a defect too, and repeating or rewording it leaves the reason it failed.",
-            ),
-        ),
-    ),
-)
-
-redesign = Section(
-    of=defects,
-    summary="Redesign it from its purpose",
-    items=(
-        Point(
-            "Put the existing solution aside, design what its purpose needs, and only then compare the two.",
-            why="Starting from what exists yields its smallest change, which keeps the assumption that failed.",
-            more=(
-                "Replace what failed instead of adding beside it, and prefer a form in which the fault cannot be expressed over one a check catches, and that over words.",
                 "Show a cheaper variant only beside the design, with the form in which the fault returns.",
             ),
             see=lambda: guides.coding.coding,
-        ),
-        Point(
-            "When you are corrected again, or it comes back, discard the explanation and the proposal and begin again from the purpose.",
-            why="An amended version inherits the misunderstanding, and the user pays for every round.",
         ),
     ),
 )
@@ -116,8 +110,8 @@ prove = Section(
             see=lambda: guides.verification.admitting,
         ),
         Point(
-            "Keep it in proportion: an error whose message gives the fix needs that fix and one look at what produced it.",
-            why="Most slips have nothing behind them.",
+            "Only treat a fault as an isolated slip after Phase 2's quick attack finds no unconsumed work, requirement, boundary or data flaw behind it.",
+            why="Calling a symptom a slip before running Phase 2 is how recurring design flaws stay hidden.",
         ),
     ),
 )

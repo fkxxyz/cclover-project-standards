@@ -13,6 +13,7 @@ coding = Guide(
     ),
     serves=(
         engineering.complexity,
+        engineering.two_phases,
         engineering.users_first,
         knowledge_system.module_guides,
     ),
@@ -23,19 +24,21 @@ design_before_code = Section(
     summary="Find what is needed",
     items=(
         Point(
-            "Identify the need behind the task's wording, who has it, what outcome they want, and what would make the task smaller or unnecessary.",
-            why="An instruction names a solution as often as a need, so propose a better way before you build the one asked for.",
+            "On an existing system, run Phase 1 (fact-finding): read `where <path>`, `area <module>`, its `guide`, `requirements <topic>` and real data, trace who consumes what you touch, and state a 3-line literal target — no code yet.",
+            why="Reading requirements and data alongside the code grounds Phase 2 in facts while avoiding sunk cost in a literal patch.",
             more=(
-                "When the task conflicts with a requirement or constraint, or a missing motive would change the design, stop and put the conflict or the likely motives to the user as concrete options.",
-                "Infer only a reason, never who uses a change or what for, and mark an inferred one `provisional=True`, which fails the check until the user confirms it.",
-                "When what someone sees or does changes and no story records it, first ask the user to confirm who uses it, what for and how to tell it worked.",
-                "Follow each story past the function asked for, to the next step, how it fails and how the user learns of it, and propose what is missing.",
+                "When what someone sees or does changes and no story records it, confirm with the user who uses it, what for, how to tell it worked, and how failure reaches them.",
             ),
-            see=(lambda: skill.who_you_are, lambda: guides.requirements.working_out),
+            see=(
+                lambda: skill.two_phases,
+                lambda: guides.requirements.working_out,
+                lambda: guides.defects.phase_one,
+            ),
         ),
         Point(
-            "Before searching code read `where <path>`, `area <module>`, its `guide`, and `requirements <topic>` down to the criteria, and state how each is still met.",
-            why="A requirement nobody opened breaks unseen; update the module guide when its flow or pitfalls change.",
+            "Run Phase 2 (table-flipping critic) to attack that target — or enter Phase 2 directly for greenfield design or settled facts — treating existing requirements, outputs, boundaries and data formats as suspects, never untouchable.",
+            why="A requirement nobody opened breaks silently, while one treated as sacred blocks fixing a flawed design; propose changing a flawed upper layer as concrete options.",
+            see=lambda: guides.defects.phase_two,
         ),
         Point(
             "When locating the change takes far more exploration than its size, stop and ask whether to repair that slice first or work on it as it is, with the cost of each.",
@@ -58,12 +61,12 @@ whole = Section(
             ),
         ),
         Point(
-            "Set what exists aside, design what the need requires today, and only then compare: nothing is right because it exists, recorded decisions and names included.",
-            why="Starting from what exists yields its smallest change, which keeps whatever is wrong with it.",
+            "Compare your from-scratch design against what exists and replace what failed instead of adding beside it.",
+            why="Starting from what exists keeps its assumptions, and leaving the old beside the new creates two sources of truth.",
             more=(
-                "Replace instead of adding beside: the old goes in the same change, each fact has one definition or a named source and sync, and what you add names its end.",
+                "The old goes in the same change, each fact has one definition or a named source and sync, and what you add names its end.",
                 "Before deleting or merging, find why it was added and whether that still holds, because what looks unused to you is often unread.",
-                "Never change user-visible behaviour, stored data or money silently, and keep compatibility only when the user decides it for a consumer that exists.",
+                "Never change user-visible behaviour, stored data or money silently, yet propose changing a flawed contract openly; keep compatibility only when the user decides it for an existing consumer.",
             ),
         ),
         Point(
@@ -118,8 +121,8 @@ implement = Section(
             ),
         ),
         Point(
-            "A small change behind an unchanged boundary, with no new knowledge, edits no objects: settle the need and the row in a few lines and make it.",
-            why="The depth follows what the change can damage.",
+            "Skip editing knowledge objects only for a truly local change with no new knowledge, after Phase 2 confirms in a few lines that the requirement, boundary, data model and row behind it survive attack.",
+            why="The depth follows what the change can damage, not how few lines the patch looks.",
         ),
     ),
 )
