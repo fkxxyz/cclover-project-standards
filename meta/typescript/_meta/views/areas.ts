@@ -167,30 +167,32 @@ export class Node {
   }
 
   /** A numbered requirement's line: a feature's rule total and story count, a refined need's rule total and need
-   * count, anything else's rules and criteria. */
-  private itemLine(item: Item, depth = 0): string {
+   * count, anything else's rules and criteria. In the module's tree only a requirement the module itself satisfies is
+   * written out; any other line is the last segment of its name. */
+  private itemLine(item: Item, depth = 0, inTree = false): string {
     const graph = this.graph;
     const req = item.req;
     const pad = "  ".repeat(depth);
     if (req === null) {
       return `${pad}${item.number}. Rules that reach no requirement (${this.loose.length})`;
     }
+    const label = inTree && !this.own.has(req) ? graph.nameOf.get(req)!.split(".").at(-1)! : text(req);
     if (req instanceof Feature) {
       return (
-        `${pad}${item.number}. ${req.summary} ` +
+        `${pad}${item.number}. ${label} ` +
         `(${count(this.rulesUnder(req).length, "rule")}, ` +
         `${count(storiesUnder(graph, req).length, "story", "stories")})`
       );
     }
     if (childrenOf(graph, req).length) {
       return (
-        `${pad}${item.number}. ${text(req)} ` +
+        `${pad}${item.number}. ${label} ` +
         `(${count(this.rulesUnder(req).length, "rule")}, ` +
         `${count(needsUnder(graph, req).length, "need")})`
       );
     }
     return (
-      `${pad}${item.number}. ${text(req)} ` +
+      `${pad}${item.number}. ${label} ` +
       `(${count((this.rested.get(req) ?? []).length, "rule")}, ` +
       `${count(criteriaOf(graph, req).length, "criterion", "criteria")})`
     );
@@ -249,7 +251,7 @@ export class Node {
     if (!this.items.length) out.push("No requirement is bound to this module.");
     const emit = (items: readonly Item[], depth: number) => {
       for (const item of items) {
-        out.push(this.itemLine(item, depth));
+        out.push(this.itemLine(item, depth, true));
         emit(item.children, depth + 1);
       }
     };

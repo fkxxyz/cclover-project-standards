@@ -2,4 +2,4 @@
 Depends on: parts.chained.chained
 
 ### Requirements (1), open each with `python -m knowledge area parts.narrow.narrow <n>`
-1. The shop stays open for its buyers (30 rules, 0 criteria)
+1. steady (30 rules, 0 criteria)

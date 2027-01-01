@@ -4,7 +4,7 @@
 - views.parent (9 rules, 2 requirements)
 
 ### Requirements (2), open each with `python -m knowledge area views.child <n>`
-1. Serving pages (0 rules, 1 story)
+1. feature (0 rules, 1 story)
   1.1. Open a page (0 rules, 1 criterion)
-2. Keep the app fast (1 rule, 1 need)
-  2.1. Answers stay under a second (1 rule, 0 criteria)
+2. goal (1 rule, 1 need)
+  2.1. fast (1 rule, 0 criteria)

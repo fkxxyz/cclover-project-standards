@@ -169,23 +169,26 @@ class Node:
         ]
         return list(dict.fromkeys(found))
 
-    def _item_line(self, item: Item, depth: int = 0) -> str:
+    def _item_line(self, item: Item, depth: int = 0, in_tree: bool = False) -> str:
         """A numbered requirement's line: a feature's rule total and story count, a refined need's rule total and
-        need count, anything else's rules and criteria."""
+        need count, anything else's rules and criteria. In the module's tree only a requirement the module itself
+        satisfies is written out; any other line is the last segment of its name."""
         graph, req, pad = self.graph, item.req, "  " * depth
         if req is None:
             return f"{pad}{item.number}. Rules that reach no requirement ({len(self.loose)})"
+        brief = in_tree and req not in self.own
+        label = graph.name_of[req].rsplit(".", 1)[-1] if brief else text(req)
         if isinstance(req, Feature):
             rules = _count(len(self._rules_under(req)), "rule")
             stories = _count(len(stories_under(graph, req)), "story", "stories")
-            return f"{pad}{item.number}. {req.summary} ({rules}, {stories})"
+            return f"{pad}{item.number}. {label} ({rules}, {stories})"
         if children_of(graph, req):
             rules = _count(len(self._rules_under(req)), "rule")
             needs = _count(len(needs_under(graph, req)), "need")
-            return f"{pad}{item.number}. {text(req)} ({rules}, {needs})"
+            return f"{pad}{item.number}. {label} ({rules}, {needs})"
         rules = _count(len(self.rested.get(req, [])), "rule")
         criteria = _count(len(criteria_of(graph, req)), "criterion", "criteria")
-        return f"{pad}{item.number}. {text(req)} ({rules}, {criteria})"
+        return f"{pad}{item.number}. {label} ({rules}, {criteria})"
 
     def lines(self) -> list[str]:
         """The node's lines, everything it holds printed in full."""
@@ -239,7 +242,7 @@ class Node:
 
         def emit(items: list[Item], depth: int) -> None:
             for item in items:
-                out.append(self._item_line(item, depth))
+                out.append(self._item_line(item, depth, in_tree=True))
                 emit(item.children, depth + 1)
 
         emit(self.items, 0)

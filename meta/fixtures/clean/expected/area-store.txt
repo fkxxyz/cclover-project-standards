@@ -3,10 +3,10 @@ Used by: architecture.modules.web
 
 ### Requirements (3), open each with `python -m knowledge area architecture.modules.store <n>`
 1. Buying what is in the cart (1 rule, 3 stories)
-  1.1. Read cart totals as structured JSON (0 rules, 1 criterion)
-  1.2. Paying for the cart (1 rule, 1 story)
-    1.2.1. Pay without creating an account (1 rule, 3 criteria)
-  1.3. See current order status (0 rules, 1 criterion)
+  1.1. check_cart (0 rules, 1 criterion)
+  1.2. paying (1 rule, 1 story)
+    1.2.1. checkout (1 rule, 3 criteria)
+  1.3. view_order (0 rules, 1 criterion)
 2. A page answers quickly (1 rule, 0 criteria)
 3. The history says what each change did (0 rules, 0 criteria)
 

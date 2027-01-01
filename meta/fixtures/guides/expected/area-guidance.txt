@@ -1,8 +1,8 @@
 ## Area modules.guidance: Writes the guides
 
 ### Requirements (1), open each with `python -m knowledge area modules.guidance <n>`
-1. Guiding a change (5 rules, 3 stories)
-  1.1. Make a change (1 rule, 1 criterion)
+1. guiding (5 rules, 3 stories)
+  1.1. helped (1 rule, 1 criterion)
   1.2. Get a change (4 rules, 1 criterion)
-  1.3. Report a change (1 rule, 1 criterion)
+  1.3. told (1 rule, 1 criterion)
 2. Rules that reach no requirement (2)

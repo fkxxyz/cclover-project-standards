@@ -4,9 +4,9 @@
 - architecture.modules.web (4 rules, 3 requirements)
 
 ### Requirements (1), open each with `python -m knowledge area architecture.modules.cart <n>`
-1. Buying what is in the cart (0 rules, 3 stories)
+1. buying (0 rules, 3 stories)
   1.1. Read cart totals as structured JSON (0 rules, 1 criterion)
-  1.2. Paying for the cart (0 rules, 1 story)
+  1.2. paying (0 rules, 1 story)
   1.3. See current order status (0 rules, 1 criterion)
 
 ### Parts (1), open each with `python -m knowledge area <name>`

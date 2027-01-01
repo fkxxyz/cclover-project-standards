@@ -192,6 +192,7 @@ second_layer = Criterion(
         "Every requirement line between a root and a requirement shown is printed too and every number the node opens is contiguous; every level of the tree prints whatever the size of its node, so a node over the limit fails the check.",
         "A need nested under a goal is numbered and counted like a story under a feature, opening the goal shows it and its nested needs, and needs under no goal stay top-level.",
         "Numbering runs `1.`, `1.1`, `1.2` in one fixed order, so a nested line keeps the number it has when its parent is opened.",
+        "The module's tree writes out only a requirement the module itself satisfies and prints every other line as the last segment of the requirement's name, so the page says what the module claims and points at what it reaches.",
         "A feature line shows its rule total and story count, a refined need shows its rule total and need count, and a story line its rule and criterion counts.",
         "Opening a number shows a feature's children and own rules or a story's want, reason, criteria and rules.",
         "A child module's node holds its own rules, requirements and actors.",
@@ -225,8 +226,7 @@ second_layer = Criterion(
         + "clean/expected/area-web.txt::### Parts (1), open each with `python -m knowledge area <name>`",
         F
         + "clean/expected/area-web.txt::architecture.modules.cart: Keeps a shopper's cart (0 rules, 0 debts)",
-        F
-        + "clean/expected/area-web.txt::Read cart totals as structured JSON (0 rules, 1 criterion)",
+        F + "clean/expected/area-web.txt::2.1. check_cart (0 rules, 1 criterion)",
         F
         + "clean/expected/area-cart.txt::### Above (1), open each with `python -m knowledge area <name>`",
         F
@@ -240,7 +240,7 @@ second_layer = Criterion(
         F
         + "nesting/expected/area-part.txt::### Above (1), open each with `python -m knowledge area <name>`",
         F + "nesting/expected/area-part.txt::views.root (1 rule, 2 requirements)",
-        F + "nesting/expected/area-part.txt::Sell goods (1 rule, 3 needs)",
+        F + "nesting/expected/area-part.txt::1. sell (1 rule, 3 needs)",
         F
         + "nesting/expected/area-part.txt::The first page loads quickly (1 rule, 0 criteria)",
         F + "nesting/cases::area-goal",

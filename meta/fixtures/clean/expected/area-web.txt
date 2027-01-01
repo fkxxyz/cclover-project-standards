@@ -5,13 +5,13 @@ Depends on: architecture.modules.store
 - architecture.modules.web_customer: A customer of the web application
 
 ### Requirements (3), open each with `python -m knowledge area architecture.modules.web <n>`
-1. Sell goods to shoppers (1 rule, 0 criteria)
-2. Buying what is in the cart (2 rules, 3 stories)
-  2.1. Read cart totals as structured JSON (0 rules, 1 criterion)
-  2.2. Paying for the cart (2 rules, 1 story)
+1. sell (1 rule, 0 criteria)
+2. buying (2 rules, 3 stories)
+  2.1. check_cart (0 rules, 1 criterion)
+  2.2. paying (2 rules, 1 story)
     2.2.1. Pay without creating an account (2 rules, 3 criteria)
-  2.3. See current order status (0 rules, 1 criterion)
-3. A page answers quickly (2 rules, 0 criteria)
+  2.3. view_order (0 rules, 1 criterion)
+3. fast (2 rules, 0 criteria)
 4. Rules that reach no requirement (1)
 
 ### Parts (1), open each with `python -m knowledge area <name>`

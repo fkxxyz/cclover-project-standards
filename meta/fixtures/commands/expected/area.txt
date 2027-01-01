@@ -1,7 +1,7 @@
 ## Area modules.shop: Runs the shop
 
 ### Requirements (1), open each with `python -m knowledge area modules.shop <n>`
-1. Counting stock (0 rules, 1 story)
+1. counting (0 rules, 1 story)
   1.1. Count (0 rules, 1 criterion)
 2. Rules that reach no requirement (10)
 

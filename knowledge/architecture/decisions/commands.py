@@ -176,6 +176,14 @@ binding_and_show = Decision(
             why="A configurable budget permits unreadable nodes to pass by raising it.",
         ),
         Rejected(
+            "Writing out every line of the requirement tree, which repeats on each module's page the sentences of requirements it only reaches",
+            why="Those sentences were most of the oversized pages, and one command reads each of them.",
+        ),
+        Rejected(
+            "Listing a rule only under the nearest requirements it reaches, which drops from a page the requirements its rules rest on through another object",
+            why="A page that stops naming a requirement lets a change break it unseen.",
+        ),
+        Rejected(
             "Folding an oversized node, its rules to one line each or its lists to counts, so that it fits the limit",
             why="Folding hides growth from the limit: content keeps arriving while the check stays green, and the reader still takes in all of it in more steps.",
         ),
@@ -185,6 +193,7 @@ binding_and_show = Decision(
         "A feature the module satisfies is expanded into its sub-features and stories, while below a top line a goal shows every requirement the module claims and every one a rule of the module rests on, with the lines above them.",
         "A story a rule rests on is nested under its feature, and no intermediate line gives way to its child, because a requirement sentence that disappeared would hide what the module claims.",
         "A nested line keeps the number it has in the feature's own listing.",
+        "The module's tree writes out only a requirement the module itself satisfies, and every other line is the last segment of its name, whatever the page's size.",
         "A requirement tree prints every level whatever the node's size, so a tree over the limit fails the check.",
         "A child module's node holds its own objects and one line per module above that has something, while `where` prints the path lines, one line per module of the chain with its counts, and the rules naming the file, never a requirement tree.",
         "Every section heading states the command that opens its children once, never on each child line.",

@@ -4,7 +4,7 @@
 - views.root (1 rule, 2 requirements)
 
 ### Requirements (1), open each with `python -m knowledge area views.part <n>`
-1. Sell goods (1 rule, 3 needs)
-  1.1. Checkout stays quick (1 rule, 1 need)
+1. sell (1 rule, 3 needs)
+  1.1. fast (1 rule, 1 need)
     1.1.1. The first page loads quickly (1 rule, 0 criteria)
   1.2. Checkout stays safe (0 rules, 0 criteria)

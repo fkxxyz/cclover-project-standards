@@ -1,8 +1,8 @@
 ## Area views.shop: The shop
 
 ### Requirements (1), open each with `python -m knowledge area views.shop <n>`
-1. Sell goods (0 rules, 32 needs)
-  1.1. A buyer paying for an order is answered quickly (0 rules, 15 needs)
+1. sell (0 rules, 32 needs)
+  1.1. pay (0 rules, 15 needs)
     1.1.1. A buyer paying for an order from shelf A is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
     1.1.2. A buyer paying for an order from shelf B is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
     1.1.3. A buyer paying for an order from shelf C is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
@@ -18,7 +18,7 @@
     1.1.13. A buyer paying for an order from shelf M is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
     1.1.14. A buyer paying for an order from shelf N is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
     1.1.15. A buyer paying for an order from shelf O is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
-  1.2. A buyer searching the catalogue is answered quickly (0 rules, 15 needs)
+  1.2. search (0 rules, 15 needs)
     1.2.1. A buyer searching the catalogue from shelf A is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
     1.2.2. A buyer searching the catalogue from shelf B is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
     1.2.3. A buyer searching the catalogue from shelf C is answered before they lose interest, even while the shop restocks that shelf and other buyers ask for the very same thing at that same moment (0 rules, 0 criteria)
