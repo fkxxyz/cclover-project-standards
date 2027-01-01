@@ -45,11 +45,11 @@ costs_not_exhortation = Standard(
     why="An agent obeys a bare rule as authority, while a stated cost lets it judge whether the rule still applies.",
     kind=GovernanceKind.KNOWLEDGE,
 )
-merge_first = Standard(
-    summary="Merge before adding",
-    rule="For each added item, name the existing item it was tried against for a merge; an item beside an unchanged neighbour is a missed merge.",
+redesign_before_adding = Standard(
+    summary="Redesign before adding",
+    rule="Before adding an item beside an unchanged neighbour, rewrite their shared reason or redesign the section; at or near a limit, follow `guide over_limit` from purpose, never tightening wording.",
     because=(control.designed_first, control.knowledge_lean, engineering.complexity),
-    why="An item added beside an unchanged neighbour leaves two places saying one thing, and the project grows by every addition.",
+    why="Appending grows a heap, and tightening wording to fit keeps the heap only denser.",
     kind=GovernanceKind.KNOWLEDGE,
 )
 verify = Standard(

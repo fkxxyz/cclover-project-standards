@@ -32,7 +32,7 @@ before = Section(
             see=lambda: guides.irreversible.irreversible,
         ),
         Point(
-            "Check the net: no layer over a symptom, no synced copy of derived state, and no addition beside an unchanged neighbour that should have been merged with it.",
+            "Check the net: no layer over a symptom, no synced copy of derived state, and no addition beside an unchanged neighbour whose shared reason or section should have been redesigned.",
             why="Knowledge, code and tests grow only when information or capability grew.",
             see=lambda: guides.coding.whole,
         ),

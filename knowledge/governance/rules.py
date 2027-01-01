@@ -84,7 +84,7 @@ class OneGuidePerMoment(Rule):
                 assert isinstance(situation, Situation)
                 guides.setdefault(situation.summary, []).append(guide_name(guide))
         return [
-            f"guides {' and '.join(sorted(names))} serve one moment, so merge them: {moment}"
+            f"guides {' and '.join(sorted(names))} serve one moment, so redesign them into one guide for that moment: {moment}"
             for moment, names in sorted(guides.items())
             if len(names) > 1
         ]

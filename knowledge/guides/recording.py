@@ -24,7 +24,7 @@ what_stays = Section(
             "Keep a statement only if a fresh agent without it would act differently and could not learn it from what is stated or one cheap read of the code.",
             why="Every session that loads it pays for it, and a copy of the code drifts and buries what only knowledge can say.",
             more=(
-                "Delete what is false, duplicated or derivable, and before adding, merge into an existing principle or replace a cluster of prohibitions with the one they follow from.",
+                "Delete what is false, duplicated or derivable, and before adding, rewrite the shared reason or redesign the section instead of appending beside an unchanged neighbour.",
                 "Leave out generic knowledge, progress, plans, secrets, tool behaviour, other sessions' unfinished work and what belongs to the machine.",
             ),
             see=lambda: guides.environment.what_is_machines,

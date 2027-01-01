@@ -101,7 +101,7 @@ tidy = Section(
             how="Run the commands and resolve the paths and names; the code wins over the text.",
         ),
         Step(
-            "Keep, merge, drop or leave undecided each claim.",
+            "Keep, consolidate repeated claims into one source by redesign, drop or leave undecided each claim.",
             how="Drop what is false, derivable or history, and move a conclusion that exists only in a record into its source.",
             see=lambda: guides.recording.what_stays,
         ),
