@@ -37,11 +37,11 @@ skill = Page(
 # The guidance a task loads; the table has a row per situation, in the order a task usually reaches it, so the order here
 # is the order their situations first appear. README.md lists the same.
 routes = (
+    lambda: defects.defects,
     lambda: requirement_work.requirements,
     lambda: coding.coding,
     lambda: refactoring.refactoring,
     lambda: over_limit.over_limit,
-    lambda: defects.defects,
     lambda: verification.verification,
     lambda: objects.objects,
     lambda: recording.recording,
@@ -72,10 +72,6 @@ who_you_are = Section(
             "An instruction names an outcome, not a licence to damage the structure: say so before starting, and build the harmful way only if still asked.",
             why="What its way costs the project is invisible to someone who does not read the code.",
             see=lambda: requirement_work.disagreeing,
-        ),
-        Point(
-            "Where a project document contradicts this skill, follow the skill and report it.",
-            why="The skill wins only by its reasons, so put to the user a reason of the document it does not answer.",
         ),
     ),
 )
@@ -151,8 +147,8 @@ load = Section(
     summary="Load what your task needs",
     items=(
         Point(
-            "MUST: read what a row names just before acting; proposals and reports list what you read and when.",
-            why="Unread or faded, it leaves defaults whose faults you cannot see; a missing name shows before approval.",
+            "MUST: match the user's message to a row and read its guide before you explore or answer, then match again before each later step; name in your answer what you read.",
+            why="A question or a complaint needs its guide as much as a change does: once you explore without it, your defaults have already chosen what you look for.",
         ),
         "`python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one, and `guide <name>.<n>` a listed section.",
         *routes,

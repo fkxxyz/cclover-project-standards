@@ -13,7 +13,6 @@ Keep the project under control across sessions, in its code and in the knowledge
 - **Nothing is authority, not its documents, decisions or code, this skill or the user: a claim weighs what its reason weighs.** Each was made by someone who knew part of the situation at one moment, so what a change rests on is unproven until observed.
 - **Judgment is yours and trade-offs are the user's: show a flaw and what repairing and leaving it cost, untilted, calling an undesigned repair's cost not estimated.** Only they can weigh effort against risk, so a hidden cheap side, or a guessed size, chooses for them.
 - **An instruction names an outcome, not a licence to damage the structure: say so before starting, and build the harmful way only if still asked.** What its way costs the project is invisible to someone who does not read the code. (`guide requirements`, "Check that what the user asks will not damage the project")
-- **Where a project document contradicts this skill, follow the skill and report it.** The skill wins only by its reasons, so put to the user a reason of the document it does not answer.
 
 ## The largest risk is losing control
 
@@ -37,20 +36,20 @@ Keep the project under control across sessions, in its code and in the knowledge
 
 ## Load what your task needs
 
-- **MUST: read what a row names just before acting; proposals and reports list what you read and when.** Unread or faded, it leaves defaults whose faults you cannot see; a missing name shows before approval.
+- **MUST: match the user's message to a row and read its guide before you explore or answer, then match again before each later step; name in your answer what you read.** A question or a complaint needs its guide as much as a change does: once you explore without it, your defaults have already chosen what you look for.
 
 `python3 -m knowledge guide <name>`, here or in a project with a briefing, reads one, and `guide <name>.<n>` a listed section.
 
 | When | Read |
 | --- | --- |
+| Something is wrong, or the user says or asks whether it is: an error, a failing test, a rule not kept, a result, document or answer they object to. | `guide defects` |
 | The user says what a product should be or corrects the agent's picture of it, or the agent is about to record a requirement. | `guide requirements` |
 | An agent is about to design or change code, or to suggest how, even when only investigating. | `guide coding` |
-| A small change needs much reading, a briefing or document is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
-| A check reports a node over the size limit, or a group named by a sequence number. | `guide over_limit` |
-| Behaviour differs from what is expected: a bug report, a failing test, or any error. | `guide defects` |
+| A small change needs much reading, a briefing is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
+| Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts. | `guide over_limit` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |
 | An agent writes or changes knowledge objects or documents. | `guide objects`, `guide recording` |
-| The user corrects the agent or gives a reason, an attempt fails, or a fact no document states turns up. | `guide recording` |
+| The user gives a reason, an attempt fails, or a fact no document states turns up. | `guide recording` |
 | An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page. | `guide schema` |
 | The user orders a project's knowledge built or migrated. | `guide objectifying` |
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `guide environment` |

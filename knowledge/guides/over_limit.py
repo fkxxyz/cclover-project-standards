@@ -3,82 +3,90 @@ from ..requirements import users
 from ..requirements.features import governance
 
 over_limit = Guide(
-    summary="How to split a node that is over the size limit, so that its reader can still choose a branch.",
+    summary="What to do when something an agent reads has outgrown its limit: redesign it from its purpose, and the length follows.",
     when=users.node_over_limit,
-    title="A node is over the limit",
+    title="Over the limit",
     why=(
-        "Every view states its own conclusion and one line per child, so a node over the limit means knowledge is lying flat.",
-        "The cheapest way past the check is to cut at a size, which leaves the reader opening every part to find anything.",
+        "A limit is there because a reader takes in only so much for one task.",
+        "Passing it says that content was added, one occasion at a time, without anyone asking what the whole is for, and the length is only where that shows.",
+        "Work aimed at the number therefore repairs nothing: the next addition meets it again.",
     ),
     serves=(governance.written,),
 )
 
-splitting = Section(
+redesigning = Section(
     of=over_limit,
-    summary="What makes a split good",
+    summary="Redesign it",
     items=(
         Point(
-            "Split by meaning, so that a reader decides from a group's name alone whether to open it.",
-            why="A group that has to be opened to be judged is the flat list again with one more step.",
+            "When your task adds to something that is over its limit, folded parts counted, redesigning it is how the task is done.",
+            why="Adding one more the way the last ones were added is what brought it here, even where a rule of the project says to, so that rule is part of what you redesign.",
         ),
         Point(
-            "Use an axis the content already has: what it is for, who needs it, when it is needed, or what it changes.",
+            "Put the text aside, say what its reader must get right with it, and find the few reasons its entries share.",
+            why="An entry answers the one occasion that brought it, while a reason also answers the next one.",
         ),
         Point(
-            "When no axis fits, merge what repeats and move what does not belong before splitting the rest.",
+            "Write it anew from those reasons, keeping a particular only where the reader could not work it out from them.",
+            why="Shortening or merging the old entries keeps the heap, only denser.",
         ),
         Point(
-            "Never pass the check by cutting at a size: no first and second part, no numbered group, no raised limit and no lost content.",
-            why="Each keeps the structure missing and removes the signal that asked for it.",
+            "When what it describes is itself too much, a module with several jobs or a procedure with too many steps, redesign that first.",
+            why="Its description can only be as simple as it is.",
         ),
         Point(
-            "Open the split node as a reader with a task would, because a split that passes can still make them open every child.",
+            "Change what made it grow: the next occasion sharpens a reason already there instead of adding an entry.",
+            why="Otherwise the same habit fills the new version too.",
         ),
         Point(
-            "Moving an object between files renames it, so update what refers to it in the same change.",
+            "Try it on a reader: an agent with only the new text does a real task right.",
+            why="A passing check shows the length and nothing about whether it works.",
         ),
     ),
 )
 
-by_kind = Section(
+not_a_repair = Section(
     of=over_limit,
-    summary="By what is over",
+    summary="What only hides it",
+    items=(
+        Point(
+            "Everything one task needs counts as one text, however many folds, numbers, pages, files or commands it is spread over.",
+            why="The reader needs just as much, in more steps and with parts to miss, and the sign that something is wrong is gone, which is worse than being over.",
+        ),
+        Point(
+            "Separate two things only when they are two: a reader of one never needs the other, and its name alone says so.",
+            why="Then the reader truly reads less, which is what the limit is for.",
+        ),
+        Point(
+            "When it has been redesigned and still does not fit, show the user what is left and why it is needed.",
+            why="Raising the limit, or measuring something else, is theirs to decide.",
+        ),
+    ),
+)
+
+by_node = Section(
+    of=over_limit,
+    summary="Where the cause usually lies",
     items=(
         Case(
-            when="A module node",
-            do="Give the module parts by responsibility, group the parts when their lines alone are too long, and move each rule or satisfied feature down to the parts that need it",
+            when="A module, or a file named by many rules",
+            do="It has more than one job: divide the code by responsibility, and let each rule follow the part it binds",
         ),
         Case(
-            when="A `where` node",
-            do="Split the file by what it does and move each rule naming it to the module that owns it, so one file is named by fewer rules",
+            when="A requirement, a decision or a rule",
+            do="It states several things: give each its own object, and each rule the one it rests on",
         ),
         Case(
-            when="A requirement opened from a module",
-            do="It carries several dimensions, so refine it into narrower requirements and move each rule to the one it rests on",
-        ),
-        Case(
-            when="A listing of a class or of what rests on an object",
-            do="Split the knowledge file the group comes from into files by topic, because the file names are the groups",
-        ),
-        Case(
-            when="A guide or a section",
-            do="Split it by the situation that needs each part, give each an `opens` saying when, and leave unfolded only what every reader of the guide needs",
-        ),
-        Case(
-            when="One object in full, or one of its fields",
-            do="A decision records one choice and a rule states one requirement, so split it into the ones it holds",
+            when="A listing, or a group of classes",
+            do="Its file mixes topics: divide the file by what its objects are about, since the file names are the groups",
         ),
         Case(
             when="The briefing",
-            do="Keep a standard only when it applies whatever the task, move one of a single moment into that moment's guide, and merge those that overlap",
+            do="It holds what only some tasks need: a standard of one moment belongs to that moment's guide",
         ),
         Case(
-            when="A group of classes in `types`",
-            do="Define the classes in files by what they describe",
-        ),
-        Case(
-            when="A group name ends in a sequence number",
-            do="Rename it for what its members share, and where they share nothing, split them by what each is about",
+            when="A group whose name ends in a number",
+            do="It was cut by size: name it for what its members share, and where they share nothing, redesign it",
         ),
     ),
 )

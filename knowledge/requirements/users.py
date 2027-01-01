@@ -95,22 +95,22 @@ checking = Situation(
     summary="An agent is about to run a check, add or remove a test, or tidy the tests."
 )
 learned = Situation(
-    summary="The user corrects the agent or gives a reason, an attempt fails, or a fact no document states turns up."
+    summary="The user gives a reason, an attempt fails, or a fact no document states turns up."
 )
 machine_fact = Situation(
     summary="A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there."
 )
 out_of_control = Situation(
-    summary="A small change needs much reading, a briefing or document is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt."
+    summary="A small change needs much reading, a briefing is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt."
 )
 defect = Situation(
-    summary="Behaviour differs from what is expected: a bug report, a failing test, or any error."
+    summary="Something is wrong, or the user says or asks whether it is: an error, a failing test, a rule not kept, a result, document or answer they object to."
 )
 reporting = Situation(
     summary="An agent is about to reply with a work or investigation result."
 )
 node_over_limit = Situation(
-    summary="A check reports a node over the size limit, or a group named by a sequence number."
+    summary="Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts."
 )
 committing = Situation(summary="An agent is about to commit or push.")
 irreversible = Situation(

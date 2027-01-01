@@ -23,14 +23,14 @@ A project's own `guide <name>` command finds these guides under `~/.agents/skill
 
 | When | Read |
 | --- | --- |
+| Something is wrong, or the user says or asks whether it is: an error, a failing test, a rule not kept, a result, document or answer they object to. | `guide defects` |
 | The user says what a product should be or corrects the agent's picture of it, or the agent is about to record a requirement. | `guide requirements` |
 | An agent is about to design or change code, or to suggest how, even when only investigating. | `guide coding` |
-| A small change needs much reading, a briefing or document is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
-| A check reports a node over the size limit, or a group named by a sequence number. | `guide over_limit` |
-| Behaviour differs from what is expected: a bug report, a failing test, or any error. | `guide defects` |
+| A small change needs much reading, a briefing is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
+| Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts. | `guide over_limit` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |
 | An agent writes or changes knowledge objects or documents. | `guide objects`, `guide recording` |
-| The user corrects the agent or gives a reason, an attempt fails, or a fact no document states turns up. | `guide recording` |
+| The user gives a reason, an attempt fails, or a fact no document states turns up. | `guide recording` |
 | An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page. | `guide schema` |
 | The user orders a project's knowledge built or migrated. | `guide objectifying` |
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `guide environment` |
