@@ -25,7 +25,7 @@ A project's own `guide <name>` command finds these guides under `~/.agents/skill
 | --- | --- |
 | Something is wrong, or the user says or asks whether it is: an error, a failing test, a rule not kept, a result, document or answer they object to. | `guide defects` |
 | The user says what a product should be or corrects the agent's picture of it, or the agent is about to record a requirement. | `guide requirements` |
-| An agent is about to design or change code, or to suggest how, even when only investigating. | `guide coding` |
+| An agent is about to design or change anything, or to suggest how, even when only investigating. | `guide coding` |
 | A small change needs much reading, a briefing is wrong, a rule has no reason, or the user orders a repair, refactor or problem hunt. | `guide refactoring` |
 | Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts. | `guide over_limit` |
 | An agent is about to run a check, add or remove a test, or tidy the tests. | `guide verification` |

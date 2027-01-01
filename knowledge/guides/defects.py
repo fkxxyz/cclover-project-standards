@@ -66,10 +66,7 @@ source = Section(
         Point(
             "Read the history of the thing as one series: what was added each time, and in answer to what.",
             why="A row of similar repairs is itself the defect, because whatever makes each next one look reasonable is still at work, whether that is a habit, a rule of the project or the instruction you were given.",
-            more=(
-                "When what you were asked to do would be the next in that row, meet its need by the redesign, since the instruction names the outcome and not the row.",
-                "Where the redesign reaches beyond what you were asked to change, put both to the user before you write, because a remark afterwards leaves them one more to undo.",
-            ),
+            see=lambda: guides.coding.whole,
         ),
         Point(
             "Ask what the thing is for, and whether its present form would be chosen for that today.",

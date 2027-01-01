@@ -187,7 +187,7 @@ admitting = Section(
                 "A declarative proof such as a type, schema, or rule also documents the structure in the briefing, whereas a behaviour test proves a fact without stating it.",
                 "Mechanize an invariant or a fault that appeared twice in one shape, never a preference.",
             ),
-            see=lambda: guides.coding.replace_not_add,
+            see=lambda: guides.coding.whole,
         ),
         Step(
             "Anchor the test to the verifiable claim it proves.",

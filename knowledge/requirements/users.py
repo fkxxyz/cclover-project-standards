@@ -89,7 +89,7 @@ knowledge_schema = Situation(
     summary="An agent sets up a knowledge package, defines a custom class, rule, or relation, or writes a guide or rendered page."
 )
 code_change = Situation(
-    summary="An agent is about to design or change code, or to suggest how, even when only investigating."
+    summary="An agent is about to design or change anything, or to suggest how, even when only investigating."
 )
 checking = Situation(
     summary="An agent is about to run a check, add or remove a test, or tidy the tests."

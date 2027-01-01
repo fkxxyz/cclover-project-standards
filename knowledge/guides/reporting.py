@@ -68,7 +68,7 @@ finish_check = Section(
         Step(
             "Do not layer.",
             how="A fix that adds a wrapper, adapter, fallback, or flag without lowering the total burden is layered on the symptom.",
-            see=lambda: guides.coding.replace_not_add,
+            see=lambda: guides.coding.whole,
         ),
         Step(
             "Check the net.",
@@ -108,8 +108,8 @@ burdens = Section(
     items=(
         Case(
             when="Removing it needs a judgment of cost: size, duplication, a manual step, a missing abstraction",
-            do="Do not fix it on sight; the rule on problems outside your task says when to fix it and when to put it to the user",
-            see=lambda: guides.coding.restraint,
+            do="Do not fix it on sight; how to decide on a flaw you cannot fix now says when to fix it and when to put it to the user",
+            see=lambda: guides.refactoring.deciding,
         ),
         Case(
             when="A document is too rotten for a section rewrite, or a burden outgrows your change: a duplicated source, growth with no retirement, repairs on repairs, a gate over budget",
