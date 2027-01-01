@@ -168,7 +168,8 @@ export function recursiveFileCounts(exclude: readonly string[] = []): Map<Module
     );
     const totals = new Map<Module, number>();
     for (const path of projectFiles()) {
-      if (generated.has(path) || exclude.some((pat) => globMatch(path, pat))) continue;
+      // The copied meta-code is not the project's to document.
+      if (generated.has(path) || path.startsWith("knowledge/_meta/") || exclude.some((pat) => globMatch(path, pat))) continue;
       const owner = graph.owner(path);
       if (owner === null) continue;
       totals.set(owner, (totals.get(owner) ?? 0) + 1);

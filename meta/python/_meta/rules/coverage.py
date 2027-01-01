@@ -159,7 +159,7 @@ class EveryTestIsReferenced(Rule):
 
 
 def recursive_file_counts(exclude: tuple = ()) -> dict:
-    """Count of non-generated tracked files owned by each module or any descendant below it."""
+    """Count of files the project maintains, neither generated nor the copied meta-code, per module and its ancestors."""
 
     def count():
         graph = current_graph()
@@ -168,7 +168,11 @@ def recursive_file_counts(exclude: tuple = ()) -> dict:
         }
         totals: dict = {}
         for path in project_files():
-            if path in generated or any(glob_match(path, pat) for pat in exclude):
+            if (
+                path in generated
+                or path.startswith("knowledge/_meta/")
+                or any(glob_match(path, pat) for pat in exclude)
+            ):
                 continue
             owner = graph.owner(path)
             if owner is None:

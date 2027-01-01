@@ -5,4 +5,4 @@
   1.1. Make a change (1 rule, 1 criterion)
   1.2. Get a change (4 rules, 1 criterion)
   1.3. Report a change (1 rule, 1 criterion)
-2. Rules that reach no requirement (10)
+2. Rules that reach no requirement (2)
