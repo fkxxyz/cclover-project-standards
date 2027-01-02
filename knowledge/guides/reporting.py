@@ -4,7 +4,7 @@ from ..requirements.features import engineering, governance
 from ..requirements import users
 
 reporting = Guide(
-    summary="What to finish before a reply or a commit, and what the report holds.",
+    summary="What to finish before a reply, commit or merge, and what the report holds.",
     when=(users.reporting, users.committing),
     title="Reporting",
     why=(
@@ -20,7 +20,7 @@ reporting = Guide(
 
 before = Section(
     of=reporting,
-    summary="Before you report or commit",
+    summary="Before you report, commit or merge",
     items=(
         Point(
             "Use what you changed as its user would: finish each story it touches through the real interface, on a test instance or dry run where money or live data is at stake.",
@@ -40,6 +40,10 @@ before = Section(
             "Run the smallest proof and the project's commit checks, and commit only the changes your session made.",
             why="Another session's unfinished work swept into a commit ships half-done under your name.",
             see=lambda: guides.verification.when_to_stop,
+        ),
+        Point(
+            "Unless the project states otherwise, treat it as a small personal project and merge only with fast-forward (`git merge --ff-only`, rebasing first when needed); never create a merge commit or squash.",
+            why="A fast-forward keeps history linear and leaves the verified content unchanged, refusing to slip an untested merge past an advancing target branch.",
         ),
         Point(
             "Search the knowledge for the names, paths, commands and terms your change touched, and rewrite the enclosing section of each hit to state what is now true.",

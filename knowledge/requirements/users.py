@@ -112,7 +112,7 @@ reporting = Situation(
 node_over_limit = Situation(
     summary="Something an agent reads is over its length limit, or stays under it only by being folded, numbered or cut in parts."
 )
-committing = Situation(summary="An agent is about to commit or push.")
+committing = Situation(summary="An agent is about to commit, merge or push.")
 irreversible = Situation(
     summary="An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system."
 )

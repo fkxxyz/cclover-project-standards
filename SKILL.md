@@ -56,4 +56,4 @@ Keep the project under control across sessions, in its code and in the knowledge
 | A task needs or states a fact about the machine or the deployment: a host, path, address, domain, or what is installed, stored or running there. | `guide environment` |
 | An agent is about to run an operation that cannot be undone: rewriting history, force-pushing, deleting or migrating data, or changing a production system. | `guide irreversible` |
 | An agent is about to reply with a work or investigation result. | `guide reporting` |
-| An agent is about to commit or push. | `guide reporting` |
+| An agent is about to commit, merge or push. | `guide reporting` |
